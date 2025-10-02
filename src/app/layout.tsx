@@ -32,7 +32,6 @@ export default function RootLayout({
             allow="autoplay; encrypted-media"
             allowFullScreen
           ></iframe>
-          <div className="absolute top-0 left-0 w-full h-full bg-background/80 dark:bg-background/90"></div>
         </div>
         <Header />
         <main className="flex-1">{children}</main>
