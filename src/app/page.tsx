@@ -19,7 +19,7 @@ export default function Home() {
       <section className="relative h-[80vh] min-h-[600px] w-full flex items-center justify-center text-center text-primary-foreground md:h-screen md:min-h-[700px]">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
         <iframe
-            className="absolute top-1/2 left-1/2 w-[300vw] h-full object-cover min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 md:w-full"
+            className="absolute top-1/2 left-1/2 w-[200vw] h-[200vh] -translate-x-1/2 -translate-y-1/2"
             src="https://www.youtube.com/embed/Yi-Q2amyHzs?autoplay=1&mute=1&playsinline=1&loop=1&playlist=Yi-Q2amyHzs&controls=0&showinfo=0&autohide=1&modestbranding=1"
             title="YouTube video player"
             frameBorder="0"
