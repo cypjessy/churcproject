@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { SERMONS, EVENTS } from "@/lib/placeholder-data";
 import { SermonCard } from "@/components/sermon-card";
 import { EventCard } from "@/components/event-card";
+import { ScrollAnimation } from "@/components/scroll-animation";
 
 export default function Home() {
   const latestSermons = SERMONS.slice(0, 3);
@@ -38,51 +39,55 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="sermons" className="py-16 md:py-24 bg-background">
-        <div className="container">
-          <div className="text-center mb-12">
-            <h2 className="font-headline text-4xl md:text-5xl font-bold">Latest Sermons</h2>
-            <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
-              Catch up on our recent messages of hope and inspiration.
-            </p>
+      <ScrollAnimation>
+        <section id="sermons" className="py-16 md:py-24 bg-background">
+          <div className="container">
+            <div className="text-center mb-12">
+              <h2 className="font-headline text-4xl md:text-5xl font-bold">Latest Sermons</h2>
+              <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
+                Catch up on our recent messages of hope and inspiration.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {latestSermons.map((sermon) => (
+                <SermonCard key={sermon.id} sermon={sermon} />
+              ))}
+            </div>
+            <div className="text-center mt-12">
+              <Button asChild variant="link">
+                <Link href="/sermons">
+                  View All Sermons <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {latestSermons.map((sermon) => (
-              <SermonCard key={sermon.id} sermon={sermon} />
-            ))}
-          </div>
-          <div className="text-center mt-12">
-            <Button asChild variant="link">
-              <Link href="/sermons">
-                View All Sermons <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+        </section>
+      </ScrollAnimation>
 
-      <section id="events" className="py-16 md:py-24 bg-secondary">
-        <div className="container">
-           <div className="text-center mb-12">
-            <h2 className="font-headline text-4xl md:text-5xl font-bold">Upcoming Events</h2>
-            <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
-              Get involved and connect with our community.
-            </p>
+      <ScrollAnimation>
+        <section id="events" className="py-16 md:py-24 bg-secondary">
+          <div className="container">
+            <div className="text-center mb-12">
+              <h2 className="font-headline text-4xl md:text-5xl font-bold">Upcoming Events</h2>
+              <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
+                Get involved and connect with our community.
+              </p>
+            </div>
+            <div className="space-y-8 max-w-4xl mx-auto">
+              {upcomingEvents.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+            <div className="text-center mt-12">
+              <Button asChild variant="link">
+                <Link href="/events">
+                  See Full Calendar <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
-          <div className="space-y-8 max-w-4xl mx-auto">
-            {upcomingEvents.map((event) => (
-              <EventCard key={event.id} event={event} />
-            ))}
-          </div>
-          <div className="text-center mt-12">
-            <Button asChild variant="link">
-              <Link href="/events">
-                See Full Calendar <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+        </section>
+      </ScrollAnimation>
     </div>
   );
 }
