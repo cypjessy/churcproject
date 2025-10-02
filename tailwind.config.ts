@@ -41,6 +41,9 @@ export default {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
         },
+        emerald: 'hsl(var(--emerald))',
+        'sky-blue': 'hsl(var(--sky-blue))',
+        coral: 'hsl(var(--coral))',
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
