@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
@@ -7,6 +8,7 @@ import { EventCard } from "@/components/event-card";
 import { ScrollAnimation } from "@/components/scroll-animation";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function Home() {
   const latestSermons = SERMONS.slice(0, 3);
@@ -42,27 +44,31 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="relative py-24 md:py-32 text-center overflow-hidden">
-        {joinUsImage && (
-            <Image
+      <section className="py-24 md:py-32">
+        <div className="container">
+          <div className="relative rounded-lg overflow-hidden">
+            {joinUsImage && (
+              <Image
                 src={joinUsImage.imageUrl}
                 alt={joinUsImage.description}
                 fill
-                className="object-cover scale-110 blur-sm"
+                className="object-cover scale-105 blur-sm"
                 data-ai-hint={joinUsImage.imageHint}
-            />
-        )}
-        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm"></div>
-        <div className="container relative z-10">
-            <div className="max-w-2xl mx-auto">
+              />
+            )}
+            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm"></div>
+            <div className="relative z-10 p-12 md:p-20 text-center">
+              <div className="max-w-xl mx-auto">
                 <h2 className="font-headline text-4xl md:text-5xl font-bold">Join us this Sunday</h2>
                 <p className="mt-4 text-lg text-muted-foreground">
-                    Every week, we gather to worship, learn, and grow together. We'd love for you to be a part of it.
+                  Every week, we gather to worship, learn, and grow together. We'd love for you to be a part of it.
                 </p>
                 <Button size="lg" className="mt-8" asChild>
-                    <Link href="/events">Times & Locations</Link>
+                  <Link href="/events">Times & Locations</Link>
                 </Button>
+              </div>
             </div>
+          </div>
         </div>
       </section>
 
