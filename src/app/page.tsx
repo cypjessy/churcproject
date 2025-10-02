@@ -16,14 +16,14 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <section className="relative h-[80vh] min-h-[600px] w-full flex items-center justify-center text-center text-primary-foreground">
+      <section className="relative h-[80vh] min-h-[600px] w-full flex items-center justify-center text-center text-primary-foreground md:h-screen md:min-h-[700px]">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
           <video
             autoPlay
             loop
             muted
             playsInline
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover md:object-center"
             src="https://videos.pexels.com/video-files/853760/853760-hd.mp4"
           />
           <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-black/80 via-black/50 to-black/80"></div>
