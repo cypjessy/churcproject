@@ -181,31 +181,31 @@ export const TOPICS: FeaturedItem[] = [
   {
     id: 'topic-1',
     title: 'Money',
-    href: '/sermons',
+    href: '/topics/money',
     imageId: 'topic-money',
   },
   {
     id: 'topic-2',
     title: 'Addiction',
-    href: '/sermons',
+    href: '/topics/addiction',
     imageId: 'topic-addiction',
   },
   {
     id: 'topic-3',
     title: 'Anxiety',
-    href: '/sermons',
+    href: '/topics/anxiety',
     imageId: 'topic-anxiety',
   },
   {
     id: 'topic-4',
     title: 'Marriage',
-    href: '/sermons',
+    href: '/topics/marriage',
     imageId: 'topic-marriage',
   },
   {
     id: 'topic-5',
     title: 'Parenting',
-    href: '/sermons',
+    href: '/topics/parenting',
     imageId: 'topic-parenting',
   },
 ];
