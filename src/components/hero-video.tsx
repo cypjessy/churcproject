@@ -1,0 +1,31 @@
+
+'use client';
+
+import { useMediaQuery } from '@/hooks/use-media-query';
+
+const DESKTOP_VIDEO_ID = 'Yi-Q2amyHzs';
+const MOBILE_VIDEO_ID = 'u6zJA5zGCwU';
+
+const videoParams =
+  '?autoplay=1&mute=1&playsinline=1&loop=1&controls=0&showinfo=0&autohide=1&modestbranding=1';
+
+export function HeroVideo() {
+  const isMobile = useMediaQuery('(max-width: 768px)');
+  
+  const videoId = isMobile ? MOBILE_VIDEO_ID : DESKTOP_VIDEO_ID;
+  const playlist = `&playlist=${videoId}`;
+  const videoSrc = `https://www.youtube.com/embed/${videoId}${videoParams}${playlist}`;
+
+  return (
+    <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
+      <iframe
+        className="absolute top-1/2 left-1/2 w-[200vw] h-[200vh] -translate-x-1/2 -translate-y-1/2"
+        src={videoSrc}
+        title="YouTube video player"
+        frameBorder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+      ></iframe>
+    </div>
+  );
+}

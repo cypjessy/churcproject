@@ -9,6 +9,7 @@ import { ScrollAnimation } from "@/components/scroll-animation";
 import { Testimonials } from "@/components/testimonials";
 import { FeaturedContent } from "@/components/featured-content";
 import { TopicCarousel } from "@/components/topic-carousel";
+import { HeroVideo } from "@/components/hero-video";
 
 export default function Home() {
   const latestSermons = SERMONS.slice(0, 3);
@@ -17,17 +18,8 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <section className="relative h-screen w-full flex items-center justify-center text-center text-primary-foreground">
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
-        <iframe
-            className="absolute top-1/2 left-1/2 w-[200vw] h-[200vh] -translate-x-1/2 -translate-y-1/2"
-            src="https://www.youtube.com/embed/Yi-Q2amyHzs?autoplay=1&mute=1&playsinline=1&loop=1&playlist=Yi-Q2amyHzs&controls=0&showinfo=0&autohide=1&modestbranding=1"
-            title="YouTube video player"
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          ></iframe>
-          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-black/80 via-black/50 to-black/80"></div>
-        </div>
+        <HeroVideo />
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-black/80 via-black/50 to-black/80"></div>
         <div className="relative z-10 p-4 max-w-7xl mx-auto px-4">
           <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter leading-tight drop-shadow-2xl">
             We want everyone everywhere
