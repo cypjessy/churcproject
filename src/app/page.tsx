@@ -18,14 +18,14 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <section className="relative h-[80vh] min-h-[600px] w-full flex items-center justify-center text-center text-primary-foreground md:h-screen md:min-h-[700px]">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover md:object-center"
-            src="https://videos.pexels.com/video-files/853760/853760-hd.mp4"
-          />
+        <iframe
+            className="absolute top-1/2 left-1/2 w-full h-full object-cover min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 aspect-video md:w-[calc(100%_+_100px)]"
+            src="https://www.youtube.com/embed/Yi-Q2amyHzs?autoplay=1&mute=1&playsinline=1&loop=1&playlist=Yi-Q2amyHzs&controls=0&showinfo=0&autohide=1&modestbranding=1"
+            title="YouTube video player"
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          ></iframe>
           <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-black/80 via-black/50 to-black/80"></div>
         </div>
         <div className="relative z-10 p-4 max-w-7xl mx-auto px-4">
