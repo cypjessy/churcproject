@@ -32,7 +32,7 @@ export const SERMONS: Sermon[] = [
   },
   {
     id: '3',
-    title: 'Faith in Times of Uncertainty',
+    title: 'UNDERSTANDING ANOINTING',
     speaker: 'Pastor John Doe',
     date: '2024-07-07',
     videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
