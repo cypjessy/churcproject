@@ -19,7 +19,7 @@ import { Card, CardContent } from "./ui/card";
 
 export function TopicCarousel() {
   const plugin = React.useRef(
-    Autoplay({ delay: 5000, stopOnInteraction: true })
+    Autoplay({ delay: 2000, stopOnInteraction: false })
   );
 
   return (
@@ -34,8 +34,6 @@ export function TopicCarousel() {
             loop: true,
           }}
           plugins={[plugin.current]}
-          onMouseEnter={plugin.current.stop}
-          onMouseLeave={plugin.current.reset}
           className="relative"
         >
           <CarouselContent className="-ml-4">
