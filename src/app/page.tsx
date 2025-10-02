@@ -30,7 +30,7 @@ export default function Home() {
             className="w-full h-full object-cover"
             src="https://videos.pexels.com/video-files/853760/853760-hd.mp4"
           />
-          <div className="absolute top-0 left-0 w-full h-full bg-black/70"></div>
+          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-black/80 via-black/50 to-black/80"></div>
         </div>
         <div className="relative z-10 p-4">
           <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter leading-tight drop-shadow-2xl">
