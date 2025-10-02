@@ -11,7 +11,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <section className="relative h-[80vh] min-h-[500px] w-full flex items-center justify-center text-center text-white">
+      <section className="relative h-[80vh] min-h-[600px] w-full flex items-center justify-center text-center text-primary-foreground">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
           <video
             autoPlay
@@ -19,23 +19,20 @@ export default function Home() {
             muted
             playsInline
             className="w-full h-full object-cover"
-            src="https://videos.pexels.com/video-files/3254013/3254013-hd.mp4"
+            src="https://videos.pexels.com/video-files/853760/853760-hd.mp4"
           />
-          <div className="absolute top-0 left-0 w-full h-full bg-primary/70"></div>
+          <div className="absolute top-0 left-0 w-full h-full bg-black/70"></div>
         </div>
         <div className="relative z-10 p-4">
           <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter leading-tight drop-shadow-2xl">
-            Welcome to Sanctuary Online
+            We want everyone everywhere
           </h1>
-          <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-primary-foreground/90 drop-shadow-lg">
-            A community of faith, growing together in love and service.
+           <p className="mt-4 max-w-3xl mx-auto text-2xl md:text-3xl text-primary-foreground/90 drop-shadow-lg">
+            to have an everyday relationship with Jesus.
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Button size="lg" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
-              <Link href="/events">Join Us This Sunday</Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild className="text-white border-white hover:bg-white hover:text-primary">
-              <Link href="/about">Learn More</Link>
+            <Button size="lg" asChild>
+              <Link href="/about">Get Involved</Link>
             </Button>
           </div>
         </div>
@@ -55,7 +52,7 @@ export default function Home() {
             ))}
           </div>
           <div className="text-center mt-12">
-            <Button asChild variant="link" className="text-accent-foreground hover:text-primary">
+            <Button asChild variant="link">
               <Link href="/sermons">
                 View All Sermons <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
@@ -78,7 +75,7 @@ export default function Home() {
             ))}
           </div>
           <div className="text-center mt-12">
-            <Button asChild variant="link" className="text-accent-foreground hover:text-primary">
+            <Button asChild variant="link">
               <Link href="/events">
                 See Full Calendar <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
