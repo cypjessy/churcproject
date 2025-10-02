@@ -51,7 +51,7 @@
     {
       "id": "ministries-hero",
       "description": "Hands of different people held together.",
-      "imageUrl": "https://images.unsplash.com/photo-1721059050924-eaf014837bd1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjb21tdW5pdHklMjBoYW5kc3xlbnwwfHx8fDE3NTk0MjgzNTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1721059050924-eaf014837bd1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjb21tdW5pdHklMjBoYW5kc3xlbnwwfHx8fDE3NTk0MjgzNTZ8MA&ixlib  .rb-4.1.0&q=80&w=1080",
       "imageHint": "community hands"
     },
     {
@@ -62,8 +62,8 @@
     },
     {
       "id": "testimonial-1",
-      "description": "Portrait of a smiling middle-aged woman outdoors.",
-      "imageUrl": "https://images.unsplash.com/photo-1598625873873-52f9aefd7d9d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3b21hbiUyMHNtaWxpbmd8ZW58MHx8fHwxNzU5MzYxNDEzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "Portrait of a smiling blonde woman.",
+      "imageUrl": "https://i.postimg.cc/zG2s82rL/Screenshot-570.png",
       "imageHint": "woman smiling"
     },
     {
