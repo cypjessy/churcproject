@@ -1,3 +1,4 @@
+
 export type Sermon = {
   id: string;
   title: string;
@@ -29,4 +30,15 @@ export type Event = {
 export type NavLink = {
   href: string;
   label: string;
+};
+
+export type Testimonial = {
+  id: string;
+  name: string;
+  quote: string;
+  imageId: string;
+  link: {
+    href: string;
+    label: string;
+  };
 };

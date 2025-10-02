@@ -1,4 +1,5 @@
-import type { NavLink, Sermon, Event, Ministry } from './types';
+
+import type { NavLink, Sermon, Event, Ministry, Testimonial } from './types';
 
 export const NAV_LINKS: NavLink[] = [
   { href: '/', label: 'Home' },
@@ -108,4 +109,37 @@ export const MINISTRIES: Ministry[] = [
         leader: 'David Rodriguez',
         contact: 'david.r@sanctuary.online'
     }
+];
+
+export const TESTIMONIALS: Testimonial[] = [
+  {
+    id: '1',
+    name: 'Missy Stowe',
+    quote: "The evidence of God's grace, mercy, and love are boundless for me. He has blessed me beyond measure and directs my every moment on this journey of life until I'm with Him in eternity.",
+    imageId: 'testimonial-1',
+    link: {
+      href: '/contact',
+      label: 'Learn About Connect',
+    },
+  },
+  {
+    id: '2',
+    name: 'Teia Carter',
+    quote: "I never genuinely wanted a relationship with Jesus growing up — but now I know I am chosen and He will stand by my side no matter what I'm going through.",
+    imageId: 'testimonial-2',
+    link: {
+      href: '/about',
+      label: 'Learn About Jesus',
+    },
+  },
+  {
+    id: '3',
+    name: 'Alex Johnson',
+    quote: "Finding this community has been a true blessing. I've found friendship, support, and a deeper connection to my faith. It feels like home.",
+    imageId: 'testimonial-3',
+    link: {
+      href: '/ministries',
+      label: 'Find a Group',
+    },
+  }
 ];
