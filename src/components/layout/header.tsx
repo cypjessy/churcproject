@@ -3,13 +3,38 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Church } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { NAV_LINKS } from "@/lib/placeholder-data";
 import { cn } from "@/lib/utils";
 import type { NavLink } from "@/lib/types";
+
+const ChurchIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg
+        {...props}
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d="M18 7.35a8.6 8.6 0 0 0-12 0" />
+        <path d="M12 20.65V18" />
+        <path d="M12 18a4.3 4.3 0 0 0 4.3-4.3A4.3 4.3 0 0 0 12 9.4a4.3 4.3 0 0 0-4.3 4.3A4.3 4.3 0 0 0 12 18Z" />
+        <path d="M12 3.35v2" />
+        <path d="m3.35 12h2" />
+        <path d="m18.65 12h2" />
+    </svg>
+);
+
+const MenuIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+)
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
@@ -21,8 +46,8 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
         <div className="mr-4 flex">
-          <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Church className="h-6 w-6 text-primary" />
+          <Link href="/" className="mr-6 flex items-center space-x-2 group">
+            <ChurchIcon className="h-6 w-6 text-primary transition-transform duration-300 ease-in-out group-hover:rotate-12" />
             <span className="font-bold font-headline sm:inline-block">
               Sanctuary Online
             </span>
@@ -55,16 +80,16 @@ export function Header() {
                 className="md:hidden"
                 aria-label="Toggle Menu"
               >
-                <Menu className="h-5 w-5" />
+                <MenuIcon className="h-5 w-5" />
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="pr-0">
               <Link
                 href="/"
-                className="flex items-center space-x-2 mb-6"
+                className="flex items-center space-x-2 mb-6 group"
                 onClick={closeMenu}
               >
-                <Church className="h-6 w-6 text-primary" />
+                <ChurchIcon className="h-6 w-6 text-primary transition-transform duration-300 ease-in-out group-hover:rotate-12" />
                 <span className="font-bold font-headline">Sanctuary Online</span>
               </Link>
               <div className="flex flex-col space-y-3">
