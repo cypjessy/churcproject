@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "sermon-1",
+      "description": "A pastor speaking at a pulpit.",
+      "imageUrl": "https://images.unsplash.com/photo-1610022069496-955617dd718c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwYXN0b3IlMjBwcmVhY2hpbmd8ZW58MHx8fHwxNzU5NDE3MDAyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pastor preaching"
+    },
+    {
+      "id": "sermon-2",
+      "description": "An open bible on a stand.",
+      "imageUrl": "https://images.unsplash.com/photo-1536704382439-da99b6ccc0cf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxvcGVuJTIwYmlibGV8ZW58MHx8fHwxNzU5MzU1NDAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "open bible"
+    },
+    {
+      "id": "sermon-3",
+      "description": "A group of people in a church.",
+      "imageUrl": "https://images.unsplash.com/photo-1478147427282-58a87a120781?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjaHVyY2glMjBjb25ncmVnYXRpb258ZW58MHx8fHwxNzU5NDA5MTAyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "church congregation"
+    },
+    {
+      "id": "sermon-4",
+      "description": "Sunlight streaming through church windows.",
+      "imageUrl": "https://images.unsplash.com/photo-1730466606301-351e86545b38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjaHVyY2glMjB3aW5kb3dzfGVufDB8fHx8MTc1OTQyODM1Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "church windows"
+    },
+    {
+      "id": "event-1",
+      "description": "People at a community picnic.",
+      "imageUrl": "https://images.unsplash.com/photo-1621340126325-04fece9e1116?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjb21tdW5pdHklMjBwaWNuaWN8ZW58MHx8fHwxNzU5NDExNjg2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "community picnic"
+    },
+    {
+      "id": "event-2",
+      "description": "Volunteers packing food donations.",
+      "imageUrl": "https://images.unsplash.com/photo-1614735241165-6756e1df61ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxmb29kJTIwZHJpdmV8ZW58MHx8fHwxNzU5MzQ4ODA2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "food drive"
+    },
+    {
+      "id": "event-3",
+      "description": "A group of young people in a discussion circle.",
+      "imageUrl": "https://images.unsplash.com/photo-1594913434694-2164156256c0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx5b3V0aCUyMGdyb3VwfGVufDB8fHx8MTc1OTMyMzM4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "youth group"
+    },
+    {
+      "id": "about-us",
+      "description": "The exterior of a modern church building.",
+      "imageUrl": "https://images.unsplash.com/photo-1640005659311-e9ac930b6131?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2h1cmNoJTIwZXh0ZXJpb3J8ZW58MHx8fHwxNzU5MzE5OTY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "church exterior"
+    },
+    {
+      "id": "ministries-hero",
+      "description": "Hands of different people held together.",
+      "imageUrl": "https://images.unsplash.com/photo-1721059050924-eaf014837bd1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjb21tdW5pdHklMjBoYW5kc3xlbnwwfHx8fDE3NTk0MjgzNTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "community hands"
+    },
+    {
+      "id": "contact-map",
+      "description": "A map showing a pin on a location.",
+      "imageUrl": "https://images.unsplash.com/photo-1731082154898-2e63df0f2a42?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtYXAlMjBsb2NhdGlvbnxlbnwwfHx8fDE3NTkzOTYzODd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "map location"
+    }
+  ]
 }

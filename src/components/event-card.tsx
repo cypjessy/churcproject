@@ -1,0 +1,51 @@
+import Image from 'next/image';
+import { Calendar, Clock, MapPin } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import type { Event } from '@/lib/types';
+
+type EventCardProps = {
+  event: Event;
+};
+
+export function EventCard({ event }: EventCardProps) {
+  const placeholderImage = PlaceHolderImages.find((img) => img.id === event.imageId);
+
+  return (
+    <div className="flex flex-col md:flex-row gap-6 items-center bg-card/60 dark:bg-card/30 backdrop-blur-lg border p-6 rounded-lg transition-all hover:shadow-xl">
+       {placeholderImage && (
+        <div className="w-full md:w-1/3 aspect-video relative shrink-0">
+          <Image
+            src={placeholderImage.imageUrl}
+            alt={placeholderImage.description}
+            fill
+            className="object-cover rounded-md"
+            data-ai-hint={placeholderImage.imageHint}
+          />
+        </div>
+      )}
+      <div className="flex-grow">
+        <h3 className="font-headline text-2xl mb-2">{event.title}</h3>
+        <p className="text-muted-foreground mb-4 text-sm">{event.description}</p>
+        <div className="space-y-2 text-sm">
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Calendar className="h-4 w-4 text-accent" />
+            <span>{event.date}</span>
+          </div>
+           <div className="flex items-center gap-2 text-muted-foreground">
+            <Clock className="h-4 w-4 text-accent" />
+            <span>{event.time}</span>
+          </div>
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <MapPin className="h-4 w-4 text-accent" />
+            <span>{event.location}</span>
+          </div>
+        </div>
+        <Button variant="outline" className="mt-4">
+            RSVP / Learn More
+        </Button>
+      </div>
+    </div>
+  );
+}

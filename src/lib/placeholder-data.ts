@@ -1,0 +1,111 @@
+import type { NavLink, Sermon, Event, Ministry } from './types';
+
+export const NAV_LINKS: NavLink[] = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/ministries', label: 'Ministries' },
+  { href: '/sermons', label: 'Sermons' },
+  { href: '/events', label: 'Events' },
+  { href: '/give', label: 'Give' },
+  { href: '/contact', label: 'Contact' },
+];
+
+export const SERMONS: Sermon[] = [
+  {
+    id: '1',
+    title: 'The Power of Forgiveness',
+    speaker: 'Pastor John Doe',
+    date: '2024-07-21',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    summary: 'An inspiring message on how forgiveness can transform your life and relationships. Discover the freedom that comes from letting go of past hurts.',
+    imageId: 'sermon-1',
+  },
+  {
+    id: '2',
+    title: 'Living a Life of Purpose',
+    speaker: 'Pastor Jane Smith',
+    date: '2024-07-14',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    summary: 'Explore what it means to live a life aligned with God\'s purpose. This sermon provides practical steps to find your calling.',
+    imageId: 'sermon-2',
+  },
+  {
+    id: '3',
+    title: 'Faith in Times of Uncertainty',
+    speaker: 'Pastor John Doe',
+    date: '2024-07-07',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    summary: 'Learn how to maintain your faith and find peace even when the future is unclear. A message of hope and resilience.',
+    imageId: 'sermon-3',
+  },
+  {
+    id: '4',
+    title: 'The Art of Neighborly Love',
+    speaker: 'Guest Speaker Michael Lee',
+    date: '2024-06-30',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    summary: 'A deep dive into the commandment to love our neighbors, with practical advice for building a stronger, more compassionate community.',
+    imageId: 'sermon-4',
+  },
+];
+
+export const EVENTS: Event[] = [
+  {
+    id: '1',
+    title: 'Annual Community Picnic',
+    date: 'Saturday, August 10, 2024',
+    time: '12:00 PM - 4:00 PM',
+    location: 'Central Park',
+    description: 'Join us for a day of fun, food, and fellowship at our annual church picnic. All are welcome!',
+    imageId: 'event-1',
+  },
+  {
+    id: '2',
+    title: 'Youth Group Movie Night',
+    date: 'Friday, August 16, 2024',
+    time: '7:00 PM',
+    location: 'Church Fellowship Hall',
+    description: 'A fun and relaxing evening for our youth. Popcorn and drinks will be provided.',
+    imageId: 'event-3',
+  },
+  {
+    id: '3',
+    title: 'Quarterly Food Drive',
+    date: 'Sunday, August 25, 2024',
+    time: '9:00 AM - 1:00 PM',
+    location: 'Church Entrance',
+    description: 'Help us support local families in need by donating non-perishable food items.',
+    imageId: 'event-2',
+  },
+];
+
+export const MINISTRIES: Ministry[] = [
+    {
+        id: '1',
+        title: 'Children\'s Ministry',
+        description: 'Our Children\'s Ministry provides a safe, fun, and engaging environment for kids to learn about God\'s love. We offer age-appropriate classes and activities for children from birth through 5th grade during our Sunday services.',
+        leader: 'Sarah Johnson',
+        contact: 'sarah.j@sanctuary.online'
+    },
+    {
+        id: '2',
+        title: 'Youth Ministry',
+        description: 'The Youth Ministry is dedicated to helping students in 6th-12th grade grow in their faith, build strong friendships, and serve the community. We meet weekly for worship, small groups, and fun events.',
+        leader: 'Mark Williams',
+        contact: 'mark.w@sanctuary.online'
+    },
+    {
+        id: '3',
+        title: 'Worship Team',
+        description: 'The Worship Team leads our congregation in worship through music and song during our services. If you have musical talent and a heart for worship, we invite you to audition and join our team.',
+        leader: 'Emily Chen',
+        contact: 'emily.c@sanctuary.online'
+    },
+    {
+        id: '4',
+        title: 'Community Outreach',
+        description: 'Our Community Outreach team is committed to showing God\'s love in practical ways. We partner with local organizations to serve the homeless, support families in need, and make a positive impact in our city.',
+        leader: 'David Rodriguez',
+        contact: 'david.r@sanctuary.online'
+    }
+];

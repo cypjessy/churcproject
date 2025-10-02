@@ -1,0 +1,32 @@
+export type Sermon = {
+  id: string;
+  title: string;
+  speaker: string;
+  date: string;
+  videoUrl: string;
+  summary: string;
+  imageId: string;
+};
+
+export type Ministry = {
+  id: string;
+  title: string;
+  description: string;
+  leader: string;
+  contact: string;
+};
+
+export type Event = {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  description: string;
+  imageId: string;
+};
+
+export type NavLink = {
+  href: string;
+  label: string;
+};
