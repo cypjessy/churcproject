@@ -11,6 +11,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent } from "@/components/ui/card";
 import { Testimonials } from "@/components/testimonials";
 import { FeaturedContent } from "@/components/featured-content";
+import { TopicCarousel } from "@/components/topic-carousel";
 
 export default function Home() {
   const latestSermons = SERMONS.slice(0, 3);
@@ -69,6 +70,10 @@ export default function Home() {
             </div>
           </div>
         </section>
+      </ScrollAnimation>
+
+      <ScrollAnimation>
+        <TopicCarousel />
       </ScrollAnimation>
 
       <ScrollAnimation>

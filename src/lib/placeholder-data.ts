@@ -176,3 +176,36 @@ export const FEATURED_CONTENT: FeaturedItem[] = [
     imageId: 'featured-5',
   },
 ];
+
+export const TOPICS: FeaturedItem[] = [
+  {
+    id: 'topic-1',
+    title: 'Money',
+    href: '/sermons',
+    imageId: 'topic-money',
+  },
+  {
+    id: 'topic-2',
+    title: 'Addiction',
+    href: '/sermons',
+    imageId: 'topic-addiction',
+  },
+  {
+    id: 'topic-3',
+    title: 'Anxiety',
+    href: '/sermons',
+    imageId: 'topic-anxiety',
+  },
+  {
+    id: 'topic-4',
+    title: 'Marriage',
+    href: '/sermons',
+    imageId: 'topic-marriage',
+  },
+  {
+    id: 'topic-5',
+    title: 'Parenting',
+    href: '/sermons',
+    imageId: 'topic-parenting',
+  },
+];
