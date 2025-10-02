@@ -26,7 +26,7 @@ export const SERMONS: Sermon[] = [
     title: 'COVENANT BENEFITES || EMPOWERMENT AND HOLY COMMUNION',
     speaker: 'Pastor Jane Smith',
     date: '2024-07-14',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://youtu.be/Yv80EO6kuSM?si=KOls2McpkrAVFGlx',
     summary: 'Explore what it means to live a life aligned with God\'s purpose. This sermon provides practical steps to find your calling.',
     imageId: 'sermon-2',
   },
