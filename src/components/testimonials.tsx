@@ -74,9 +74,6 @@ export function Testimonials() {
                     <blockquote className="max-w-2xl mx-auto text-xl md:text-2xl text-muted-foreground mb-4">
                       <p>"{testimonial.quote}"</p>
                     </blockquote>
-                    <p className="font-bold text-accent tracking-widest uppercase mb-4">
-                      – {testimonial.name}
-                    </p>
                     <Button asChild variant="link">
                         <Link href={testimonial.link.href}>{testimonial.link.label}</Link>
                     </Button>
