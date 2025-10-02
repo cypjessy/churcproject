@@ -10,6 +10,7 @@ import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent } from "@/components/ui/card";
 import { Testimonials } from "@/components/testimonials";
+import { FeaturedContent } from "@/components/featured-content";
 
 export default function Home() {
   const latestSermons = SERMONS.slice(0, 3);
@@ -72,6 +73,10 @@ export default function Home() {
 
       <ScrollAnimation>
         <Testimonials />
+      </ScrollAnimation>
+
+      <ScrollAnimation>
+        <FeaturedContent />
       </ScrollAnimation>
 
       <ScrollAnimation>

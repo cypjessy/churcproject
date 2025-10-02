@@ -42,3 +42,10 @@ export type Testimonial = {
     label: string;
   };
 };
+
+export type FeaturedItem = {
+  id: string;
+  title: string;
+  href: string;
+  imageId: string;
+};

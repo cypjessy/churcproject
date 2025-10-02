@@ -1,5 +1,5 @@
 
-import type { NavLink, Sermon, Event, Ministry, Testimonial } from './types';
+import type { NavLink, Sermon, Event, Ministry, Testimonial, FeaturedItem } from './types';
 
 export const NAV_LINKS: NavLink[] = [
   { href: '/', label: 'Home' },
@@ -142,4 +142,37 @@ export const TESTIMONIALS: Testimonial[] = [
       label: 'Find a Group',
     },
   }
+];
+
+export const FEATURED_CONTENT: FeaturedItem[] = [
+  {
+    id: 'featured-1',
+    title: 'How to deal with depression',
+    href: '/sermons',
+    imageId: 'featured-1',
+  },
+  {
+    id: 'featured-2',
+    title: 'How to fight back against the idol of productivity',
+    href: '/sermons',
+    imageId: 'featured-2',
+  },
+  {
+    id: 'featured-3',
+    title: 'Three things you need to know about speaking in tongues',
+    href: '/sermons',
+    imageId: 'featured-3',
+  },
+  {
+    id: 'featured-4',
+    title: 'What is baptism and why is it important?',
+    href: '/sermons',
+    imageId: 'featured-4',
+  },
+  {
+    id: 'featured-5',
+    title: 'What is communion and why do we do it?',
+    href: '/sermons',
+    imageId: 'featured-5',
+  },
 ];
