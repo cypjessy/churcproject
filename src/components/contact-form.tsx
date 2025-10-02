@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -16,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
-import { Loader2 } from "lucide-react"
+import { SpiritualLoader } from "./spiritual-loader"
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -104,7 +105,7 @@ export function ContactForm() {
         />
         <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting && (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <SpiritualLoader className="mr-2 h-4 w-4" />
           )}
           Send Message
         </Button>
