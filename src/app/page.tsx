@@ -50,30 +50,36 @@ export default function Home() {
         </div>
       </section>
 
-      <ScrollAnimation>
+      
         <section id="sermons" className="py-16 md:py-24 bg-background">
           <div className="container">
-            <div className="text-center mb-12">
-              <h2 className="font-headline text-4xl md:text-5xl font-bold">Latest Sermons</h2>
-              <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
-                Catch up on our recent messages of hope and inspiration.
-              </p>
-            </div>
+            <ScrollAnimation>
+              <div className="text-center mb-12">
+                <h2 className="font-headline text-4xl md:text-5xl font-bold">Latest Sermons</h2>
+                <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
+                  Catch up on our recent messages of hope and inspiration.
+                </p>
+              </div>
+            </ScrollAnimation>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {latestSermons.map((sermon) => (
-                <SermonCard key={sermon.id} sermon={sermon} />
+                <ScrollAnimation key={sermon.id}>
+                  <SermonCard sermon={sermon} />
+                </ScrollAnimation>
               ))}
             </div>
-            <div className="text-center mt-12">
-              <Button asChild variant="link">
-                <Link href="/sermons">
-                  View All Sermons <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
+            <ScrollAnimation>
+              <div className="text-center mt-12">
+                <Button asChild variant="link">
+                  <Link href="/sermons">
+                    View All Sermons <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </ScrollAnimation>
           </div>
         </section>
-      </ScrollAnimation>
+      
 
       <ScrollAnimation>
         <TopicCarousel />
@@ -87,30 +93,36 @@ export default function Home() {
         <FeaturedContent />
       </ScrollAnimation>
 
-      <ScrollAnimation>
+      
         <section id="events" className="py-16 md:py-24 bg-secondary">
           <div className="container">
-            <div className="text-center mb-12">
-              <h2 className="font-headline text-4xl md:text-5xl font-bold">Upcoming Events</h2>
-              <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
-                Get involved and connect with our community.
-              </p>
-            </div>
+            <ScrollAnimation>
+              <div className="text-center mb-12">
+                <h2 className="font-headline text-4xl md:text-5xl font-bold">Upcoming Events</h2>
+                <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
+                  Get involved and connect with our community.
+                </p>
+              </div>
+            </ScrollAnimation>
             <div className="space-y-8 max-w-4xl mx-auto">
               {upcomingEvents.map((event) => (
-                <EventCard key={event.id} event={event} />
+                <ScrollAnimation key={event.id}>
+                  <EventCard event={event} />
+                </ScrollAnimation>
               ))}
             </div>
-            <div className="text-center mt-12">
-              <Button asChild variant="link">
-                <Link href="/events">
-                  See Full Calendar <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
+            <ScrollAnimation>
+              <div className="text-center mt-12">
+                <Button asChild variant="link">
+                  <Link href="/events">
+                    See Full Calendar <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </ScrollAnimation>
           </div>
         </section>
-      </ScrollAnimation>
+      
     </div>
   );
 }
