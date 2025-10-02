@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "sermon-1",
-      "description": "A pastor speaking at a pulpit.",
-      "imageUrl": "https://images.unsplash.com/photo-1610022069496-955617dd718c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwYXN0b3IlMjBwcmVhY2hpbmd8ZW58MHx8fHwxNzU5NDE3MDAyfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "pastor preaching"
+      "description": "Hands breaking chains, symbolizing forgiveness.",
+      "imageUrl": "https://i.postimg.cc/CxZH8RbH/Screenshot-558.png",
+      "imageHint": "breaking chains"
     },
     {
       "id": "sermon-2",
@@ -69,7 +69,7 @@
     {
       "id": "testimonial-2",
       "description": "Portrait of a smiling young black woman.",
-      "imageUrl": "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3b21hbiUyMHNtaWxpbmd8ZW58MHx8fHwxNzU5MzYxNDEzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3b21hbiUyMHNtaWxpbmd8ZW58MHx8fHwxNzU5MzYxNDEzfDA&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "woman smiling"
     },
     {
@@ -129,13 +129,13 @@
     {
       "id": "topic-marriage",
       "description": "A close-up of a married couple holding hands.",
-      "imageUrl": "https://images.unsplash.com/photo-1569429789311-8833cb53556f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYXJyaWFnZXxlbnwwfHx8fDE3NTk4NTEyMjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1569429789311-8833cb53556f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYXJyaWFnZXxlbnwwfHx8fDE3NTk4NTEyMjh8MA&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "marriage"
     },
     {
       "id": "topic-parenting",
       "description": "A parent holding a child's hand.",
-      "imageUrl": "https://images.unsplash.com/photo-1488112398345-309a063dd249?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYXJlbnRpbmd8ZW58MHx8fHwxNzU5ODUxMjUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1488112398345-309a063dd249?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYXJlbnRpbmd8ZW58MHx8fHwxNzU5ODUxMjUxfDA&ixlib-rb-4.1.0&q=80&w=1080",
       "imageHint": "parenting"
     }
   ]
