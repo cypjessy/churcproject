@@ -19,7 +19,7 @@ import { Card, CardContent } from "./ui/card";
 
 export function TopicCarousel() {
   const plugin = React.useRef(
-    Autoplay({ delay: 2000, stopOnInteraction: false })
+    Autoplay({ delay: 4000, stopOnInteraction: false })
   );
 
   return (
