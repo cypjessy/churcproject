@@ -14,7 +14,7 @@ export const NAV_LINKS: NavLink[] = [
 export const SERMONS: Sermon[] = [
   {
     id: '1',
-    title: 'The Power of Forgiveness',
+    title: 'UNDERSTANDING THE POWER OF COVENANT || SUNDAY CELEBRATION SERVICE',
     speaker: 'Pastor John Doe',
     date: '2024-07-21',
     videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
