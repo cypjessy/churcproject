@@ -16,7 +16,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <section className="relative h-[80vh] min-h-[600px] w-full flex items-center justify-center text-center text-primary-foreground md:h-screen md:min-h-[700px]">
+      <section className="relative h-screen w-full flex items-center justify-center text-center text-primary-foreground">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
         <iframe
             className="absolute top-1/2 left-1/2 w-[200vw] h-[200vh] -translate-x-1/2 -translate-y-1/2"

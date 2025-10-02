@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
   :root {
     --background: 0 0% 100%; /* Pure White */
     --foreground: 224 71% 4%; /* Dark Blue */
