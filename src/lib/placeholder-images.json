@@ -8,9 +8,9 @@
     },
     {
       "id": "sermon-2",
-      "description": "An open bible on a stand.",
-      "imageUrl": "https://images.unsplash.com/photo-1536704382439-da99b6ccc0cf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxvcGVuJTIwYmlibGV8ZW58MHx8fHwxNzU5MzU1NDAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "open bible"
+      "description": "A person holding a compass, symbolizing finding direction and purpose.",
+      "imageUrl": "https://i.postimg.cc/wvYSZ89X/Screenshot-560.png",
+      "imageHint": "compass direction"
     },
     {
       "id": "sermon-3",
@@ -75,7 +75,7 @@
     {
       "id": "testimonial-3",
       "description": "Portrait of a smiling man in his 30s.",
-      "imageUrl": "https://images.unsplash.com/photo-1725866546799-4cc16f6cba23?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYW4lMjBzbWlsaW5nfGVufDB8fHx8MTc1OTM2ODQxNnww&ixlib-rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1725866546799-4cc16f6cba23?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYW4lMjBzbWlsaW5nfGVufDB8fHx8MTc1OTM2ODQxNnww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "man smiling"
     },
     {
@@ -93,13 +93,13 @@
     {
       "id": "featured-3",
       "description": "Man reading a Bible in a field",
-      "imageUrl": "https://images.unsplash.com/photo-1509372448325-c642a8e604d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYW4lMjByZWFkaW5nJTIwYmlibGV8ZW58MHx8fHwxNzU5ODQ4OTU0fDA&ixlib-rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1509372448325-c642a8e604d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYW4lMjByZWFkaW5nJTIwYmlibGV8ZW58MHx8fHwxNzU5ODQ4OTU0fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "reading bible"
     },
     {
       "id": "featured-4",
       "description": "Water ripples in a pool for baptism",
-      "imageUrl": "https://images.unsplash.com/photo-1606825229610-b93937346739?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiYXB0aXNtJTIwd2F0ZXJ8ZW58MHx8fHwxNzU5ODQ4OTc2fDA&ixlib-rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1606825229610-b93937346739?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiYXB0aXNtJTIwd2F0ZXJ8ZW58MHx8fHwxNzU5ODQ4OTc2fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "baptism water"
     },
     {
@@ -135,7 +135,7 @@
     {
       "id": "topic-parenting",
       "description": "A parent holding a child's hand.",
-      "imageUrl": "https://images.unsplash.com/photo-1488112398345-309a063dd249?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYXJlbnRpbmd8ZW58MHx8fHwxNzU5ODUxMjUxfDA&ixlib-rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1488112398345-309a063dd249?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYXJlbnRpbmd8ZW58MHx8fHwxNzU5ODUxMjUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "parenting"
     }
   ]
