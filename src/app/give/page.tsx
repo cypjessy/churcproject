@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Heart, CreditCard, Gift, ShieldCheck } from 'lucide-react';
@@ -7,7 +8,7 @@ export default function GivePage() {
   return (
     <div className="max-w-7xl mx-auto px-4">
       <section className="bg-secondary py-16 md:py-24">
-        <div className="container text-center">
+        <div className="max-w-7xl mx-auto px-4 text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">Give Generously</h1>
           <p className="mt-4 max-w-3xl mx-auto text-lg text-muted-foreground">
             Your generosity fuels our mission to spread love and hope. Thank you for your faithful support.
@@ -16,7 +17,7 @@ export default function GivePage() {
       </section>
 
       <section className="py-16 md:py-24">
-        <div className="container max-w-4xl mx-auto">
+        <div className="max-w-4xl mx-auto px-4">
             <Card className="bg-card/60 dark:bg-card/30 backdrop-blur-lg border">
                 <CardHeader className="text-center">
                     <CardTitle className="font-headline text-3xl">Online Giving</CardTitle>
@@ -69,8 +70,7 @@ export default function GivePage() {
                            <svg className="h-8 w-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2h8a2 2 0 002-2v-1a2 2 0 012-2h1.945M7.737 16.95l.001-.001M16.263 16.95l.001-.001M12 21V3m0 18A9 9 0 013 12h0a9 9 0 019 9zm0-18A9 9 0 0021 12h0a9 9 0 00-9-9z"></path></svg>
                         </div>
                         <h3 className="font-semibold mt-4">Advance Missions</h3>
-                        <p className="text-sm text-muted-foreground mt-1">Contribute to our global mission partners.</p>
-                    </div>
+                        <p className="text-sm text-muted-foreground mt-1">Contribute to our global mission partners.</p>                    </div>
                 </div>
             </div>
 

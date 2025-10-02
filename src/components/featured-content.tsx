@@ -44,7 +44,7 @@ export function FeaturedContent() {
 
     return (
         <section className="py-16 md:py-24 bg-background">
-            <div className="container">
+            <div className="max-w-7xl mx-auto px-4">
                 <div className="text-center mb-12">
                     <h2 className="font-headline text-4xl md:text-5xl font-bold">Still figuring it out? These may help:</h2>
                 </div>

@@ -24,7 +24,7 @@ export function TopicCarousel() {
 
   return (
     <section className="py-16 md:py-24 bg-secondary">
-      <div className="container">
+      <div className="max-w-7xl mx-auto px-4">
         <h2 className="font-headline text-4xl md:text-5xl font-bold text-center mb-12">
           Content By Topic
         </h2>

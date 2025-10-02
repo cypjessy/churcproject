@@ -21,7 +21,7 @@ export function Testimonials() {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
   const plugin = React.useRef(
-    Autoplay({ delay: 2000, stopOnInteraction: false, stopOnMouseEnter: true })
+    Autoplay({ delay: 2000, stopOnInteraction: false })
   )
 
   React.useEffect(() => {
@@ -42,7 +42,7 @@ export function Testimonials() {
 
   return (
     <section className="py-16 md:py-24 bg-secondary">
-      <div className="container">
+      <div className="max-w-7xl mx-auto px-4">
         <h2 className="font-headline text-4xl md:text-5xl font-bold text-center mb-12">
           Jesus Changes Everything
         </h2>

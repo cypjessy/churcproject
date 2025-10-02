@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -9,7 +10,7 @@ export default function AboutPage() {
   return (
     <div className="max-w-7xl mx-auto px-4">
       <section className="bg-secondary py-16 md:py-24">
-        <div className="container text-center">
+        <div className="max-w-7xl mx-auto px-4 text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">About Sanctuary Online</h1>
           <p className="mt-4 max-w-3xl mx-auto text-lg text-muted-foreground">
             Discover our story, our beliefs, and our commitment to serving God and our community.
@@ -18,7 +19,7 @@ export default function AboutPage() {
       </section>
 
       <section className="py-16 md:py-24">
-        <div className="container">
+        <div className="max-w-7xl mx-auto px-4">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               {aboutImage && (
@@ -46,7 +47,7 @@ export default function AboutPage() {
       </section>
 
       <section className="py-16 md:py-24 bg-secondary">
-        <div className="container">
+        <div className="max-w-7xl mx-auto px-4">
           <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-10">
             <div className="p-8 bg-background rounded-lg shadow-sm">
                 <h3 className="font-headline text-2xl font-bold mb-4">Our Mission</h3>
@@ -68,7 +69,7 @@ export default function AboutPage() {
       </section>
 
       <section className="py-16 md:py-24 text-center">
-        <div className="container">
+        <div className="max-w-7xl mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold">Come as You Are</h2>
           <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
             We invite you to join one of our services and experience the Sanctuary Online community for yourself. There's a place for you here.

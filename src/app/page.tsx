@@ -6,9 +6,6 @@ import { SERMONS, EVENTS } from "@/lib/placeholder-data";
 import { SermonCard } from "@/components/sermon-card";
 import { EventCard } from "@/components/event-card";
 import { ScrollAnimation } from "@/components/scroll-animation";
-import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Card, CardContent } from "@/components/ui/card";
 import { Testimonials } from "@/components/testimonials";
 import { FeaturedContent } from "@/components/featured-content";
 import { TopicCarousel } from "@/components/topic-carousel";
@@ -16,10 +13,9 @@ import { TopicCarousel } from "@/components/topic-carousel";
 export default function Home() {
   const latestSermons = SERMONS.slice(0, 3);
   const upcomingEvents = EVENTS.slice(0, 2);
-  const joinUsImage = PlaceHolderImages.find(img => img.id === 'about-us');
 
   return (
-    <div className="flex flex-col min-h-screen max-w-7xl mx-auto px-4">
+    <div className="flex flex-col min-h-screen">
       <section className="relative h-[80vh] min-h-[600px] w-full flex items-center justify-center text-center text-primary-foreground">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
           <video
@@ -32,7 +28,7 @@ export default function Home() {
           />
           <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-black/80 via-black/50 to-black/80"></div>
         </div>
-        <div className="relative z-10 p-4">
+        <div className="relative z-10 p-4 max-w-7xl mx-auto px-4">
           <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter leading-tight drop-shadow-2xl">
             We want everyone everywhere
           </h1>
@@ -52,7 +48,7 @@ export default function Home() {
 
       
         <section id="sermons" className="py-16 md:py-24 bg-background">
-          <div className="container">
+          <div className="max-w-7xl mx-auto px-4">
             <ScrollAnimation>
               <div className="text-center mb-12">
                 <h2 className="font-headline text-4xl md:text-5xl font-bold">Latest Sermons</h2>
@@ -95,7 +91,7 @@ export default function Home() {
 
       
         <section id="events" className="py-16 md:py-24 bg-secondary">
-          <div className="container">
+          <div className="max-w-7xl mx-auto px-4">
             <ScrollAnimation>
               <div className="text-center mb-12">
                 <h2 className="font-headline text-4xl md:text-5xl font-bold">Upcoming Events</h2>

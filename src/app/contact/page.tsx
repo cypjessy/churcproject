@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import { ContactForm } from "@/components/contact-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,7 @@ export default function ContactPage() {
   return (
     <div className="max-w-7xl mx-auto px-4">
       <section className="bg-secondary py-16 md:py-24">
-        <div className="container text-center">
+        <div className="max-w-7xl mx-auto px-4 text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">Get In Touch</h1>
           <p className="mt-4 max-w-3xl mx-auto text-lg text-muted-foreground">
             We'd love to hear from you. Whether you have a question, a prayer request, or just want to say hello, feel free to reach out.
@@ -18,7 +19,7 @@ export default function ContactPage() {
       </section>
 
       <section className="py-16 md:py-24">
-        <div className="container">
+        <div className="max-w-7xl mx-auto px-4">
           <div className="grid md:grid-cols-5 gap-12">
             <div className="md:col-span-2">
                 <h2 className="font-headline text-3xl font-bold mb-6">Contact Information</h2>
