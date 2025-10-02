@@ -3,7 +3,7 @@
     {
       "id": "sermon-1",
       "description": "Hands breaking chains, symbolizing forgiveness.",
-      "imageUrl": "https://i.postimg.cc/CxZH8RbH/Screenshot-558.png",
+      "imageUrl": "https://i.postimg.cc/8CX7m4DM/Screenshot-558.png",
       "imageHint": "breaking chains"
     },
     {
@@ -134,9 +134,9 @@
     },
     {
       "id": "topic-parenting",
-      "description": "A parent holding a child's hand.",
-      "imageUrl": "https://images.unsplash.com/photo-1488112398345-309a063dd249?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYXJlbnRpbmd8ZW58MHx8fHwxNzU5ODUxMjUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "parenting"
+      "description": "An adult's hand holding a child's hand.",
+      "imageUrl": "https://i.postimg.cc/2556yKMR/Screenshot-563.png",
+      "imageHint": "holding hands"
     }
   ]
 }
