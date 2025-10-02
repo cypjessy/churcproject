@@ -35,7 +35,7 @@ export const SERMONS: Sermon[] = [
     title: 'UNDERSTANDING ANOINTING',
     speaker: 'Pastor John Doe',
     date: '2024-07-07',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://youtu.be/DU4gpEreebM?si=8vqXHVuRP3hf5V7C',
     summary: 'Learn how to maintain your faith and find peace even when the future is unclear. A message of hope and resilience.',
     imageId: 'sermon-3',
   },
