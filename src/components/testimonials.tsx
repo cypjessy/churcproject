@@ -4,6 +4,7 @@
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
+import Autoplay from "embla-carousel-autoplay"
 import { TESTIMONIALS } from "@/lib/placeholder-data"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import {
@@ -19,6 +20,9 @@ import { Button } from "./ui/button";
 export function Testimonials() {
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
+  const plugin = React.useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: true, stopOnMouseEnter: true })
+  )
 
   React.useEffect(() => {
     if (!api) {
@@ -42,7 +46,13 @@ export function Testimonials() {
         <h2 className="font-headline text-4xl md:text-5xl font-bold text-center mb-12">
           Jesus Changes Everything
         </h2>
-        <Carousel setApi={setApi} className="relative">
+        <Carousel 
+          setApi={setApi} 
+          className="relative"
+          plugins={[plugin.current]}
+          onMouseEnter={plugin.current.stop}
+          onMouseLeave={plugin.current.reset}
+        >
           <CarouselContent>
             {TESTIMONIALS.map((testimonial) => {
               const image = PlaceHolderImages.find(img => img.id === testimonial.imageId);
