@@ -8,7 +8,7 @@ export default function MinistriesPage() {
     const heroImage = PlaceHolderImages.find(img => img.id === 'ministries-hero');
 
     return (
-        <>
+        <div className="max-w-7xl mx-auto px-4">
             <section className="relative py-24 md:py-32 bg-secondary">
                 {heroImage && (
                     <Image
@@ -51,6 +51,6 @@ export default function MinistriesPage() {
                     </div>
                 </div>
             </section>
-        </>
+        </div>
     );
 }

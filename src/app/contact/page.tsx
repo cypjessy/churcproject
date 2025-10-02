@@ -7,7 +7,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 export default function ContactPage() {
     const mapImage = PlaceHolderImages.find(img => img.id === 'contact-map');
   return (
-    <>
+    <div className="max-w-7xl mx-auto px-4">
       <section className="bg-secondary py-16 md:py-24">
         <div className="container text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">Get In Touch</h1>
@@ -79,6 +79,6 @@ export default function ContactPage() {
              />
         </section>
       )}
-    </>
+    </div>
   );
 }

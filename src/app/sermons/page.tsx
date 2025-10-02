@@ -5,7 +5,7 @@ import { Search } from 'lucide-react';
 
 export default function SermonsPage() {
   return (
-    <>
+    <div className="max-w-7xl mx-auto px-4">
       <section className="bg-secondary py-16 md:py-24">
         <div className="container text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">Sermon Archive</h1>
@@ -28,6 +28,6 @@ export default function SermonsPage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

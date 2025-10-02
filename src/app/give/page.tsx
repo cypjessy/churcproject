@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export default function GivePage() {
   return (
-    <>
+    <div className="max-w-7xl mx-auto px-4">
       <section className="bg-secondary py-16 md:py-24">
         <div className="container text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">Give Generously</h1>
@@ -76,6 +76,6 @@ export default function GivePage() {
 
         </div>
       </section>
-    </>
+    </div>
   );
 }

@@ -19,7 +19,7 @@ export default function Home() {
   const joinUsImage = PlaceHolderImages.find(img => img.id === 'about-us');
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen max-w-7xl mx-auto px-4">
       <section className="relative h-[80vh] min-h-[600px] w-full flex items-center justify-center text-center text-primary-foreground">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
           <video

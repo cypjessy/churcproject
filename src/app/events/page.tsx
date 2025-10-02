@@ -4,7 +4,7 @@ import { Calendar } from '@/components/ui/calendar';
 
 export default function EventsPage() {
   return (
-    <>
+    <div className="max-w-7xl mx-auto px-4">
       <section className="bg-secondary py-16 md:py-24">
         <div className="container text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">Church Events</h1>
@@ -38,6 +38,6 @@ export default function EventsPage() {
             </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
