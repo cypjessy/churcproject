@@ -2,6 +2,7 @@
 'use client';
 
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { useEffect, useState } from 'react';
 
 const DESKTOP_VIDEO_ID = 'Yi-Q2amyHzs';
 const MOBILE_VIDEO_ID = 'u6zJA5zGCwU';
@@ -11,10 +12,18 @@ const videoParams =
 
 export function HeroVideo() {
   const isMobile = useMediaQuery('(max-width: 768px)');
-  
-  const videoId = isMobile ? MOBILE_VIDEO_ID : DESKTOP_VIDEO_ID;
-  const playlist = `&playlist=${videoId}`;
-  const videoSrc = `https://www.youtube.com/embed/${videoId}${videoParams}${playlist}`;
+  const [videoSrc, setVideoSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    const videoId = isMobile ? MOBILE_VIDEO_ID : DESKTOP_VIDEO_ID;
+    const playlist = `&playlist=${videoId}`;
+    setVideoSrc(`https://www.youtube.com/embed/${videoId}${videoParams}${playlist}`);
+  }, [isMobile]);
+
+  if (!videoSrc) {
+    // Render a placeholder or nothing on the server and during initial client render
+    return <div className="absolute top-0 left-0 w-full h-full bg-black"></div>;
+  }
 
   return (
     <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
