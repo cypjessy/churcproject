@@ -13,20 +13,20 @@ export function EventCard({ event }: EventCardProps) {
   const placeholderImage = PlaceHolderImages.find((img) => img.id === event.imageId);
 
   return (
-    <div className="flex flex-col md:flex-row gap-6 items-center bg-card/60 dark:bg-card/30 backdrop-blur-lg border p-6 rounded-lg transition-all hover:shadow-xl">
+    <div className="group flex flex-col md:flex-row gap-6 items-center bg-card/60 dark:bg-card/30 backdrop-blur-lg border p-6 rounded-lg transition-all duration-300 ease-in-out hover:shadow-2xl hover:bg-card/80 hover:border-accent">
        {placeholderImage && (
-        <div className="w-full md:w-1/3 aspect-video relative shrink-0">
+        <div className="w-full md:w-1/3 aspect-video relative shrink-0 overflow-hidden rounded-md">
           <Image
             src={placeholderImage.imageUrl}
             alt={placeholderImage.description}
             fill
-            className="object-cover rounded-md"
+            className="object-cover rounded-md transition-transform duration-300 ease-in-out group-hover:scale-110"
             data-ai-hint={placeholderImage.imageHint}
           />
         </div>
       )}
       <div className="flex-grow">
-        <h3 className="font-headline text-2xl mb-2">{event.title}</h3>
+        <h3 className="font-headline text-2xl mb-2 transition-colors duration-300 group-hover:text-primary">{event.title}</h3>
         <p className="text-muted-foreground mb-4 text-sm">{event.description}</p>
         <div className="space-y-2 text-sm">
           <div className="flex items-center gap-2 text-muted-foreground">
@@ -42,7 +42,7 @@ export function EventCard({ event }: EventCardProps) {
             <span>{event.location}</span>
           </div>
         </div>
-        <Button variant="outline" className="mt-4">
+        <Button variant="outline" className="mt-4 transition-all duration-300 group-hover:bg-accent group-hover:text-accent-foreground group-hover:border-accent">
             RSVP / Learn More
         </Button>
       </div>
