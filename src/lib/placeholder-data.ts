@@ -23,7 +23,7 @@ export const SERMONS: Sermon[] = [
   },
   {
     id: '2',
-    title: 'Living a Life of Purpose',
+    title: 'COVENANT BENEFITES || EMPOWERMENT AND HOLY COMMUNION',
     speaker: 'Pastor Jane Smith',
     date: '2024-07-14',
     videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
