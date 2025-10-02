@@ -43,6 +43,9 @@ export default function Home() {
             <Button size="lg" asChild>
               <Link href="/about">Get Involved</Link>
             </Button>
+            <Button size="lg" variant="outline" asChild>
+              <Link href="/give">Give Online</Link>
+            </Button>
           </div>
         </div>
       </section>
