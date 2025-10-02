@@ -17,7 +17,7 @@ export const SERMONS: Sermon[] = [
     title: 'UNDERSTANDING THE POWER OF COVENANT || SUNDAY CELEBRATION SERVICE',
     speaker: 'Pastor John Doe',
     date: '2024-07-21',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://youtu.be/Qp_MMC5ndpo?si=4eFuVoKZrwQYMk5n',
     summary: 'An inspiring message on how forgiveness can transform your life and relationships. Discover the freedom that comes from letting go of past hurts.',
     imageId: 'sermon-1',
   },
