@@ -41,7 +41,7 @@ export function Testimonials() {
   }
 
   return (
-    <section className="relative py-16 md:py-24 bg-cover bg-center bg-no-repeat" style={{backgroundImage: "url('https://i.postimg.cc/wTHBDJp3/Screenshot-598.png')"}}>
+    <section className="relative py-16 md:py-24 bg-cover bg-center bg-no-repeat" style={{backgroundImage: "url('https://i.postimg.cc/wBF5dHQC/Screenshot-599.png')"}}>
       <div className="absolute inset-0 bg-background/50"></div>
       <div className="relative max-w-7xl mx-auto px-4">
         <div className="p-8 rounded-lg bg-background/70 backdrop-blur-sm">
