@@ -36,7 +36,7 @@ export default function AboutPage() {
             <div className="space-y-6">
               <h2 className="font-headline text-3xl font-bold">Our Story</h2>
               <p className="text-muted-foreground">
-                MOUNTAIN OF DELIVERANCE was founded with a vision to create a church without walls, a place where anyone, anywhere could experience God's love and find a welcoming community. From our humble beginnings as a small online group, we have grown into a vibrant global family, united by faith and a passion for making a difference.
+                MOUNTAIN OF DELIVERANCE was founded by Rev. Francis Oracle with a vision to create a church without walls, a place where anyone, anywhere could experience God's love and find a welcoming community. From our humble beginnings as a small online group, we have grown into a vibrant global family, united by faith and a passion for making a difference.
               </p>
               <p className="text-muted-foreground">
                 We believe in the power of technology to connect people and spread the message of the Gospel. Our services, groups, and events are all designed to be accessible and engaging, whether you're joining us from across the street or across the globe.
