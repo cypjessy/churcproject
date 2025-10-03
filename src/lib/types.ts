@@ -26,6 +26,8 @@ export type Event = {
   description: string;
   imageId?: string;
   videoUrl?: string;
+  videoUrlDesktop?: string;
+  videoUrlMobile?: string;
 };
 
 export type NavLink = {

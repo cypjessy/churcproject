@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Event } from '@/lib/types';
 import { useEffect, useState } from 'react';
+import { useMediaQuery } from '@/hooks/use-media-query';
 
 type EventCardProps = {
   event: Event;
@@ -37,15 +38,22 @@ const getYouTubeVideoId = (url: string): string | null => {
 
 export function EventCard({ event }: EventCardProps) {
   const [embedUrl, setEmbedUrl] = useState<string | null>(null);
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   useEffect(() => {
-    if (event.videoUrl) {
-      const videoId = getYouTubeVideoId(event.videoUrl);
+    const videoUrl = isMobile 
+      ? event.videoUrlMobile || event.videoUrlDesktop || event.videoUrl
+      : event.videoUrlDesktop || event.videoUrlMobile || event.videoUrl;
+
+    if (videoUrl) {
+      const videoId = getYouTubeVideoId(videoUrl);
       if (videoId) {
         setEmbedUrl(`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1&loop=1&controls=0&showinfo=0&autohide=1&modestbranding=1&playlist=${videoId}`);
       }
+    } else {
+        setEmbedUrl(null);
     }
-  }, [event.videoUrl]);
+  }, [event, isMobile]);
 
 
   const placeholderImage = event.imageId ? PlaceHolderImages.find((img) => img.id === event.imageId) : null;
