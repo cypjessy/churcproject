@@ -38,9 +38,9 @@
     },
     {
       "id": "about-us",
-      "description": "The exterior of a modern church building.",
-      "imageUrl": "https://images.unsplash.com/photo-1640005659311-e9ac930b6131?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2h1cmNoJTIwZXh0ZXJpb3J8ZW58MHx8fHwxNzU5MzE5OTY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "church exterior"
+      "description": "Pastor speaking at the pulpit during a service.",
+      "imageUrl": "https://i.postimg.cc/VL58DV0G/Screenshot-585.png",
+      "imageHint": "pastor preaching"
     },
     {
       "id": "ministries-hero",
