@@ -1,8 +1,12 @@
 
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Heart, CreditCard, Gift, ShieldCheck, Copy } from 'lucide-react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
+
 
 export default function GivePage() {
   return (
@@ -18,36 +22,41 @@ export default function GivePage() {
 
       <section className="py-16 md:py-24">
         <div className="max-w-4xl mx-auto px-4">
-            <Card className="bg-card/60 dark:bg-card/30 backdrop-blur-lg border">
-                <CardHeader className="text-center">
-                    <CardTitle className="font-headline text-3xl">Give via M-Pesa</CardTitle>
-                    <CardDescription>Choose a giving option below.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid md:grid-cols-2 gap-6 p-6">
-                    <Card className="p-6 text-center bg-background">
-                      <CardTitle className="font-headline text-xl mb-2">General Giving</CardTitle>
-                      <CardDescription className="mb-4">For Tithes & Offerings</CardDescription>
-                      <p className="text-sm text-muted-foreground">Paybill:</p>
-                      <p className="text-2xl font-bold font-mono tracking-widest">222111</p>
-                      <p className="text-sm text-muted-foreground mt-2">Account:</p>
-                      <p className="text-2xl font-bold font-mono tracking-widest">2112407</p>
-                    </Card>
-                    <Card className="p-6 text-center bg-background">
-                      <CardTitle className="font-headline text-xl mb-2">Partner With Us</CardTitle>
-                      <CardDescription className="mb-4">To support our mission</CardDescription>
-                      <p className="text-sm text-muted-foreground">Paybill:</p>
-                      <p className="text-2xl font-bold font-mono tracking-widest">171133</p>
-                       <p className="text-sm text-muted-foreground mt-2">Account:</p>
-                      <p className="text-lg font-semibold font-mono tracking-widest text-muted-foreground">(Your Name)</p>
-                    </Card>
-                </CardContent>
-                 <CardContent>
-                    <div className="text-center text-sm text-muted-foreground flex items-center justify-center">
-                        <ShieldCheck className="mr-2 h-4 w-4 text-green-500" />
-                        <span>All transactions are secure.</span>
-                    </div>
-                </CardContent>
-            </Card>
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              transition={{ type: "spring", stiffness: 400, damping: 10 }}
+            >
+              <Card className="bg-card/60 dark:bg-card/30 backdrop-blur-lg border">
+                  <CardHeader className="text-center">
+                      <CardTitle className="font-headline text-3xl">Give via M-Pesa</CardTitle>
+                      <CardDescription>Choose a giving option below.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="grid md:grid-cols-2 gap-6 p-6">
+                      <Card className="p-6 text-center bg-background">
+                        <CardTitle className="font-headline text-xl mb-2">General Giving</CardTitle>
+                        <CardDescription className="mb-4">For Tithes & Offerings</CardDescription>
+                        <p className="text-sm text-muted-foreground">Paybill:</p>
+                        <p className="text-2xl font-bold font-mono tracking-widest">222111</p>
+                        <p className="text-sm text-muted-foreground mt-2">Account:</p>
+                        <p className="text-2xl font-bold font-mono tracking-widest">2112407</p>
+                      </Card>
+                      <Card className="p-6 text-center bg-background">
+                        <CardTitle className="font-headline text-xl mb-2">Partner With Us</CardTitle>
+                        <CardDescription className="mb-4">To support our mission</CardDescription>
+                        <p className="text-sm text-muted-foreground">Paybill:</p>
+                        <p className="text-2xl font-bold font-mono tracking-widest">171133</p>
+                         <p className="text-sm text-muted-foreground mt-2">Account:</p>
+                        <p className="text-lg font-semibold font-mono tracking-widest text-muted-foreground">(Your Name)</p>
+                      </Card>
+                  </CardContent>
+                   <CardContent>
+                      <div className="text-center text-sm text-muted-foreground flex items-center justify-center">
+                          <ShieldCheck className="mr-2 h-4 w-4 text-green-500" />
+                          <span>All transactions are secure.</span>
+                      </div>
+                  </CardContent>
+              </Card>
+            </motion.div>
 
             <div className="mt-16 text-center">
                 <h2 className="font-headline text-3xl font-bold">Why We Give</h2>
