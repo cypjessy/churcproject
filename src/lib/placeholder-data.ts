@@ -44,7 +44,7 @@ export const SERMONS: Sermon[] = [
     title: 'The Art of Neighborly Love',
     speaker: 'Rev. Francis Oracle',
     date: '2024-06-30',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://youtu.be/76MFUKD3H0Q?si=Oq_t_XSbInPglJVW',
     summary: 'A deep dive into the commandment to love our neighbors, with practical advice for building a stronger, more compassionate community.',
     imageId: 'sermon-4',
   },
