@@ -1,4 +1,3 @@
-
 import type { NavLink, Sermon, Event, Ministry, Testimonial, FeaturedItem } from './types';
 
 export const NAV_LINKS: NavLink[] = [
@@ -69,6 +68,7 @@ export const EVENTS: Event[] = [
     location: 'Church Fellowship Hall',
     description: 'A fun and relaxing evening for our youth. Popcorn and drinks will be provided.',
     imageId: 'event-3',
+    videoUrlMobile: 'https://youtube.com/shorts/HH9n4BU5RM8'
   },
   {
     id: '3',
