@@ -58,7 +58,7 @@ export const EVENTS: Event[] = [
     time: '8:00 AM - 2:00 PM',
     location: 'Nakuru',
     description: 'Join us for a spirit-filled Sunday service with live worship, a powerful sermon from Rev. Francis Oracle, and a welcoming community. A perfect way to start your week grounded in faith.',
-    videoUrl: 'https://youtu.be/BCZi6VQkQLU'
+    videoUrl: 'https://youtu.be/76MFUKD3H0Q?si=Oq_t_XSbInPglJVW'
   },
   {
     id: '4',
