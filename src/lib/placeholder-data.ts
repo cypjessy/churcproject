@@ -14,7 +14,7 @@ export const SERMONS: Sermon[] = [
   {
     id: '1',
     title: 'UNDERSTANDING THE POWER OF COVENANT || SUNDAY CELEBRATION SERVICE',
-    speaker: 'Pastor John Doe',
+    speaker: 'Rev. Francis Oracle',
     date: '2024-07-21',
     videoUrl: 'https://youtu.be/Qp_MMC5ndpo?si=4eFuVoKZrwQYMk5n',
     summary: 'An inspiring message on how forgiveness can transform your life and relationships. Discover the freedom that comes from letting go of past hurts.',
@@ -23,7 +23,7 @@ export const SERMONS: Sermon[] = [
   {
     id: '2',
     title: 'COVENANT BENEFITES || EMPOWERMENT AND HOLY COMMUNION',
-    speaker: 'Pastor Jane Smith',
+    speaker: 'Rev. Francis Oracle',
     date: '2024-07-14',
     videoUrl: 'https://youtu.be/Yv80EO6kuSM?si=KOls2McpkrAVFGlx',
     summary: 'Explore what it means to live a life aligned with God\'s purpose. This sermon provides practical steps to find your calling.',
@@ -32,7 +32,7 @@ export const SERMONS: Sermon[] = [
   {
     id: '3',
     title: 'UNDERSTANDING ANOINTING',
-    speaker: 'Pastor John Doe',
+    speaker: 'Rev. Francis Oracle',
     date: '2024-07-07',
     videoUrl: 'https://youtu.be/DU4gpEreebM?si=8vqXHVuRP3hf5V7C',
     summary: 'Learn how to maintain your faith and find peace even when the future is unclear. A message of hope and resilience.',
@@ -41,7 +41,7 @@ export const SERMONS: Sermon[] = [
   {
     id: '4',
     title: 'The Art of Neighborly Love',
-    speaker: 'Guest Speaker Michael Lee',
+    speaker: 'Rev. Francis Oracle',
     date: '2024-06-30',
     videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     summary: 'A deep dive into the commandment to love our neighbors, with practical advice for building a stronger, more compassionate community.',
