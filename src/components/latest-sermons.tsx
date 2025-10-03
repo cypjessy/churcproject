@@ -8,39 +8,16 @@ import { SermonCard } from './sermon-card';
 import { Button } from './ui/button';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
 import type { Sermon } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
+import { SERMONS } from '@/lib/placeholder-data';
 
 
 const DESKTOP_IMAGE_URL = 'https://i.postimg.cc/wTHBDJp3/Screenshot-598.png';
 const MOBILE_IMAGE_URL = 'https://i.postimg.cc/HW7gjL8X/Screenshot-600.png';
 
 function LatestSermonsList() {
-  const firestore = useFirestore();
-  const sermonsCollection = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'sermons'), orderBy('date', 'desc'), limit(3));
-  }, [firestore]);
-
-  const { data: sermons, isLoading } = useCollection<Sermon>(sermonsCollection);
-
-  if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="flex flex-col space-y-3">
-            <Skeleton className="h-[250px] w-full rounded-lg" />
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-[250px]" />
-              <Skeleton className="h-4 w-[200px]" />
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
+  const sermons = SERMONS.slice(0, 3);
 
   if (!sermons || sermons.length === 0) {
     return <p className="text-center text-muted-foreground bg-background/70 backdrop-blur-sm p-4 rounded-md">No recent sermons available.</p>;
