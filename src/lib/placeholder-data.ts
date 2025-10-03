@@ -58,7 +58,7 @@ export const EVENTS: Event[] = [
     time: '12:00 PM - 4:00 PM',
     location: 'Central Park',
     description: 'Join us for a day of fun, food, and fellowship at our annual church picnic. All are welcome!',
-    imageId: 'event-1',
+    videoUrl: 'https://www.youtube.com/shorts/MoUcsEwmD1U',
   },
   {
     id: '2',

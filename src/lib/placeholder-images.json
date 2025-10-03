@@ -25,12 +25,6 @@
       "imageHint": "church windows"
     },
     {
-      "id": "event-1",
-      "description": "People at a community picnic.",
-      "imageUrl": "https://images.unsplash.com/photo-1621340126325-04fece9e1116?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjb21tdW5pdHklMjBwaWNuaWN8ZW58MHx8fHwxNzU5NDExNjg2fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "community picnic"
-    },
-    {
       "id": "event-2",
       "description": "Volunteers packing food donations.",
       "imageUrl": "https://images.unsplash.com/photo-1614735241165-6756e1df61ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxmb29kJTIwZHJpdmV8ZW58MHx8fHwxNzU5MzQ4ODA2fDA&ixlib=rb-4.1.0&q=80&w=1080",
