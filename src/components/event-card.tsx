@@ -57,10 +57,13 @@ export function EventCard({ event }: EventCardProps) {
 
 
   const placeholderImage = event.imageId ? PlaceHolderImages.find((img) => img.id === event.imageId) : null;
+  
+  const hasMedia = embedUrl || placeholderImage;
 
   return (
     <div className="group flex flex-col md:flex-row gap-6 items-center bg-card/60 dark:bg-card/30 backdrop-blur-lg border p-6 rounded-lg transition-all duration-300 ease-in-out hover:shadow-2xl hover:bg-card/80 hover:border-accent">
-       <div className="w-full md:w-1/3 aspect-[9/16] md:aspect-video relative shrink-0 overflow-hidden rounded-md">
+       {hasMedia && (
+        <div className="w-full md:w-1/3 aspect-video relative shrink-0 overflow-hidden rounded-md">
           {embedUrl ? (
              <iframe
                 src={embedUrl}
@@ -80,6 +83,7 @@ export function EventCard({ event }: EventCardProps) {
             />
           )}
         </div>
+       )}
       <div className="flex-grow">
         <h3 className="font-headline text-2xl mb-2 transition-colors duration-300 group-hover:text-primary">{event.title}</h3>
         <p className="text-muted-foreground mb-4 text-sm">{event.description}</p>
