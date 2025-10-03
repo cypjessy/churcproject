@@ -148,31 +148,31 @@ export const FEATURED_CONTENT: FeaturedItem[] = [
   {
     id: 'featured-1',
     title: 'How to deal with depression',
-    href: '/sermons',
+    href: '/topics/depression',
     imageId: 'featured-1',
   },
   {
     id: 'featured-2',
     title: 'How to fight back against the idol of productivity',
-    href: '/sermons',
+    href: '/topics/productivity',
     imageId: 'featured-2',
   },
   {
     id: 'featured-3',
     title: 'Three things you need to know about speaking in tongues',
-    href: '/sermons',
+    href: '/topics/speaking-in-tongues',
     imageId: 'featured-3',
   },
   {
     id: 'featured-4',
     title: 'What is baptism and why is it important?',
-    href: '/sermons',
+    href: '/topics/baptism',
     imageId: 'featured-4',
   },
   {
     id: 'featured-5',
     title: 'What is communion and why do we do it?',
-    href: '/sermons',
+    href: '/topics/communion',
     imageId: 'featured-5',
   },
 ];
