@@ -31,7 +31,7 @@ export default function Home() {
             <Button size="lg" asChild>
               <Link href="/about">Get Involved</Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="lg" variant="secondary" asChild>
               <Link href="/give">Give Online</Link>
             </Button>
           </div>

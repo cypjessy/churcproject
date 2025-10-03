@@ -102,7 +102,7 @@ export function Header() {
           </nav>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          <Button asChild className="hidden md:inline-flex" variant={isHomePage ? 'outline' : 'default'}>
+          <Button asChild className="hidden md:inline-flex" variant={isHomePage ? 'secondary' : 'default'}>
             <Link href="/give">Give Online</Link>
           </Button>
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
