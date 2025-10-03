@@ -7,7 +7,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 text-center space-y-6">
         <div>
             <p className="font-headline text-lg font-semibold text-foreground">MOUNTAIN OF DELIVERANCE</p>
-            <p className="text-muted-foreground mt-2">P458+6MQ, Old Nairobi Rd, Nakuru • contact@mountainofdeliverance.online • 0724 135557 / 0719 727272</p>
+            <p className="text-muted-foreground mt-2">P458+6MQ, Old Nairobi Rd, Nakuru • framwangi2004@gmail.com • 0724 135557 / 0719 727272</p>
         </div>
         <div className="flex justify-center gap-6">
           <Link href="https://facebook.com/modnakuru" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
