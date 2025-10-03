@@ -43,7 +43,7 @@ export default function ContactPage() {
                         <Mail className="h-6 w-6 text-accent mt-1 shrink-0" />
                         <div>
                             <h3 className="font-semibold">Email Us</h3>
-                            <a href="mailto:contact@sanctuary.online" className="text-muted-foreground hover:text-primary transition-colors">contact@sanctuary.online</a>
+                            <a href="mailto:contact@mountainofdeliverance.online" className="text-muted-foreground hover:text-primary transition-colors">contact@mountainofdeliverance.online</a>
                         </div>
                     </div>
                      <div className="flex items-start gap-4">

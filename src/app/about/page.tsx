@@ -11,7 +11,7 @@ export default function AboutPage() {
     <div className="max-w-7xl mx-auto px-4">
       <section className="bg-secondary py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <h1 className="font-headline text-4xl md:text-6xl font-bold">About Sanctuary Online</h1>
+          <h1 className="font-headline text-4xl md:text-6xl font-bold">About MOUNTAIN OF DELIVERANCE</h1>
           <p className="mt-4 max-w-3xl mx-auto text-lg text-muted-foreground">
             Discover our story, our beliefs, and our commitment to serving God and our community.
           </p>
@@ -36,7 +36,7 @@ export default function AboutPage() {
             <div className="space-y-6">
               <h2 className="font-headline text-3xl font-bold">Our Story</h2>
               <p className="text-muted-foreground">
-                Sanctuary Online was founded with a vision to create a church without walls, a place where anyone, anywhere could experience God's love and find a welcoming community. From our humble beginnings as a small online group, we have grown into a vibrant global family, united by faith and a passion for making a difference.
+                MOUNTAIN OF DELIVERANCE was founded with a vision to create a church without walls, a place where anyone, anywhere could experience God's love and find a welcoming community. From our humble beginnings as a small online group, we have grown into a vibrant global family, united by faith and a passion for making a difference.
               </p>
               <p className="text-muted-foreground">
                 We believe in the power of technology to connect people and spread the message of the Gospel. Our services, groups, and events are all designed to be accessible and engaging, whether you're joining us from across the street or across the globe.
@@ -72,7 +72,7 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold">Come as You Are</h2>
           <p className="mt-4 max-w-2xl mx-auto text-muted-foreground">
-            We invite you to join one of our services and experience the Sanctuary Online community for yourself. There's a place for you here.
+            We invite you to join one of our services and experience the MOUNTAIN OF DELIVERANCE community for yourself. There's a place for you here.
           </p>
           <Button asChild size="lg" className="mt-8">
             <Link href="/events">

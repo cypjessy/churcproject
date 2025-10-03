@@ -7,7 +7,7 @@ import { Footer } from '@/components/layout/footer';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Sanctuary Online',
+  title: 'MOUNTAIN OF DELIVERANCE',
   description: 'A modern church experience for a global community.',
 };
 

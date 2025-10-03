@@ -10,7 +10,7 @@ export default function EventsPage() {
         <div className="max-w-7xl mx-auto px-4 text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold">Church Events</h1>
           <p className="mt-4 max-w-3xl mx-auto text-lg text-muted-foreground">
-            There's always something happening at Sanctuary Online. Join us for fellowship, growth, and service.
+            There's always something happening at MOUNTAIN OF DELIVERANCE. Join us for fellowship, growth, and service.
           </p>
         </div>
       </section>

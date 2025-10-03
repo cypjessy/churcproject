@@ -88,28 +88,28 @@ export const MINISTRIES: Ministry[] = [
         title: 'Children\'s Ministry',
         description: 'Our Children\'s Ministry provides a safe, fun, and engaging environment for kids to learn about God\'s love. We offer age-appropriate classes and activities for children from birth through 5th grade during our Sunday services.',
         leader: 'Sarah Johnson',
-        contact: 'sarah.j@sanctuary.online'
+        contact: 'sarah.j@mountainofdeliverance.online'
     },
     {
         id: '2',
         title: 'Youth Ministry',
         description: 'The Youth Ministry is dedicated to helping students in 6th-12th grade grow in their faith, build strong friendships, and serve the community. We meet weekly for worship, small groups, and fun events.',
         leader: 'Mark Williams',
-        contact: 'mark.w@sanctuary.online'
+        contact: 'mark.w@mountainofdeliverance.online'
     },
     {
         id: '3',
         title: 'Worship Team',
         description: 'The Worship Team leads our congregation in worship through music and song during our services. If you have musical talent and a heart for worship, we invite you to audition and join our team.',
         leader: 'Emily Chen',
-        contact: 'emily.c@sanctuary.online'
+        contact: 'emily.c@mountainofdeliverance.online'
     },
     {
         id: '4',
         title: 'Community Outreach',
         description: 'Our Community Outreach team is committed to showing God\'s love in practical ways. We partner with local organizations to serve the homeless, support families in need, and make a positive impact in our city.',
         leader: 'David Rodriguez',
-        contact: 'david.r@sanctuary.online'
+        contact: 'david.r@mountainofdeliverance.online'
     }
 ];
 

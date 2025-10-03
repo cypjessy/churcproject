@@ -78,7 +78,7 @@ export function Header() {
                 isHomePage ? 'text-white' : 'text-primary'
               )}
             />
-            <span className="font-bold font-headline sm:inline-block">Sanctuary Online</span>
+            <span className="font-bold font-headline sm:inline-block">MOUNTAIN OF DELIVERANCE</span>
           </Link>
           <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
             {NAV_LINKS.map((link: NavLink) => (
@@ -114,7 +114,7 @@ export function Header() {
             <SheetContent side="left" className="pr-0">
               <Link href="/" className="flex items-center space-x-2 mb-6 group" onClick={closeMenu}>
                 <ChurchIcon className="h-6 w-6 text-primary transition-transform duration-300 ease-in-out group-hover:rotate-12" />
-                <span className="font-bold font-headline">Sanctuary Online</span>
+                <span className="font-bold font-headline">MOUNTAIN OF DELIVERANCE</span>
               </Link>
               <div className="flex flex-col space-y-3">
                 {NAV_LINKS.map((link: NavLink) => (
