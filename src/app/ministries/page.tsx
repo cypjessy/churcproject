@@ -14,10 +14,9 @@ export default function MinistriesPage() {
     return (
         <div>
             <section className="relative bg-secondary overflow-hidden">
-                <div className="absolute inset-0 bg-primary/70 z-10"></div>
                 <div className="relative max-w-7xl mx-auto px-4 text-center text-primary-foreground py-24 md:py-32 z-20">
-                    <h1 className="font-headline text-4xl md:text-6xl font-bold">Our Ministry</h1>
-                    <p className="mt-4 max-w-3xl mx-auto text-lg text-primary-foreground/90">
+                    <h1 className="font-headline text-4xl md:text-6xl font-bold drop-shadow-lg">Our Ministry</h1>
+                    <p className="mt-4 max-w-3xl mx-auto text-lg text-primary-foreground/90 drop-shadow-md">
                         Find your place to connect, grow, and serve within our church family.
                     </p>
                 </div>
@@ -34,6 +33,7 @@ export default function MinistriesPage() {
                             />
                         </div>
                     ))}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                 </div>
             </section>
 
