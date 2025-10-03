@@ -34,9 +34,8 @@ export default function ContactPage() {
                     <div className="flex items-start gap-4">
                         <Clock className="h-6 w-6 text-accent mt-1 shrink-0" />
                         <div>
-                            <h3 className="font-semibold">Service Times</h3>
-                            <p className="text-muted-foreground">Sundays: 9:00 AM & 11:00 AM</p>
-                            <p className="text-muted-foreground">Wednesdays: 7:00 PM (Online)</p>
+                            <h3 className="font-semibold">Hours</h3>
+                            <p className="text-muted-foreground">Open Daily: 6:00 AM – 7:30 PM</p>
                         </div>
                     </div>
                     <div className="flex items-start gap-4">
