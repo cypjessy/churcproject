@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { NAV_LINKS } from '@/lib/placeholder-data';
 import { cn } from '@/lib/utils';
 import type { NavLink } from '@/lib/types';
@@ -112,6 +112,12 @@ export function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="pr-0">
+                <SheetHeader className="sr-only">
+                  <SheetTitle>Mobile Menu</SheetTitle>
+                  <SheetDescription>
+                    Navigation links for MOUNTAIN OF DELIVERANCE
+                  </SheetDescription>
+                </SheetHeader>
               <Link href="/" className="flex items-center space-x-2 mb-6 group" onClick={closeMenu}>
                 <ChurchIcon className="h-6 w-6 text-primary transition-transform duration-300 ease-in-out group-hover:rotate-12" />
                 <span className="font-bold font-headline">MOUNTAIN OF DELIVERANCE</span>
