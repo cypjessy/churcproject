@@ -1,3 +1,4 @@
+
 import type { NavLink, Sermon, Event, Ministry, Testimonial, FeaturedItem } from './types';
 
 export const NAV_LINKS: NavLink[] = [
@@ -56,7 +57,7 @@ export const EVENTS: Event[] = [
     date: 'Sundays',
     time: '8:00 AM - 2:00 PM',
     location: 'Nakuru',
-    description: 'Join us for our weekly Sunday service. All are welcome for a time of worship, fellowship, and a message from the Word.',
+    description: 'Join us for a spirit-filled Sunday service with live worship, a powerful sermon from Rev. Francis Oracle, and a welcoming community. A perfect way to start your week grounded in faith.',
     videoUrl: 'https://youtu.be/BCZi6VQkQLU'
   },
   {
@@ -65,7 +66,7 @@ export const EVENTS: Event[] = [
     date: 'Wednesdays',
     time: '6:00 PM - 7:30 PM',
     location: 'Church Sanctuary',
-    description: 'Join us for a mid-week refresh with worship and a powerful message.',
+    description: 'Recharge your faith with our mid-week empowerment service. A time for deeper worship, biblical study, and fellowship to carry you through the rest of the week.',
     videoUrl: 'https://youtu.be/hNogJMrwa7o?si=bhPLz3hYzsWPtkC8',
   },
   {
@@ -74,7 +75,7 @@ export const EVENTS: Event[] = [
     date: 'Friday, August 16, 2024',
     time: '7:00 PM',
     location: 'Church Fellowship Hall',
-    description: 'A fun and relaxing evening for our youth. Popcorn and drinks will be provided.',
+    description: 'Calling all youth! Join us for a fun-filled movie night with friends. We\'ll have popcorn, snacks, and a great film that inspires and entertains.',
     imageId: 'event-3',
     videoUrl: 'https://youtu.be/Yi-Q2amyHzs'
   },
@@ -84,7 +85,7 @@ export const EVENTS: Event[] = [
     date: 'Sunday, August 25, 2024',
     time: '9:00 AM - 1:00 PM',
     location: 'Church Entrance',
-    description: 'Help us support local families in need by donating non-perishable food items.',
+    description: 'Be the hands and feet of Jesus by supporting our community food drive. Your donations of non-perishable items will help bless local families in need.',
     imageId: 'event-2',
   },
 ];

@@ -80,7 +80,7 @@ export function EventCard({ event }: EventCardProps) {
        )}
       <div className="flex-grow">
         <h3 className="font-headline text-2xl mb-2 transition-colors duration-300 group-hover:text-primary">{event.title}</h3>
-        <p className="text-muted-foreground mb-4 text-sm">{event.description}</p>
+        <p className="text-muted-foreground mb-4">{event.description}</p>
         <div className="space-y-2 text-sm">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Calendar className="h-4 w-4 text-accent" />
