@@ -4,8 +4,8 @@
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useEffect, useState } from 'react';
 
-const DESKTOP_VIDEO_ID = 'Yi-Q2amyHzs';
-const MOBILE_VIDEO_ID = 'u6zJA5zGCwU';
+const DESKTOP_VIDEO_ID = 'KfK2MhZ3Kxs';
+const MOBILE_VIDEO_ID = 'KfK2MhZ3Kxs';
 
 const videoParams =
   '?autoplay=1&mute=1&playsinline=1&loop=1&controls=0&showinfo=0&autohide=1&modestbranding=1';
