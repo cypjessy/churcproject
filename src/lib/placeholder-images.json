@@ -49,10 +49,22 @@
       "imageHint": "pastor preaching"
     },
     {
-      "id": "ministries-hero",
-      "description": "Hands of different people held together.",
-      "imageUrl": "https://images.unsplash.com/photo-1721059050924-eaf014837bd1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjb21tdW5pdHklMjBoYW5kc3xlbnwwfHx8fDE3NTk0MjgzNTZ8MA&ixlib  .rb-4.1.0&q=80&w=1080",
-      "imageHint": "community hands"
+      "id": "ministry-hero-1",
+      "description": "A person being baptized.",
+      "imageUrl": "https://i.postimg.cc/4x38RDQZ/Screenshot-591.png",
+      "imageHint": "baptism water"
+    },
+    {
+      "id": "ministry-hero-2",
+      "description": "People with hands raised in worship.",
+      "imageUrl": "https://i.postimg.cc/LsGR1B8P/Screenshot-592.png",
+      "imageHint": "worship service"
+    },
+    {
+      "id": "ministry-hero-3",
+      "description": "A group of people from the church.",
+      "imageUrl": "https://i.postimg.cc/HnRQGNY8/Screenshot-593.png",
+      "imageHint": "church community"
     },
     {
       "id": "contact-map",

@@ -8,27 +8,32 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 export default function MinistriesPage() {
-    const heroImage = PlaceHolderImages.find(img => img.id === 'ministries-hero');
+    const ministryImages = ['ministry-hero-1', 'ministry-hero-2', 'ministry-hero-3'].map(id => PlaceHolderImages.find(img => img.id === id)).filter(Boolean);
     const ministry = MINISTRIES[0]; // Since there is only one
 
     return (
         <div>
-            <section className="relative py-24 md:py-32 bg-secondary">
-                {heroImage && (
-                    <Image
-                        src={heroImage.imageUrl}
-                        alt={heroImage.description}
-                        fill
-                        className="object-cover"
-                        data-ai-hint={heroImage.imageHint}
-                    />
-                )}
-                <div className="absolute inset-0 bg-primary/70"></div>
-                <div className="relative max-w-7xl mx-auto px-4 text-center text-primary-foreground">
+            <section className="relative bg-secondary overflow-hidden">
+                <div className="absolute inset-0 bg-primary/70 z-10"></div>
+                <div className="relative max-w-7xl mx-auto px-4 text-center text-primary-foreground py-24 md:py-32 z-20">
                     <h1 className="font-headline text-4xl md:text-6xl font-bold">Our Ministry</h1>
                     <p className="mt-4 max-w-3xl mx-auto text-lg text-primary-foreground/90">
                         Find your place to connect, grow, and serve within our church family.
                     </p>
+                </div>
+                <div className="absolute inset-0 w-full h-full grid grid-cols-3">
+                    {ministryImages.map((image, index) => (
+                        image && <div key={index} className="relative h-full">
+                            <Image
+                                src={image.imageUrl}
+                                alt={image.description}
+                                fill
+                                className="object-cover"
+                                data-ai-hint={image.imageHint}
+                                priority={index === 1}
+                            />
+                        </div>
+                    ))}
                 </div>
             </section>
 
