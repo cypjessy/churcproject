@@ -9,7 +9,7 @@ import { FEATURED_CONTENT } from "@/lib/placeholder-data";
 const FeaturedItem = ({ item, large = false }: { item: FeaturedItemType, large?: boolean }) => {
     const image = PlaceHolderImages.find(img => img.id === item.imageId);
     return (
-        <div className={`relative rounded-lg overflow-hidden group ${large ? 'md:col-span-2 md:row-span-2' : ''}`}>
+        <div className={`relative rounded-lg overflow-hidden group h-48 ${large ? 'md:col-span-2 md:row-span-2 md:h-full' : 'md:h-auto'}`}>
             <Link href={item.href} className="absolute inset-0 z-10">
                 <span className="sr-only">Read more about {item.title}</span>
             </Link>
@@ -48,7 +48,7 @@ export function FeaturedContent() {
                 <div className="text-center mb-12">
                     <h2 className="font-headline text-4xl md:text-5xl font-bold">Still figuring it out? These may help:</h2>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-6 h-[600px]">
+                <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-6 md:h-[600px]">
                     <FeaturedItem item={largeItem} large={true} />
                     {smallItems.slice(0, 4).map(item => (
                         <FeaturedItem key={item.id} item={item} />
