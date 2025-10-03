@@ -28,7 +28,7 @@ export default function ContactPage() {
                         <MapPin className="h-6 w-6 text-accent mt-1 shrink-0" />
                         <div>
                             <h3 className="font-semibold">Our Location</h3>
-                            <p className="text-muted-foreground">123 Faith Ave, Hope City, 12345</p>
+                            <p className="text-muted-foreground">P458+6MQ, Old Nairobi Rd, Nakuru</p>
                         </div>
                     </div>
                     <div className="flex items-start gap-4">
