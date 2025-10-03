@@ -52,11 +52,11 @@ export const SERMONS: Sermon[] = [
 export const EVENTS: Event[] = [
   {
     id: '1',
-    title: 'Annual Community Picnic',
-    date: 'Saturday, August 10, 2024',
-    time: '12:00 PM - 4:00 PM',
-    location: 'Central Park',
-    description: 'Join us for a day of fun, food, and fellowship at our annual church picnic. All are welcome!',
+    title: 'Weekly Sunday Service',
+    date: 'Sundays',
+    time: '8:00 AM - 2:00 PM',
+    location: 'Nakuru',
+    description: 'Join us for our weekly Sunday service. All are welcome for a time of worship, fellowship, and a message from the Word.',
     videoUrlMobile: 'https://youtube.com/shorts/MoUcsEwmD1U',
     videoUrlDesktop: 'https://youtu.be/BCZi6VQkQLU'
   },
