@@ -2,6 +2,7 @@
 import { EventCard } from '@/components/event-card';
 import { EVENTS } from '@/lib/placeholder-data';
 import { Calendar } from '@/components/ui/calendar';
+import { Card } from '@/components/ui/card';
 
 export default function EventsPage() {
   return (
@@ -27,12 +28,12 @@ export default function EventsPage() {
                 <div className="lg:col-span-1">
                      <div className="sticky top-24">
                         <h2 className="font-headline text-3xl font-bold border-b pb-4 mb-8">Calendar</h2>
-                        <div className="p-4 bg-card/60 dark:bg-card/30 backdrop-blur-lg border rounded-lg">
+                        <Card className="p-4">
                            <Calendar
                             mode="single"
                             className="p-0"
                             />
-                        </div>
+                        </Card>
                         <p className="text-sm text-muted-foreground mt-4">Select a date to see events. Note: This calendar is for display purposes.</p>
                      </div>
                 </div>
