@@ -68,7 +68,8 @@ export const EVENTS: Event[] = [
     location: 'Church Fellowship Hall',
     description: 'A fun and relaxing evening for our youth. Popcorn and drinks will be provided.',
     imageId: 'event-3',
-    videoUrlMobile: 'https://youtube.com/shorts/HH9n4BU5RM8'
+    videoUrlMobile: 'https://youtube.com/shorts/HH9n4BU5RM8',
+    videoUrlDesktop: 'https://youtu.be/Yi-Q2amyHzs'
   },
   {
     id: '3',
