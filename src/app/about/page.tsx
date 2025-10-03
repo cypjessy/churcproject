@@ -75,7 +75,7 @@ export default function AboutPage() {
             We invite you to join one of our services and experience the MOUNTAIN OF DELIVERANCE community for yourself. There's a place for you here.
           </p>
           <Button asChild size="lg" className="mt-8">
-            <Link href="/events">
+            <Link href="https://youtube.com/channel/UC8b3_wPqUnFfyvKFmsm_z9w" target="_blank" rel="noopener noreferrer">
               Find a Service
             </Link>
           </Button>
