@@ -57,8 +57,7 @@ export const EVENTS: Event[] = [
     time: '8:00 AM - 2:00 PM',
     location: 'Nakuru',
     description: 'Join us for our weekly Sunday service. All are welcome for a time of worship, fellowship, and a message from the Word.',
-    videoUrlMobile: 'https://youtube.com/shorts/MoUcsEwmD1U',
-    videoUrlDesktop: 'https://youtu.be/BCZi6VQkQLU'
+    videoUrl: 'https://youtu.be/BCZi6VQkQLU'
   },
   {
     id: '4',
@@ -77,8 +76,7 @@ export const EVENTS: Event[] = [
     location: 'Church Fellowship Hall',
     description: 'A fun and relaxing evening for our youth. Popcorn and drinks will be provided.',
     imageId: 'event-3',
-    videoUrlMobile: 'https://youtube.com/shorts/HH9n4BU5RM8',
-    videoUrlDesktop: 'https://youtu.be/Yi-Q2amyHzs'
+    videoUrl: 'https://youtu.be/Yi-Q2amyHzs'
   },
   {
     id: '3',
