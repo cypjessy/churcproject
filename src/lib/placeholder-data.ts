@@ -67,7 +67,7 @@ export const EVENTS: Event[] = [
     time: '6:00 PM - 7:30 PM',
     location: 'Church Sanctuary',
     description: 'Join us for a mid-week refresh with worship and a powerful message.',
-    imageId: 'event-4'
+    videoUrl: 'https://youtu.be/BCZi6VQkQLU',
   },
   {
     id: '2',
@@ -97,7 +97,7 @@ export const MINISTRIES: Ministry[] = [
         title: 'MOUNTAIN OF DELIVERANCE',
         description: 'Our core ministry is the church itself, a community dedicated to serving God, supporting one another, and spreading the message of love and faith. We are a church without walls, using technology to connect a global congregation and create a sanctuary for all who seek spiritual growth and belonging.',
         leader: 'Rev. Francis Oracle',
-        contact: 'contact@mountainofdeliverance.online'
+        contact: 'framwangi2004@gmail.com'
     }
 ];
 
