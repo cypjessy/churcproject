@@ -67,7 +67,7 @@ export const EVENTS: Event[] = [
     time: '6:00 PM - 7:30 PM',
     location: 'Church Sanctuary',
     description: 'Join us for a mid-week refresh with worship and a powerful message.',
-    videoUrl: 'https://www.youtube.com/live/fcGjChks2Eg?si=YL5lPzWCB63ebQvj',
+    videoUrl: 'https://youtu.be/hNogJMrwa7o?si=bhPLz3hYzsWPtkC8',
   },
   {
     id: '2',
