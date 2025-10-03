@@ -37,6 +37,12 @@
       "imageHint": "youth group"
     },
     {
+      "id": "event-4",
+      "description": "Pastor speaking at the pulpit during a service.",
+      "imageUrl": "https://i.postimg.cc/VL58DV0G/Screenshot-585.png",
+      "imageHint": "pastor preaching"
+    },
+    {
       "id": "about-us",
       "description": "Pastor speaking at the pulpit during a service.",
       "imageUrl": "https://i.postimg.cc/VL58DV0G/Screenshot-585.png",

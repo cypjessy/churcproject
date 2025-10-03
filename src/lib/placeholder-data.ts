@@ -61,6 +61,15 @@ export const EVENTS: Event[] = [
     videoUrlDesktop: 'https://youtu.be/BCZi6VQkQLU'
   },
   {
+    id: '4',
+    title: 'Mid-Week Service',
+    date: 'Wednesdays',
+    time: '6:00 PM - 7:30 PM',
+    location: 'Church Sanctuary',
+    description: 'Join us for a mid-week refresh with worship and a powerful message.',
+    imageId: 'event-4'
+  },
+  {
     id: '2',
     title: 'Youth Group Movie Night',
     date: 'Friday, August 16, 2024',
