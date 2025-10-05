@@ -16,8 +16,8 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
-import { SpiritualLoader } from "./spiritual-loader"
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -43,30 +43,38 @@ export function ContactForm() {
       message: "",
     },
   })
+  
+  const [formMessage, setFormMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // Simulate a network request
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    // Here you would typically send the form data to your backend
+    console.log("Form submitted:", values);
 
-    console.log(values)
-    toast({
-      title: "Message Sent!",
-      description: "Thank you for contacting us. We will get back to you shortly.",
-    })
+    // Simulate an API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // For now, we'll just show a success message
+    setFormMessage({type: 'success', text: 'Thank you for your message! We will get back to you soon.'});
     form.reset();
+
+    // Hide the message after 5 seconds
+    setTimeout(() => {
+        setFormMessage(null);
+    }, 5000);
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Full Name</FormLabel>
+              <FormLabel className="font-semibold">Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="John Doe" {...field} />
+                <Input className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -77,9 +85,9 @@ export function ContactForm() {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email Address</FormLabel>
+              <FormLabel className="font-semibold">Email Address</FormLabel>
               <FormControl>
-                <Input placeholder="you@example.com" {...field} />
+                <Input type="email" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -90,26 +98,23 @@ export function ContactForm() {
           name="message"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Message</FormLabel>
+              <FormLabel className="font-semibold">Message</FormLabel>
               <FormControl>
-                <Textarea
-                  placeholder="Tell us how we can help you..."
-                  className="resize-none"
-                  rows={5}
-                  {...field}
-                />
+                <Textarea rows={5} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting && (
-            <SpiritualLoader className="mr-2 h-4 w-4" />
-          )}
-          Send Message
+        <Button type="submit" className="w-full bg-indigo-600 text-white font-bold py-3 px-6 rounded-full hover:bg-indigo-700 transition duration-300" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? 'Sending...' : 'Send Message'}
         </Button>
       </form>
+       {formMessage && (
+        <div className={`mt-4 text-center p-3 rounded-lg ${formMessage.type === 'success' ? 'text-green-700 bg-green-100' : 'text-red-700 bg-red-100'}`}>
+          {formMessage.text}
+        </div>
+      )}
     </Form>
   )
 }

@@ -1,30 +1,20 @@
+
 import Link from "next/link";
-import { Facebook, X, Youtube, Instagram } from "lucide-react";
+import { Facebook, Instagram, Youtube } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t bg-background/80 py-8 mt-16 backdrop-blur">
-      <div className="max-w-7xl mx-auto px-4 text-center space-y-6">
-        <div>
-            <p className="font-headline text-lg font-semibold text-foreground">MOUNTAIN OF DELIVERANCE</p>
-            <p className="text-muted-foreground mt-2">P458+6MQ, Old Nairobi Rd, Nakuru • framwangi2004@gmail.com • 0724 135557 / 0719 727272</p>
+    <footer className="bg-gray-800 text-white py-12">
+        <div className="container mx-auto px-6 text-center">
+            <p className="text-xl font-bold mb-2">Grace Fellowship Chapel</p>
+            <p className="text-gray-400 mb-4">123 Temple Road, Nakuru, Kenya</p>
+            <div className="flex justify-center space-x-6 mb-8">
+                <Link href="#" className="text-gray-400 hover:text-white"><Facebook className="w-6 h-6" /></Link>
+                <Link href="#" className="text-gray-400 hover:text-white"><Instagram className="w-6 h-6" /></Link>
+                <Link href="#" className="text-gray-400 hover:text-white"><Youtube className="w-6 h-6" /></Link>
+            </div>
+            <p className="text-gray-500 text-sm">&copy; {new Date().getFullYear()} Grace Fellowship Chapel. All Rights Reserved.</p>
         </div>
-        <div className="flex justify-center gap-6">
-          <Link href="https://facebook.com/modnakuru" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-            <Facebook className="h-6 w-6 text-[#1877F2] hover:opacity-80 transition-opacity" />
-          </Link>
-          <Link href="https://twitter.com/Rev_Oracle" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
-            <X className="h-6 w-6 text-foreground hover:opacity-80 transition-opacity" />
-          </Link>
-          <Link href="https://youtube.com/channel/UC8b3_wPqUnFfyvKFmsm_z9w" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-            <Youtube className="h-6 w-6 text-[#FF0000] hover:opacity-80 transition-opacity" />
-          </Link>
-          <Link href="https://instagram.com/francisoracle" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-            <Instagram className="h-6 w-6 text-[#E4405F] hover:opacity-80 transition-opacity" />
-          </Link>
-        </div>
-        <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} MOUNTAIN OF DELIVERANCE. All rights reserved.</p>
-      </div>
     </footer>
   );
 }
