@@ -27,7 +27,7 @@ export function Header() {
     <header
       className={cn(
         'fixed w-full top-0 z-50 transition-all duration-300',
-        isScrolled ? 'bg-white shadow-md' : 'bg-transparent'
+        isScrolled ? 'bg-white/10 backdrop-blur-md shadow-lg' : 'bg-transparent'
       )}
     >
       <div className="container mx-auto px-6 py-4">
