@@ -5,6 +5,7 @@ export const NAV_LINKS = [
     { href: '#ministries', label: 'Ministries' },
     { href: '#events', label: 'Events' },
     { href: '#sermons', label: 'Sermons' },
+    { href: '#topics', label: 'Topics' },
 ];
 
 export const ABOUT_US = {
@@ -89,3 +90,36 @@ export const LATEST_SERMONS = [
         videoUrl: 'https://www.youtube.com/embed/5k5OYrDxdqo'
     }
 ];
+
+export const TOPICS = [
+    {
+      id: '1',
+      title: 'Anxiety',
+      slug: 'anxiety',
+      imageId: 'topic-anxiety',
+    },
+    {
+      id: '2',
+      title: 'Dating',
+      slug: 'dating',
+      imageId: 'topic-dating',
+    },
+    {
+      id: '3',
+      title: 'Depression',
+      slug: 'depression',
+      imageId: 'topic-depression',
+    },
+    {
+      id: '4',
+      title: 'Marriage',
+      slug: 'marriage',
+      imageId: 'topic-marriage',
+    },
+    {
+      id: '5',
+      title: 'Parenting',
+      slug: 'parenting',
+      imageId: 'topic-parenting',
+    },
+  ];

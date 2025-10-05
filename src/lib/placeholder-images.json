@@ -95,6 +95,36 @@
       "description": "Background image for the sermons section on mobile.",
       "imageUrl": "https://i.postimg.cc/28Q2Xcjh/Screenshot-650.png",
       "imageHint": "sermons background"
+    },
+    {
+      "id": "topic-anxiety",
+      "description": "A person looking anxious in a public space.",
+      "imageUrl": "https://images.unsplash.com/photo-1583322039902-8664069f1437?q=80&w=1974&auto=format&fit=crop",
+      "imageHint": "anxious person"
+    },
+    {
+      "id": "topic-dating",
+      "description": "A couple holding hands.",
+      "imageUrl": "https://images.unsplash.com/photo-1533227488392-b5b4d754d720?q=80&w=1974&auto=format&fit=crop",
+      "imageHint": "couple holding"
+    },
+    {
+      "id": "topic-depression",
+      "description": "A hand reaching out from under water.",
+      "imageUrl": "https://images.unsplash.com/photo-1508922345890-955a153b8b64?q=80&w=1974&auto=format&fit=crop",
+      "imageHint": "hand water"
+    },
+    {
+      "id": "topic-marriage",
+      "description": "A married couple smiling.",
+      "imageUrl": "https://images.unsplash.com/photo-1588881913832-c174364b4453?q=80&w=1974&auto=format&fit=crop",
+      "imageHint": "married couple"
+    },
+    {
+      "id": "topic-parenting",
+      "description": "A parent holding their child's hand.",
+      "imageUrl": "https://images.unsplash.com/photo-1488114652436-b6b8027d14c3?q=80&w=2070&auto=format&fit=crop",
+      "imageHint": "parent child"
     }
   ]
 }
