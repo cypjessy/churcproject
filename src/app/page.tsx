@@ -173,7 +173,7 @@ export default function Home() {
       </section>
 
       {/* Service Times & Location */}
-      <section id="services" className="py-20 md:py-28 bg-gray-900 text-white">
+      <section id="services" className="py-20 md:py-28 bg-white text-gray-800">
         <motion.div
           className="container mx-auto px-6 text-center relative z-10"
           initial="hidden"
@@ -181,24 +181,24 @@ export default function Home() {
           viewport={{ once: true, amount: 0.3 }}
           variants={staggerContainer}
         >
-          <motion.h2 variants={fadeIn} className="text-4xl font-extrabold text-white mb-4">Join Us This Sunday</motion.h2>
-          <motion.p variants={fadeIn} className="text-lg text-gray-200 max-w-3xl mx-auto mb-12">
+          <motion.h2 variants={fadeIn} className="text-4xl font-extrabold text-gray-900 mb-4">Join Us This Sunday</motion.h2>
+          <motion.p variants={fadeIn} className="text-lg text-gray-600 max-w-3xl mx-auto mb-12">
             We can&apos;t wait to meet you. Our services are filled with passionate worship, inspiring messages, and a welcoming atmosphere for the whole family.
           </motion.p>
           <div className="grid md:grid-cols-2 gap-10 items-center">
-            <motion.div variants={bounce} className="text-left bg-card/40 dark:bg-card/20 backdrop-blur-sm p-8 rounded-xl shadow-lg">
-              <h3 className="text-3xl font-bold mb-6 text-white">Service Times</h3>
-              <div className="divide-y divide-gray-200/50">
+            <motion.div variants={bounce} className="text-left bg-gray-100 p-8 rounded-xl shadow-lg">
+              <h3 className="text-3xl font-bold mb-6 text-gray-900">Service Times</h3>
+              <div className="divide-y divide-gray-300">
                 {SERVICE_TIMES.map((service) => (
                   <div key={service.name} className="py-4">
-                    <p className="text-xl font-semibold text-yellow-400">{service.name}</p>
-                    <p className="text-gray-200 text-lg">{service.time}</p>
+                    <p className="text-xl font-semibold text-primary">{service.name}</p>
+                    <p className="text-gray-700 text-lg">{service.time}</p>
                   </div>
                 ))}
               </div>
               <div className="mt-6">
-                <h3 className="text-2xl font-bold mb-2 text-white">Location</h3>
-                <a href="https://www.google.com/maps/place/Mountain+of+Deliverance+Church/@-0.2917997,36.1641031,17z/data=!4m6!3m5!1s0x18298dc3a704e6c7:0x39a3e36e4f3c7136!8m2!3d-0.2918051!4d36.166678!16s%2Fg%2F11vsn71q42?entry=ttu" target="_blank" rel="noopener noreferrer" className="text-gray-200 text-lg flex items-center hover:text-yellow-400 transition">
+                <h3 className="text-2xl font-bold mb-2 text-gray-900">Location</h3>
+                <a href="https://www.google.com/maps/place/Mountain+of+Deliverance+Church/@-0.2917997,36.1641031,17z/data=!4m6!3m5!1s0x18298dc3a704e6c7:0x39a3e36e4f3c7136!8m2!3d-0.2918051!4d36.166678!16s%2Fg%2F11vsn71q42?entry=ttu" target="_blank" rel="noopener noreferrer" className="text-gray-700 text-lg flex items-center hover:text-primary transition">
                   <FaMapMarkerAlt className="mr-2 text-yellow-500" />
                   P458+6MQ, Old Nairobi Rd, Nakuru
                 </a>
@@ -288,7 +288,7 @@ export default function Home() {
       </section>
 
       {/* Events Section */}
-      <section id="events" className="py-20 md:py-28 bg-gray-900 text-white">
+      <section id="events" className="py-20 md:py-28 bg-white text-gray-800">
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
@@ -297,8 +297,8 @@ export default function Home() {
             viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
-            <h2 className="text-4xl font-extrabold text-white">Upcoming Events</h2>
-            <p className="text-lg text-gray-200 max-w-3xl mx-auto">
+            <h2 className="text-4xl font-extrabold text-gray-900">Upcoming Events</h2>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
               There&apos;s always something happening at Mountain of Deliverance. Check out our upcoming events and get involved.
             </p>
           </motion.div>
@@ -311,19 +311,19 @@ export default function Home() {
           >
             {EVENTS.map((event) => (
               <motion.div variants={bounce} key={event.id}>
-                <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-gray-800/50 backdrop-blur-sm border-white/20">
+                <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-gray-50 border-gray-200">
                   <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
                     <div className="text-center w-24">
-                      <p className="text-yellow-400 text-2xl font-bold">{event.month}</p>
-                      <p className="text-white text-5xl font-extrabold">{event.day}</p>
+                      <p className="text-primary text-2xl font-bold">{event.month}</p>
+                      <p className="text-gray-900 text-5xl font-extrabold">{event.day}</p>
                     </div>
                     <div className="text-center sm:text-left flex-grow">
-                      <h3 className="text-2xl font-bold text-white">{event.title}</h3>
-                      <p className="text-gray-300 flex items-center justify-center sm:justify-start">
+                      <h3 className="text-2xl font-bold text-gray-900">{event.title}</h3>
+                      <p className="text-gray-600 flex items-center justify-center sm:justify-start">
                         <FiClock className="mr-2" />
                         {event.time}
                       </p>
-                      <p className="text-gray-300 flex items-center justify-center sm:justify-start">
+                      <p className="text-gray-600 flex items-center justify-center sm:justify-start">
                         <FaMapMarkerAlt className="mr-2" />
                         {event.location}
                       </p>
@@ -342,7 +342,7 @@ export default function Home() {
       </section>
 
       {/* Sermons Section */}
-      <section id="sermons" className="py-20 md:py-28 bg-gray-900 text-white">
+      <section id="sermons" className="py-20 md:py-28 bg-white text-gray-800">
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
@@ -351,8 +351,8 @@ export default function Home() {
             viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
-            <h2 className="text-4xl font-extrabold text-white">Recent Messages</h2>
-            <p className="text-lg text-gray-200 max-w-3xl mx-auto">
+            <h2 className="text-4xl font-extrabold text-gray-900">Recent Messages</h2>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
               Catch up on our latest sermons. Be encouraged and challenged by God&apos;s word anytime, anywhere.
             </p>
           </motion.div>
@@ -364,11 +364,11 @@ export default function Home() {
             variants={staggerContainer}
           >
             {LATEST_SERMONS.map((sermon) => (
-              <motion.div key={sermon.id} variants={bounce} className="rounded-xl shadow-lg overflow-hidden bg-gray-800/50 backdrop-blur-sm border border-gray-700">
+              <motion.div key={sermon.id} variants={bounce} className="rounded-xl shadow-lg overflow-hidden bg-gray-50 border border-gray-200">
                 <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
                 <div className="p-6">
-                  <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
-                  <p className="text-gray-400">{sermon.speaker} | {sermon.date}</p>
+                  <h3 className="text-xl font-bold mb-1 text-gray-900">{sermon.title}</h3>
+                  <p className="text-gray-500">{sermon.speaker} | {sermon.date}</p>
                 </div>
               </motion.div>
             ))}
@@ -424,7 +424,7 @@ export default function Home() {
       </section>
 
       {/* Giving Section */}
-      <section id="giving" className="py-20 md:py-28 bg-gray-900 text-white">
+      <section id="giving" className="py-20 md:py-28 bg-white text-gray-800">
         <motion.div
           className="container mx-auto px-6 text-center"
           initial="hidden"
@@ -432,8 +432,8 @@ export default function Home() {
           viewport={{ once: true, amount: 0.3 }}
           variants={staggerContainer}
         >
-          <motion.h2 variants={fadeIn} className="text-4xl font-extrabold mb-4">Partner With Us</motion.h2>
-          <motion.p variants={fadeIn} className="text-lg text-gray-300 max-w-3xl mx-auto mb-10">
+          <motion.h2 variants={fadeIn} className="text-4xl font-extrabold text-gray-900 mb-4">Partner With Us</motion.h2>
+          <motion.p variants={fadeIn} className="text-lg text-gray-600 max-w-3xl mx-auto mb-10">
             Your generosity enables us to fulfill our mission of reaching our city and beyond with the love of Christ. Thank you for your faithful giving.
           </motion.p>
           <motion.div variants={fadeIn}>
@@ -446,5 +446,3 @@ export default function Home() {
     </>
   );
 }
-
-    
