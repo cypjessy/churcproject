@@ -3,57 +3,62 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-
-const NAV_LINKS = [
-    { href: '#about', label: 'About Us' },
-    { href: '#events', label: 'Events' },
-    { href: '#sermons', label: 'Sermons' },
-    { href: '#contact', label: 'Visit Us' },
-];
+import { NAV_LINKS } from '@/lib/placeholder-data';
+import { FaCross } from 'react-icons/fa';
+import { Menu, X } from 'lucide-react';
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 
 export function Header() {
-  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
-  const closeMenu = () => setIsMenuOpen(false);
-
   return (
-    <header className="bg-white/80 backdrop-blur-md shadow-md fixed w-full z-10 top-0">
-      <div className="container mx-auto px-6 py-4 flex justify-between items-center">
-        <Link href="#home" className="text-2xl font-bold text-indigo-600">
-          Grace Fellowship Chapel
-        </Link>
-        <nav className="hidden md:flex space-x-8 items-center">
-          {NAV_LINKS.map(link => (
-            <Link key={link.href} href={link.href} className="text-gray-600 hover:text-indigo-600 transition duration-300">
-              {link.label}
+    <header className="bg-white shadow-md fixed w-full top-0 z-50">
+      <div className="container mx-auto px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div className="text-2xl font-bold text-gray-900">
+            <Link href="#home" className="flex items-center space-x-2">
+              <FaCross className="text-yellow-600" />
+              <span>Grace & Glory</span>
             </Link>
-          ))}
-          <Button asChild>
-            <Link href="#giving">Give</Link>
-          </Button>
-        </nav>
-        <div className="md:hidden">
-            <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-                <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                        <Menu className="w-6 h-6" />
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="right">
-                    <nav className="flex flex-col space-y-4 mt-8">
-                        {NAV_LINKS.map(link => (
-                            <Link key={link.href} href={link.href} className="py-2 text-gray-600 hover:text-indigo-600" onClick={closeMenu}>
+          </div>
+
+          {/* Desktop Menu */}
+          <nav className="hidden md:flex space-x-8 text-lg items-center">
+            {NAV_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className="text-gray-600 hover:text-yellow-600 transition">
+                {link.label}
+              </Link>
+            ))}
+            <Button asChild className="px-6 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold h-auto">
+              <Link href="#giving">Give</Link>
+            </Button>
+          </nav>
+
+          {/* Mobile Menu Button */}
+          <div className="md:hidden">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-8 w-8" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+                <nav className="flex flex-col space-y-4 mt-8">
+                  {NAV_LINKS.map((link) => (
+                     <SheetClose key={link.href} asChild>
+                        <Link href={link.href} className="block px-4 py-3 text-gray-600 hover:bg-yellow-50">
                             {link.label}
-                            </Link>
-                        ))}
-                         <Button asChild className="w-full">
-                            <Link href="#giving" onClick={closeMenu}>Give</Link>
-                        </Button>
-                    </nav>
-                </SheetContent>
+                        </Link>
+                     </SheetClose>
+                  ))}
+                  <SheetClose asChild>
+                     <Button asChild className="block w-full mt-4 bg-primary text-primary-foreground hover:bg-primary/90 text-center font-semibold rounded-lg">
+                        <Link href="#giving">Give Online</Link>
+                    </Button>
+                  </SheetClose>
+                </nav>
+              </SheetContent>
             </Sheet>
+          </div>
         </div>
       </div>
     </header>

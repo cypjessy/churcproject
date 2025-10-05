@@ -1,20 +1,68 @@
 
-import Link from "next/link";
-import { Facebook, Instagram, Youtube } from "lucide-react";
+'use client';
+import Link from 'next/link';
+import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInstagramSquare, FaYoutubeSquare, FaTwitterSquare } from 'react-icons/fa';
+import { NAV_LINKS } from '@/lib/placeholder-data';
+import { useEffect, useState } from 'react';
 
 export function Footer() {
+  const [year, setYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
   return (
-    <footer className="bg-gray-800 text-white py-12">
-        <div className="container mx-auto px-6 text-center">
-            <p className="text-xl font-bold mb-2">Grace Fellowship Chapel</p>
-            <p className="text-gray-400 mb-4">123 Temple Road, Nakuru, Kenya</p>
-            <div className="flex justify-center space-x-6 mb-8">
-                <Link href="#" className="text-gray-400 hover:text-white"><Facebook className="w-6 h-6" /></Link>
-                <Link href="#" className="text-gray-400 hover:text-white"><Instagram className="w-6 h-6" /></Link>
-                <Link href="#" className="text-gray-400 hover:text-white"><Youtube className="w-6 h-6" /></Link>
+    <footer className="bg-gray-900 text-gray-300">
+      <div className="container mx-auto px-6 py-12">
+        <div className="grid md:grid-cols-3 gap-8">
+          {/* Church Info */}
+          <div className="mb-6 md:mb-0">
+            <h3 className="text-2xl font-bold text-white mb-4">Grace & Glory Sanctuary</h3>
+            <p className="mb-2 flex items-center">
+              <FaMapMarkerAlt className="fa-fw mr-2 text-yellow-500" />
+              123 Faith Avenue, Nakuru, Kenya
+            </p>
+            <p className="mb-2 flex items-center">
+              <FaPhone className="fa-fw mr-2 text-yellow-500" />
+              +254 700 123 456
+            </p>
+            <p className="flex items-center">
+              <FaEnvelope className="fa-fw mr-2 text-yellow-500" />
+              hello@graceandglory.org
+            </p>
+          </div>
+
+          {/* Quick Links */}
+          <div className="mb-6 md:mb-0">
+            <h3 className="text-xl font-semibold text-white mb-4">Quick Links</h3>
+            <ul>
+              {NAV_LINKS.map(link => (
+                <li key={link.href} className="mb-2">
+                  <Link href={link.href} className="hover:text-yellow-400">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+               <li className="mb-2"><a href="#giving" className="hover:text-yellow-400">Give</a></li>
+            </ul>
+          </div>
+
+          {/* Social Media */}
+          <div>
+            <h3 className="text-xl font-semibold text-white mb-4">Connect With Us</h3>
+            <div className="flex space-x-4">
+              <a href="#" className="text-gray-300 hover:text-yellow-400 text-3xl"><FaFacebookSquare /></a>
+              <a href="#" className="text-gray-300 hover:text-yellow-400 text-3xl"><FaInstagramSquare /></a>
+              <a href="#" className="text-gray-300 hover:text-yellow-400 text-3xl"><FaYoutubeSquare /></a>
+              <a href="#" className="text-gray-300 hover:text-yellow-400 text-3xl"><FaTwitterSquare /></a>
             </div>
-            <p className="text-gray-500 text-sm">&copy; {new Date().getFullYear()} Grace Fellowship Chapel. All Rights Reserved.</p>
+          </div>
         </div>
+        <div className="mt-10 border-t border-gray-700 pt-6 text-center text-gray-500">
+          <p>&copy; {year} Grace & Glory Sanctuary. All Rights Reserved.</p>
+        </div>
+      </div>
     </footer>
   );
 }
