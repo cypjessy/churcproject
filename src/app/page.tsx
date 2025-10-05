@@ -415,7 +415,7 @@ export default function Home() {
             variants={fadeIn}
           >
              <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
-                <Link href="#">View All Sermons</Link>
+                <Link href="https://www.youtube.com/channel/UClJC1T28ehRu4iEOfspIIvQ" target="_blank">View All Sermons</Link>
             </Button>
           </motion.div>
         </div>
