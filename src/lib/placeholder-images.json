@@ -59,6 +59,18 @@
       "description": "The exterior of Mountain of Deliverance Church.",
       "imageUrl": "https://i.postimg.cc/DwR7ZwsC/Screenshot-640.png",
       "imageHint": "church building"
+    },
+    {
+      "id": "ministries-bg-desktop",
+      "description": "Background image for the ministries section on desktop.",
+      "imageUrl": "https://i.postimg.cc/cC7cKCrQ/Screenshot-642.png",
+      "imageHint": "ministries background"
+    },
+    {
+      "id": "ministries-bg-mobile",
+      "description": "Background image for the ministries section on mobile.",
+      "imageUrl": "https://i.postimg.cc/CMv50Yv4/Screenshot-643.png",
+      "imageHint": "ministries background"
     }
   ]
 }
