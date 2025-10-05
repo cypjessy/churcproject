@@ -58,11 +58,6 @@ export function Header() {
   const closeMenu = () => setIsMenuOpen(false);
 
   const isHomePage = pathname === '/';
-  const isAdminPage = pathname.startsWith('/admin');
-
-  if (isAdminPage) {
-    return null; // Don't render the header on admin pages
-  }
 
   return (
     <header
@@ -106,9 +101,6 @@ export function Header() {
           </nav>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          <Button asChild className="hidden md:inline-flex" variant={isHomePage ? 'secondary' : 'default'}>
-            <Link href="/login">Admin</Link>
-          </Button>
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" className="md:hidden" aria-label="Toggle Menu">
@@ -140,13 +132,6 @@ export function Header() {
                     {link.label}
                   </Link>
                 ))}
-              </div>
-              <div className="mt-8 px-4">
-                <Button asChild className="w-full">
-                   <Link href="/login" onClick={closeMenu}>
-                      Admin
-                    </Link>
-                </Button>
               </div>
             </SheetContent>
           </Sheet>
