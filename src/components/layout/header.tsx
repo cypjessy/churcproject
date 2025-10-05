@@ -9,7 +9,6 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { NAV_LINKS } from '@/lib/placeholder-data';
 import { cn } from '@/lib/utils';
 import type { NavLink } from '@/lib/types';
-import { useUser } from '@/firebase';
 
 const ChurchIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -55,7 +54,6 @@ const MenuIcon = (props: React.SVGProps<SVGSVGElement>) => (
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const pathname = usePathname();
-  const { user } = useUser();
 
   const closeMenu = () => setIsMenuOpen(false);
 
@@ -109,7 +107,7 @@ export function Header() {
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
           <Button asChild className="hidden md:inline-flex" variant={isHomePage ? 'secondary' : 'default'}>
-            <Link href={user ? "/admin" : "/login"}>Admin</Link>
+            <Link href="/login">Admin</Link>
           </Button>
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild>
@@ -145,7 +143,7 @@ export function Header() {
               </div>
               <div className="mt-8 px-4">
                 <Button asChild className="w-full">
-                   <Link href={user ? "/admin" : "/login"} onClick={closeMenu}>
+                   <Link href="/login" onClick={closeMenu}>
                       Admin
                     </Link>
                 </Button>
