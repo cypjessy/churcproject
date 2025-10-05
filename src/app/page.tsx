@@ -19,27 +19,29 @@ export default function Home() {
       {/* Hero Section */}
       <section id="home" className="relative h-screen flex items-center justify-center text-white overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
-          {/* Desktop Video */}
-          <iframe
-            className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover hidden md:block"
-            src="https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
-            title="YouTube video player"
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          ></iframe>
-          {/* Mobile Video */}
-          <iframe
-            className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover block md:hidden"
-            src="https://www.youtube.com/embed/doEBv-wgSQs?autoplay=1&loop=1&playlist=doEBv-wgSQs&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
-            title="YouTube video player"
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          ></iframe>
+          <div className="video-background">
+            {/* Desktop Video */}
+            <iframe
+              className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover hidden md:block"
+              src="https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
+              title="YouTube video player"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            ></iframe>
+            {/* Mobile Video */}
+            <iframe
+              className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover block md:hidden"
+              src="https://www.youtube.com/embed/doEBv-wgSQs?autoplay=1&loop=1&playlist=doEBv-wgSQs&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
+              title="YouTube video player"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            ></iframe>
+          </div>
         </div>
         <div className="absolute inset-0 bg-black/60" />
-        <div className="relative z-10 text-center px-4">
+        <div className="content relative z-10 text-center px-4">
           <h1
             className="text-5xl md:text-7xl font-extrabold leading-tight mb-4 tracking-wide"
             style={{ textShadow: '2px 2px 8px rgba(0,0,0,0.7)' }}
