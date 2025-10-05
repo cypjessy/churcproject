@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -7,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { NAV_LINKS } from '@/lib/placeholder-data';
 import { FaCross } from 'react-icons/fa';
 import { Menu } from 'lucide-react';
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
 export function Header() {
@@ -80,7 +79,13 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-                <div className="text-2xl font-bold text-gray-900 mb-8">
+                <SheetHeader>
+                  <SheetTitle className="sr-only">Mobile Menu</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Navigation links for the Mountain of Deliverance Church website.
+                  </SheetDescription>
+                </SheetHeader>
+                <div className="text-2xl font-bold text-gray-900 mb-8 mt-4">
                     <Link href="#home" className="flex items-center space-x-2">
                     <FaCross className="text-yellow-600" />
                     <span>Mountain of Deliverance</span>
