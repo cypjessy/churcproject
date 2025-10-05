@@ -55,7 +55,7 @@ export default function Home() {
               <Link href="#services">Plan Your Visit</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="px-10 py-4 h-auto text-lg rounded-full border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-transform hover:scale-105">
-               <Link href="#sermons">Watch Online</Link>
+               <Link href="https://www.youtube.com/channel/UClJC1T28ehRu4iEOfspIIvQ" target="_blank">Watch Online</Link>
             </Button>
           </div>
         </div>
