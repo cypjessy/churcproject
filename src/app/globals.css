@@ -1,7 +1,9 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- Base Theme Colors ---------- */
 @layer base {
   :root {
     --background: 220 13% 97%; /* gray-50 */
@@ -25,7 +27,7 @@
     --ring: 45 68% 52%;
     --radius: 0.5rem;
   }
- 
+
   .dark {
     --background: 222 29% 17%;
     --foreground: 220 13% 97%;
@@ -49,6 +51,7 @@
   }
 }
 
+/* ---------- Global Styles ---------- */
 @layer base {
   * {
     @apply border-border;
@@ -58,6 +61,7 @@
   }
 }
 
+/* ---------- Hero Section ---------- */
 .hero {
   position: relative;
   width: 100%;
@@ -80,9 +84,29 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 177.78vh; /* 16:9 ratio */
+  width: 177.78vh; /* 16:9 ratio for desktop */
   height: 100vh;
   transform: translate(-50%, -50%);
   object-fit: cover;
-  pointer-events: none; /* prevents clicks */
+  pointer-events: none;
+}
+
+/* ---------- Mobile Fix (Portrait Video) ---------- */
+@media (max-width: 768px) {
+  .video-background {
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .video-background iframe {
+    top: 50%;
+    left: 50%;
+    width: 120vw;   /* small zoom to remove bars */
+    height: 120vh;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    pointer-events: none;
+  }
 }
