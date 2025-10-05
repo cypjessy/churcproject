@@ -29,7 +29,7 @@ export default function Home() {
           {/* Mobile Video */}
           <iframe
             className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover block md:hidden"
-            src="https://www.youtube.com/embed/rSXUVdF3UKQ?autoplay=1&loop=1&playlist=rSXUVdF3UKQ&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
+            src="https://www.youtube.com/embed/doEBv-wgSQs?autoplay=1&loop=1&playlist=doEBv-wgSQs&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
             title="YouTube video player"
             frameBorder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
