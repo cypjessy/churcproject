@@ -41,6 +41,12 @@
       "description": "Abstract background for the about section on mobile.",
       "imageUrl": "https://i.postimg.cc/Pr1Mvsb3/Screenshot-632.png",
       "imageHint": "abstract background"
+    },
+    {
+      "id": "services-bg",
+      "description": "Congregation with hands raised in worship.",
+      "imageUrl": "https://i.postimg.cc/63TkB5vY/Screenshot-634.png",
+      "imageHint": "worship congregation"
     }
   ]
 }
