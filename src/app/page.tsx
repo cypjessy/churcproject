@@ -24,6 +24,8 @@ export default function Home() {
   const ministriesBgMobileImage = getImage('ministries-bg-mobile');
   const eventsBgImage = getImage('events-bg-desktop');
   const eventsBgMobileImage = getImage('events-bg-mobile');
+  const sermonsBgImage = getImage('sermons-bg-desktop');
+  const sermonsBgMobileImage = getImage('sermons-bg-mobile');
 
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
@@ -359,8 +361,23 @@ export default function Home() {
       </section>
 
       {/* Sermons Section */}
-      <section id="sermons" className="py-20 md:py-28 bg-white">
-        <div className="container mx-auto px-6">
+      <section id="sermons" className="py-20 md:py-28 relative">
+        <Image
+          src={sermonsBgImage.imageUrl}
+          alt={sermonsBgImage.description}
+          fill
+          className="hidden md:block object-cover object-center"
+          data-ai-hint={sermonsBgImage.imageHint}
+        />
+        <Image
+          src={sermonsBgMobileImage.imageUrl}
+          alt={sermonsBgMobileImage.description}
+          fill
+          className="block md:hidden object-cover object-center"
+          data-ai-hint={sermonsBgMobileImage.imageHint}
+        />
+        <div className="absolute inset-0 bg-black/80 z-0" />
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
             initial="hidden"
@@ -368,8 +385,8 @@ export default function Home() {
             viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
-            <h2 className="text-4xl font-extrabold text-gray-900">Recent Messages</h2>
-            <p className="text-lg text-gray-700 max-w-3xl mx-auto">
+            <h2 className="text-4xl font-extrabold text-white">Recent Messages</h2>
+            <p className="text-lg text-gray-200 max-w-3xl mx-auto">
               Catch up on our latest sermons. Be encouraged and challenged by God&apos;s word anytime, anywhere.
             </p>
           </motion.div>
@@ -381,11 +398,11 @@ export default function Home() {
             variants={staggerContainer}
           >
             {LATEST_SERMONS.map((sermon) => (
-              <motion.div key={sermon.id} variants={bounce} className="rounded-xl shadow-lg overflow-hidden">
+              <motion.div key={sermon.id} variants={bounce} className="rounded-xl shadow-lg overflow-hidden bg-gray-800/50 backdrop-blur-sm border border-gray-700">
                 <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
-                <div className="p-6 bg-gray-50">
-                  <h3 className="text-xl font-bold mb-1 text-gray-900">{sermon.title}</h3>
-                  <p className="text-gray-500">{sermon.speaker} | {sermon.date}</p>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
+                  <p className="text-gray-400">{sermon.speaker} | {sermon.date}</p>
                 </div>
               </motion.div>
             ))}
@@ -427,5 +444,3 @@ export default function Home() {
     </>
   );
 }
-
-    
