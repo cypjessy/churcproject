@@ -112,19 +112,20 @@ export default function Home() {
 
       {/* About Us Section */}
       <section id="about" className="py-20 md:py-28 relative">
+        <div className="video-background md:hidden">
+            <iframe
+                className="block md:hidden"
+                src="https://www.youtube.com/embed/sR4Wv6oX1Es?autoplay=1&mute=1&loop=1&playlist=sR4Wv6oX1Es&controls=0&showinfo=0&modestbranding=1"
+                frameBorder="0"
+                allow="autoplay; fullscreen"
+            ></iframe>
+        </div>
         <Image
           src={aboutBgImage.imageUrl}
           alt={aboutBgImage.description}
           fill
           className="hidden md:block object-cover object-center"
           data-ai-hint={aboutBgImage.imageHint}
-        />
-        <Image
-          src={aboutBgMobileImage.imageUrl}
-          alt={aboutBgMobileImage.description}
-          fill
-          className="md:hidden object-cover object-center"
-          data-ai-hint={aboutBgMobileImage.imageHint}
         />
         <div className="absolute inset-0 bg-black/70 z-0" />
         <motion.div
