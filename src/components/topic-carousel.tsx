@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -12,18 +11,26 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import Autoplay from "embla-carousel-autoplay"
 import { Button } from '@/components/ui/button';
 import { TOPICS } from '@/lib/placeholder-data';
 import { getImage } from '@/lib/placeholder-images';
 
 export function TopicCarousel() {
+  const plugin = React.useRef(
+    Autoplay({ delay: 2000, stopOnInteraction: true })
+  )
+
   return (
     <Carousel
+      plugins={[plugin.current]}
       opts={{
         align: 'start',
         loop: true,
       }}
       className="w-full"
+      onMouseEnter={plugin.current.stop}
+      onMouseLeave={plugin.current.reset}
     >
       <CarouselContent>
         {TOPICS.map((topic) => {
