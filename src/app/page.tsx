@@ -31,6 +31,8 @@ export default function Home() {
   const ministriesBgImage = getImage('ministries-bg-desktop');
   const ministriesBgMobileImage = getImage('ministries-bg-mobile');
   const oracleTvImage = getImage('oracle-tv');
+  const topicsBgDesktopImage = getImage('topics-bg-desktop');
+  const topicsBgMobileImage = getImage('topics-bg-mobile');
 
   const [givingDetails, setGivingDetails] = useState<GivingDetails | null>(null);
 
@@ -152,7 +154,14 @@ export default function Home() {
       </section>
 
       {/* About Us Section */}
-      <section id="about" className="py-20 md:py-28 relative">
+      <motion.section 
+        id="about" 
+        className="py-20 md:py-28 relative"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={staggerContainer}
+      >
         <Image
           src={aboutBgImage.imageUrl}
           alt={aboutBgImage.description}
@@ -170,12 +179,8 @@ export default function Home() {
           priority
         />
         <div className="absolute inset-0 bg-black/70 z-0" />
-        <motion.div
+        <div
           className="container mx-auto px-6 relative z-10"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={staggerContainer}
         >
           <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
             <motion.div className="order-2 md:order-1 text-white" variants={fadeIn}>
@@ -201,17 +206,20 @@ export default function Home() {
               </div>
             </motion.div>
           </div>
-        </motion.div>
-      </section>
+        </div>
+      </motion.section>
 
       {/* Service Times & Location */}
-      <section id="services" className="py-20 md:py-28 bg-white text-gray-800">
-        <motion.div
+      <motion.section 
+        id="services" 
+        className="py-20 md:py-28 bg-white text-gray-800"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={staggerContainer}
+      >
+        <div
           className="container mx-auto px-6 text-center relative z-10"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={staggerContainer}
         >
           <motion.h2 variants={fadeIn} className="text-4xl font-extrabold text-gray-900 mb-4">Join Us This Sunday</motion.h2>
           <motion.p variants={fadeIn} className="text-lg text-gray-600 max-w-3xl mx-auto mb-12">
@@ -248,11 +256,18 @@ export default function Home() {
                 />
             </motion.div>
           </div>
-        </motion.div>
-      </section>
+        </div>
+      </motion.section>
 
       {/* Ministries Section */}
-      <section id="ministries" className="py-20 md:py-28 relative">
+      <motion.section 
+        id="ministries" 
+        className="py-20 md:py-28 relative"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={staggerContainer}
+      >
         <Image
           src={ministriesBgImage.imageUrl}
           alt={ministriesBgImage.description}
@@ -273,9 +288,6 @@ export default function Home() {
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
             <h2 className="text-4xl font-extrabold text-white">Find Your Place</h2>
@@ -285,9 +297,6 @@ export default function Home() {
           </motion.div>
           <motion.div
             className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
             variants={staggerContainer}
           >
             {MINISTRIES.map((ministry) => {
@@ -317,16 +326,20 @@ export default function Home() {
             })}
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Events Section */}
-      <section id="events" className="py-20 md:py-28 bg-white text-gray-800">
+      <motion.section 
+        id="events" 
+        className="py-20 md:py-28 bg-white text-gray-800"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={staggerContainer}
+      >
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
             <h2 className="text-4xl font-extrabold text-gray-900">Upcoming Events</h2>
@@ -336,9 +349,6 @@ export default function Home() {
           </motion.div>
           <motion.div
             className="max-w-4xl mx-auto"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
             variants={staggerContainer}
           >
             {EVENTS.map((event) => (
@@ -371,16 +381,20 @@ export default function Home() {
             ))}
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Sermons Section */}
-      <section id="sermons" className="py-20 md:py-28 bg-white text-gray-800">
+      <motion.section 
+        id="sermons" 
+        className="py-20 md:py-28 bg-white text-gray-800"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={staggerContainer}
+      >
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
             <h2 className="text-4xl font-extrabold text-gray-900">Recent Messages</h2>
@@ -390,9 +404,6 @@ export default function Home() {
           </motion.div>
           <motion.div
             className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
             variants={staggerContainer}
           >
             {LATEST_SERMONS.map((sermon) => (
@@ -407,9 +418,6 @@ export default function Home() {
           </motion.div>
           <motion.div
             className="text-center mt-12"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
              <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
@@ -417,33 +425,37 @@ export default function Home() {
             </Button>
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Content by Topic Section */}
-      <section id="topics" className="py-20 md:py-28 relative">
+      <motion.section 
+        id="topics" 
+        className="py-20 md:py-28 relative"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={staggerContainer}
+      >
         <Image
-          src={getImage('topics-bg-desktop').imageUrl}
-          alt={getImage('topics-bg-desktop').description}
+          src={topicsBgDesktopImage.imageUrl}
+          alt={topicsBgDesktopImage.description}
           fill
           className="hidden md:block object-cover object-center"
-          data-ai-hint={getImage('topics-bg-desktop').imageHint}
+          data-ai-hint={topicsBgDesktopImage.imageHint}
           loading="lazy"
         />
         <Image
-          src={getImage('topics-bg-mobile').imageUrl}
-          alt={getImage('topics-bg-mobile').description}
+          src={topicsBgMobileImage.imageUrl}
+          alt={topicsBgMobileImage.description}
           fill
           className="block md:hidden object-cover object-center"
-          data-ai-hint={getImage('topics-bg-mobile').imageHint}
+          data-ai-hint={topicsBgMobileImage.imageHint}
           loading="lazy"
         />
         <div className="absolute inset-0 bg-black/80 z-0" />
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
             <h2 className="text-4xl font-extrabold text-white">Content By Topic</h2>
@@ -453,16 +465,19 @@ export default function Home() {
           </motion.div>
           <TopicCarousel />
         </div>
-      </section>
+      </motion.section>
 
        {/* Oracle TV Section */}
-       <section id="oracle-tv" className="py-20 md:py-28 bg-white text-gray-800">
-        <motion.div
+       <motion.section 
+        id="oracle-tv" 
+        className="py-20 md:py-28 bg-white text-gray-800"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={staggerContainer}
+      >
+        <div
           className="container mx-auto px-6"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={staggerContainer}
         >
           <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
             <motion.div variants={bounce} className="h-96 md:h-[500px] rounded-xl shadow-lg overflow-hidden relative">
@@ -489,17 +504,20 @@ export default function Home() {
               </Button>
             </motion.div>
           </div>
-        </motion.div>
-      </section>
+        </div>
+      </motion.section>
 
       {/* Giving Section */}
-      <section id="giving" className="py-20 md:py-28 bg-white text-gray-800">
-        <motion.div
+      <motion.section 
+        id="giving" 
+        className="py-20 md:py-28 bg-white text-gray-800"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={staggerContainer}
+      >
+        <div
           className="container mx-auto px-6 text-center"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={staggerContainer}
         >
           <motion.h2 variants={fadeIn} className="text-4xl font-extrabold text-gray-900 mb-4">Partner With Us</motion.h2>
           <motion.p variants={fadeIn} className="text-lg text-gray-600 max-w-3xl mx-auto mb-10">
@@ -510,10 +528,12 @@ export default function Home() {
               Give Securely Online
             </Button>
           </motion.div>
-        </motion.div>
-      </section>
+        </div>
+      </motion.section>
     </>
   );
 }
+
+    
 
     
