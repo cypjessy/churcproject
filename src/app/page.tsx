@@ -16,16 +16,16 @@ export default function Home() {
     <>
       {/* Hero Section */}
       <section id="home" className="relative h-screen flex items-center justify-center text-white pt-20 overflow-hidden">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute z-0 w-auto min-w-full min-h-full max-w-none object-cover"
-        >
-          <source src="https://videos.pexels.com/video-files/3252002/3252002-hd.mp4" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+          <iframe
+            className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover"
+            src="https://www.youtube.com/embed/0FYQDd4Dz-0?autoplay=1&loop=1&playlist=0FYQDd4Dz-0&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
+            title="YouTube video player"
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          ></iframe>
+        </div>
         <div className="absolute inset-0 bg-black/60" />
         <div className="relative z-10 text-center px-4">
           <h1
@@ -249,5 +249,3 @@ export default function Home() {
     </>
   );
 }
-
-    
