@@ -73,30 +73,6 @@
       "imageHint": "ministries background"
     },
     {
-      "id": "events-bg-desktop",
-      "description": "Background image for the events section on desktop.",
-      "imageUrl": "https://i.postimg.cc/XNgH71dn/Screenshot-645.png",
-      "imageHint": "events background"
-    },
-    {
-      "id": "events-bg-mobile",
-      "description": "Background image for the events section on mobile.",
-      "imageUrl": "https://i.postimg.cc/j53DMrmG/Screenshot-646.png",
-      "imageHint": "events background"
-    },
-    {
-      "id": "sermons-bg-desktop",
-      "description": "Background image for the sermons section on desktop.",
-      "imageUrl": "https://i.postimg.cc/1tvvMf9g/Screenshot-649.png",
-      "imageHint": "sermons background"
-    },
-    {
-      "id": "sermons-bg-mobile",
-      "description": "Background image for the sermons section on mobile.",
-      "imageUrl": "https://i.postimg.cc/28Q2Xcjh/Screenshot-650.png",
-      "imageHint": "sermons background"
-    },
-    {
       "id": "topic-anxiety",
       "description": "A person looking anxious in a public space.",
       "imageUrl": "https://i.postimg.cc/ZY8wfbLG/Screenshot-662.png",

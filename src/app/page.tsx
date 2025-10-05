@@ -23,10 +23,6 @@ export default function Home() {
   const churchBuildingImage = getImage('church-building');
   const ministriesBgImage = getImage('ministries-bg-desktop');
   const ministriesBgMobileImage = getImage('ministries-bg-mobile');
-  const eventsBgImage = getImage('events-bg-desktop');
-  const eventsBgMobileImage = getImage('events-bg-mobile');
-  const sermonsBgImage = getImage('sermons-bg-desktop');
-  const sermonsBgMobileImage = getImage('sermons-bg-mobile');
   const topicsBgDesktopImage = getImage('topics-bg-desktop');
   const topicsBgMobileImage = getImage('topics-bg-mobile');
 
@@ -295,22 +291,7 @@ export default function Home() {
       </section>
 
       {/* Events Section */}
-      <section id="events" className="py-20 md:py-28 relative">
-        <Image
-          src={eventsBgImage.imageUrl}
-          alt={eventsBgImage.description}
-          fill
-          className="hidden md:block object-cover object-center"
-          data-ai-hint={eventsBgImage.imageHint}
-        />
-        <Image
-          src={eventsBgMobileImage.imageUrl}
-          alt={eventsBgMobileImage.description}
-          fill
-          className="block md:hidden object-cover object-center"
-          data-ai-hint={eventsBgMobileImage.imageHint}
-        />
-        <div className="absolute inset-0 bg-black/80 z-0" />
+      <section id="events" className="py-20 md:py-28 bg-gray-900 text-white">
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
@@ -333,7 +314,7 @@ export default function Home() {
           >
             {EVENTS.map((event) => (
               <motion.div variants={bounce} key={event.id}>
-                <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-card/40 dark:bg-card/20 backdrop-blur-sm border-white/20">
+                <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-gray-800/50 backdrop-blur-sm border-white/20">
                   <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
                     <div className="text-center w-24">
                       <p className="text-yellow-400 text-2xl font-bold">{event.month}</p>
@@ -364,22 +345,7 @@ export default function Home() {
       </section>
 
       {/* Sermons Section */}
-      <section id="sermons" className="py-20 md:py-28 relative">
-        <Image
-          src={sermonsBgImage.imageUrl}
-          alt={sermonsBgImage.description}
-          fill
-          className="hidden md:block object-cover object-center"
-          data-ai-hint={sermonsBgImage.imageHint}
-        />
-        <Image
-          src={sermonsBgMobileImage.imageUrl}
-          alt={sermonsBgMobileImage.description}
-          fill
-          className="block md:hidden object-cover object-center"
-          data-ai-hint={sermonsBgMobileImage.imageHint}
-        />
-        <div className="absolute inset-0 bg-black/80 z-0" />
+      <section id="sermons" className="py-20 md:py-28 bg-gray-900 text-white">
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
@@ -459,7 +425,7 @@ export default function Home() {
       </section>
 
       {/* Giving Section */}
-      <section id="giving" className="py-20 md:py-28 bg-gray-800 text-white">
+      <section id="giving" className="py-20 md:py-28 bg-gray-900 text-white">
         <motion.div
           className="container mx-auto px-6 text-center"
           initial="hidden"
@@ -481,3 +447,5 @@ export default function Home() {
     </>
   );
 }
+
+    
