@@ -47,6 +47,12 @@
       "description": "Congregation with hands raised in worship.",
       "imageUrl": "https://i.postimg.cc/63TkB5vY/Screenshot-634.png",
       "imageHint": "worship congregation"
+    },
+    {
+      "id": "services-bg-mobile",
+      "description": "A praise and worship session in progress.",
+      "imageUrl": "https://i.postimg.cc/3JK5JDq7/Screenshot-638.png",
+      "imageHint": "worship service"
     }
   ]
 }
