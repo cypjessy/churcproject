@@ -17,50 +17,46 @@ export default function Home() {
   return (
     <>
       {/* Hero Section */}
-      <section id="home" className="relative h-screen flex items-center justify-center text-white overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
-          <div className="video-background">
+      <section id="home" className="hero">
+        <div className="video-background">
             {/* Desktop Video */}
             <iframe
-              className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover hidden md:block"
-              src="https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
-              title="YouTube video player"
+              className="hidden md:block"
+              src="https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=1&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1"
               frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
+              allow="autoplay; fullscreen"
             ></iframe>
             {/* Mobile Video */}
             <iframe
-              className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover block md:hidden"
-              src="https://www.youtube.com/embed/doEBv-wgSQs?autoplay=1&loop=1&playlist=doEBv-wgSQs&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
-              title="YouTube video player"
+              className="block md:hidden"
+              src="https://www.youtube.com/embed/doEBv-wgSQs?autoplay=1&mute=1&loop=1&playlist=doEBv-wgSQs&controls=0&showinfo=0&modestbranding=1"
               frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
+              allow="autoplay; fullscreen"
             ></iframe>
-          </div>
         </div>
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="content relative z-10 text-center px-4">
-          <h1
-            className="text-5xl md:text-7xl font-extrabold leading-tight mb-4 tracking-wide"
-            style={{ textShadow: '2px 2px 8px rgba(0,0,0,0.7)' }}
-          >
-            Welcome Home
-          </h1>
-          <p
-            className="text-xl md:text-2xl mb-8 font-light max-w-3xl mx-auto"
-            style={{ textShadow: '1px 1px 4px rgba(0,0,0,0.7)' }}
-          >
-            Experience God&apos;s love, find your purpose, and connect with a vibrant community of believers.
-          </p>
-          <div className="space-y-4 sm:space-y-0 sm:space-x-6">
-            <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
-              <Link href="#services">Plan Your Visit</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="px-10 py-4 h-auto text-lg rounded-full border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-transform hover:scale-105">
-               <Link href="https://www.youtube.com/channel/UClJC1T28ehRu4iEOfspIIvQ" target="_blank">Watch Online</Link>
-            </Button>
+        <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
+          <div className="absolute inset-0 bg-black/60" />
+          <div className="relative z-10">
+            <h1
+              className="text-5xl md:text-7xl font-extrabold leading-tight mb-4 tracking-wide"
+              style={{ textShadow: '2px 2px 8px rgba(0,0,0,0.7)' }}
+            >
+              Welcome Home
+            </h1>
+            <p
+              className="text-xl md:text-2xl mb-8 font-light max-w-3xl mx-auto"
+              style={{ textShadow: '1px 1px 4px rgba(0,0,0,0.7)' }}
+            >
+              Experience God&apos;s love, find your purpose, and connect with a vibrant community of believers.
+            </p>
+            <div className="space-y-4 sm:space-y-0 sm:space-x-6">
+              <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
+                <Link href="#services">Plan Your Visit</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="px-10 py-4 h-auto text-lg rounded-full border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-transform hover:scale-105">
+                 <Link href="https://www.youtube.com/channel/UClJC1T28ehRu4iEOfspIIvQ" target="_blank">Watch Online</Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>

@@ -93,20 +93,10 @@
 
 /* ---------- Mobile Fix (Portrait Video) ---------- */
 @media (max-width: 768px) {
-  .video-background {
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-  }
-
-  .video-background iframe {
-    top: 50%;
-    left: 50%;
-    width: 120vw;   /* small zoom to remove bars */
-    height: 120vh;
-    transform: translate(-50%, -50%);
-    object-fit: cover;
-    pointer-events: none;
+  .video-background iframe.block.md\\:hidden {
+    min-width: 100vw;
+    min-height: 177.78vw; /* 9:16 aspect ratio */
+    width: auto;
+    height: auto;
   }
 }
