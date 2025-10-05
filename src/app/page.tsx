@@ -15,6 +15,7 @@ import { motion } from 'framer-motion';
 
 export default function Home() {
   const pastorImage = getImage('pastor');
+  const aboutBgImage = getImage('about-bg');
 
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
@@ -108,15 +109,15 @@ export default function Home() {
       </section>
 
       {/* About Us Section */}
-      <section id="about" className="py-20 md:py-28 relative text-white">
-        <div className="video-background">
-           <iframe
-              src="https://www.youtube.com/embed/7bRslJIwgR4?autoplay=1&mute=1&loop=1&playlist=7bRslJIwgR4&controls=0&showinfo=0&modestbranding=1"
-              frameBorder="0"
-              allow="autoplay; fullscreen"
-            ></iframe>
-        </div>
-         <div className="absolute inset-0 bg-black/70 z-0" />
+      <section id="about" className="py-20 md:py-28 relative text-white bg-gray-900">
+        <Image
+          src={aboutBgImage.imageUrl}
+          alt={aboutBgImage.description}
+          fill
+          className="object-cover object-center"
+          data-ai-hint={aboutBgImage.imageHint}
+        />
+        <div className="absolute inset-0 bg-black/70 z-0" />
         <motion.div
           className="container mx-auto px-6 relative z-10"
           initial="hidden"
@@ -368,5 +369,3 @@ export default function Home() {
     </>
   );
 }
-
-    

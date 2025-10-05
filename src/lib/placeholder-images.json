@@ -29,6 +29,12 @@
       "description": "Volunteers serving the local community.",
       "imageUrl": "https://i.postimg.cc/J0m28LBm/Screenshot-622.png",
       "imageHint": "community service"
+    },
+    {
+      "id": "about-bg",
+      "description": "Abstract background for the about section.",
+      "imageUrl": "https://i.postimg.cc/d1MwzVzF/Screenshot-624.png",
+      "imageHint": "abstract background"
     }
   ]
 }
