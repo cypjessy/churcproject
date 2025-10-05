@@ -69,10 +69,10 @@ export const EVENTS = [
 export const LATEST_SERMONS = [
     {
         id: 'sermon1',
-        title: 'Finding Strength in the Storm',
+        title: 'SECRETS OF SUPERNATURAL ABUNDANCE',
         speaker: 'Pastor Mark Keitany',
         date: 'Oct 5, 2025',
-        videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
+        videoUrl: 'https://www.youtube.com/embed/tZvB-S4nHpQ'
     },
     {
         id: 'sermon2',
