@@ -22,6 +22,8 @@ export default function Home() {
   const churchBuildingImage = getImage('church-building');
   const ministriesBgImage = getImage('ministries-bg-desktop');
   const ministriesBgMobileImage = getImage('ministries-bg-mobile');
+  const eventsBgImage = getImage('events-bg-desktop');
+  const eventsBgMobileImage = getImage('events-bg-mobile');
 
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
@@ -288,8 +290,23 @@ export default function Home() {
       </section>
 
       {/* Events Section */}
-      <section id="events" className="py-20 md:py-28 bg-gray-100">
-        <div className="container mx-auto px-6">
+      <section id="events" className="py-20 md:py-28 relative">
+        <Image
+          src={eventsBgImage.imageUrl}
+          alt={eventsBgImage.description}
+          fill
+          className="hidden md:block object-cover object-center"
+          data-ai-hint={eventsBgImage.imageHint}
+        />
+        <Image
+          src={eventsBgMobileImage.imageUrl}
+          alt={eventsBgMobileImage.description}
+          fill
+          className="block md:hidden object-cover object-center"
+          data-ai-hint={eventsBgMobileImage.imageHint}
+        />
+        <div className="absolute inset-0 bg-black/80 z-0" />
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
             initial="hidden"
@@ -297,8 +314,8 @@ export default function Home() {
             viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
-            <h2 className="text-4xl font-extrabold text-gray-900">Upcoming Events</h2>
-            <p className="text-lg text-gray-700 max-w-3xl mx-auto">
+            <h2 className="text-4xl font-extrabold text-white">Upcoming Events</h2>
+            <p className="text-lg text-gray-200 max-w-3xl mx-auto">
               There&apos;s always something happening at Mountain of Deliverance. Check out our upcoming events and get involved.
             </p>
           </motion.div>
@@ -311,19 +328,19 @@ export default function Home() {
           >
             {EVENTS.map((event) => (
               <motion.div variants={bounce} key={event.id}>
-                <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-card/60 dark:bg-card/30 backdrop-blur-sm border-white/20">
                   <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
                     <div className="text-center w-24">
-                      <p className="text-yellow-600 text-2xl font-bold">{event.month}</p>
-                      <p className="text-gray-900 text-5xl font-extrabold">{event.day}</p>
+                      <p className="text-yellow-400 text-2xl font-bold">{event.month}</p>
+                      <p className="text-white text-5xl font-extrabold">{event.day}</p>
                     </div>
                     <div className="text-center sm:text-left flex-grow">
-                      <h3 className="text-2xl font-bold text-gray-900">{event.title}</h3>
-                      <p className="text-gray-600 flex items-center justify-center sm:justify-start">
+                      <h3 className="text-2xl font-bold text-white">{event.title}</h3>
+                      <p className="text-gray-300 flex items-center justify-center sm:justify-start">
                         <FiClock className="mr-2" />
                         {event.time}
                       </p>
-                      <p className="text-gray-600 flex items-center justify-center sm:justify-start">
+                      <p className="text-gray-300 flex items-center justify-center sm:justify-start">
                         <FaMapMarkerAlt className="mr-2" />
                         {event.location}
                       </p>

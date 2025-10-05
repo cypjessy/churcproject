@@ -71,6 +71,18 @@
       "description": "Background image for the ministries section on mobile.",
       "imageUrl": "https://i.postimg.cc/CMv50Yv4/Screenshot-643.png",
       "imageHint": "ministries background"
+    },
+    {
+      "id": "events-bg-desktop",
+      "description": "Background image for the events section on desktop.",
+      "imageUrl": "https://i.postimg.cc/XNgH71dn/Screenshot-645.png",
+      "imageHint": "events background"
+    },
+    {
+      "id": "events-bg-mobile",
+      "description": "Background image for the events section on mobile.",
+      "imageUrl": "https://i.postimg.cc/j53DMrmG/Screenshot-646.png",
+      "imageHint": "events background"
     }
   ]
 }
