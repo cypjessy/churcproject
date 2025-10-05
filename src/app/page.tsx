@@ -4,17 +4,19 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { PlaceHolderImages, getImage } from '@/lib/placeholder-images';
-import { LATEST_SERMONS, MINISTRIES, EVENTS, NAV_LINKS, ABOUT_US, SERVICE_TIMES } from '@/lib/placeholder-data';
+import { getImage } from '@/lib/placeholder-images';
+import { LATEST_SERMONS, MINISTRIES, EVENTS, ABOUT_US, SERVICE_TIMES } from '@/lib/placeholder-data';
 import { FaCross, FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInstagramSquare, FaYoutubeSquare, FaTwitterSquare } from 'react-icons/fa';
-import { FaArrowRight } from 'react-icons/fa6';
+import { FaArrowRight, FaPlay } from 'react-icons/fa6';
 import { FiClock } from 'react-icons/fi';
 import { Card, CardContent } from '@/components/ui/card';
 import { SermonPlayer } from '@/components/sermon-player';
 import { motion } from 'framer-motion';
 import { TopicCarousel } from '@/components/topic-carousel';
+import { useState } from 'react';
 
 export default function Home() {
+  const [isHeroVideoPlaying, setIsHeroVideoPlaying] = useState(false);
   const pastorImage = getImage('pastor');
   const aboutBgImage = getImage('about-bg');
   const aboutBgMobileImage = getImage('about-bg-mobile');
@@ -68,23 +70,47 @@ export default function Home() {
       {/* Hero Section */}
       <section id="home" className="hero">
         <div className="video-background">
-            {/* Desktop Video */}
-            <iframe
-              className="hidden md:block"
-              src="https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=1&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1"
-              frameBorder="0"
-              allow="autoplay; fullscreen"
-            ></iframe>
-            {/* Mobile Video */}
-            <iframe
-              className="block md:hidden"
-              src="https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=1&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1"
-              frameBorder="0"
-              allow="autoplay; fullscreen"
-            ></iframe>
+          {isHeroVideoPlaying ? (
+            <>
+              {/* Desktop Video */}
+              <iframe
+                className="hidden md:block"
+                src="https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=1&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1"
+                frameBorder="0"
+                allow="autoplay; fullscreen"
+                title="Church Welcome Video Desktop"
+              ></iframe>
+              {/* Mobile Video */}
+              <iframe
+                className="block md:hidden"
+                src="https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=1&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1"
+                frameBorder="0"
+                allow="autoplay; fullscreen"
+                title="Church Welcome Video Mobile"
+              ></iframe>
+            </>
+          ) : (
+             <Image 
+                src="https://i.postimg.cc/63TkB5vY/Screenshot-634.png"
+                alt="Church service"
+                fill
+                className="object-cover"
+                priority
+              />
+          )}
         </div>
         <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
           <div className="absolute inset-0 bg-black/60" />
+           {!isHeroVideoPlaying && (
+            <div 
+              className="absolute inset-0 flex items-center justify-center cursor-pointer group z-20"
+              onClick={() => setIsHeroVideoPlaying(true)}
+            >
+              <div className="bg-black/50 rounded-full p-4 group-hover:bg-primary transition-colors">
+                <FaPlay className="h-12 w-12 text-white" />
+              </div>
+            </div>
+          )}
           <motion.div
             className="relative z-10"
             initial="hidden"
@@ -125,6 +151,7 @@ export default function Home() {
           fill
           className="hidden md:block object-cover object-center"
           data-ai-hint={aboutBgImage.imageHint}
+          loading="lazy"
         />
         <Image
           src={aboutBgMobileImage.imageUrl}
@@ -132,6 +159,7 @@ export default function Home() {
           fill
           className="block md:hidden object-cover object-center"
           data-ai-hint={aboutBgMobileImage.imageHint}
+          loading="lazy"
         />
         <div className="absolute inset-0 bg-black/70 z-0" />
         <motion.div
@@ -159,6 +187,8 @@ export default function Home() {
                   fill
                   className="object-cover object-top"
                   data-ai-hint={pastorImage.imageHint}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  loading="lazy"
                 />
               </div>
             </motion.div>
@@ -174,6 +204,7 @@ export default function Home() {
           fill
           className="hidden md:block object-cover object-center"
           data-ai-hint={servicesBgImage.imageHint}
+          loading="lazy"
         />
         <Image
           src={servicesBgMobileImage.imageUrl}
@@ -181,6 +212,7 @@ export default function Home() {
           fill
           className="block md:hidden object-cover object-center"
           data-ai-hint={servicesBgMobileImage.imageHint}
+          loading="lazy"
         />
         <div className="absolute inset-0 bg-black/70 z-0" />
         <motion.div
@@ -220,6 +252,8 @@ export default function Home() {
                   fill
                   className="object-cover"
                   data-ai-hint={churchBuildingImage.imageHint}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  loading="lazy"
                 />
             </motion.div>
           </div>
@@ -234,6 +268,7 @@ export default function Home() {
           fill
           className="hidden md:block object-cover object-center"
           data-ai-hint={ministriesBgImage.imageHint}
+          loading="lazy"
         />
         <Image
           src={ministriesBgMobileImage.imageUrl}
@@ -241,6 +276,7 @@ export default function Home() {
           fill
           className="block md:hidden object-cover object-center"
           data-ai-hint={ministriesBgMobileImage.imageHint}
+          loading="lazy"
         />
         <div className="absolute inset-0 bg-black/80 z-0" />
         <div className="container mx-auto px-6 relative z-10">
@@ -274,6 +310,8 @@ export default function Home() {
                       fill
                       className="object-cover"
                       data-ai-hint={image.imageHint}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      loading="lazy"
                     />
                   </div>
                   <div className="p-6">
@@ -398,6 +436,7 @@ export default function Home() {
           fill
           className="hidden md:block object-cover object-center"
           data-ai-hint={topicsBgDesktopImage.imageHint}
+          loading="lazy"
         />
         <Image
           src={topicsBgMobileImage.imageUrl}
@@ -405,6 +444,7 @@ export default function Home() {
           fill
           className="block md:hidden object-cover object-center"
           data-ai-hint={topicsBgMobileImage.imageHint}
+          loading="lazy"
         />
         <div className="absolute inset-0 bg-black/80 z-0" />
         <div className="container mx-auto px-6 relative z-10">
@@ -447,5 +487,3 @@ export default function Home() {
     </>
   );
 }
-
-    
