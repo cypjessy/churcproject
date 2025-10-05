@@ -16,12 +16,13 @@ import { useToast } from '@/hooks/use-toast';
 interface GivingModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  title: string;
+  description: string;
+  paybill: string;
+  account: string;
 }
 
-const PAYBILL_NUMBER = '843586';
-const ACCOUNT_NUMBER = 'MOD';
-
-export function GivingModal({ open, onOpenChange }: GivingModalProps) {
+export function GivingModal({ open, onOpenChange, title, description, paybill, account }: GivingModalProps) {
   const { toast } = useToast();
 
   const handleCopy = (text: string) => {
@@ -36,9 +37,9 @@ export function GivingModal({ open, onOpenChange }: GivingModalProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Ways to Give</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            Your generous gift helps us continue our mission. Here’s how you can give via M-Pesa.
+            {description}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -48,8 +49,8 @@ export function GivingModal({ open, onOpenChange }: GivingModalProps) {
                 <li>Go to M-PESA on your phone</li>
                 <li>Select Lipa na M-PESA option</li>
                 <li>Select Pay Bill option</li>
-                <li>Enter Business no. <strong>{PAYBILL_NUMBER}</strong></li>
-                <li>Enter Account no. <strong>{ACCOUNT_NUMBER}</strong></li>
+                <li>Enter Business no. <strong>{paybill}</strong></li>
+                <li>Enter Account no. <strong>{account}</strong></li>
                 <li>Enter the amount you wish to give</li>
                 <li>Enter your M-PESA PIN and Send</li>
             </ol>
@@ -58,10 +59,10 @@ export function GivingModal({ open, onOpenChange }: GivingModalProps) {
             <div className="grid flex-1 gap-2">
                 <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-muted-foreground">Paybill:</span>
-                    <span className="font-mono text-lg">{PAYBILL_NUMBER}</span>
+                    <span className="font-mono text-lg">{paybill}</span>
                 </div>
             </div>
-            <Button variant="outline" size="icon" onClick={() => handleCopy(PAYBILL_NUMBER)}>
+            <Button variant="outline" size="icon" onClick={() => handleCopy(paybill)}>
               <Copy className="h-4 w-4" />
             </Button>
           </div>
@@ -69,10 +70,10 @@ export function GivingModal({ open, onOpenChange }: GivingModalProps) {
             <div className="grid flex-1 gap-2">
                 <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-muted-foreground">Account:</span>
-                    <span className="font-mono text-lg">{ACCOUNT_NUMBER}</span>
+                    <span className="font-mono text-lg">{account}</span>
                 </div>
             </div>
-            <Button variant="outline" size="icon" onClick={() => handleCopy(ACCOUNT_NUMBER)}>
+            <Button variant="outline" size="icon" onClick={() => handleCopy(account)}>
               <Copy className="h-4 w-4" />
             </Button>
           </div>
@@ -84,3 +85,5 @@ export function GivingModal({ open, onOpenChange }: GivingModalProps) {
     </Dialog>
   );
 }
+
+    
