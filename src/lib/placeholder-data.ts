@@ -16,9 +16,8 @@ export const ABOUT_US = {
 };
 
 export const SERVICE_TIMES = [
-    { name: 'First Service', time: 'Sundays at 9:00 AM' },
-    { name: 'Second Service', time: 'Sundays at 11:00 AM' },
-    { name: 'Midweek Refresh', time: 'Wednesdays at 7:00 PM' }
+    { name: 'First Service', time: 'Sundays at 7:00 AM - 9:00 AM' },
+    { name: 'Second Service', time: 'Sundays at 9:00 AM - 1:00 PM' },
 ];
 
 export const MINISTRIES = [
