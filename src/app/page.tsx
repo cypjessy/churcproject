@@ -232,7 +232,7 @@ export default function Home() {
                 <h3 className="text-2xl font-bold mb-2 text-gray-900">Location</h3>
                 <a href="https://www.google.com/maps/place/Mountain+of+Deliverance+Church/@-0.2917997,36.1641031,17z/data=!4m6!3m5!1s0x18298dc3a704e6c7:0x39a3e36e4f3c7136!8m2!3d-0.2918051!4d36.166678!16s%2Fg%2F11vsn71q42?entry=ttu" target="_blank" rel="noopener noreferrer" className="text-gray-700 text-lg flex items-center hover:text-primary transition">
                   <FaMapMarkerAlt className="mr-2 text-yellow-500" />
-                  P458+6MQ, Old Nairobi Rd, Nakuru
+                  Nakuru Nairobi Highway opposite Blankets Free Area
                 </a>
               </div>
             </motion.div>
