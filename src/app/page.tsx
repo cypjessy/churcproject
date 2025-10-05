@@ -16,6 +16,7 @@ import { motion } from 'framer-motion';
 export default function Home() {
   const pastorImage = getImage('pastor');
   const aboutBgImage = getImage('about-bg');
+  const aboutBgMobileImage = getImage('about-bg-mobile');
 
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
@@ -114,8 +115,15 @@ export default function Home() {
           src={aboutBgImage.imageUrl}
           alt={aboutBgImage.description}
           fill
-          className="object-cover object-center"
+          className="hidden md:block object-cover object-center"
           data-ai-hint={aboutBgImage.imageHint}
+        />
+        <Image
+          src={aboutBgMobileImage.imageUrl}
+          alt={aboutBgMobileImage.description}
+          fill
+          className="md:hidden object-cover object-center"
+          data-ai-hint={aboutBgMobileImage.imageHint}
         />
         <div className="absolute inset-0 bg-black/70 z-0" />
         <motion.div
