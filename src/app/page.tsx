@@ -71,9 +71,9 @@ export default function Home() {
             {/* Mobile Video */}
             <iframe
               className="block md:hidden"
-              src="https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=0&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1"
+              src="https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=1&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1"
               frameBorder="0"
-              allow="autoplay; fullscreen; microphone"
+              allow="autoplay; fullscreen"
             ></iframe>
         </div>
         <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
