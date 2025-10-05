@@ -27,6 +27,8 @@ export default function Home() {
   const eventsBgMobileImage = getImage('events-bg-mobile');
   const sermonsBgImage = getImage('sermons-bg-desktop');
   const sermonsBgMobileImage = getImage('sermons-bg-mobile');
+  const topicsBgDesktopImage = getImage('topics-bg-desktop');
+  const topicsBgMobileImage = getImage('topics-bg-mobile');
 
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
@@ -423,8 +425,23 @@ export default function Home() {
       </section>
 
       {/* Content by Topic Section */}
-      <section id="topics" className="py-20 md:py-28 bg-gray-100 dark:bg-gray-900">
-        <div className="container mx-auto px-6">
+      <section id="topics" className="py-20 md:py-28 relative">
+        <Image
+          src={topicsBgDesktopImage.imageUrl}
+          alt={topicsBgDesktopImage.description}
+          fill
+          className="hidden md:block object-cover object-center"
+          data-ai-hint={topicsBgDesktopImage.imageHint}
+        />
+        <Image
+          src={topicsBgMobileImage.imageUrl}
+          alt={topicsBgMobileImage.description}
+          fill
+          className="block md:hidden object-cover object-center"
+          data-ai-hint={topicsBgMobileImage.imageHint}
+        />
+        <div className="absolute inset-0 bg-black/80 z-0" />
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             className="text-center mb-12"
             initial="hidden"
@@ -432,8 +449,8 @@ export default function Home() {
             viewport={{ once: true, amount: 0.5 }}
             variants={fadeIn}
           >
-            <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white">Content By Topic</h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+            <h2 className="text-4xl font-extrabold text-white">Content By Topic</h2>
+            <p className="text-lg text-gray-200 max-w-3xl mx-auto">
               Find biblical wisdom and practical guidance on topics that matter to you.
             </p>
           </motion.div>

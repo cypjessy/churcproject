@@ -125,6 +125,18 @@
       "description": "A parent holding their child's hand.",
       "imageUrl": "https://i.postimg.cc/PJDs7B2Y/Screenshot-661.png",
       "imageHint": "parent child"
+    },
+    {
+      "id": "topics-bg-desktop",
+      "description": "Background for the topics section on desktop.",
+      "imageUrl": "https://i.postimg.cc/1Rk8Vg1J/Screenshot-663.png",
+      "imageHint": "topics background"
+    },
+    {
+      "id": "topics-bg-mobile",
+      "description": "Background for the topics section on mobile.",
+      "imageUrl": "https://i.postimg.cc/d16p4J2x/Screenshot-664.png",
+      "imageHint": "topics background"
     }
   ]
 }
