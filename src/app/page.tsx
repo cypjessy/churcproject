@@ -19,6 +19,7 @@ export default function Home() {
   const aboutBgMobileImage = getImage('about-bg-mobile');
   const servicesBgImage = getImage('services-bg');
   const servicesBgMobileImage = getImage('services-bg-mobile');
+  const churchBuildingImage = getImage('church-building');
 
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
@@ -207,16 +208,14 @@ export default function Home() {
                 </a>
               </div>
             </motion.div>
-            <motion.div variants={bounce} className="h-96 md:h-full rounded-xl shadow-lg overflow-hidden">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.824248849972!2d36.16410311539263!3d-0.2917997000000017!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x18298dc3a704e6c7%3A0x39a3e36e4f3c7136!2sMountain%20of%20Deliverance%20Church!5e0!3m2!1sen!2ske!4v1628263443372!5m2!1sen!2ske"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              ></iframe>
+            <motion.div variants={bounce} className="h-96 md:h-full rounded-xl shadow-lg overflow-hidden relative">
+                <Image
+                  src={churchBuildingImage.imageUrl}
+                  alt={churchBuildingImage.description}
+                  fill
+                  className="object-cover"
+                  data-ai-hint={churchBuildingImage.imageHint}
+                />
             </motion.div>
           </div>
         </motion.div>
@@ -394,7 +393,5 @@ export default function Home() {
     </>
   );
 }
-
-    
 
     
