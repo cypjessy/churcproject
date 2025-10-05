@@ -93,7 +93,7 @@
 
 /* ---------- Mobile Fix (Portrait Video) ---------- */
 @media (max-width: 768px) {
-  .video-background iframe.block.md\\:hidden {
+  .video-background iframe.block {
     min-width: 100vw;
     min-height: 177.78vw; /* 9:16 aspect ratio */
     width: auto;
