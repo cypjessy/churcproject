@@ -9,7 +9,7 @@ export const NAV_LINKS = [
 
 export const ABOUT_US = {
     title: 'A Family of Faith',
-    subtitle: 'Grace & Glory Sanctuary is more than just a church; it\'s a home. We are a community dedicated to sharing the transformative love of Jesus Christ and supporting one another in our spiritual journeys.',
+    subtitle: 'Mountain of Deliverance Church Nakuru is more than just a church; it\'s a home. We are a community dedicated to sharing the transformative love of Jesus Christ and supporting one another in our spiritual journeys.',
     description: 'Our mission is to create a welcoming environment where people from all walks of life can encounter God, grow in their faith, and use their gifts to serve others. We believe in the power of prayer, the truth of the Bible, and the importance of authentic relationships.',
     pastorName: 'Pastor John & Sarah Doe',
     pastorTitle: 'Lead Pastors'
@@ -24,7 +24,7 @@ export const SERVICE_TIMES = [
 export const MINISTRIES = [
     {
         id: '1',
-        title: 'G&G Kids',
+        title: 'MOD Kids',
         description: 'Fun, safe, and engaging environment for children to learn about Jesus.',
         imageId: 'ministry-kids'
     },

@@ -18,7 +18,7 @@ export function Footer() {
         <div className="grid md:grid-cols-3 gap-8">
           {/* Church Info */}
           <div className="mb-6 md:mb-0">
-            <h3 className="text-2xl font-bold text-white mb-4">Grace & Glory Sanctuary</h3>
+            <h3 className="text-2xl font-bold text-white mb-4">Mountain of Deliverance Church</h3>
             <p className="mb-2 flex items-center">
               <FaMapMarkerAlt className="fa-fw mr-2 text-yellow-500" />
               123 Faith Avenue, Nakuru, Kenya
@@ -29,7 +29,7 @@ export function Footer() {
             </p>
             <p className="flex items-center">
               <FaEnvelope className="fa-fw mr-2 text-yellow-500" />
-              hello@graceandglory.org
+              hello@modchurch.org
             </p>
           </div>
 
@@ -60,7 +60,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-10 border-t border-gray-700 pt-6 text-center text-gray-500">
-          <p>&copy; {year} Grace & Glory Sanctuary. All Rights Reserved.</p>
+          <p>&copy; {year} Mountain of Deliverance Church Nakuru. All Rights Reserved.</p>
         </div>
       </div>
     </footer>

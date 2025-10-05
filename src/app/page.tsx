@@ -173,7 +173,7 @@ export default function Home() {
           <div className="text-center mb-12">
             <h2 className="text-4xl font-extrabold text-gray-900">Upcoming Events</h2>
             <p className="text-lg text-gray-700 max-w-3xl mx-auto">
-              There&apos;s always something happening at Grace & Glory. Check out our upcoming events and get involved.
+              There&apos;s always something happening at Mountain of Deliverance. Check out our upcoming events and get involved.
             </p>
           </div>
           <div className="max-w-4xl mx-auto">

@@ -6,7 +6,7 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 
 export const metadata: Metadata = {
-  title: 'Grace & Glory Sanctuary - A Place of Hope & Community',
+  title: 'Mountain of Deliverance Church Nakuru - A Place of Hope & Community',
   description: 'Experience God\'s love, find your purpose, and connect with a vibrant community of believers.',
 };
 
