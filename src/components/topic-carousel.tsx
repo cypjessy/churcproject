@@ -27,6 +27,7 @@ export function TopicCarousel() {
       opts={{
         align: 'start',
         loop: true,
+        direction: 'rtl',
       }}
       className="w-full"
       onMouseEnter={plugin.current.stop}
