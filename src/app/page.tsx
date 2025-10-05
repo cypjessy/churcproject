@@ -6,22 +6,18 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { getImage } from '@/lib/placeholder-images';
 import { LATEST_SERMONS, MINISTRIES, EVENTS, ABOUT_US, SERVICE_TIMES } from '@/lib/placeholder-data';
-import { FaCross, FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInstagramSquare, FaYoutubeSquare, FaTwitterSquare } from 'react-icons/fa';
-import { FaArrowRight, FaPlay } from 'react-icons/fa6';
+import { FaCross, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaArrowRight } from 'react-icons/fa6';
 import { FiClock } from 'react-icons/fi';
 import { Card, CardContent } from '@/components/ui/card';
 import { SermonPlayer } from '@/components/sermon-player';
 import { motion } from 'framer-motion';
 import { TopicCarousel } from '@/components/topic-carousel';
-import { useState } from 'react';
 
 export default function Home() {
-  const [isHeroVideoPlaying, setIsHeroVideoPlaying] = useState(false);
   const pastorImage = getImage('pastor');
   const aboutBgImage = getImage('about-bg');
   const aboutBgMobileImage = getImage('about-bg-mobile');
-  const servicesBgImage = getImage('services-bg');
-  const servicesBgMobileImage = getImage('services-bg-mobile');
   const churchBuildingImage = getImage('church-building');
   const ministriesBgImage = getImage('ministries-bg-desktop');
   const ministriesBgMobileImage = getImage('ministries-bg-mobile');
@@ -70,47 +66,27 @@ export default function Home() {
       {/* Hero Section */}
       <section id="home" className="hero">
         <div className="video-background">
-          {isHeroVideoPlaying ? (
-            <>
-              {/* Desktop Video */}
-              <iframe
-                className="hidden md:block"
-                src="https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=1&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1"
-                frameBorder="0"
-                allow="autoplay; fullscreen"
-                title="Church Welcome Video Desktop"
-              ></iframe>
-              {/* Mobile Video */}
-              <iframe
-                className="block md:hidden"
-                src="https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=1&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1"
-                frameBorder="0"
-                allow="autoplay; fullscreen"
-                title="Church Welcome Video Mobile"
-              ></iframe>
-            </>
-          ) : (
-             <Image 
-                src="https://i.postimg.cc/63TkB5vY/Screenshot-634.png"
-                alt="Church service"
-                fill
-                className="object-cover"
-                priority
-              />
-          )}
+          {/* Desktop Video */}
+          <iframe
+            className="hidden md:block"
+            src="https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=1&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1"
+            frameBorder="0"
+            allow="autoplay; fullscreen"
+            title="Church Welcome Video Desktop"
+            loading="lazy"
+          ></iframe>
+          {/* Mobile Video */}
+          <iframe
+            className="block md:hidden"
+            src="https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=1&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1"
+            frameBorder="0"
+            allow="autoplay; fullscreen"
+            title="Church Welcome Video Mobile"
+            loading="lazy"
+          ></iframe>
         </div>
         <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
           <div className="absolute inset-0 bg-black/60" />
-           {!isHeroVideoPlaying && (
-            <div 
-              className="absolute inset-0 flex items-center justify-center cursor-pointer group z-20"
-              onClick={() => setIsHeroVideoPlaying(true)}
-            >
-              <div className="bg-black/50 rounded-full p-4 group-hover:bg-primary transition-colors">
-                <FaPlay className="h-12 w-12 text-white" />
-              </div>
-            </div>
-          )}
           <motion.div
             className="relative z-10"
             initial="hidden"
@@ -197,24 +173,7 @@ export default function Home() {
       </section>
 
       {/* Service Times & Location */}
-      <section id="services" className="py-20 md:py-28 relative">
-        <Image
-          src={servicesBgImage.imageUrl}
-          alt={servicesBgImage.description}
-          fill
-          className="hidden md:block object-cover object-center"
-          data-ai-hint={servicesBgImage.imageHint}
-          loading="lazy"
-        />
-        <Image
-          src={servicesBgMobileImage.imageUrl}
-          alt={servicesBgMobileImage.description}
-          fill
-          className="block md:hidden object-cover object-center"
-          data-ai-hint={servicesBgMobileImage.imageHint}
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-black/70 z-0" />
+      <section id="services" className="py-20 md:py-28 bg-gray-900 text-white">
         <motion.div
           className="container mx-auto px-6 text-center relative z-10"
           initial="hidden"
@@ -487,3 +446,5 @@ export default function Home() {
     </>
   );
 }
+
+    
