@@ -1,4 +1,5 @@
 
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -8,6 +9,7 @@ import { FaCross, FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInsta
 import { FaArrowRight } from 'react-icons/fa6';
 import { FiClock } from 'react-icons/fi';
 import { Card, CardContent } from '@/components/ui/card';
+import { SermonPlayer } from '@/components/sermon-player';
 
 export default function Home() {
   const pastorImage = getImage('pastor');
@@ -219,16 +221,7 @@ export default function Home() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {LATEST_SERMONS.map((sermon) => (
               <div key={sermon.id} className="rounded-xl shadow-lg overflow-hidden">
-                <div className="aspect-w-16 aspect-h-9">
-                  <iframe
-                    src={sermon.videoUrl}
-                    title={sermon.title}
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="w-full h-full"
-                  ></iframe>
-                </div>
+                <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
                 <div className="p-6 bg-gray-50">
                   <h3 className="text-xl font-bold mb-1 text-gray-900">{sermon.title}</h3>
                   <p className="text-gray-500">{sermon.speaker} | {sermon.date}</p>
