@@ -8,9 +8,9 @@ export const NAV_LINKS = [
 ];
 
 export const ABOUT_US = {
-    title: 'A Family of Faith',
+    title: 'A Family of Faith, Rooted in Nakuru',
     subtitle: 'Mountain of Deliverance Church Nakuru is more than just a church; it\'s a home. We are a community dedicated to sharing the transformative love of Jesus Christ and supporting one another in our spiritual journeys.',
-    description: 'Our mission is to create a welcoming environment where people from all walks of life can encounter God, grow in their faith, and use their gifts to serve others. We believe in the power of prayer, the truth of the Bible, and the importance of authentic relationships.',
+    description: 'Led by the grace of God, our mission is to cultivate a space where people from all walks of life can have a life-changing encounter with God. We are committed to sound biblical teaching, heartfelt worship, and building authentic relationships that glorify Christ. Our doors are always open to welcome you into our family.',
     pastorName: 'Pastor Mark Keitany',
     pastorTitle: 'Lead Pastor'
 };
@@ -24,25 +24,25 @@ export const MINISTRIES = [
     {
         id: '1',
         title: 'MOD Kids',
-        description: 'Fun, safe, and engaging environment for children to learn about Jesus.',
+        description: 'In a fun, safe, and engaging environment, we teach children the foundational truths of the Bible and help them build a personal relationship with Jesus Christ.',
         imageId: 'ministry-kids'
     },
     {
         id: '2',
         title: 'Ignite Youth',
-        description: 'A dynamic community for teens to build faith and friendships.',
+        description: 'A dynamic community for teens to explore their faith, build strong friendships, and tackle life\'s challenges with biblical wisdom and support.',
         imageId: 'ministry-youth'
     },
     {
         id: '3',
         title: 'The Collective',
-        description: 'Connecting young adults through community, worship, and service.',
+        description: 'Connecting young adults through vibrant community, deep worship, and meaningful service. A place to grow in faith and navigate adulthood together.',
         imageId: 'ministry-young-adults'
     },
     {
         id: '4',
         title: 'City Reach',
-        description: 'Serving our local community and sharing God\'s love in practical ways.',
+        description: 'Our outreach ministry is dedicated to serving our local community in Nakuru and sharing God\'s love through practical acts of kindness and service.',
         imageId: 'ministry-outreach'
     }
 ];
@@ -50,7 +50,7 @@ export const MINISTRIES = [
 export const EVENTS = [
     {
         id: '1',
-        title: 'Annual Community Fair',
+        title: 'Annual Community Thanksgiving Fair',
         month: 'OCT',
         day: '26',
         time: 'Saturday, 10:00 AM - 4:00 PM',
@@ -58,7 +58,7 @@ export const EVENTS = [
     },
     {
         id: '2',
-        title: 'Night of Worship',
+        title: 'An Evening of Worship & Prayer',
         month: 'NOV',
         day: '15',
         time: 'Friday, 7:30 PM',
@@ -69,21 +69,21 @@ export const EVENTS = [
 export const LATEST_SERMONS = [
     {
         id: 'sermon1',
-        title: 'The Power of Hope',
+        title: 'Finding Strength in the Storm',
         speaker: 'Pastor Mark Keitany',
         date: 'Oct 5, 2025',
         videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
     },
     {
         id: 'sermon2',
-        title: 'Living a Life of Purpose',
+        title: 'The Heart of a Servant',
         speaker: 'Pastor Mark Keitany',
         date: 'Sep 28, 2025',
         videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
     },
     {
         id: 'sermon3',
-        title: 'Unshakable Faith',
+        title: 'When Faith Meets Reality',
         speaker: 'Guest Speaker',
         date: 'Sep 21, 2025',
         videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
