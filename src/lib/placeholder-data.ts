@@ -123,3 +123,166 @@ export const TOPICS = [
       imageId: 'topic-parenting',
     },
   ];
+
+  export const TOPIC_CONTENT = {
+    anxiety: {
+      "title": "Finding Peace in a World of Anxiety",
+      "introduction": "Anxiety is a common human experience, but it doesn't have to control your life. As Christians, we are called to cast our anxieties on God, who cares for us deeply. This guide offers a faith-based perspective on understanding and overcoming anxiety through biblical principles and practical steps.",
+      "sections": [
+        {
+          "title": "Understanding Anxiety from a Biblical Perspective",
+          "content": "Anxiety, at its core, is often rooted in fear and a focus on the 'what-ifs' of the future. The Bible acknowledges this struggle. In Matthew 6:25-34, Jesus repeatedly tells us not to worry about our lives. This isn't a dismissal of our struggles but an invitation to shift our focus from our circumstances to our sovereign and loving Father. Philippians 4:6-7 encourages us, 'Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God. And the peace of God, which transcends all understanding, will guard your hearts and your minds in Christ Jesus.'"
+        },
+        {
+          "title": "The Power of Prayer and Thanksgiving",
+          "content": "Prayer is our direct line to God. When we feel overwhelmed by anxious thoughts, we can immediately turn to Him in prayer. It's not about having the perfect words but about being honest with our feelings. Thanksgiving is a powerful antidote to anxiety. By intentionally focusing on what we are grateful for, we shift our perspective from our problems to God's provision. It reminds us of His faithfulness in the past and builds our trust for the future."
+        },
+        {
+          "title": "Renewing Your Mind",
+          "content": "Anxiety often involves a battle in the mind. Romans 12:2 calls us to be 'transformed by the renewing of your mind.' This means actively replacing anxious and negative thought patterns with God's truth. We can do this by meditating on Scripture, speaking biblical affirmations, and choosing to dwell on what is true, noble, right, pure, lovely, and admirable (Philippians 4:8). It's a daily practice of surrendering our thoughts to Christ."
+        }
+      ],
+      "suggestions": [
+        {
+          "title": "Start a Gratitude Journal",
+          "content": "Each day, write down three to five things you are thankful for. This simple practice can help rewire your brain to focus on the positive and recognize God's blessings."
+        },
+        {
+          "title": "Memorize Scripture",
+          "content": "Choose a few Bible verses that speak to you about peace and God's sovereignty (like Isaiah 26:3 or 1 Peter 5:7). Repeat them to yourself when you feel anxiety rising."
+        },
+        {
+          "title": "Practice Mindful Prayer",
+          "content": "Find a quiet space and take a few deep breaths. Instead of just listing requests, spend time being still and listening for God's voice. Focus on His presence and love for you."
+        }
+      ]
+    },
+    dating: {
+      "title": "Navigating Dating with Purpose and Faith",
+      "introduction": "Dating in the modern world can be complex, but for Christians, it's an opportunity to honor God while seeking a life partner. This guide offers biblical principles and practical wisdom to help you navigate the dating journey in a way that is intentional, Christ-centered, and fulfilling.",
+      "sections": [
+        {
+          "title": "The Purpose of Christian Dating",
+          "content": "Christian dating is different from worldly dating because its ultimate purpose is to determine if two people should enter into a covenant of marriage. It's not just about recreation or temporary companionship. With this in mind, the focus shifts to evaluating character, spiritual compatibility, and a shared vision for a life that glorifies God. As 2 Corinthians 6:14 reminds us, we should not be 'unequally yoked with unbelievers,' emphasizing the importance of shared faith as the foundation of a relationship."
+        },
+        {
+          "title": "Establishing Healthy Boundaries",
+          "content": "Boundaries are crucial for protecting your heart, mind, and physical purity during the dating process. This includes emotional, spiritual, and physical boundaries. Emotional boundaries involve not giving away your heart too quickly. Spiritual boundaries include ensuring that your primary spiritual guidance comes from God, not the person you are dating. Physical boundaries are about honoring God with your bodies and saving sexual intimacy for marriage, as the Bible commands (1 Thessalonians 4:3-5). Clear communication about these boundaries is essential from the beginning."
+        },
+        {
+          "title": "Seeking Wisdom and Community",
+          "content": "You don't have to navigate dating alone. Proverbs 11:14 says, 'Where there is no guidance, a people falls, but in an abundance of counselors there is safety.' Seek advice from trusted mentors, pastors, or older married couples who can offer an objective perspective. Involve your community by introducing the person you are dating to your friends and family. Their insights can be invaluable in seeing potential red flags or confirming that you are on a good path."
+        }
+      ],
+      "suggestions": [
+        {
+          "title": "Date with Intention",
+          "content": "Before you start dating someone, clarify your intentions for the relationship, both for yourself and with them. Are you both open to the possibility of marriage if the relationship progresses?"
+        },
+        {
+          "title": "Pursue Friendship First",
+          "content": "Build a solid foundation of friendship before moving into a romantic relationship. This allows you to get to know the person's character in various settings without the pressures of romantic expectations."
+        },
+        {
+          "title": "Pray Together and Separately",
+          "content": "Make prayer a central part of your dating relationship. Pray for each other, and pray together for God's guidance and wisdom for your relationship's future."
+        }
+      ]
+    },
+    depression: {
+      "title": "Finding Hope in the Midst of Depression",
+      "introduction": "Depression can feel like a heavy, dark cloud that robs you of joy and hope. If you are struggling, please know you are not alone, and it is not a sign of a weak faith. This guide offers a compassionate, faith-based perspective on navigating depression, finding support, and holding onto the hope we have in Christ.",
+      "sections": [
+        {
+          "title": "Acknowledging the Pain",
+          "content": "It's important to acknowledge that depression is a real and painful experience. Many faithful figures in the Bible, like Elijah and David, experienced periods of deep despair. In Psalm 42, the psalmist cries out, 'My soul is cast down within me.' God is not distant from our pain; He is near to the brokenhearted (Psalm 34:18). It is okay to not be okay and to bring your honest feelings of sadness, anger, or emptiness to God."
+        },
+        {
+          "title": "The Role of Faith and Professional Help",
+          "content": "Faith is a powerful anchor during depression, but it is not always the only tool needed. God provides wisdom through many avenues, including medical and mental health professionals. Seeking help from a doctor, therapist, or counselor is a sign of strength, not a lack of faith. It's about using the resources God has made available. Your faith community can provide spiritual and emotional support, while a professional can offer clinical tools and treatment to help you heal."
+        },
+        {
+          "title": "Clinging to Hope and Truth",
+          "content": "Depression often tells lies, making you feel worthless, alone, or that things will never get better. It is crucial to combat these lies with the truth of God's Word. You are a beloved child of God (1 John 3:1). He has a purpose for your life (Jeremiah 29:11). He will never leave you nor forsake you (Deuteronomy 31:6). Even when you can't feel it, hold onto these truths. Hope in Christ is not a feeling; it is a confident expectation in the faithfulness of God."
+        }
+      ],
+      "suggestions": [
+        {
+          "title": "Talk to Someone You Trust",
+          "content": "Don't suffer in silence. Reach out to a pastor, a trusted friend, or a family member. Sharing your burden can make it feel lighter."
+        },
+        {
+          "title": "Seek Professional Guidance",
+          "content": "If you are experiencing symptoms of depression, make an appointment with a doctor or a Christian counselor. There is no shame in seeking professional help."
+        },
+        {
+          "title": "Engage in Small, Life-Giving Activities",
+          "content": "When you're depressed, even small tasks can feel monumental. Try to do one small thing each day that brings you a bit of life, whether it's taking a short walk, listening to worship music, or reading a chapter of a book."
+        }
+      ]
+    },
+    marriage: {
+      "title": "Building a Christ-Centered Marriage",
+      "introduction": "Marriage, as designed by God, is a beautiful covenant that reflects Christ's relationship with the church. It is a journey of two imperfect people learning to love, serve, and grow together. This guide offers a faith-based framework for building a strong, lasting, and Christ-centered marriage.",
+      "sections": [
+        {
+          "title": "The Foundation: A Three-Cord Strand",
+          "content": "Ecclesiastes 4:12 states, 'Though one may be overpowered, two can defend themselves. A cord of three strands is not quickly broken.' In a Christian marriage, the three strands are the husband, the wife, and God. When God is woven into the fabric of your relationship, it becomes infinitely stronger. This means prioritizing a shared spiritual life through prayer, worship, and studying God's Word together. It's about individually and corporately submitting your lives and your marriage to His lordship."
+        },
+        {
+          "title": "Love and Respect: The Biblical Roles",
+          "content": "Ephesians 5 provides a powerful blueprint for marital harmony. Husbands are called to love their wives as Christ loved the church—a sacrificial, unconditional, and nurturing love. Wives are called to respect their husbands, recognizing and honoring their leadership in the home. These roles are not about hierarchy but about a mutual, complementary partnership where both spouses feel valued and cherished. It's a beautiful dance of selflessness and honor."
+        },
+        {
+          "title": "Communication and Forgiveness",
+          "content": "Healthy communication is the lifeblood of a strong marriage. This involves not only sharing your thoughts and feelings but also listening with empathy and understanding. Conflict is inevitable, but it can be handled in a healthy way. Forgiveness is equally essential. Because we are all imperfect, we will hurt each other. A Christ-centered marriage is marked by a willingness to extend grace and forgiveness, just as Christ has forgiven us (Colossians 3:13). Holding onto bitterness will poison a relationship."
+        }
+      ],
+      "suggestions": [
+        {
+          "title": "Schedule Regular 'Couple Time'",
+          "content": "Intentionally set aside time each week to connect without distractions. This could be a date night, a walk, or just 30 minutes of uninterrupted conversation."
+        },
+        {
+          "title": "Pray For and With Each Other Daily",
+          "content": "Make prayer a daily habit. Pray for your spouse's needs, and take time to pray together, inviting God into the details of your lives."
+        },
+        {
+          "title": "Join a Small Group for Married Couples",
+          "content": "Connect with other couples in your church. Sharing life with others who are in a similar life stage can provide encouragement, accountability, and support."
+        }
+      ]
+    },
+    parenting: {
+      "title": "Parenting with Grace and Truth",
+      "introduction": "Parenting is one of the most rewarding and challenging callings from God. It's a journey of shaping little hearts and minds to know and love Him. This guide offers a faith-based approach to parenting that balances grace and truth, helping you raise children in a nurturing, Christ-centered home.",
+      "sections": [
+        {
+          "title": "The Goal of Christian Parenting",
+          "content": "The primary goal of Christian parenting is not simply to raise well-behaved children, but to raise children who love God and others. Deuteronomy 6:6-7 instructs us to impress God's commandments on our children's hearts, talking about them throughout the day. This means integrating faith into the normal rhythms of family life. Our role is to be faithful in teaching and modeling a life of faith, while trusting God with the results in our children's hearts."
+        },
+        {
+          "title": "Discipline with Love and Purpose",
+          "content": "Biblical discipline is about training and instruction, not just punishment. It should always be done in love, with the goal of restoring the child and teaching them a better way. Proverbs 22:6 says, 'Start children off on the way they should go, and even when they are old they will not turn from it.' Effective discipline is consistent, age-appropriate, and paired with conversations about the heart issue behind the behavior. It should lead a child toward repentance and understanding, not just fear."
+        },
+        {
+          "title": "Modeling Grace and Forgiveness",
+          "content": "More is caught than taught. Our children are watching how we live. One of the most powerful things we can model is grace and forgiveness. This means admitting when we are wrong and asking for their forgiveness. It means extending grace to them when they make mistakes. Creating a home environment where it's safe to fail and where forgiveness is freely given teaches them about the heart of God and the gospel more than any lesson could."
+        }
+      ],
+      "suggestions": [
+        {
+          "title": "Establish Family Devotions",
+          "content": "Set aside a regular time, even if it's just 10-15 minutes, to read a Bible story and pray together as a family. This creates a lasting spiritual habit."
+        },
+        {
+          "title": "Create 'Teachable Moments'",
+          "content": "Use everyday situations—a conflict with a sibling, a beautiful sunset, a difficult decision—to talk about God's character and biblical principles."
+        },
+        {
+          "title": "Be Quick to Apologize",
+          "content": "When you lose your temper or make a mistake, be quick to apologize to your child. This models humility and the importance of seeking forgiveness."
+        }
+      ]
+    }
+  };
