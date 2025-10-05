@@ -196,7 +196,7 @@ export default function Home() {
             We can&apos;t wait to meet you. Our services are filled with passionate worship, inspiring messages, and a welcoming atmosphere for the whole family.
           </motion.p>
           <div className="grid md:grid-cols-2 gap-10 items-center">
-            <motion.div variants={bounce} className="text-left bg-card/60 dark:bg-card/30 backdrop-blur-sm p-8 rounded-xl shadow-lg">
+            <motion.div variants={bounce} className="text-left bg-card/40 dark:bg-card/20 backdrop-blur-sm p-8 rounded-xl shadow-lg">
               <h3 className="text-3xl font-bold mb-6 text-white">Service Times</h3>
               <div className="divide-y divide-gray-200/50">
                 {SERVICE_TIMES.map((service) => (
@@ -267,7 +267,7 @@ export default function Home() {
             {MINISTRIES.map((ministry) => {
               const image = getImage(ministry.imageId);
               return (
-                <motion.div key={ministry.id} variants={bounce} className="bg-card/60 dark:bg-card/30 backdrop-blur-sm rounded-xl shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300">
+                <motion.div key={ministry.id} variants={bounce} className="bg-card/40 dark:bg-card/20 backdrop-blur-sm rounded-xl shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300">
                   <div className="relative w-full h-48">
                     <Image
                       src={image.imageUrl}
@@ -330,7 +330,7 @@ export default function Home() {
           >
             {EVENTS.map((event) => (
               <motion.div variants={bounce} key={event.id}>
-                <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-card/60 dark:bg-card/30 backdrop-blur-sm border-white/20">
+                <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-card/40 dark:bg-card/20 backdrop-blur-sm border-white/20">
                   <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
                     <div className="text-center w-24">
                       <p className="text-yellow-400 text-2xl font-bold">{event.month}</p>
