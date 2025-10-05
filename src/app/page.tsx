@@ -17,9 +17,19 @@ export default function Home() {
       {/* Hero Section */}
       <section id="home" className="relative h-screen flex items-center justify-center text-white pt-20 overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+          {/* Desktop Video */}
           <iframe
-            className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover"
+            className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover hidden md:block"
             src="https://www.youtube.com/embed/0FYQDd4Dz-0?autoplay=1&loop=1&playlist=0FYQDd4Dz-0&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
+            title="YouTube video player"
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          ></iframe>
+          {/* Mobile Video */}
+          <iframe
+            className="absolute top-1/2 left-1/2 w-full h-full min-w-full min-h-full -translate-x-1/2 -translate-y-1/2 object-cover block md:hidden"
+            src="https://www.youtube.com/embed/rSXUVdF3UKQ?autoplay=1&loop=1&playlist=rSXUVdF3UKQ&controls=0&showinfo=0&mute=1&iv_load_policy=3&modestbranding=1"
             title="YouTube video player"
             frameBorder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
