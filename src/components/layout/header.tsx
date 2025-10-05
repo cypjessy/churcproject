@@ -108,13 +108,8 @@ export function Header() {
           </nav>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          {user && (
-             <Button asChild className="hidden md:inline-flex" variant={'outline'}>
-                <Link href="/admin">Admin</Link>
-              </Button>
-          )}
           <Button asChild className="hidden md:inline-flex" variant={isHomePage ? 'secondary' : 'default'}>
-            <Link href="/give">Give Online</Link>
+            <Link href={user ? "/admin" : "/login"}>Admin</Link>
           </Button>
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild>
@@ -147,24 +142,12 @@ export function Header() {
                     {link.label}
                   </Link>
                 ))}
-                 {user && (
-                    <Link
-                        href="/admin"
-                        onClick={closeMenu}
-                        className={cn(
-                        'transition-colors hover:text-accent-foreground px-4 py-2 rounded-l-md',
-                        pathname === '/admin' ? 'text-foreground bg-muted' : 'text-foreground/60'
-                        )}
-                    >
-                        Admin
-                    </Link>
-                )}
               </div>
               <div className="mt-8 px-4">
                 <Button asChild className="w-full">
-                  <Link href="/give" onClick={closeMenu}>
-                    Give Online
-                  </Link>
+                   <Link href={user ? "/admin" : "/login"} onClick={closeMenu}>
+                      Admin
+                    </Link>
                 </Button>
               </div>
             </SheetContent>
