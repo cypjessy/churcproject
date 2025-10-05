@@ -109,7 +109,7 @@ export default function Home() {
       </section>
 
       {/* About Us Section */}
-      <section id="about" className="py-20 md:py-28 relative text-white bg-gray-900">
+      <section id="about" className="py-20 md:py-28 relative">
         <Image
           src={aboutBgImage.imageUrl}
           alt={aboutBgImage.description}
@@ -126,7 +126,7 @@ export default function Home() {
           variants={staggerContainer}
         >
           <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
-            <motion.div className="order-2 md:order-1" variants={fadeIn}>
+            <motion.div className="order-2 md:order-1 text-white" variants={fadeIn}>
               <h2 className="text-4xl font-extrabold mb-4">{ABOUT_US.title}</h2>
               <p className="text-lg text-gray-200 mb-6">{ABOUT_US.subtitle}</p>
               <p className="text-gray-300 mb-4 leading-relaxed">{ABOUT_US.description}</p>
