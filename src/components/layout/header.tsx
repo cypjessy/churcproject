@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -10,6 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { NAV_LINKS } from '@/lib/placeholder-data';
 import { cn } from '@/lib/utils';
 import type { NavLink } from '@/lib/types';
+import { useUser } from '@/firebase';
 
 const ChurchIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -55,10 +55,16 @@ const MenuIcon = (props: React.SVGProps<SVGSVGElement>) => (
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const pathname = usePathname();
+  const { user } = useUser();
 
   const closeMenu = () => setIsMenuOpen(false);
 
   const isHomePage = pathname === '/';
+  const isAdminPage = pathname.startsWith('/admin');
+
+  if (isAdminPage) {
+    return null; // Don't render the header on admin pages
+  }
 
   return (
     <header
@@ -102,6 +108,11 @@ export function Header() {
           </nav>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
+          {user && (
+             <Button asChild className="hidden md:inline-flex" variant={'outline'}>
+                <Link href="/admin">Admin</Link>
+              </Button>
+          )}
           <Button asChild className="hidden md:inline-flex" variant={isHomePage ? 'secondary' : 'default'}>
             <Link href="/give">Give Online</Link>
           </Button>
@@ -136,6 +147,18 @@ export function Header() {
                     {link.label}
                   </Link>
                 ))}
+                 {user && (
+                    <Link
+                        href="/admin"
+                        onClick={closeMenu}
+                        className={cn(
+                        'transition-colors hover:text-accent-foreground px-4 py-2 rounded-l-md',
+                        pathname === '/admin' ? 'text-foreground bg-muted' : 'text-foreground/60'
+                        )}
+                    >
+                        Admin
+                    </Link>
+                )}
               </div>
               <div className="mt-8 px-4">
                 <Button asChild className="w-full">
