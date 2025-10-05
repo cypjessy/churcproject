@@ -13,6 +13,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { SermonPlayer } from '@/components/sermon-player';
 import { motion } from 'framer-motion';
 import { TopicCarousel } from '@/components/topic-carousel';
+import { useState } from 'react';
+import { GivingModal } from '@/components/giving-modal';
 
 export default function Home() {
   const pastorImage = getImage('pastor');
@@ -24,6 +26,8 @@ export default function Home() {
   const topicsBgDesktopImage = getImage('topics-bg-desktop');
   const topicsBgMobileImage = getImage('topics-bg-mobile');
   const oracleTvImage = getImage('oracle-tv');
+
+  const [isGivingModalOpen, setIsGivingModalOpen] = useState(false);
 
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
@@ -64,6 +68,7 @@ export default function Home() {
 
   return (
     <>
+      <GivingModal open={isGivingModalOpen} onOpenChange={setIsGivingModalOpen} />
       {/* Hero Section */}
       <section id="home" className="hero">
         <div className="video-background">
@@ -453,8 +458,8 @@ export default function Home() {
               <p className="text-lg text-gray-600 mb-8 leading-relaxed">
                 Your support can help us continue this vital work. By giving to Oracle TV, you partner with us to produce high-quality content, cover airtime costs, and expand our reach to touch even more lives with the love of Christ.
               </p>
-              <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
-                <Link href="#giving">Support Oracle TV</Link>
+              <Button size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105" onClick={() => setIsGivingModalOpen(true)}>
+                Support Oracle TV
               </Button>
             </motion.div>
           </div>
@@ -475,8 +480,8 @@ export default function Home() {
             Your generosity enables us to fulfill our mission of reaching our city and beyond with the love of Christ. Thank you for your faithful giving.
           </motion.p>
           <motion.div variants={fadeIn}>
-            <Button asChild size="lg" className="px-12 py-5 h-auto text-xl font-bold rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
-              <Link href="#">Give Securely Online</Link>
+            <Button size="lg" className="px-12 py-5 h-auto text-xl font-bold rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105" onClick={() => setIsGivingModalOpen(true)}>
+              Give Securely Online
             </Button>
           </motion.div>
         </motion.div>
