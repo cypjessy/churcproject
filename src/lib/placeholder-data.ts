@@ -11,8 +11,8 @@ export const ABOUT_US = {
     title: 'A Family of Faith',
     subtitle: 'Mountain of Deliverance Church Nakuru is more than just a church; it\'s a home. We are a community dedicated to sharing the transformative love of Jesus Christ and supporting one another in our spiritual journeys.',
     description: 'Our mission is to create a welcoming environment where people from all walks of life can encounter God, grow in their faith, and use their gifts to serve others. We believe in the power of prayer, the truth of the Bible, and the importance of authentic relationships.',
-    pastorName: 'Pastor John & Sarah Doe',
-    pastorTitle: 'Lead Pastors'
+    pastorName: 'Pastor Mark Keitany',
+    pastorTitle: 'Lead Pastor'
 };
 
 export const SERVICE_TIMES = [
@@ -71,14 +71,14 @@ export const LATEST_SERMONS = [
     {
         id: 'sermon1',
         title: 'The Power of Hope',
-        speaker: 'Pastor John Doe',
+        speaker: 'Pastor Mark Keitany',
         date: 'Oct 5, 2025',
         videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
     },
     {
         id: 'sermon2',
         title: 'Living a Life of Purpose',
-        speaker: 'Pastor John Doe',
+        speaker: 'Pastor Mark Keitany',
         date: 'Sep 28, 2025',
         videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
     },
