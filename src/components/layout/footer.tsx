@@ -21,7 +21,7 @@ export function Footer() {
             <h3 className="text-2xl font-bold text-white mb-4">Mountain of Deliverance Church</h3>
             <p className="mb-2 flex items-center">
               <FaMapMarkerAlt className="fa-fw mr-2 text-yellow-500" />
-              123 Faith Avenue, Nakuru, Kenya
+              P458+6MQ, Old Nairobi Rd, Nakuru
             </p>
             <p className="mb-2 flex items-center">
               <FaPhone className="fa-fw mr-2 text-yellow-500" />

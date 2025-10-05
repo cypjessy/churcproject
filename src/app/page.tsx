@@ -109,15 +109,15 @@ export default function Home() {
               </div>
               <div className="mt-6">
                 <h3 className="text-2xl font-bold mb-2 text-gray-900">Location</h3>
-                <a href="https://www.google.com/maps/search/?api=1&query=123+Faith+Avenue%2C+Nakuru%2C+Kenya" target="_blank" rel="noopener noreferrer" className="text-gray-600 text-lg flex items-center hover:text-yellow-600 transition">
+                <a href="https://www.google.com/maps/place/Mountain+of+Deliverance+Church/@-0.2917997,36.1641031,17z/data=!4m6!3m5!1s0x18298dc3a704e6c7:0x39a3e36e4f3c7136!8m2!3d-0.2918051!4d36.166678!16s%2Fg%2F11vsn71q42?entry=ttu" target="_blank" rel="noopener noreferrer" className="text-gray-600 text-lg flex items-center hover:text-yellow-600 transition">
                   <FaMapMarkerAlt className="mr-2 text-yellow-600" />
-                  123 Faith Avenue, Nakuru, Kenya
+                  P458+6MQ, Old Nairobi Rd, Nakuru
                 </a>
               </div>
             </div>
             <div className="h-96 md:h-full rounded-xl shadow-lg overflow-hidden">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.81721589728!2d36.06899621539265!3d-0.3030989999999952!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x18298b9a531ee439%3A0x4359f13175c2b534!2sNakuru!5e0!3m2!1sen!2ske!4v1628263443372!5m2!1sen!2ske"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.824248849972!2d36.16410311539263!3d-0.2917997000000017!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x18298dc3a704e6c7%3A0x39a3e36e4f3c7136!2sMountain%20of%20Deliverance%20Church!5e0!3m2!1sen!2ske!4v1628263443372!5m2!1sen!2ske"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
