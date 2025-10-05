@@ -83,9 +83,9 @@ export const LATEST_SERMONS = [
     },
     {
         id: 'sermon3',
-        title: 'When Faith Meets Reality',
-        speaker: 'Guest Speaker',
-        date: 'Sep 21, 2025',
-        videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
+        title: 'TRAVAIL TO PREVAIL',
+        speaker: 'Pastor Mark Keitany',
+        date: 'Oct 12, 2025',
+        videoUrl: 'https://www.youtube.com/embed/5k5OYrDxdqo'
     }
 ];
