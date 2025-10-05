@@ -108,9 +108,17 @@ export default function Home() {
       </section>
 
       {/* About Us Section */}
-      <section id="about" className="py-20 md:py-28 bg-white">
+      <section id="about" className="py-20 md:py-28 relative text-white">
+        <div className="video-background">
+           <iframe
+              src="https://www.youtube.com/embed/7bRslJIwgR4?autoplay=1&mute=1&loop=1&playlist=7bRslJIwgR4&controls=0&showinfo=0&modestbranding=1"
+              frameBorder="0"
+              allow="autoplay; fullscreen"
+            ></iframe>
+        </div>
+         <div className="absolute inset-0 bg-black/70 z-0" />
         <motion.div
-          className="container mx-auto px-6"
+          className="container mx-auto px-6 relative z-10"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
@@ -118,12 +126,12 @@ export default function Home() {
         >
           <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
             <motion.div className="order-2 md:order-1" variants={fadeIn}>
-              <h2 className="text-4xl font-extrabold text-gray-900 mb-4">{ABOUT_US.title}</h2>
-              <p className="text-lg text-gray-700 mb-6">{ABOUT_US.subtitle}</p>
-              <p className="text-gray-600 mb-4 leading-relaxed">{ABOUT_US.description}</p>
+              <h2 className="text-4xl font-extrabold mb-4">{ABOUT_US.title}</h2>
+              <p className="text-lg text-gray-200 mb-6">{ABOUT_US.subtitle}</p>
+              <p className="text-gray-300 mb-4 leading-relaxed">{ABOUT_US.description}</p>
               <div className="mt-8">
-                <h3 className="text-2xl font-bold text-gray-900">{ABOUT_US.pastorName}</h3>
-                <p className="text-gray-500">{ABOUT_US.pastorTitle}</p>
+                <h3 className="text-2xl font-bold">{ABOUT_US.pastorName}</h3>
+                <p className="text-gray-400">{ABOUT_US.pastorTitle}</p>
               </div>
             </motion.div>
             <motion.div className="order-1 md:order-2" variants={bounce}>
