@@ -422,6 +422,25 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Content by Topic Section */}
+      <section id="topics" className="py-20 md:py-28 bg-gray-100 dark:bg-gray-900">
+        <div className="container mx-auto px-6">
+          <motion.div
+            className="text-center mb-12"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.5 }}
+            variants={fadeIn}
+          >
+            <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white">Content By Topic</h2>
+            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+              Find biblical wisdom and practical guidance on topics that matter to you.
+            </p>
+          </motion.div>
+          <TopicCarousel />
+        </div>
+      </section>
+
       {/* Giving Section */}
       <section id="giving" className="py-20 md:py-28 bg-gray-800 text-white">
         <motion.div
@@ -441,25 +460,6 @@ export default function Home() {
             </Button>
           </motion.div>
         </motion.div>
-      </section>
-
-      {/* Content by Topic Section */}
-      <section id="topics" className="py-20 md:py-28 bg-gray-100 dark:bg-gray-900">
-        <div className="container mx-auto px-6">
-          <motion.div
-            className="text-center mb-12"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
-            variants={fadeIn}
-          >
-            <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white">Content By Topic</h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-              Find biblical wisdom and practical guidance on topics that matter to you.
-            </p>
-          </motion.div>
-          <TopicCarousel />
-        </div>
       </section>
     </>
   );
