@@ -43,18 +43,6 @@
       "imageHint": "abstract background"
     },
     {
-      "id": "services-bg",
-      "description": "Congregation with hands raised in worship.",
-      "imageUrl": "https://i.postimg.cc/63TkB5vY/Screenshot-634.png",
-      "imageHint": "worship congregation"
-    },
-    {
-      "id": "services-bg-mobile",
-      "description": "A praise and worship session in progress.",
-      "imageUrl": "https://i.postimg.cc/3JK5JDq7/Screenshot-638.png",
-      "imageHint": "worship service"
-    },
-    {
       "id": "church-building",
       "description": "The exterior of Mountain of Deliverance Church.",
       "imageUrl": "https://i.postimg.cc/DwR7ZwsC/Screenshot-640.png",
@@ -113,6 +101,12 @@
       "description": "Background for the topics section on mobile.",
       "imageUrl": "https://i.postimg.cc/d16p4J2x/Screenshot-664.png",
       "imageHint": "topics background"
+    },
+    {
+      "id": "oracle-tv",
+      "description": "A television camera recording a church service for Oracle TV.",
+      "imageUrl": "https://i.postimg.cc/pT3Y943Y/Screenshot-665.png",
+      "imageHint": "television camera"
     }
   ]
 }

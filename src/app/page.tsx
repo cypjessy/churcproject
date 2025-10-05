@@ -23,6 +23,7 @@ export default function Home() {
   const ministriesBgMobileImage = getImage('ministries-bg-mobile');
   const topicsBgDesktopImage = getImage('topics-bg-desktop');
   const topicsBgMobileImage = getImage('topics-bg-mobile');
+  const oracleTvImage = getImage('oracle-tv');
 
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
@@ -73,7 +74,7 @@ export default function Home() {
             frameBorder="0"
             allow="autoplay; fullscreen"
             title="Church Welcome Video Desktop"
-            loading="lazy"
+            loading="eager"
           ></iframe>
           {/* Mobile Video */}
           <iframe
@@ -82,7 +83,7 @@ export default function Home() {
             frameBorder="0"
             allow="autoplay; fullscreen"
             title="Church Welcome Video Mobile"
-            loading="lazy"
+            loading="eager"
           ></iframe>
         </div>
         <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
@@ -127,7 +128,7 @@ export default function Home() {
           fill
           className="hidden md:block object-cover object-center"
           data-ai-hint={aboutBgImage.imageHint}
-          loading="lazy"
+          priority
         />
         <Image
           src={aboutBgMobileImage.imageUrl}
@@ -135,7 +136,7 @@ export default function Home() {
           fill
           className="block md:hidden object-cover object-center"
           data-ai-hint={aboutBgMobileImage.imageHint}
-          loading="lazy"
+          priority
         />
         <div className="absolute inset-0 bg-black/70 z-0" />
         <motion.div
@@ -421,6 +422,43 @@ export default function Home() {
           </motion.div>
           <TopicCarousel />
         </div>
+      </section>
+
+       {/* Oracle TV Section */}
+       <section id="oracle-tv" className="py-20 md:py-28 bg-white text-gray-800">
+        <motion.div
+          className="container mx-auto px-6"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          variants={staggerContainer}
+        >
+          <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+            <motion.div variants={bounce} className="h-96 md:h-[500px] rounded-xl shadow-lg overflow-hidden relative">
+              <Image
+                src={oracleTvImage.imageUrl}
+                alt={oracleTvImage.description}
+                fill
+                className="object-cover"
+                data-ai-hint={oracleTvImage.imageHint}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                loading="lazy"
+              />
+            </motion.div>
+            <motion.div variants={fadeIn} className="text-left">
+              <h2 className="text-4xl font-extrabold text-gray-900 mb-4">Broadcasting Hope: Oracle TV</h2>
+              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
+                Oracle TV is our media ministry dedicated to spreading the gospel beyond our church walls. Through television broadcasts and online streaming, we are reaching thousands of homes across the nation with powerful messages of hope, faith, and deliverance. It's a vital tool for discipleship and evangelism in the digital age.
+              </p>
+              <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+                Your support can help us continue this vital work. By giving to Oracle TV, you partner with us to produce high-quality content, cover airtime costs, and expand our reach to touch even more lives with the love of Christ.
+              </p>
+              <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
+                <Link href="#giving">Support Oracle TV</Link>
+              </Button>
+            </motion.div>
+          </div>
+        </motion.div>
       </section>
 
       {/* Giving Section */}

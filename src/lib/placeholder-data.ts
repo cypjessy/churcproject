@@ -6,6 +6,7 @@ export const NAV_LINKS = [
     { href: '#events', label: 'Events' },
     { href: '#sermons', label: 'Sermons' },
     { href: '#topics', label: 'Topics' },
+    { href: '#oracle-tv', label: 'Oracle TV' },
 ];
 
 export const ABOUT_US = {
@@ -73,21 +74,21 @@ export const LATEST_SERMONS = [
         title: 'SECRETS OF SUPERNATURAL ABUNDANCE',
         speaker: 'Pastor Mark Keitany',
         date: 'Oct 5, 2025',
-        videoUrl: 'https://www.youtube.com/embed/tZvB-S4nHpQ'
+        videoUrl: 'https://www.youtube.com/watch?v=tZvB-S4nHpQ'
     },
     {
         id: 'sermon2',
         title: 'WHAT IS IN YOUR FATHERS ALTAR',
         speaker: 'Pastor Mark Keitany',
         date: 'Sep 28, 2025',
-        videoUrl: 'https://www.youtube.com/embed/HxWyakW4m3Y'
+        videoUrl: 'https://www.youtube.com/watch?v=HxWyakW4m3Y'
     },
     {
         id: 'sermon3',
         title: 'TRAVAIL TO PREVAIL',
         speaker: 'Pastor Mark Keitany',
         date: 'Oct 12, 2025',
-        videoUrl: 'https://www.youtube.com/embed/5k5OYrDxdqo'
+        videoUrl: 'https://www.youtube.com/watch?v=5k5OYrDxdqo'
     }
 ];
 
@@ -171,7 +172,7 @@ export const TOPICS = [
         },
         {
           "title": "Seeking Wisdom and Community",
-          "content": "You don't have to navigate dating alone. Proverbs 11:14 says, 'Where there is no guidance, a people falls, but in an abundance of counselors there is safety.' Seek advice from trusted mentors, pastors, or older married couples who can offer an objective perspective. Involve your community by introducing the person you are dating to your friends and family. Their insights can be invaluable in seeing potential red flags or confirming that you are on a good path."
+          "content": "You don't have to navigate dating alone. Proverbs 11:14 says, 'Where there is no guidance, a a people falls, but in an abundance of counselors there is safety.' Seek advice from trusted mentors, pastors, or older married couples who can offer an objective perspective. Involve your community by introducing the person you are dating to your friends and family. Their insights can be invaluable in seeing potential red flags or confirming that you are on a good path."
         }
       ],
       "suggestions": [
