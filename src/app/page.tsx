@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       {/* Hero Section */}
-      <section id="home" className="relative h-screen flex items-center justify-center text-white pt-20 overflow-hidden">
+      <section id="home" className="relative h-screen flex items-center justify-center text-white overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
           {/* Desktop Video */}
           <iframe

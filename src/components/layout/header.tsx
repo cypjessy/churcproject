@@ -6,17 +6,46 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { NAV_LINKS } from '@/lib/placeholder-data';
 import { FaCross } from 'react-icons/fa';
-import { Menu, X } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 
 export function Header() {
+  const [isScrolled, setIsScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
   return (
-    <header className="bg-white shadow-md fixed w-full top-0 z-50">
+    <header
+      className={cn(
+        'fixed w-full top-0 z-50 transition-all duration-300',
+        isScrolled ? 'bg-white shadow-md' : 'bg-transparent'
+      )}
+    >
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          <div className="text-2xl font-bold text-gray-900">
+          <div
+            className={cn(
+              'text-2xl font-bold transition-colors',
+              isScrolled ? 'text-gray-900' : 'text-white'
+            )}
+          >
             <Link href="#home" className="flex items-center space-x-2">
-              <FaCross className="text-yellow-600" />
+              <FaCross
+                className={cn(
+                  'transition-colors',
+                  isScrolled ? 'text-yellow-600' : 'text-white'
+                )}
+              />
               <span>Grace & Glory</span>
             </Link>
           </div>
@@ -24,7 +53,16 @@ export function Header() {
           {/* Desktop Menu */}
           <nav className="hidden md:flex space-x-8 text-lg items-center">
             {NAV_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="text-gray-600 hover:text-yellow-600 transition">
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  'transition-colors',
+                  isScrolled
+                    ? 'text-gray-600 hover:text-yellow-600'
+                    : 'text-white hover:text-yellow-400'
+                )}
+              >
                 {link.label}
               </Link>
             ))}
@@ -37,21 +75,27 @@ export function Header() {
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" className={cn(isScrolled ? 'text-gray-800' : 'text-white hover:bg-white/10 hover:text-white')}>
                   <Menu className="h-8 w-8" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-                <nav className="flex flex-col space-y-4 mt-8">
+                <div className="text-2xl font-bold text-gray-900 mb-8">
+                    <Link href="#home" className="flex items-center space-x-2">
+                    <FaCross className="text-yellow-600" />
+                    <span>Grace & Glory</span>
+                    </Link>
+                </div>
+                <nav className="flex flex-col space-y-4">
                   {NAV_LINKS.map((link) => (
                      <SheetClose key={link.href} asChild>
-                        <Link href={link.href} className="block px-4 py-3 text-gray-600 hover:bg-yellow-50">
+                        <Link href={link.href} className="block px-4 py-3 text-lg text-gray-600 hover:bg-yellow-50 rounded-lg">
                             {link.label}
                         </Link>
                      </SheetClose>
                   ))}
                   <SheetClose asChild>
-                     <Button asChild className="block w-full mt-4 bg-primary text-primary-foreground hover:bg-primary/90 text-center font-semibold rounded-lg">
+                     <Button asChild className="block w-full mt-4 bg-primary text-primary-foreground hover:bg-primary/90 text-center font-semibold rounded-lg py-3 text-lg">
                         <Link href="#giving">Give Online</Link>
                     </Button>
                   </SheetClose>
