@@ -18,9 +18,8 @@ interface GivingModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-// TODO: Replace with actual payment details
-const PAYBILL_NUMBER = '000000';
-const ACCOUNT_NUMBER = '123456789';
+const PAYBILL_NUMBER = '843586';
+const ACCOUNT_NUMBER = 'MOD';
 
 export function GivingModal({ open, onOpenChange }: GivingModalProps) {
   const { toast } = useToast();
