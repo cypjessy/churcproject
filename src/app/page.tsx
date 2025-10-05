@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -9,21 +10,22 @@ import { FiClock } from 'react-icons/fi';
 import { Card, CardContent } from '@/components/ui/card';
 
 export default function Home() {
-  const heroImage = getImage('hero');
   const pastorImage = getImage('pastor');
 
   return (
     <>
       {/* Hero Section */}
-      <section id="home" className="relative h-screen flex items-center justify-center text-white pt-20">
-        <Image
-          src={heroImage.imageUrl}
-          alt={heroImage.description}
-          fill
-          className="object-cover"
-          priority
-          data-ai-hint={heroImage.imageHint}
-        />
+      <section id="home" className="relative h-screen flex items-center justify-center text-white pt-20 overflow-hidden">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute z-0 w-auto min-w-full min-h-full max-w-none object-cover"
+        >
+          <source src="https://videos.pexels.com/video-files/3252002/3252002-hd.mp4" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
         <div className="absolute inset-0 bg-black/60" />
         <div className="relative z-10 text-center px-4">
           <h1
@@ -42,7 +44,7 @@ export default function Home() {
             <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
               <Link href="#services">Plan Your Visit</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="px-10 py-4 h-auto text-lg rounded-full border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-transform hover:scale-105">
+            <Button asChild size="lg" variant="outline" className="px-10 py-4 h-auto text-lg rounded-full border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-transform hover:scale-105">
                <Link href="#sermons">Watch Online</Link>
             </Button>
           </div>
@@ -247,3 +249,5 @@ export default function Home() {
     </>
   );
 }
+
+    
