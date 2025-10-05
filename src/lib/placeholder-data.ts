@@ -76,10 +76,10 @@ export const LATEST_SERMONS = [
     },
     {
         id: 'sermon2',
-        title: 'The Heart of a Servant',
+        title: 'WHAT IS IN YOUR FATHERS ALTAR',
         speaker: 'Pastor Mark Keitany',
         date: 'Sep 28, 2025',
-        videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
+        videoUrl: 'https://www.youtube.com/embed/HxWyakW4m3Y'
     },
     {
         id: 'sermon3',
