@@ -47,7 +47,7 @@ export function EventsSection() {
     return (
         <section 
             id="events" 
-            className="py-20 md:py-28 bg-white text-gray-800"
+            className="py-20 md:py-28 bg-gray-50 text-gray-800"
         >
             <div className="container mx-auto px-6 relative z-10">
             <div
@@ -74,7 +74,7 @@ export function EventsSection() {
                 )}
                 {events && events.map((event) => (
                 <div key={event.id}>
-                    <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-gray-50 border-gray-200">
+                    <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-white border-gray-200 shadow-lg rounded-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                     <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
                         <div className="text-center w-24">
                         <p className="text-primary text-2xl font-bold">{getMonthAbbreviation(event.date)}</p>

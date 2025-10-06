@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -38,26 +37,26 @@ export function TopicCarousel() {
           return (
             <CarouselItem key={topic.id} className="md:basis-1/2 lg:basis-1/3">
               <div className="p-1">
-                <Card className="overflow-hidden rounded-lg shadow-lg group">
-                  <CardContent className="relative p-0">
-                    <div className="aspect-[3/4] w-full">
-                      <Image
-                        src={image.imageUrl}
-                        alt={image.description}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        data-ai-hint={image.imageHint}
-                      />
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl p-0 hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] text-white group overflow-hidden">
+                    <div className="relative p-0">
+                      <div className="aspect-[3/4] w-full">
+                        <Image
+                          src={image.imageUrl}
+                          alt={image.description}
+                          fill
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          data-ai-hint={image.imageHint}
+                        />
+                      </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                      <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+                        <h3 className="text-3xl font-bold mb-4">{topic.title}</h3>
+                        <Button asChild variant="secondary" className="bg-white/90 text-black hover:bg-white">
+                          <Link href={`/topic/${topic.slug}`}>Browse Topic</Link>
+                        </Button>
+                      </div>
                     </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                      <h3 className="text-3xl font-bold mb-4">{topic.title}</h3>
-                      <Button asChild variant="secondary" className="bg-white/90 text-black hover:bg-white">
-                        <Link href={`/topic/${topic.slug}`}>Browse Topic</Link>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                </div>
               </div>
             </CarouselItem>
           );

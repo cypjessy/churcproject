@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -58,7 +57,7 @@ export default function AppointmentsPage() {
   };
 
   return (
-    <Card>
+    <Card className="bg-white dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200 dark:border-white/20 rounded-2xl shadow-lg">
       <CardHeader>
         <CardTitle>Manage Appointments</CardTitle>
         <CardDescription>Review and respond to appointment requests from users.</CardDescription>
@@ -87,7 +86,7 @@ export default function AppointmentsPage() {
 
         <div className="space-y-6">
           {appointments && appointments.map((appt) => (
-            <div key={appt.id} className="border rounded-lg p-4 space-y-4 bg-slate-50">
+            <div key={appt.id} className="border rounded-xl p-4 space-y-4 bg-gray-50 dark:bg-gray-900/50">
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                 <div className="space-y-1">
                    <Badge variant={appt.status === 'pending' ? 'secondary' : appt.status === 'confirmed' ? 'default' : 'destructive'}

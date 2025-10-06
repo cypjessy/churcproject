@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { SermonPlayer } from '@/components/sermon-player';
 import { LATEST_SERMONS } from '@/lib/placeholder-data';
+import { Card } from '@/components/ui/card';
 
 export function SermonsSection() {
     return (
         <section 
             id="sermons" 
-            className="py-20 md:py-28 bg-white text-gray-800"
+            className="py-20 md:py-28 bg-gray-50 text-gray-800"
         >
             <div className="container mx-auto px-6 relative z-10">
             <div
@@ -24,13 +25,13 @@ export function SermonsSection() {
                 className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
                 {LATEST_SERMONS.map((sermon) => (
-                <div key={sermon.id} className="rounded-xl shadow-lg overflow-hidden bg-gray-50 border border-gray-200">
+                <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-white transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                     <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
                     <div className="p-6">
                     <h3 className="text-xl font-bold mb-1 text-gray-900">{sermon.title}</h3>
                     <p className="text-gray-500">{sermon.speaker} | {sermon.date}</p>
                     </div>
-                </div>
+                </Card>
                 ))}
             </div>
             <div

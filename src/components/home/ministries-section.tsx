@@ -47,25 +47,25 @@ export function MinistriesSection() {
                 {MINISTRIES.map((ministry) => {
                 const image = getImage(ministry.imageId);
                 return (
-                    <div key={ministry.id} className="bg-card/40 dark:bg-card/20 backdrop-blur-sm rounded-xl shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300">
-                    <div className="relative w-full h-48">
-                        <Image
-                        src={image.imageUrl}
-                        alt={image.description}
-                        fill
-                        className="object-cover"
-                        data-ai-hint={image.imageHint}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        loading="lazy"
-                        />
-                    </div>
-                    <div className="p-6">
-                        <h3 className="text-2xl font-bold mb-2 text-white">{ministry.title}</h3>
-                        <p className="text-gray-200 mb-4">{ministry.description}</p>
-                        <Link href="#" className="font-semibold text-yellow-400 hover:text-yellow-500 flex items-center">
-                        Learn More <FaArrowRight className="ml-1" />
-                        </Link>
-                    </div>
+                    <div key={ministry.id} className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] text-white flex flex-col">
+                      <div className="relative w-full h-48 rounded-t-2xl overflow-hidden">
+                          <Image
+                          src={image.imageUrl}
+                          alt={image.description}
+                          fill
+                          className="object-cover"
+                          data-ai-hint={image.imageHint}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          loading="lazy"
+                          />
+                      </div>
+                      <div className="p-6 flex flex-col flex-grow">
+                          <h3 className="text-2xl font-bold mb-2 text-white">{ministry.title}</h3>
+                          <p className="text-gray-200 mb-4 flex-grow">{ministry.description}</p>
+                          <Link href="#" className="font-semibold text-yellow-400 hover:text-yellow-500 flex items-center mt-auto">
+                          Learn More <FaArrowRight className="ml-1" />
+                          </Link>
+                      </div>
                     </div>
                 );
                 })}

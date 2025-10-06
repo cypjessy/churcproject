@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -99,7 +98,7 @@ export default function MembersPage() {
         {/* Mobile View - Cards */}
         <div className="md:hidden space-y-4">
           {data.map(member => (
-            <Card key={member.id} className="bg-slate-50">
+            <Card key={member.id} className="bg-gray-50 dark:bg-gray-800/50 shadow-md rounded-xl">
               <CardContent className="p-4 space-y-3">
                 <p className="font-bold text-lg">{member.name}</p>
                 <div className="space-y-2 text-sm text-muted-foreground">
@@ -168,7 +167,7 @@ export default function MembersPage() {
     return (
       <Accordion type="single" collapsible className="w-full space-y-4 mt-4">
           {familyData.map(({head, members}) => (
-              <AccordionItem value={head.id} key={head.id} className="border rounded-lg bg-slate-50">
+              <AccordionItem value={head.id} key={head.id} className="border rounded-xl bg-gray-50 dark:bg-gray-800/50 shadow-md">
                   <AccordionTrigger className="p-4 md:p-6 hover:no-underline">
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-left">
                           <UserSquare2 className="w-8 h-8 text-primary flex-shrink-0"/>
@@ -218,7 +217,7 @@ export default function MembersPage() {
   }
 
   return (
-    <Card>
+    <Card className="bg-white dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200 dark:border-white/20 rounded-2xl shadow-lg">
       <CardHeader>
         <CardTitle>Church Members</CardTitle>
         <CardDescription>A list of all users who have registered through the website, organized by category.</CardDescription>

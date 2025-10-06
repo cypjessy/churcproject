@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -213,7 +212,7 @@ export default function AdminPage() {
     [appointments]
   );
 
-  const cardClassName = "bg-slate-50 border border-slate-200";
+  const cardClassName = "bg-white dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200 dark:border-white/20 rounded-2xl shadow-lg";
 
   return (
     <div className="space-y-8">
@@ -450,7 +449,7 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="chats">
-          <Card className="mt-6">
+          <Card className={`${cardClassName} mt-6`}>
             <CardHeader>
               <CardTitle>Recent Chat Sessions</CardTitle>
               <div className="flex items-center gap-2">
@@ -494,7 +493,7 @@ export default function AdminPage() {
                     <Link
                       href={`/admin/chats/${chat.id}`}
                       key={chat.id}
-                      className="block p-4 bg-white border border-slate-200 rounded-lg shadow-sm hover:bg-slate-50 transition-colors"
+                      className="block p-4 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-white/20 rounded-lg shadow-sm hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors"
                     >
                       <div className="flex justify-between items-start mb-2">
                         <p className="font-medium line-clamp-2 flex-1 mr-2">

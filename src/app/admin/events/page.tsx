@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -113,7 +112,7 @@ export default function EventsAdminPage() {
     }
   }
 
-  const cardClassName = "bg-white";
+  const cardClassName = "bg-white dark:bg-gray-800 shadow-lg rounded-2xl";
 
 
   return (
@@ -223,7 +222,7 @@ export default function EventsAdminPage() {
           {events && events.length > 0 && (
             <div className="space-y-4">
               {events.map((event) => (
-                <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-lg border p-4 bg-slate-50">
+                <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-xl border p-4 bg-gray-50 dark:bg-gray-700/50">
                    <div className="text-center w-20 flex-shrink-0">
                       <p className="text-primary text-xl font-bold">{getMonthAbbreviation(event.date)}</p>
                       <p className="text-gray-900 dark:text-white text-4xl font-extrabold">{getDay(event.date)}</p>
