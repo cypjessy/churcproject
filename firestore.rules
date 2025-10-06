@@ -1,66 +1,69 @@
 /**
- * @fileoverview Firestore Security Rules for the application.
+ * @file Firestore Security Rules
+ * @description This ruleset configures access control for a church application, focusing on open read access and restricted write access.
  *
  * Core Philosophy:
- * This ruleset allows all authenticated users read and write access to all data.
- * While this is permissive, it's suitable for rapid prototyping.
+ * All data is publicly readable. Writes are generally disallowed unless further rules are defined for admins.
  *
  * Data Structure:
- * - /chats/{chatId}: Stores metadata for each chat session.
- * - /chats/{chatId}/messages/{messageId}: Stores all messages within a specific chat session.
- * - /events/{eventId}: Stores all church events.
+ * - /chats/{chatId}: Stores metadata for chat sessions.
+ * - /chats/{chatId}/messages/{messageId}: Stores messages within chat sessions.
+ * - /events/{eventId}: Stores information about church events.
+ * - /appointments/{appointmentId}: Stores appointment requests.
  *
  * Key Security Decisions:
- * - All authenticated users can read and write any data.
+ * - Public Read Access: All collections allow public read access (get, list).
+ * - Restricted Writes: Write access (create, update, delete) is generally denied to all users.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants read and write access to any authenticated user for chats.
+     * @description Allows anyone to read chats, but restricts all writes.
      * @path /chats/{chatId}
-     * @allow (get, list) Any authenticated user can read chat metadata.
-     * @allow (create, update, delete) Any authenticated user can create, update or delete chat metadata.
-     * @deny (get, list) Unauthenticated users cannot read chat metadata.
-     * @deny (create, update, delete) Unauthenticated users cannot create, update or delete chat metadata.
-     * @principle Allows all authenticated users to perform any operation.
+     * @allow (get, list) Any user can read chat data.
+     * @deny (create, update, delete) No user can create, update, or delete chat data.
+     * @principle Allows public read access while restricting write access for now.
      */
     match /chats/{chatId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Grants read and write access to any authenticated user for messages within a chat.
+     * @description Allows anyone to read messages within a chat, but restricts all writes.
      * @path /chats/{chatId}/messages/{messageId}
-     * @allow (get, list) Any authenticated user can read messages.
-     * @allow (create, update, delete) Any authenticated user can create, update or delete messages.
-     * @deny (get, list) Unauthenticated users cannot read messages.
-     * @deny (create, update, delete) Unauthenticated users cannot create, update or delete messages.
-     * @principle Allows all authenticated users to perform any operation.
+     * @allow (get, list) Any user can read message data.
+     * @deny (create, update, delete) No user can create, update, or delete message data.
+     * @principle Allows public read access while restricting write access for now.
      */
     match /chats/{chatId}/messages/{messageId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Grants read and write access to any authenticated user for events.
+     * @description Allows anyone to read events, but restricts all writes.
      * @path /events/{eventId}
-     * @allow (get, list) Any authenticated user can read events.
-     * @allow (create, update, delete) Any authenticated user can create, update or delete events.
-     * @deny (get, list) Unauthenticated users cannot read events.
-     * @deny (create, update, delete) Unauthenticated users cannot create, update or delete events.
-     * @principle Allows all authenticated users to perform any operation.
+     * @allow (get, list) Any user can read event data.
+     * @deny (create, update, delete) No user can create, update, or delete event data.
+     * @principle Allows public read access while restricting write access for now.
      */
     match /events/{eventId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
-
-    function isSignedIn() {
-      return request.auth != null;
+      /**
+       * @description Allows anyone to read appointments, but restricts all writes.
+       * @path /appointments/{appointmentId}
+       * @allow (get, list) Any user can read appointment data.
+       * @deny (create, update, delete) No user can create, update, or delete appointment data.
+       * @principle Allows public read access while restricting write access for now.
+       */
+    match /appointments/{appointmentId} {
+        allow get, list: if true;
+        allow create, update, delete: if false;
     }
   }
 }
