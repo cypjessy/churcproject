@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -17,7 +18,7 @@ export function ChatBubble() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
-      text: "Hello! I'm the ministry AI assistant. How can I help you today?",
+      text: "Hello, I'm Dr. Mark Keitany. How can I help you today?",
       sender: 'ai',
     },
   ]);
@@ -78,7 +79,7 @@ export function ChatBubble() {
       >
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col h-full border border-gray-200 dark:border-gray-700">
           <header className="flex items-center justify-between p-4 border-b dark:border-gray-700">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Ministry Assistant</h3>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Dr. Mark Keitany</h3>
             <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
               <X className="h-5 w-5" />
               <span className="sr-only">Close chat</span>
