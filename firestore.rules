@@ -2,60 +2,60 @@
  * @fileoverview Firestore Security Rules for the application.
  *
  * Core Philosophy:
- * This ruleset prioritizes ease of development in the prototyping stage.
- * It enforces basic authentication checks but minimizes schema validation to allow for rapid data model iteration.
- * All read access is public. All write access requires a valid user.
+ * This ruleset allows all authenticated users read and write access to all data.
+ * While this is permissive, it's suitable for rapid prototyping.
  *
  * Data Structure:
  * - /chats/{chatId}: Stores metadata for each chat session.
- * - /chats/{chatId}/messages/{messageId}: Stores messages within a specific chat session.
- * - /events/{eventId}: Stores church events.
+ * - /chats/{chatId}/messages/{messageId}: Stores all messages within a specific chat session.
+ * - /events/{eventId}: Stores all church events.
  *
  * Key Security Decisions:
- * - Public Read Access: All collections are publicly readable to allow easy data exploration and display.
- * - Authenticated Writes: Only authenticated users can create, update, or delete data.
- * - No Data Validation: Data validation is skipped to accelerate development. This should be added in a later stage.
+ * - All authenticated users can read and write any data.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants public read access and authenticated write access to the /chats collection.
+     * @description Grants read and write access to any authenticated user for chats.
      * @path /chats/{chatId}
-     * @allow (get, list): Any user can read all chats.
-     * @allow (create, update, delete): Only authenticated users can modify chats.
-     * @deny (create, update, delete): Unauthenticated users cannot modify chats.
-     * @principle Allows public read access for prototyping and requires authentication for writes.
+     * @allow (get, list) Any authenticated user can read chat metadata.
+     * @allow (create, update, delete) Any authenticated user can create, update or delete chat metadata.
+     * @deny (get, list) Unauthenticated users cannot read chat metadata.
+     * @deny (create, update, delete) Unauthenticated users cannot create, update or delete chat metadata.
+     * @principle Allows all authenticated users to perform any operation.
      */
     match /chats/{chatId} {
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow create, update, delete: if isSignedIn();
     }
 
     /**
-     * @description Grants public read access and authenticated write access to the /chats/{chatId}/messages collection.
+     * @description Grants read and write access to any authenticated user for messages within a chat.
      * @path /chats/{chatId}/messages/{messageId}
-     * @allow (get, list): Any user can read all messages.
-     * @allow (create, update, delete): Only authenticated users can modify messages.
-     * @deny (create, update, delete): Unauthenticated users cannot modify messages.
-     * @principle Allows public read access for prototyping and requires authentication for writes.
+     * @allow (get, list) Any authenticated user can read messages.
+     * @allow (create, update, delete) Any authenticated user can create, update or delete messages.
+     * @deny (get, list) Unauthenticated users cannot read messages.
+     * @deny (create, update, delete) Unauthenticated users cannot create, update or delete messages.
+     * @principle Allows all authenticated users to perform any operation.
      */
     match /chats/{chatId}/messages/{messageId} {
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow create, update, delete: if isSignedIn();
     }
 
     /**
-     * @description Grants public read access and authenticated write access to the /events collection.
+     * @description Grants read and write access to any authenticated user for events.
      * @path /events/{eventId}
-     * @allow (get, list): Any user can read all events.
-     * @allow (create, update, delete): Only authenticated users can modify events.
-     * @deny (create, update, delete): Unauthenticated users cannot modify events.
-     * @principle Allows public read access for prototyping and requires authentication for writes.
+     * @allow (get, list) Any authenticated user can read events.
+     * @allow (create, update, delete) Any authenticated user can create, update or delete events.
+     * @deny (get, list) Unauthenticated users cannot read events.
+     * @deny (create, update, delete) Unauthenticated users cannot create, update or delete events.
+     * @principle Allows all authenticated users to perform any operation.
      */
     match /events/{eventId} {
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow create, update, delete: if isSignedIn();
     }
 
