@@ -127,13 +127,45 @@
           "format": "email",
           "description": "The member's email address."
         },
+        "gender": {
+          "type": "string",
+          "enum": ["male", "female", "other"],
+          "description": "The gender of the member."
+        },
+        "category": {
+            "type": "string",
+            "enum": ["kid", "youth", "parent"],
+            "description": "The member's category (e.g., kid, youth, parent)."
+        },
+        "attendanceType": {
+            "type": "string",
+            "enum": ["online", "physical"],
+            "description": "The member's primary mode of attendance."
+        },
+        "registrationType": {
+            "type": "string",
+            "enum": ["individual", "family"],
+            "description": "The type of registration."
+        },
+        "familyMembers": {
+            "type": "array",
+            "description": "An array of family members if registering as a family.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string" },
+                    "relationship": { "type": "string" }
+                },
+                "required": ["name", "relationship"]
+            }
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
           "description": "Timestamp indicating when the member registered."
         }
       },
-      "required": ["name", "phone", "email", "createdAt"]
+      "required": ["name", "phone", "email", "gender", "category", "attendanceType", "registrationType", "createdAt"]
     }
   },
   "auth": {
