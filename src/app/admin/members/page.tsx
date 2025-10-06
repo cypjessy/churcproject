@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -24,6 +25,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Users, Mail, Phone, Clock, UserSquare2, Tv, UserCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatDetailedDate } from '@/lib/date-utils';
 
 interface Member {
   id: string;
@@ -69,11 +71,6 @@ export default function MembersPage() {
     }).filter(f => f !== null) as { head: Member; members: Member[] }[];
   }, [members]);
 
-
-  const formatDate = (timestamp: Timestamp | undefined) => {
-    if (!timestamp) return 'N/A';
-    return new Date(timestamp.seconds * 1000).toLocaleDateString();
-  };
   
   const renderMembersTable = (data: Member[] | undefined | null, title: string) => {
     if (isLoading) {
@@ -108,7 +105,7 @@ export default function MembersPage() {
                      {member.attendanceType === 'physical' ? <UserCheck className="w-4 h-4 mr-2" /> : <Tv className="w-4 h-4 mr-2" />}
                      <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
                  </div>
-                 <p className="flex items-center text-gray-200"><Clock className="w-4 h-4 mr-2" /> Registered: {formatDate(member.createdAt)}</p>
+                 <p className="flex items-center text-gray-200"><Clock className="w-4 h-4 mr-2" /> Registered: {formatDetailedDate(member.createdAt)}</p>
               </div>
             </Card>
           ))}
@@ -136,7 +133,7 @@ export default function MembersPage() {
                       <td className="p-3 text-gray-300">
                           <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
                       </td>
-                      <td className="p-3 text-gray-300">{formatDate(member.createdAt)}</td>
+                      <td className="p-3 text-gray-300">{formatDetailedDate(member.createdAt)}</td>
                        <td className="p-3">
                           <Button variant="outline" size="sm" className="text-xs">View</Button>
                         </td>
@@ -177,7 +174,7 @@ export default function MembersPage() {
                           <div>
                               <p className="text-lg sm:text-xl font-semibold">{head.name}'s Family</p>
                               <p className="text-xs sm:text-sm text-gray-300">
-                                  Registered on {formatDate(head.createdAt)} | Contact: {head.phone}
+                                  Registered on {formatDetailedDate(head.createdAt)} | Contact: {head.phone}
                               </p>
                           </div>
                       </div>

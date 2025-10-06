@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useChatAnalytics } from '@/hooks/use-chat-analytics';
 import { useChatPerformance } from '@/hooks/use-chat-performance';
+import { formatMessageDate } from '@/lib/date-utils';
 
 interface Message {
   id: string;
@@ -62,12 +63,6 @@ export default function ChatDetailsPage() {
     }
   }, [error, chatId, trackChatError]);
 
-
-  const formatDate = (timestamp: Timestamp | null) => {
-    if (!timestamp) return '';
-    return new Date(timestamp.seconds * 1000).toLocaleString();
-  };
-
   const cardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
 
   return (
@@ -115,7 +110,7 @@ export default function ChatDetailsPage() {
                   <p>{message.text}</p>
                 </div>
                 <p className={cn('text-xs text-gray-400 mt-1', message.sender === 'user' ? 'text-right' : 'text-left')}>
-                  {formatDate(message.timestamp)}
+                  {formatMessageDate(message.timestamp)}
                 </p>
               </div>
               {message.sender === 'user' && (

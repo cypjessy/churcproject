@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { useMemo, useCallback } from 'react';
+import { formatDetailedDate, formatMessageDate } from '@/lib/date-utils';
 
 interface Chat {
   id: string;
@@ -181,30 +182,6 @@ export default function AdminPage() {
   // Error handling
   const hasError = chatsError || appointmentsError || eventsError || membersError;
   const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers;
-
-  // Formatting functions
-  const formatDate = useCallback((timestamp: Timestamp) => {
-    if (!timestamp) return 'No date';
-    return new Date(timestamp.seconds * 1000).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }, []);
-
-  const formatRelativeTime = useCallback((timestamp: Timestamp) => {
-    if (!timestamp) return '';
-    const date = timestamp.toDate();
-    const now = new Date();
-    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-    
-    if (diffInHours < 1) return 'Just now';
-    if (diffInHours < 24) return `${diffInHours}h ago`;
-    if (diffInHours < 168) return `${Math.floor(diffInHours / 24)}d ago`;
-    return formatDate(timestamp);
-  }, [formatDate]);
 
   // Recent data for quick overview
   const recentChats = useMemo(() => chats?.slice(0, 5) || [], [chats]);
@@ -430,7 +407,7 @@ export default function AdminPage() {
                         <div className="flex-1 min-w-0">
                           <p className="font-medium truncate">{appointment.name}</p>
                           <p className="text-sm text-muted-foreground">
-                            {formatRelativeTime(appointment.createdAt)}
+                            {formatMessageDate(appointment.createdAt)}
                           </p>
                         </div>
                         <Badge variant="outline" className="ml-2">Pending</Badge>
@@ -515,7 +492,7 @@ export default function AdminPage() {
                       </div>
                       <div className="flex items-center text-sm text-muted-foreground">
                         <Clock className="h-4 w-4 mr-1.5" />
-                        <span>{formatDate(chat.startTime)}</span>
+                        <span>{formatDetailedDate(chat.startTime)}</span>
                       </div>
                     </Link>
                   ))}
@@ -564,7 +541,7 @@ export default function AdminPage() {
                             </div>
                           </div>
                           <p className="text-sm text-muted-foreground text-right">
-                            {formatRelativeTime(member.createdAt)}
+                            {formatMessageDate(member.createdAt)}
                           </p>
                         </div>
                       ))}

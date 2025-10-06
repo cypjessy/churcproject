@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Calendar, User, Phone, MessageSquare, Check, X, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatDetailedDate } from '@/lib/date-utils';
 
 interface Appointment {
   id: string;
@@ -51,14 +52,11 @@ export default function AppointmentsPage() {
       });
     }
   };
-  
-  const formatDate = (timestamp: Timestamp | undefined) => {
-    if (!timestamp) return 'N/A';
-    return new Date(timestamp.seconds * 1000).toLocaleString();
-  };
+
+  const cardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
 
   return (
-    <Card className="bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg">
+    <Card className={cardClassName}>
       <CardHeader>
         <CardTitle>Manage Appointments</CardTitle>
         <CardDescription>Review and respond to appointment requests from users.</CardDescription>
@@ -95,7 +93,7 @@ export default function AppointmentsPage() {
                    >
                        {appt.status}
                     </Badge>
-                  <p className="text-xs text-muted-foreground flex items-center"><Clock className="mr-1.5 h-3 w-3" /> Requested on: {formatDate(appt.createdAt)}</p>
+                  <p className="text-xs text-muted-foreground flex items-center"><Clock className="mr-1.5 h-3 w-3" /> Requested on: {formatDetailedDate(appt.createdAt)}</p>
                 </div>
                 {appt.status === 'pending' && (
                   <div className="flex gap-2 w-full sm:w-auto">
