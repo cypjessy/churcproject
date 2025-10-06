@@ -47,7 +47,9 @@ export default function RootLayout({
         <FirebaseClientProvider>
           <ErrorBoundary>
             {!isAdminPage && <Header />}
-            <main className={cn(isAdminPage && 'relative z-10')}>{children}</main>
+             <main>
+              <div className={cn(isAdminPage && 'relative z-10', !isAdminPage && 'pt-16')}>{children}</div>
+            </main>
             {!isAdminPage && <Footer />}
             <ChatBubble />
             <SonnerToaster richColors theme="dark" />
