@@ -32,7 +32,7 @@ export default function AdminLayout({
 
   if (isUserLoading) {
     return (
-        <div className="flex items-center justify-center min-h-screen">
+        <div className="flex items-center justify-center min-h-screen bg-white">
             <div className="flex flex-col items-center">
                 <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                 <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">Loading Admin Dashboard...</p>
@@ -46,9 +46,9 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen w-full">
+    <div className="min-h-screen w-full bg-white">
         <div className="min-h-screen pt-8">
-            <header className="fixed top-0 left-0 right-0 z-50 bg-white/60 dark:bg-gray-900/60 backdrop-blur-lg shadow-md">
+            <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg shadow-md">
                 <div className="container mx-auto px-4 sm:px-6 lg:p-4 flex justify-between items-center">
                     <nav className="flex items-center gap-4">
                         <Link href="/admin" className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>

@@ -151,7 +151,7 @@ export default function MembersPage() {
     return (
         <div className="space-y-6">
             {familyData.map(({head, members}) => (
-                <Card key={head.id} className="bg-muted/40 dark:bg-muted/20">
+                <Card key={head.id} className="bg-slate-50">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-xl">
                             <UserSquare2 className="w-6 h-6 text-primary"/>
@@ -193,7 +193,7 @@ export default function MembersPage() {
   }
 
   return (
-    <Card className="bg-card/60 dark:bg-card/30 backdrop-blur-lg border-white/20">
+    <Card>
       <CardHeader>
         <CardTitle>Church Members</CardTitle>
         <CardDescription>A list of all users who have registered through the website, organized by category.</CardDescription>

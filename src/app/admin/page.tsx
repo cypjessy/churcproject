@@ -95,7 +95,7 @@ export default function AdminPage() {
 
   const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers;
 
-  const cardClassName = "bg-card/60 dark:bg-card/30 backdrop-blur-lg border-white/20";
+  const cardClassName = "bg-slate-50";
 
   return (
     <div className="space-y-8">
@@ -217,21 +217,16 @@ export default function AdminPage() {
           </div>
         </TabsContent>
         <TabsContent value="chats">
-           <Card 
-                className="bg-cover bg-center relative overflow-hidden rounded-lg border-white/20 mt-6"
-                style={{ backgroundImage: 'url(https://i.postimg.cc/sgbHYtGg/pexels-minan1398-1406866.jpg)' }}
-            >
-                <div className="absolute inset-0 bg-black/50" />
-                <div className="relative flex flex-col h-[calc(100vh-18rem)]">
+           <Card className="mt-6">
                 <CardHeader>
-                    <CardTitle className="text-white">Recent Chat Sessions</CardTitle>
-                    <CardDescription className="text-gray-300">Here are the latest chat conversations initiated by users.</CardDescription>
+                    <CardTitle>Recent Chat Sessions</CardTitle>
+                    <CardDescription>Here are the latest chat conversations initiated by users.</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-grow overflow-y-auto">
+                <CardContent className="h-[calc(100vh-24rem)] overflow-y-auto">
                     {isLoadingChats && (
                     <div className="space-y-4">
                         {[...Array(3)].map((_, i) => (
-                        <Skeleton key={i} className="h-20 w-full bg-white/20" />
+                        <Skeleton key={i} className="h-20 w-full" />
                         ))}
                     </div>
                     )}
@@ -241,9 +236,9 @@ export default function AdminPage() {
                     </Alert>
                     )}
                     {chats && chats.length === 0 && !isLoadingChats && (
-                    <div className="text-center py-10 border-2 border-dashed rounded-lg border-gray-400">
-                        <MessageSquare className="mx-auto h-12 w-12 text-gray-300" />
-                        <h3 className="mt-2 text-sm font-medium text-white">No chat sessions</h3>
+                    <div className="text-center py-10 border-2 border-dashed rounded-lg">
+                        <MessageSquare className="mx-auto h-12 w-12 text-gray-400" />
+                        <h3 className="mt-2 text-sm font-medium">No chat sessions</h3>
                         <p className="mt-1 text-sm text-gray-400">Conversations will appear here once users start interacting with the chat assistant.</p>
                     </div>
                     )}
@@ -253,13 +248,13 @@ export default function AdminPage() {
                         <Link
                             href={`/admin/chats/${chat.id}`}
                             key={chat.id}
-                            className="block p-4 bg-white/10 dark:bg-gray-800/60 rounded-lg shadow hover:bg-white/20 dark:hover:bg-gray-700/70 transition-colors backdrop-blur-sm"
+                            className="block p-4 bg-slate-50 rounded-lg shadow hover:bg-slate-100 transition-colors"
                         >
                             <div className="flex justify-between items-center">
-                                <p className="font-semibold text-white truncate">"{chat.firstMessage}"</p>
+                                <p className="font-semibold truncate">"{chat.firstMessage}"</p>
                                 {!chat.read && <Badge className="bg-primary animate-pulse">New</Badge>}
                             </div>
-                            <div className="flex items-center text-sm text-gray-300 dark:text-gray-400 mt-2">
+                            <div className="flex items-center text-sm text-muted-foreground mt-2">
                             <Clock className="h-4 w-4 mr-1.5" />
                             <span>{formatDate(chat.startTime)}</span>
                             </div>
@@ -268,7 +263,6 @@ export default function AdminPage() {
                     </div>
                     )}
                 </CardContent>
-                </div>
             </Card>
         </TabsContent>
       </Tabs>

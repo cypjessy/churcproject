@@ -44,7 +44,7 @@ export default function ChatDetailsPage() {
   };
 
   return (
-    <Card className="bg-card/60 dark:bg-card/30 backdrop-blur-lg border-white/20">
+    <Card>
       <CardHeader>
         <CardTitle>Conversation Details</CardTitle>
       </CardHeader>

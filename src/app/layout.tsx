@@ -37,15 +37,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn('scroll-smooth', inter.variable)}>
       <body className={cn("bg-gray-50 text-gray-800 font-sans")}>
-        {isAdminPage && (
-           <Image
-              src="https://i.postimg.cc/sgbHYtGg/pexels-minan1398-1406866.jpg"
-              alt="Winding road through a forest"
-              fill
-              className="object-cover z-0"
-              priority
-            />
-        )}
         <FirebaseClientProvider>
           {!isAdminPage && <Header />}
           <main className={cn(isAdminPage && 'relative z-10')}>{children}</main>
