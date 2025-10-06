@@ -1,84 +1,36 @@
-/**
- * @file Firestore Security Rules
- * @description This ruleset enforces a secure access model for a church application,
- * with the following key aspects:
- *
- * Core Philosophy:
- *  - Authenticated users can read events and create appointments.
- *  - Read access to chats and messages is public for now, but write access is restricted.
- *  - No listing of any private user data is allowed (to prevent data scraping).
- *  - Data validation is relaxed during the prototyping phase.
- *
- * Data Structure:
- *  - /chats/{chatId}: Stores metadata for each chat session.
- *  - /chats/{chatId}/messages/{messageId}: Stores messages within a chat session.
- *  - /events/{eventId}: Stores information about church events.
- *  - /appointments/{appointmentId}: Stores appointment requests made by users.
- *
- * Key Security Decisions:
- *  - Events are publicly readable, but creation, updating, and deletion are disabled in this prototype.
- *  - Chat and message read access is open for prototyping, but write access requires authentication.
- *  - Appointments can be created by anyone.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Controls read and write access to chat metadata.
-     * @path /chats/{chatId}
-     * @allow (get, list): Any user can read chat metadata.
-     * @allow (create, update, delete): Any authenticated user can create, update, or delete chat metadata.
-     * @deny (create, update, delete): An unauthenticated user cannot create, update, or delete chat metadata.
-     * @principle Allows any read access, requires authentication for write access.
-     */
-    match /chats/{chatId} {
-      allow get, list: if true;
-      allow create, update, delete: if isSignedIn();
-    }
-
-    /**
-     * @description Controls read and write access to messages within a specific chat.
-     * @path /chats/{chatId}/messages/{messageId}
-     * @allow (get, list): Any user can read messages within a chat.
-     * @allow (create, update, delete): Any authenticated user can create, update, or delete messages within a chat.
-     * @deny (create, update, delete): An unauthenticated user cannot create, update, or delete messages within a chat.
-     * @principle Allows any read access, requires authentication for write access.
-     */
-    match /chats/{chatId}/messages/{messageId} {
-      allow get, list: if true;
-      allow create, update, delete: if isSignedIn();
-    }
-
-    /**
-     * @description Controls read and write access to church events.
-     * @path /events/{eventId}
-     * @allow (get, list): Any user can read event information.
-     * @deny (create, update, delete): No one can create, update, or delete events in this prototype.
-     * @principle Allows public read access, restricts write access.
-     */
+    // 🕊️ Events: anyone can read, but cannot write
     match /events/{eventId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow read: if true;
+      allow write: if false;
     }
 
-    /**
-     * @description Controls read and write access to appointment requests.
-     * @path /appointments/{appointmentId}
-     * @allow (get, list): User can read appointment requests.
-     * @allow (create): Any authenticated user can create an appointment request.
-     * @deny (update, delete): No one can update or delete an appointment request in this prototype.
-     * @principle Requires authentication for create.
-     */
-    match /appointments/{appointmentId} {
-        allow get, list: if true;
-        allow create: if true;
+    // 💬 Chats and Messages
+    match /chats/{chatId} {
+      allow read: if true; // open for now
+      allow create, update, delete: if request.auth != null;
+
+      // nested messages
+      match /messages/{messageId} {
+        allow read: if true;
+        allow create: if request.auth != null;
         allow update, delete: if false;
+      }
     }
 
+    // 📅 Appointments: anyone can create, read their own (optional)
+    match /appointments/{appointmentId} {
+      allow create: if true;
+      allow read: if true; // or restrict later
+      allow update, delete: if request.auth != null;
+    }
 
-    function isSignedIn() {
-      return request.auth != null;
+    // 🚫 Default deny all
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
