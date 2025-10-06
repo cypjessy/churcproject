@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -79,7 +80,7 @@ export function TopicCarousel() {
                             onClick={() => handleTopicClick(topic.id)}
                             disabled={isLoading}
                           >
-                            <a>
+                            <span>
                               {isLoading ? (
                                   <>
                                     <Loader className="mr-2" />
@@ -88,7 +89,7 @@ export function TopicCarousel() {
                                 ) : (
                                   'Browse Topic'
                                 )}
-                            </a>
+                            </span>
                           </Button>
                         </Link>
                       </div>
