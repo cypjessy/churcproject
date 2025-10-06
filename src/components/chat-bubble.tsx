@@ -1,10 +1,8 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageSquare, Send, X, Bot, User, MapPin, Calendar, Compass } from 'lucide-react';
 import { conversationalAi } from '@/ai/flows/conversational-ai-flow';
 import { cn } from '@/lib/utils';
@@ -63,43 +61,28 @@ export function ChatBubble() {
   };
 
   const resetInactivityTimer = () => {
-    if (inactivityTimer.current) {
-      clearTimeout(inactivityTimer.current);
-    }
+    if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
     inactivityTimer.current = setTimeout(() => {
-        // If the chat is closed, reset everything after 2 minutes.
-        if (!isOpen) {
-            resetState();
-        }
-    }, 120000); // 2 minutes
+      if (!isOpen) resetState();
+    }, 120000);
   };
 
   const handleOpenChat = () => {
     setIsOpen(true);
-    // If there is no active chat session, start a new one.
-    if (!chatId) {
-      resetState();
-    }
-    // Clear any existing timer when the chat is re-opened.
-    if (inactivityTimer.current) {
-        clearTimeout(inactivityTimer.current);
-    }
+    if (!chatId) resetState();
+    if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
   };
 
   const handleCloseChat = () => {
     setIsOpen(false);
-    // Start the 2-minute timer to reset the state when the user closes the chat.
     resetInactivityTimer();
   };
 
   useEffect(() => {
     return () => {
-      if (inactivityTimer.current) {
-        clearTimeout(inactivityTimer.current);
-      }
+      if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
     };
   }, []);
-
 
   const saveMessage = (message: Message, currentChatId: string) => {
     if (!firestore || !currentChatId) return;
@@ -111,9 +94,7 @@ export function ChatBubble() {
   };
 
   const handleStartChat = async (firstQuestion?: string) => {
-    if (!userName.trim() || !userLocation.trim()) {
-      return;
-    }
+    if (!userName.trim() || !userLocation.trim()) return;
     setChatStep('chatting');
     setIsLoading(true);
 
@@ -121,7 +102,6 @@ export function ChatBubble() {
     const firstUserMessage: Message = { text: firstMessageText, sender: 'user' };
 
     try {
-      // 1. Create chat document in Firestore
       const chatsColRef = collection(firestore, 'chats');
       const newChatRef = await addDocumentNonBlocking(chatsColRef, {
         startTime: serverTimestamp(),
@@ -131,19 +111,14 @@ export function ChatBubble() {
       if (newChatRef) {
         const newChatId = newChatRef.id;
         setChatId(newChatId);
-
-        // 2. Save the initial AI message and the user's constructed first message
         saveMessage(INITIAL_MESSAGE, newChatId);
         saveMessage(firstUserMessage, newChatId);
-
-        // 3. Update local state with messages
         setMessages([INITIAL_MESSAGE, firstUserMessage]);
-        
-        // 4. Call AI with the introductory context
-        const response = await conversationalAi({ 
+
+        const response = await conversationalAi({
           question: firstQuestion || 'Please greet me and ask how you can help.',
-          userName: userName,
-          userLocation: userLocation,
+          userName,
+          userLocation,
         });
 
         const aiMessage: Message = { text: response.answer, sender: 'ai' };
@@ -170,7 +145,6 @@ export function ChatBubble() {
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
-    
     saveMessage(userMessage, chatId);
 
     try {
@@ -193,31 +167,27 @@ export function ChatBubble() {
 
   const handleSuggestionClick = (suggestionMessage: string) => {
     handleOpenChat();
-    // If we're still collecting info, we need to start the chat with the suggestion
     if (chatStep === 'collectInfo') {
-        if (!userName || !userLocation) {
-            // If info is missing, just open the chat and let them fill it out.
-            // We could also pre-fill the input after they start.
-            return;
-        }
-        handleStartChat(suggestionMessage);
+      if (!userName || !userLocation) return;
+      handleStartChat(suggestionMessage);
     } else {
-        // If chat is already active, just send the message
-        handleSend(suggestionMessage);
+      handleSend(suggestionMessage);
     }
   };
 
+  // ✅ Smooth auto-scroll to latest message
   useEffect(() => {
     if (scrollAreaRef.current) {
-        const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
-        if (viewport) {
-            viewport.scrollTop = viewport.scrollHeight;
-        }
+      scrollAreaRef.current.scrollTo({
+        top: scrollAreaRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
     }
   }, [messages, isOpen, chatStep]);
 
   return (
     <>
+      {/* Floating Button */}
       <div className="fixed bottom-6 right-6 z-50">
         <AnimatePresence>
           {!isOpen && (
@@ -250,22 +220,15 @@ export function ChatBubble() {
             </motion.div>
           )}
         </AnimatePresence>
-        
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: isOpen ? 0 : 1 }}
-          transition={{ duration: 0.3 }}
-        >
-            <Button
-            onClick={handleOpenChat}
-            className="rounded-full w-16 h-16 bg-primary hover:bg-primary/90 shadow-lg"
-            aria-label="Open chat"
-            >
+
+        <motion.div initial={{ scale: 0 }} animate={{ scale: isOpen ? 0 : 1 }} transition={{ duration: 0.3 }}>
+          <Button onClick={handleOpenChat} className="rounded-full w-16 h-16 bg-primary hover:bg-primary/90 shadow-lg" aria-label="Open chat">
             <MessageSquare className="h-8 w-8 text-primary-foreground" />
-            </Button>
+          </Button>
         </motion.div>
       </div>
 
+      {/* Chat Window */}
       <div
         className={cn(
           'fixed bottom-6 right-6 z-50 w-[calc(100vw-48px)] max-w-sm flex flex-col transition-all duration-300 ease-in-out',
@@ -277,7 +240,6 @@ export function ChatBubble() {
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">Dr. Mark's Assistant</h3>
             <Button variant="ghost" size="icon" onClick={handleCloseChat}>
               <X className="h-5 w-5" />
-              <span className="sr-only">Close chat</span>
             </Button>
           </header>
 
@@ -290,6 +252,7 @@ export function ChatBubble() {
                 <h4 className="text-lg font-semibold">Welcome!</h4>
                 <p className="text-sm text-muted-foreground">Please tell me your name and location to get started.</p>
               </div>
+
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Name</Label>
@@ -298,21 +261,24 @@ export function ChatBubble() {
                     <Input id="name" placeholder="Your Name" value={userName} onChange={(e) => setUserName(e.target.value)} className="pl-9" />
                   </div>
                 </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="location">Location</Label>
-                   <div className="relative">
+                  <div className="relative">
                     <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input id="location" placeholder="e.g., Nakuru, Kenya" value={userLocation} onChange={(e) => setUserLocation(e.target.value)} className="pl-9" />
                   </div>
                 </div>
               </div>
+
               <Button onClick={() => handleStartChat()} className="w-full" disabled={!userName.trim() || !userLocation.trim()}>
                 Start Chat
               </Button>
             </div>
           ) : (
             <>
-              <ScrollArea className="flex-grow p-4" ref={scrollAreaRef}>
+              {/* ✅ Scrollable Messages */}
+              <div className="flex-1 overflow-y-auto p-4" ref={scrollAreaRef}>
                 <div className="space-y-4">
                   {messages.map((message, index) => (
                     <div key={index} className={cn('flex items-start gap-3', message.sender === 'user' ? 'justify-end' : 'justify-start')}>
@@ -321,7 +287,14 @@ export function ChatBubble() {
                           <Bot className="h-5 w-5" />
                         </div>
                       )}
-                      <div className={cn('max-w-[75%] rounded-xl p-3 text-sm', message.sender === 'user' ? 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200' : 'bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200')}>
+                      <div
+                        className={cn(
+                          'max-w-[75%] rounded-xl p-3 text-sm',
+                          message.sender === 'user'
+                            ? 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                            : 'bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200'
+                        )}
+                      >
                         <p>{message.text}</p>
                       </div>
                       {message.sender === 'user' && (
@@ -331,23 +304,25 @@ export function ChatBubble() {
                       )}
                     </div>
                   ))}
+
                   {isLoading && (
                     <div className="flex items-start gap-3 justify-start">
-                        <div className="bg-primary text-primary-foreground rounded-full p-2">
-                            <Bot className="h-5 w-5 animate-pulse" />
+                      <div className="bg-primary text-primary-foreground rounded-full p-2">
+                        <Bot className="h-5 w-5 animate-pulse" />
+                      </div>
+                      <div className="bg-gray-100 dark:bg-gray-900 rounded-xl p-3">
+                        <div className="flex items-center space-x-1">
+                          <span className="h-2 w-2 bg-gray-400 rounded-full animate-pulse delay-75"></span>
+                          <span className="h-2 w-2 bg-gray-400 rounded-full animate-pulse delay-150"></span>
+                          <span className="h-2 w-2 bg-gray-400 rounded-full animate-pulse delay-300"></span>
                         </div>
-                        <div className="bg-gray-100 dark:bg-gray-900 rounded-xl p-3">
-                            <div className="flex items-center space-x-1">
-                                <span className="h-2 w-2 bg-gray-400 rounded-full animate-pulse delay-75"></span>
-                                <span className="h-2 w-2 bg-gray-400 rounded-full animate-pulse delay-150"></span>
-                                <span className="h-2 w-2 bg-gray-400 rounded-full animate-pulse delay-300"></span>
-                            </div>
-                        </div>
+                      </div>
                     </div>
-                    )}
+                  )}
                 </div>
-              </ScrollArea>
+              </div>
 
+              {/* Fixed Input */}
               <footer className="flex-shrink-0 p-4 border-t dark:border-gray-700">
                 <div className="flex items-center gap-2">
                   <Input
@@ -361,7 +336,6 @@ export function ChatBubble() {
                   />
                   <Button onClick={() => handleSend()} disabled={isLoading} className="rounded-full w-10 h-10 p-0">
                     <Send className="h-5 w-5" />
-                    <span className="sr-only">Send message</span>
                   </Button>
                 </div>
               </footer>
