@@ -5,7 +5,7 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { collection, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { collection, serverTimestamp, writeBatch, doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -68,7 +68,7 @@ export default function RegisterPage() {
       const membersColRef = collection(firestore, 'members');
 
       // Add the primary registrant
-      const primaryMemberRef = collection(firestore, 'members').doc();
+      const primaryMemberRef = doc(membersColRef);
       batch.set(primaryMemberRef, {
         name: values.name,
         phone: values.phone,
@@ -83,7 +83,7 @@ export default function RegisterPage() {
       // Add family members if registration type is 'family'
       if (values.registrationType === 'family' && values.familyMembers) {
         values.familyMembers.forEach(member => {
-          const familyMemberRef = collection(firestore, 'members').doc();
+          const familyMemberRef = doc(membersColRef);
           batch.set(familyMemberRef, {
             name: member.name,
             phone: values.phone, // Use primary registrant's phone for the family
@@ -104,6 +104,7 @@ export default function RegisterPage() {
       setIsSubmitted(true);
       form.reset();
     } catch (error: any) {
+      console.error(error);
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
@@ -329,7 +330,7 @@ export default function RegisterPage() {
                                                     <FormControl>
                                                         <SelectTrigger>
                                                             <SelectValue placeholder="Select category" />
-                                                        </SelectTrigger>
+                                                        </Trigger>
                                                     </FormControl>
                                                     <SelectContent>
                                                         <SelectItem value="kid">Kid (Under 13)</SelectItem>
