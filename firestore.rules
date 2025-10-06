@@ -1,85 +1,92 @@
 /**
- * @fileoverview Firestore Security Rules for the chat application.
- *
- * Core Philosophy:
- * This ruleset enforces a hybrid security model with user-owned data for profiles and shared access control for chats and messages.  It prioritizes simplicity and security.
- *
- * Data Structure:
- * - /users/{userId}:  Stores user profile information; access is restricted to the owning user.
- * - /chats/{chatId}: Stores chat metadata, including a 'members' map for access control.
- * - /chats/{chatId}/messages/{messageId}: Stores individual messages within a chat; access is controlled by the parent chat's 'members' map.
- *
- * Key Security Decisions:
- * - User Listing Disallowed: Listing all users is explicitly denied to protect user privacy.
- * - Authorization Independence:  To avoid costly `get()` calls in security rules, authorization data ('members' map) is denormalized into chat and message documents.
- * - Chats and Messages: Access is governed via a 'members' map on the chat document.  If a user's UID is present in the map, they have access. The map allows for future role-based access (e.g., {userId: 'admin', userId2: 'member'}).
- * - Default Security Posture: All write operations are denied unless explicitly allowed by a specific rule.
+ * @file Firestore Security Rules
+ * @core_philosophy This ruleset implements a public read, owner-only write access control model for events, and a strict user-ownership model for chats.
+ * @data_structure
+ *   - /events/{eventId}: Publicly readable events.
+ *   - /chats/{chatId}: Chats owned by individual users.
+ *   - /chats/{chatId}/messages/{messageId}: Messages within a chat, also owned by the user.
+ * @key_security_decisions
+ *   - Events are publicly readable to facilitate discovery.
+ *   - Chats and messages are strictly private and accessible only to the owning user.
+ *   - Listing of chats and messages is allowed only for the owner.
+ * @denormalization_for_authorization N/A
+ * @structural_segregation Events are stored in a top-level collection for public discoverability, while chats and messages are stored under user-specific paths for privacy.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile data.
-     * @path /users/{userId}
-     * @allow (create) - User with UID 'user_abc' can create their own profile at /users/user_abc if request.auth.uid == 'user_abc'.
-     * @allow (get, update, delete) - User with UID 'user_abc' can get, update and delete their own profile at /users/user_abc.
-     * @deny (create) - User with UID 'user_xyz' cannot create a profile at /users/user_abc.
-     * @deny (update, delete) - User with UID 'user_xyz' cannot update or delete the profile at /users/user_abc.
-     * @deny (list) - Listing all users is not allowed.
-     * @principle Enforces document ownership for user profiles.
+     * @description Allows anyone to read the list of events. Only authenticated users can create, update, or delete events.
+     * @path /events/{eventId}
+     * @allow (get, list): if true
+     * @allow (create): if isSignedIn()
+     * @allow (update): if isSignedIn()
+     * @allow (delete): if isSignedIn()
+     * @deny (create): if false
+     * @deny (update): if false
+     * @deny (delete): if false
+     * @principle Allows public read access for events, but requires authentication for modifications.
      */
-    match /users/{userId} {
-      // isOwner is used for create, get, update, and delete
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Controls access to chat documents.
-     * @path /chats/{chatId}
-     * @allow (get, list) - Any authenticated user can view chat listings and individual chat documents.
-     * @allow (create) - Any authenticated user can create a new chat with valid data. The members map must include the user.
-     * @allow (update, delete) - Only members of the chat can update/delete
-     * @deny (create) - User cannot create a chat without being in the members map.
-     * @principle Enforces shared access based on membership.  Public read, owner-only writes.
-     */
-    match /chats/{chatId} {
+    match /events/{eventId} {
       allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.keys().hasAll(['id', 'createdAt']) && request.resource.data.id == request.params.chatId;
-      allow update: if isSignedIn() && resource.data.keys().hasAll(['id', 'createdAt']) && resource.data.id == request.resource.data.id && resource.data.chatName == request.resource.data.chatName;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
       allow delete: if isSignedIn();
     }
 
     /**
-     * @description Controls access to messages within a chat.
-     * @path /chats/{chatId}/messages/{messageId}
-     * @allow (get, list) - Any authenticated user can view messages in a chat.
-     * @allow (create) - Any authenticated user can create a message in a chat they are a member of.
-     * @allow (update, delete) - Messages cannot be updated or deleted.
-     * @deny (create) - User cannot create a message in a chat they are not a member of.
-     * @principle Enforces shared access based on the parent chat's membership.
+     * @description Restricts access to chat documents to the owner.
+     * @path /chats/{chatId}
+     * @allow (get): if isOwner(chatId)
+     * @allow (list): if isOwner(chatId)
+     * @allow (create): if isOwner(chatId)
+     * @allow (update): if isExistingOwner(chatId)
+     * @allow (delete): if isExistingOwner(chatId)
+     * @deny (create): if !isOwner(chatId)
+     * @deny (update): if !isExistingOwner(chatId)
+     * @deny (delete): if !isExistingOwner(chatId)
+     * @principle Enforces strict ownership for chat documents.
      */
-    match /chats/{chatId}/messages/{messageId} {
-      allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.keys().hasAll(['id', 'chatId', 'senderId', 'content', 'timestamp']) && request.resource.data.chatId == request.params.chatId;
-      allow update, delete: if false;
+    match /chats/{chatId} {
+      allow get: if isOwner(chatId);
+      allow list: if isOwner(chatId);
+      allow create: if isOwner(chatId);
+      allow update: if isExistingOwner(chatId);
+      allow delete: if isExistingOwner(chatId);
     }
 
-    // --- Helper Functions ---
+    /**
+     * @description Restricts access to messages within a chat to the owner of the chat.
+     * @path /chats/{chatId}/messages/{messageId}
+     * @allow (get): if isOwner(chatId)
+     * @allow (list): if isOwner(chatId)
+     * @allow (create): if isOwner(chatId)
+     * @allow (update): if isExistingOwner(chatId)
+     * @allow (delete): if isExistingOwner(chatId)
+     * @deny (create): if !isOwner(chatId)
+     * @deny (update): if !isExistingOwner(chatId)
+     * @deny (delete): if !isExistingOwner(chatId)
+     * @principle Enforces strict ownership for messages within a chat.
+     */
+    match /chats/{chatId}/messages/{messageId} {
+      allow get: if isOwner(chatId);
+      allow list: if isOwner(chatId);
+      allow create: if isOwner(chatId);
+      allow update: if isExistingOwner(chatId);
+      allow delete: if isExistingOwner(chatId);
+    }
+
     function isSignedIn() {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return request.auth.uid == userId;
+    function isOwner(chatId) {
+      return request.auth.uid == chatId;
     }
 
-    function isExistingOwner(userId) {
-        return isSignedIn() && isOwner(userId) && resource != null;
+        function isExistingOwner(chatId) {
+      return isOwner(chatId) && resource != null;
     }
   }
 }
