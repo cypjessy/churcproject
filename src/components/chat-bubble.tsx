@@ -39,19 +39,7 @@ export function ChatBubble() {
   const [userName, setUserName] = useState('');
   const [userLocation, setUserLocation] = useState('');
 
-  const resetInactivityTimer = () => {
-    if (inactivityTimer.current) {
-      clearTimeout(inactivityTimer.current);
-    }
-    inactivityTimer.current = setTimeout(() => {
-      if (isOpen) {
-        setIsOpen(false);
-      }
-    }, 120000); // 2 minutes
-  };
-
-  const handleOpenChat = () => {
-    setIsOpen(true);
+  const resetState = () => {
     setMessages([]);
     setChatId(null);
     setInput('');
@@ -60,19 +48,44 @@ export function ChatBubble() {
     setChatStep('collectInfo');
   };
 
-  useEffect(() => {
-    if (isOpen) {
-      resetInactivityTimer();
-    } else if (inactivityTimer.current) {
+  const resetInactivityTimer = () => {
+    if (inactivityTimer.current) {
       clearTimeout(inactivityTimer.current);
     }
+    inactivityTimer.current = setTimeout(() => {
+        // If the chat is closed, reset everything after 2 minutes.
+        if (!isOpen) {
+            resetState();
+        }
+    }, 120000); // 2 minutes
+  };
 
+  const handleOpenChat = () => {
+    setIsOpen(true);
+    // If there is no active chat session, start a new one.
+    if (!chatId) {
+      resetState();
+    }
+    // Clear any existing timer when the chat is re-opened.
+    if (inactivityTimer.current) {
+        clearTimeout(inactivityTimer.current);
+    }
+  };
+
+  const handleCloseChat = () => {
+    setIsOpen(false);
+    // Start the 2-minute timer to reset the state when the user closes the chat.
+    resetInactivityTimer();
+  };
+
+  useEffect(() => {
     return () => {
       if (inactivityTimer.current) {
         clearTimeout(inactivityTimer.current);
       }
     };
-  }, [isOpen]);
+  }, []);
+
 
   const saveMessage = (message: Message, currentChatId: string) => {
     if (!firestore || !currentChatId) return;
@@ -132,7 +145,6 @@ export function ChatBubble() {
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
-      resetInactivityTimer();
     }
   };
 
@@ -143,7 +155,6 @@ export function ChatBubble() {
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
-    resetInactivityTimer();
     
     saveMessage(userMessage, chatId);
 
@@ -195,7 +206,7 @@ export function ChatBubble() {
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden h-full max-h-[inherit]">
           <header className="flex items-center justify-between p-4 border-b dark:border-gray-700">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">Dr. Mark's Assistant</h3>
-            <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
+            <Button variant="ghost" size="icon" onClick={handleCloseChat}>
               <X className="h-5 w-5" />
               <span className="sr-only">Close chat</span>
             </Button>
