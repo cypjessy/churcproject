@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -252,5 +253,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-    

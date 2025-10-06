@@ -55,7 +55,7 @@ export default function AdminLayout({
           className="object-cover z-0"
           priority
         />
-        <div className="relative z-10 min-h-screen bg-background/80 backdrop-blur-sm pt-8">
+        <div className="relative z-10 min-h-screen pt-8">
             <header className="fixed top-0 left-0 right-0 z-50 bg-white/60 dark:bg-gray-900/60 backdrop-blur-lg shadow-md">
                 <div className="container mx-auto px-4 sm:px-6 lg:p-4 flex justify-between items-center">
                     <nav className="flex items-center gap-4">
