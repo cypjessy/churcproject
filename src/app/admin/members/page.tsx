@@ -1,7 +1,7 @@
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp } from 'firestore';
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import {
@@ -21,7 +21,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Users, Mail, Phone, Clock, UserSquare2 } from 'lucide-react';
+import { Users, Mail, Phone, Clock, UserSquare2, Tv, UserCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface Member {
@@ -73,7 +73,7 @@ export default function MembersPage() {
     if (!timestamp) return 'N/A';
     return new Date(timestamp.seconds * 1000).toLocaleDateString();
   };
-
+  
   const renderMembersTable = (data: Member[] | undefined | null, title: string) => {
     if (isLoading) {
         return (
@@ -94,36 +94,55 @@ export default function MembersPage() {
     }
 
     return (
-        <div className="w-full overflow-x-auto">
+      <div className="mt-4">
+        {/* Mobile View - Cards */}
+        <div className="md:hidden space-y-4">
+          {data.map(member => (
+            <Card key={member.id} className="bg-slate-50">
+              <CardContent className="p-4 space-y-3">
+                <p className="font-bold text-lg">{member.name}</p>
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <p className="flex items-center"><Mail className="w-4 h-4 mr-2" /> {member.email}</p>
+                  <p className="flex items-center"><Phone className="w-4 h-4 mr-2" /> {member.phone}</p>
+                   <p className="flex items-center">
+                       {member.attendanceType === 'physical' ? <UserCheck className="w-4 h-4 mr-2" /> : <Tv className="w-4 h-4 mr-2" />}
+                       <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
+                   </p>
+                  <p className="flex items-center"><Clock className="w-4 h-4 mr-2" /> Registered: {formatDate(member.createdAt)}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Desktop View - Table */}
+        <div className="hidden md:block w-full overflow-x-auto">
             <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
-                    <TableHead className="hidden md:table-cell"><Mail className="inline-block mr-1 h-4 w-4" />Email</TableHead>
-                    <TableHead className="hidden md:table-cell"><Phone className="inline-block mr-1 h-4 w-4" />Phone</TableHead>
-                    <TableHead className="hidden sm:table-cell">Attendance</TableHead>
-                    <TableHead className="hidden lg:table-cell"><Clock className="inline-block mr-1 h-4 w-4" />Registered</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Phone</TableHead>
+                    <TableHead>Attendance</TableHead>
+                    <TableHead>Registered</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data.map((member) => (
                     <TableRow key={member.id}>
-                      <TableCell className="font-medium">
-                        <div className="font-medium">{member.name}</div>
-                        <div className="text-muted-foreground md:hidden text-sm mt-1">{member.email}</div>
-                        <div className="text-muted-foreground md:hidden text-sm">{member.phone}</div>
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell">{member.email}</TableCell>
-                      <TableCell className="hidden md:table-cell">{member.phone}</TableCell>
-                      <TableCell className="hidden sm:table-cell">
+                      <TableCell className="font-medium">{member.name}</TableCell>
+                      <TableCell>{member.email}</TableCell>
+                      <TableCell>{member.phone}</TableCell>
+                      <TableCell>
                           <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
                       </TableCell>
-                      <TableCell className="hidden lg:table-cell">{formatDate(member.createdAt)}</TableCell>
+                      <TableCell>{formatDate(member.createdAt)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
         </div>
+      </div>
     )
   }
 
