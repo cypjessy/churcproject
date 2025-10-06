@@ -25,7 +25,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             <div className="video-background">
             <iframe
                 key={videoUrl}
-                className={isDesktop ? "hidden md:block" : "block md:hidden"}
                 src={videoUrl}
                 frameBorder="0"
                 allow="autoplay; fullscreen; encrypted-media"
