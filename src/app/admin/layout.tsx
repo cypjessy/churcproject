@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Users, Calendar, MessageSquare, LogOut, PersonStanding } from 'lucide-react';
+import { Menu, X, Home, Users, Calendar, MessageSquare, LogOut, PersonStanding, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth } from '@/firebase';
@@ -34,6 +34,7 @@ export default function AdminLayout({
 
   const links = [
     { name: "Dashboard", icon: Home, href: "/admin" },
+    { name: "Appointments", icon: Briefcase, href: "/admin/appointments" },
     { name: "Visits", icon: PersonStanding, href: "/admin/visits" },
     { name: "Events", icon: Calendar, href: "/admin/events" },
     { name: "Members", icon: Users, href: "/admin/members" },
