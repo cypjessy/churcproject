@@ -73,11 +73,11 @@ export function ChatBubble() {
 
       <div
         className={cn(
-          'fixed bottom-6 right-6 z-50 w-[calc(100vw-48px)] max-w-sm max-h-[80vh] flex flex-col transition-all duration-300 ease-in-out',
-          isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
+          'fixed bottom-6 right-6 z-50 w-[calc(100vw-48px)] max-w-sm flex flex-col transition-all duration-300 ease-in-out',
+          isOpen ? 'opacity-100 translate-y-0 max-h-[80vh]' : 'opacity-0 translate-y-10 pointer-events-none max-h-0'
         )}
       >
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden h-full">
           <header className="flex items-center justify-between p-4 border-b dark:border-gray-700">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">Dr. Mark Keitany</h3>
             <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
