@@ -39,7 +39,7 @@ export default function RootLayout({
       <body className={cn("bg-gray-50 text-gray-800 font-sans")}>
         {isAdminPage && (
            <Image
-              src="https://i.postimg.cc/8PyS2cMz/pexels-eberhardgross-443446.jpg"
+              src="https://i.postimg.cc/NGNyPYsm/pexels-eberhardgross-1612351.jpg"
               alt="Misty mountain landscape"
               fill
               className="object-cover z-0"
