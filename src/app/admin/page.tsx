@@ -10,12 +10,14 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { MessageSquare, Clock, ArrowRight, UserPlus, Users, CalendarCheck, CalendarPlus, PersonStanding, Baby } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 
 
 interface Chat {
   id: string;
   startTime: Timestamp;
   firstMessage: string;
+  read: boolean;
 }
 
 interface Appointment {
@@ -253,7 +255,10 @@ export default function AdminPage() {
                             key={chat.id}
                             className="block p-4 bg-white/10 dark:bg-gray-800/60 rounded-lg shadow hover:bg-white/20 dark:hover:bg-gray-700/70 transition-colors backdrop-blur-sm"
                         >
-                            <p className="font-semibold text-white truncate">"{chat.firstMessage}"</p>
+                            <div className="flex justify-between items-center">
+                                <p className="font-semibold text-white truncate">"{chat.firstMessage}"</p>
+                                {!chat.read && <Badge className="bg-primary animate-pulse">New</Badge>}
+                            </div>
                             <div className="flex items-center text-sm text-gray-300 dark:text-gray-400 mt-2">
                             <Clock className="h-4 w-4 mr-1.5" />
                             <span>{formatDate(chat.startTime)}</span>

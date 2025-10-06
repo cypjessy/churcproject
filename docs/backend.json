@@ -14,10 +14,16 @@
         "firstMessage": {
           "type": "string",
           "description": "The first message from the user that started the chat."
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Indicates if the chat has been read by an admin.",
+          "default": false
         }
       },
       "required": [
-        "startTime"
+        "startTime",
+        "read"
       ]
     },
     "Message": {

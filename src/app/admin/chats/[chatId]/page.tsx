@@ -1,8 +1,10 @@
 
 'use client';
 
+import { useEffect } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp, doc } from 'firebase/firestore';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Bot, User } from 'lucide-react';
@@ -21,6 +23,13 @@ export default function ChatDetailsPage() {
   const firestore = useFirestore();
   const params = useParams();
   const chatId = params.chatId as string;
+
+  useEffect(() => {
+    if (firestore && chatId) {
+      const chatRef = doc(firestore, 'chats', chatId);
+      updateDocumentNonBlocking(chatRef, { read: true });
+    }
+  }, [firestore, chatId]);
 
   const messagesQuery = useMemoFirebase(() => {
     if (!firestore || !chatId) return null;

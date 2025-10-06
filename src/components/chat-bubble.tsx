@@ -123,6 +123,7 @@ export function ChatBubble() {
       const newChatRef = await addDocumentNonBlocking(chatsColRef, {
         startTime: serverTimestamp(),
         firstMessage: firstQuestion || `Chat started by ${userName} from ${userLocation}.`,
+        read: false,
       });
 
       if (newChatRef) {
