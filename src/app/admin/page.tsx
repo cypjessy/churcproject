@@ -220,12 +220,12 @@ export default function AdminPage() {
                 style={{ backgroundImage: 'url(https://i.postimg.cc/sgbHYtGg/pexels-minan1398-1406866.jpg)' }}
             >
                 <div className="absolute inset-0 bg-black/50" />
-                <div className="relative">
+                <div className="relative flex flex-col h-[calc(100vh-18rem)]">
                 <CardHeader>
                     <CardTitle className="text-white">Recent Chat Sessions</CardTitle>
                     <CardDescription className="text-gray-300">Here are the latest chat conversations initiated by users.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex-grow overflow-y-auto">
                     {isLoadingChats && (
                     <div className="space-y-4">
                         {[...Array(3)].map((_, i) => (
