@@ -45,7 +45,7 @@ interface Appointment {
 interface Event {
   id: string;
   title: string;
-  date: Timestamp;
+  date: string; // Changed from Timestamp to string
   status: 'upcoming' | 'ongoing' | 'completed';
 }
 
@@ -171,7 +171,7 @@ export default function AdminPage() {
       youthCount: members?.filter(m => m.category === 'youth').length || 0,
       pendingAppointments: appointments?.filter(a => a.status === 'pending').length || 0,
       totalEvents: events?.length || 0,
-      upcomingEvents: events?.filter(e => e.date.toDate() > now).length || 0,
+      upcomingEvents: events?.filter(e => e.date && new Date(e.date) > now).length || 0,
       unreadChats: chats?.filter(c => !c.read).length || 0,
       recentMembers: members?.filter(m => m.createdAt.toDate() > oneWeekAgo).length || 0,
       familyRegistrations: members?.filter(m => m.registrationType === 'family').length || 0,
