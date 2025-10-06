@@ -45,7 +45,7 @@ interface Appointment {
 interface Event {
   id: string;
   title: string;
-  date: string; // Changed from Timestamp to string
+  date: string;
   status: 'upcoming' | 'ongoing' | 'completed';
 }
 
@@ -453,13 +453,16 @@ export default function AdminPage() {
           <Card className="mt-6">
             <CardHeader>
               <CardTitle>Recent Chat Sessions</CardTitle>
-              <CardDescription>
-                Latest conversations with users {stats.unreadChats > 0 && (
-                  <Badge variant="destructive" className="ml-2">
-                    {stats.unreadChats} unread
-                  </Badge>
+              <div className="flex items-center gap-2">
+                <CardDescription>
+                    Latest conversations with users
+                </CardDescription>
+                {stats.unreadChats > 0 && (
+                    <Badge variant="destructive">
+                        {stats.unreadChats} unread
+                    </Badge>
                 )}
-              </CardDescription>
+              </div>
             </CardHeader>
             <CardContent className="max-h-[600px] overflow-y-auto">
               {isLoadingChats && (
