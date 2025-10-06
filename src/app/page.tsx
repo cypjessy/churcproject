@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -13,8 +12,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { SermonPlayer } from '@/components/sermon-player';
 import { motion } from 'framer-motion';
 import { TopicCarousel } from '@/components/topic-carousel';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { GivingModal } from '@/components/giving-modal';
+import { VolumeX, Volume2 } from 'lucide-react';
 
 type GivingDetails = {
   title: string;
@@ -35,6 +35,7 @@ export default function Home() {
   const topicsBgMobileImage = getImage('topics-bg-mobile');
 
   const [givingDetails, setGivingDetails] = useState<GivingDetails | null>(null);
+  const [isMuted, setIsMuted] = useState(true);
 
   const generalGiving: GivingDetails = {
     title: 'Partner With Us',
@@ -86,6 +87,9 @@ export default function Home() {
       },
     },
   };
+  
+  const desktopVideoUrl = useMemo(() => `https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1`, [isMuted]);
+  const mobileVideoUrl = useMemo(() => `https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1`, [isMuted]);
 
   return (
     <>
@@ -102,19 +106,21 @@ export default function Home() {
         <div className="video-background">
           {/* Desktop Video */}
           <iframe
+            key={desktopVideoUrl}
             className="hidden md:block"
-            src="https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=1&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1"
+            src={desktopVideoUrl}
             frameBorder="0"
-            allow="autoplay; fullscreen"
+            allow="autoplay; fullscreen; encrypted-media"
             title="Church Welcome Video Desktop"
             loading="eager"
           ></iframe>
           {/* Mobile Video */}
           <iframe
+            key={mobileVideoUrl}
             className="block md:hidden"
-            src="https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=1&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1"
+            src={mobileVideoUrl}
             frameBorder="0"
-            allow="autoplay; fullscreen"
+            allow="autoplay; fullscreen; encrypted-media"
             title="Church Welcome Video Mobile"
             loading="eager"
           ></iframe>
@@ -151,6 +157,13 @@ export default function Home() {
             </motion.div>
           </motion.div>
         </div>
+         <button 
+            onClick={() => setIsMuted(!isMuted)} 
+            className="absolute bottom-6 right-6 z-20 bg-black/30 text-white rounded-full p-2 hover:bg-black/50 transition-colors"
+            aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+          >
+            {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          </button>
       </section>
 
       {/* About Us Section */}
@@ -533,7 +546,3 @@ export default function Home() {
     </>
   );
 }
-
-    
-
-    
