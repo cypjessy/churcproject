@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { MessageSquare, Clock, ArrowRight, UserPlus, Users, CalendarCheck, CalendarPlus } from 'lucide-react';
+import { MessageSquare, Clock, ArrowRight, UserPlus, Users, CalendarCheck, CalendarPlus, PersonStanding, Woman, Baby } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Chat {
@@ -27,6 +27,8 @@ interface Event {
 
 interface Member {
     id: string;
+    gender: 'male' | 'female' | 'other';
+    category: 'kid' | 'youth' | 'parent';
 }
 
 export default function AdminPage() {
@@ -59,6 +61,10 @@ export default function AdminPage() {
   const { data: members, isLoading: isLoadingMembers } = useCollection<Member>(membersQuery);
 
   const pendingAppointments = appointments?.filter(a => a.status === 'pending').length || 0;
+  const menCount = members?.filter(m => m.gender === 'male' && m.category === 'parent').length || 0;
+  const womenCount = members?.filter(m => m.gender === 'female' && m.category === 'parent').length || 0;
+  const kidsCount = members?.filter(m => m.category === 'kid' || m.category === 'youth').length || 0;
+
 
   const formatDate = (timestamp: Timestamp) => {
     if (!timestamp) return 'No date';
@@ -75,7 +81,7 @@ export default function AdminPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Members</CardTitle>
@@ -84,6 +90,36 @@ export default function AdminPage() {
           <CardContent>
             {isLoading ? <Skeleton className="h-8 w-1/4" /> : <div className="text-2xl font-bold">{members?.length || 0}</div>}
             <p className="text-xs text-muted-foreground">Total registered members</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Men</CardTitle>
+            <PersonStanding className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isLoading ? <Skeleton className="h-8 w-1/4" /> : <div className="text-2xl font-bold">{menCount}</div>}
+            <p className="text-xs text-muted-foreground">Registered adult men</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Women</CardTitle>
+            <Woman className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isLoading ? <Skeleton className="h-8 w-1/4" /> : <div className="text-2xl font-bold">{womenCount}</div>}
+            <p className="text-xs text-muted-foreground">Registered adult women</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Kids & Youth</CardTitle>
+            <Baby className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isLoading ? <Skeleton className="h-8 w-1/4" /> : <div className="text-2xl font-bold">{kidsCount}</div>}
+            <p className="text-xs text-muted-foreground">Registered children and teens</p>
           </CardContent>
         </Card>
         <Card>

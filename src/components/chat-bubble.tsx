@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -10,7 +11,6 @@ import { useFirestore } from '@/firebase';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { Label } from '@/components/ui/label';
-import { AnimatePresence, motion } from 'framer-motion';
 import { AppointmentForm } from '@/components/appointment-form';
 
 type Message = {
@@ -116,6 +116,9 @@ export function ChatBubble() {
     const firstUserMessage: Message = { text: firstMessageText, sender: 'user' };
 
     try {
+      if (!firestore) {
+        throw new Error("Firestore is not initialized.");
+      }
       const chatsColRef = collection(firestore, 'chats');
       const newChatRef = await addDocumentNonBlocking(chatsColRef, {
         startTime: serverTimestamp(),
@@ -203,43 +206,28 @@ export function ChatBubble() {
       />
       {/* Floating Button */}
       <div className="fixed bottom-6 right-6 z-50">
-        <AnimatePresence>
-          {!isOpen && (
-            <motion.div
-              initial="closed"
-              animate="open"
-              exit="closed"
-              variants={{
-                open: { transition: { staggerChildren: 0.1 } },
-                closed: { transition: { staggerChildren: 0.1, staggerDirection: -1 } },
-              }}
+        {!isOpen && (
+            <div
               className="absolute bottom-full right-0 mb-4 flex flex-col items-end gap-3"
             >
               {SUGGESTIONS.map((suggestion, index) => (
-                <motion.button
+                <button
                   key={index}
                   onClick={() => handleSuggestionClick(suggestion.message)}
                   className="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground shadow-lg hover:bg-muted"
-                  variants={{
-                    open: { opacity: 1, y: 0, scale: 1 },
-                    closed: { opacity: 0, y: 20, scale: 0.9 },
-                  }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
                 >
                   <suggestion.icon className="h-4 w-4 text-primary" />
                   {suggestion.text}
-                </motion.button>
+                </button>
               ))}
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
 
-        <motion.div initial={{ scale: 0 }} animate={{ scale: isOpen ? 0 : 1 }} transition={{ duration: 0.3 }}>
+        {!isOpen && (
           <Button onClick={handleOpenChat} className="rounded-full w-16 h-16 bg-primary hover:bg-primary/90 shadow-lg" aria-label="Open chat">
             <MessageSquare className="h-8 w-8 text-primary-foreground" />
           </Button>
-        </motion.div>
+        )}
       </div>
 
       {/* Chat Window */}
