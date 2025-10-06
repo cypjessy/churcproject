@@ -7,6 +7,7 @@ import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
 import { ChatBubble } from '@/components/chat-bubble';
+import { FirebaseClientProvider } from '@/firebase';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -27,11 +28,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn('scroll-smooth', inter.variable)}>
       <body className={cn("bg-gray-50 text-gray-800 font-sans")}>
+        <FirebaseClientProvider>
           <Header />
           <main>{children}</main>
           <Footer />
           <ChatBubble />
           <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );

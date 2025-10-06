@@ -8,6 +8,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageSquare, Send, X, Bot, User } from 'lucide-react';
 import { conversationalAi } from '@/ai/flows/conversational-ai-flow';
 import { cn } from '@/lib/utils';
+import { useFirestore } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 type Message = {
   text: string;
@@ -24,8 +27,10 @@ export function ChatBubble() {
   const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [chatId, setChatId] = useState<string | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inactivityTimer = useRef<NodeJS.Timeout>();
+  const firestore = useFirestore();
 
   const resetInactivityTimer = () => {
     if (inactivityTimer.current) {
@@ -35,6 +40,7 @@ export function ChatBubble() {
       if (isOpen) {
         setIsOpen(false);
         setMessages([INITIAL_MESSAGE]);
+        setChatId(null);
       }
     }, 120000); // 2 minutes
   };
@@ -53,6 +59,15 @@ export function ChatBubble() {
     };
   }, [isOpen]);
 
+  const saveMessage = (message: Message, currentChatId: string) => {
+    if (!firestore || !currentChatId) return;
+    const messagesColRef = collection(firestore, 'chats', currentChatId, 'messages');
+    addDocumentNonBlocking(messagesColRef, {
+      ...message,
+      timestamp: serverTimestamp(),
+    });
+  };
+
   const handleSend = async () => {
     if (input.trim() === '' || isLoading) return;
 
@@ -62,10 +77,34 @@ export function ChatBubble() {
     setIsLoading(true);
     resetInactivityTimer();
 
+    let currentChatId = chatId;
+
+    // Create a new chat session if it's the first message
+    if (!currentChatId) {
+      const chatsColRef = collection(firestore, 'chats');
+      const newChatRef = await addDocumentNonBlocking(chatsColRef, {
+        startTime: serverTimestamp(),
+        firstMessage: input,
+      });
+      if (newChatRef) {
+        currentChatId = newChatRef.id;
+        setChatId(newChatRef.id);
+        // Save the initial AI message too
+        saveMessage(INITIAL_MESSAGE, newChatRef.id);
+      }
+    }
+    
+    if (currentChatId) {
+      saveMessage(userMessage, currentChatId);
+    }
+
     try {
       const response = await conversationalAi({ question: input });
       const aiMessage: Message = { text: response.answer, sender: 'ai' };
       setMessages((prev) => [...prev, aiMessage]);
+      if (currentChatId) {
+        saveMessage(aiMessage, currentChatId);
+      }
     } catch (error) {
       console.error('AI Error:', error);
       const errorMessage: Message = {
@@ -73,6 +112,9 @@ export function ChatBubble() {
         sender: 'ai',
       };
       setMessages((prev) => [...prev, errorMessage]);
+      if (currentChatId) {
+        saveMessage(errorMessage, currentChatId);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -91,7 +133,11 @@ export function ChatBubble() {
     <>
       <div className={cn("fixed bottom-6 right-6 z-50 transition-transform duration-300", isOpen ? 'scale-0' : 'scale-100')}>
         <Button
-          onClick={() => setIsOpen(true)}
+          onClick={() => {
+            setIsOpen(true);
+            setMessages([INITIAL_MESSAGE]);
+            setChatId(null);
+          }}
           className="rounded-full w-16 h-16 bg-primary hover:bg-primary/90 shadow-lg"
           aria-label="Open chat"
         >
