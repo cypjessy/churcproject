@@ -9,6 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { MessageSquare, Clock, ArrowRight, UserPlus, Users, CalendarCheck, CalendarPlus, PersonStanding, Baby } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
 
 interface Chat {
   id: string;
@@ -206,50 +208,58 @@ export default function AdminPage() {
             </CardContent>
         </Card>
       </div>
-      <Card className={cardClassName}>
-        <CardHeader>
-          <CardTitle>Recent Chat Sessions</CardTitle>
-          <CardDescription>Here are the latest chat conversations initiated by users.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoadingChats && (
-            <div className="space-y-4">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-20 w-full" />
-              ))}
-            </div>
-          )}
-          {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error.message}</AlertDescription>
-            </Alert>
-          )}
-          {chats && chats.length === 0 && !isLoadingChats && (
-            <div className="text-center py-10 border-2 border-dashed rounded-lg">
-              <MessageSquare className="mx-auto h-12 w-12 text-gray-400" />
-              <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No chat sessions</h3>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Conversations will appear here once users start interacting with the chat assistant.</p>
-            </div>
-          )}
-          {chats && chats.length > 0 && (
-            <div className="space-y-4">
-              {chats.map(chat => (
-                <Link
-                  href={`/admin/chats/${chat.id}`}
-                  key={chat.id}
-                  className="block p-4 bg-gray-50/60 dark:bg-gray-800/60 rounded-lg shadow hover:bg-gray-100/70 dark:hover:bg-gray-700/70 transition-colors"
-                >
-                  <p className="font-semibold text-gray-800 dark:text-gray-200 truncate">"{chat.firstMessage}"</p>
-                  <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mt-2">
-                    <Clock className="h-4 w-4 mr-1.5" />
-                    <span>{formatDate(chat.startTime)}</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </CardContent>
+      <Card 
+        className="bg-cover bg-center relative overflow-hidden rounded-lg border-white/20"
+        style={{ backgroundImage: 'url(https://i.postimg.cc/8PyS2cMz/pexels-eberhardgross-443446.jpg)' }}
+      >
+        <div className="absolute inset-0 bg-black/50" />
+        <div className="relative">
+          <CardHeader>
+            <CardTitle className="text-white">Recent Chat Sessions</CardTitle>
+            <CardDescription className="text-gray-300">Here are the latest chat conversations initiated by users.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isLoadingChats && (
+              <div className="space-y-4">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-20 w-full bg-white/20" />
+                ))}
+              </div>
+            )}
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error.message}</AlertDescription>
+              </Alert>
+            )}
+            {chats && chats.length === 0 && !isLoadingChats && (
+              <div className="text-center py-10 border-2 border-dashed rounded-lg border-gray-400">
+                <MessageSquare className="mx-auto h-12 w-12 text-gray-300" />
+                <h3 className="mt-2 text-sm font-medium text-white">No chat sessions</h3>
+                <p className="mt-1 text-sm text-gray-400">Conversations will appear here once users start interacting with the chat assistant.</p>
+              </div>
+            )}
+            {chats && chats.length > 0 && (
+              <div className="space-y-4">
+                {chats.map(chat => (
+                  <Link
+                    href={`/admin/chats/${chat.id}`}
+                    key={chat.id}
+                    className="block p-4 bg-white/10 dark:bg-gray-800/60 rounded-lg shadow hover:bg-white/20 dark:hover:bg-gray-700/70 transition-colors backdrop-blur-sm"
+                  >
+                    <p className="font-semibold text-white truncate">"{chat.firstMessage}"</p>
+                    <div className="flex items-center text-sm text-gray-300 dark:text-gray-400 mt-2">
+                      <Clock className="h-4 w-4 mr-1.5" />
+                      <span>{formatDate(chat.startTime)}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </div>
       </Card>
     </div>
   );
 }
+
+    
