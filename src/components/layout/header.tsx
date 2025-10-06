@@ -46,7 +46,7 @@ export function Header() {
                   isScrolled ? 'text-yellow-600' : 'text-white'
                 )}
               />
-              <span>Mountain of Deliverance</span>
+              <span>Dr Mark Keitany</span>
             </Link>
           </div>
 
@@ -89,7 +89,7 @@ export function Header() {
                 <div className="text-2xl font-bold text-gray-900 mb-8 mt-4">
                     <Link href="#home" className="flex items-center space-x-2">
                     <FaCross className="text-yellow-600" />
-                    <span>Mountain of Deliverance</span>
+                    <span>Dr Mark Keitany</span>
                     </Link>
                 </div>
                 <nav className="flex flex-col space-y-4">
