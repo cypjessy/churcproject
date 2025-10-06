@@ -105,10 +105,10 @@ export default function MembersPage() {
                 <div className="space-y-2 text-sm text-muted-foreground">
                   <p className="flex items-center"><Mail className="w-4 h-4 mr-2" /> {member.email}</p>
                   <p className="flex items-center"><Phone className="w-4 h-4 mr-2" /> {member.phone}</p>
-                   <p className="flex items-center">
+                   <div className="flex items-center">
                        {member.attendanceType === 'physical' ? <UserCheck className="w-4 h-4 mr-2" /> : <Tv className="w-4 h-4 mr-2" />}
                        <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
-                   </p>
+                   </div>
                   <p className="flex items-center"><Clock className="w-4 h-4 mr-2" /> Registered: {formatDate(member.createdAt)}</p>
                 </div>
               </CardContent>
