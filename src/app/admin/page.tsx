@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { useMemo, useCallback } from 'react';
 import { formatDetailedDate, formatMessageDate } from '@/lib/date-utils';
+import { EmptyChatState } from '@/components/empty-chat-state';
 
 interface Chat {
   id: string;
@@ -459,13 +460,11 @@ export default function AdminPage() {
                 </Alert>
               )}
               {chats && chats.length === 0 && !isLoadingChats && (
-                <div className="text-center py-10 border-2 border-dashed rounded-lg">
-                  <MessageSquare className="mx-auto h-12 w-12 text-gray-400" />
-                  <h3 className="mt-2 text-sm font-medium">No chat sessions</h3>
-                  <p className="mt-1 text-sm text-gray-400">
-                    Conversations will appear here once users start interacting with the chat assistant.
-                  </p>
-                </div>
+                <EmptyChatState
+                  title="No Chat Sessions"
+                  description="Conversations will appear here once users start interacting with the chat assistant."
+                  icon="archive"
+                />
               )}
               {chats && chats.length > 0 && (
                 <div className="space-y-4">

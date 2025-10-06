@@ -15,6 +15,7 @@ import { useChatAnalytics } from '@/hooks/use-chat-analytics';
 import { useChatPerformance } from '@/hooks/use-chat-performance';
 import { formatMessageDate } from '@/lib/date-utils';
 import { ChatMessageSkeleton } from '@/components/chat-message-skeleton';
+import { EmptyChatState } from '@/components/empty-chat-state';
 
 interface Message {
   id: string;
@@ -121,9 +122,10 @@ export default function ChatDetailsPage() {
           ))}
 
           {messages && messages.length === 0 && !isLoading && (
-             <div className="text-center py-10 border-2 border-dashed rounded-lg">
-                <p className="text-gray-400">No messages found in this conversation.</p>
-            </div>
+             <EmptyChatState
+                title="No Messages Yet"
+                description="This conversation is empty. When messages are sent, they will appear here."
+              />
           )}
         </div>
       </CardContent>
