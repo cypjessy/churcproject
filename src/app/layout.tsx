@@ -1,4 +1,3 @@
-
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -48,7 +47,7 @@ export default function RootLayout({
           <ErrorBoundary>
             {!isAdminPage && <Header />}
              <main>
-              <div className={cn(isAdminPage && 'relative z-10', !isAdminPage && 'pt-16')}>{children}</div>
+              <div className={cn(isAdminPage && 'relative z-10 pt-16')}>{children}</div>
             </main>
             {!isAdminPage && <Footer />}
             <ChatBubble />

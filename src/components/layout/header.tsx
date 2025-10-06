@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -6,7 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { NAV_LINKS } from '@/lib/placeholder-data';
 import { FaCross } from 'react-icons/fa';
-import { Menu, X, LogOut, Home, Users, Calendar, MessageSquare, UserPlus, PersonStanding, Briefcase } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useUser, useAuth } from '@/firebase';
@@ -17,10 +16,19 @@ import { useRouter } from 'next/navigation';
 
 export function Header() {
   const [isOpen, setIsOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
   const { user } = useUser();
   const auth = useAuth();
   const router = useRouter();
   const [isLoginDialogOpen, setIsLoginDialogOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleAdminClick = (e: React.MouseEvent) => {
     if (!user) {
@@ -48,7 +56,8 @@ export function Header() {
       <AdminLoginDialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen} />
       <header
         className={cn(
-          'fixed w-full top-0 z-50 transition-all duration-300 bg-gradient-to-r from-indigo-600/60 to-purple-700/60 backdrop-blur-md border-b border-white/20'
+          'fixed w-full top-0 z-50 transition-all duration-300',
+          scrolled ? 'bg-gradient-to-r from-indigo-600/60 to-purple-700/60 backdrop-blur-md border-b border-white/20' : 'bg-transparent border-b-transparent'
         )}
       >
         <div className="container mx-auto px-6 py-3">
@@ -117,4 +126,3 @@ export function Header() {
     </>
   );
 }
-
