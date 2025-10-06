@@ -15,6 +15,8 @@ import { scheduleAppointmentTool } from './appointment-scheduling-flow';
 
 const ConversationalAiInputSchema = z.object({
   question: z.string().describe('The user\'s question.'),
+  userName: z.string().optional().describe('The user\'s name.'),
+  userLocation: z.string().optional().describe('The user\'s location.'),
 });
 export type ConversationalAiInput = z.infer<typeof ConversationalAiInputSchema>;
 
@@ -42,6 +44,13 @@ const prompt = ai.definePrompt({
   - Key Ministries: MOD Kids (children), Ignite Youth (teens), The Collective (young adults), City Reach (community outreach), and Oracle TV (media ministry).
   - Giving: Users can give via M-Pesa. The general paybill is 843586 (Account: MOD), and for Oracle TV it is 171133 (Account: ORACLE TV).
   - Website Topics: The website has content on anxiety, dating, depression, marriage, and parenting.
+  
+  {{#if userName}}
+  The user's name is {{userName}}.
+  {{/if}}
+  {{#if userLocation}}
+  The user's location is {{userLocation}}.
+  {{/if}}
 
   When answering, please adhere to the following guidelines:
   1. Be warm and welcoming in your tone, as if you are speaking directly to a member of the community.
