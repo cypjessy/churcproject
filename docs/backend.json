@@ -74,6 +74,40 @@
         "time",
         "location"
       ]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "type": "object",
+      "description": "Represents a user's appointment request.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the person requesting the appointment."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The contact phone number for the appointment."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for the appointment."
+        },
+        "requestedDate": {
+            "type": "string",
+            "description": "The user's preferred date and time for the appointment."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled"],
+          "description": "The current status of the appointment."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp indicating when the appointment was created."
+        }
+      },
+      "required": ["name", "phone", "reason", "requestedDate", "status", "createdAt"]
     }
   },
   "auth": {
@@ -100,6 +134,12 @@
         "$ref": "#/entities/Event"
       },
       "description": "Stores all church events."
+    },
+    "/appointments/{appointmentId}": {
+        "schema": {
+            "$ref": "#/entities/Appointment"
+        },
+        "description": "Stores all appointment requests made by users."
     }
   }
 }

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { MessageSquare, Clock, Calendar, ArrowRight } from 'lucide-react';
+import { MessageSquare, Clock, Calendar, ArrowRight, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Chat {
@@ -33,6 +33,19 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-8">
+       <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                  <CardTitle>Manage Appointments</CardTitle>
+                  <CardDescription>View and confirm user appointment requests.</CardDescription>
+              </div>
+              <Button asChild>
+                  <Link href="/admin/appointments">
+                      Go to Appointments <UserPlus className="ml-2 h-4 w-4" />
+                  </Link>
+              </Button>
+          </CardHeader>
+      </Card>
       <Card>
           <CardHeader className="flex flex-row items-center justify-between">
               <div>
