@@ -14,17 +14,44 @@ type Message = {
   sender: 'user' | 'ai';
 };
 
+const INITIAL_MESSAGE: Message = {
+  text: "I'm Dr. Mark Keitany's assistant. How can I help you today?",
+  sender: 'ai',
+};
+
 export function ChatBubble() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      text: "I'm Dr. Mark Keitany's assistant. How can I help you today?",
-      sender: 'ai',
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const inactivityTimer = useRef<NodeJS.Timeout>();
+
+  const resetInactivityTimer = () => {
+    if (inactivityTimer.current) {
+      clearTimeout(inactivityTimer.current);
+    }
+    inactivityTimer.current = setTimeout(() => {
+      if (isOpen) {
+        setIsOpen(false);
+        setMessages([INITIAL_MESSAGE]);
+      }
+    }, 120000); // 2 minutes
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      resetInactivityTimer();
+    } else if (inactivityTimer.current) {
+      clearTimeout(inactivityTimer.current);
+    }
+
+    return () => {
+      if (inactivityTimer.current) {
+        clearTimeout(inactivityTimer.current);
+      }
+    };
+  }, [isOpen]);
 
   const handleSend = async () => {
     if (input.trim() === '' || isLoading) return;
@@ -33,6 +60,7 @@ export function ChatBubble() {
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
+    resetInactivityTimer();
 
     try {
       const response = await conversationalAi({ question: input });
@@ -74,10 +102,10 @@ export function ChatBubble() {
       <div
         className={cn(
           'fixed bottom-6 right-6 z-50 w-[calc(100vw-48px)] max-w-sm flex flex-col transition-all duration-300 ease-in-out',
-          isOpen ? 'opacity-100 translate-y-0 max-h-[80vh]' : 'opacity-0 translate-y-10 pointer-events-none max-h-0'
+          isOpen ? 'opacity-100 translate-y-0 max-h-[80vh]' : 'opacity-0 translate-y-10 pointer-events-none'
         )}
       >
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden h-full">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden h-full max-h-[inherit]">
           <header className="flex items-center justify-between p-4 border-b dark:border-gray-700">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">Dr. Mark's Assistant</h3>
             <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
