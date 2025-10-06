@@ -1,11 +1,13 @@
 
 'use client';
 
-import { useUser } from '@/firebase';
+import { useUser, useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { getAuth, signOut } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
+import { LogOut } from 'lucide-react';
+import Link from 'next/link';
 
 export default function AdminLayout({
   children,
@@ -14,13 +16,18 @@ export default function AdminLayout({
 }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const auth = getAuth();
+  const auth = useAuth();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/');
     }
   }, [user, isUserLoading, router]);
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    // The useEffect above will handle the redirect.
+  };
 
   if (isUserLoading) {
     return (
@@ -38,8 +45,22 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 pt-16">
-        <main className="container mx-auto p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 pt-8">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 shadow-md">
+            <div className="container mx-auto px-4 sm:px-6 lg:p-4 flex justify-between items-center">
+                <nav className="flex items-center gap-4">
+                     <Link href="/admin" className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>
+                     <Link href="/admin/appointments" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Appointments</Link>
+                     <Link href="/admin/events" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Events</Link>
+                     <Link href="/" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Back to Site</Link>
+                </nav>
+                <Button variant="ghost" onClick={handleSignOut} className="text-sm">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sign Out
+                </Button>
+            </div>
+        </header>
+        <main className="container mx-auto p-4 sm:p-6 lg:p-8 mt-16">
             {children}
         </main>
     </div>
