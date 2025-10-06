@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
 import { LogOut } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function AdminLayout({
   children,
@@ -46,25 +47,34 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-200 dark:from-gray-900 dark:to-gray-800 pt-8">
-        <header className="fixed top-0 left-0 right-0 z-50 bg-white/60 dark:bg-gray-900/60 backdrop-blur-lg shadow-md">
-            <div className="container mx-auto px-4 sm:px-6 lg:p-4 flex justify-between items-center">
-                <nav className="flex items-center gap-4">
-                     <Link href="/admin" className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>
-                     <Link href="/admin/appointments" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Appointments</Link>
-                     <Link href="/admin/events" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Events</Link>
-                     <Link href="/admin/members" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Members</Link>
-                     <Link href="/" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Back to Site</Link>
-                </nav>
-                <Button variant="ghost" onClick={handleSignOut} className="text-sm">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Sign Out
-                </Button>
-            </div>
-        </header>
-        <main className="container mx-auto p-4 sm:p-6 lg:p-8 mt-16">
-            {children}
-        </main>
+    <div className="min-h-screen w-full">
+        <Image
+          src="https://i.postimg.cc/8PyS2cMz/pexels-eberhardgross-443446.jpg"
+          alt="Misty mountain landscape"
+          fill
+          className="object-cover z-0"
+          priority
+        />
+        <div className="relative z-10 min-h-screen bg-background/80 backdrop-blur-sm pt-8">
+            <header className="fixed top-0 left-0 right-0 z-50 bg-white/60 dark:bg-gray-900/60 backdrop-blur-lg shadow-md">
+                <div className="container mx-auto px-4 sm:px-6 lg:p-4 flex justify-between items-center">
+                    <nav className="flex items-center gap-4">
+                        <Link href="/admin" className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>
+                        <Link href="/admin/appointments" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Appointments</Link>
+                        <Link href="/admin/events" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Events</Link>
+                        <Link href="/admin/members" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Members</Link>
+                        <Link href="/" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Back to Site</Link>
+                    </nav>
+                    <Button variant="ghost" onClick={handleSignOut} className="text-sm">
+                        <LogOut className="mr-2 h-4 w-4" />
+                        Sign Out
+                    </Button>
+                </div>
+            </header>
+            <main className="container mx-auto p-4 sm:p-6 lg:p-8 mt-16">
+                {children}
+            </main>
+        </div>
     </div>
   );
 }
