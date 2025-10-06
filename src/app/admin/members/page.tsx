@@ -3,6 +3,7 @@
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import {
   Table,
@@ -15,13 +16,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Users, Mail, Phone, Clock, User, UserSquare2 } from 'lucide-react';
+import { Users, Mail, Phone, Clock, UserSquare2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-
-interface FamilyMember {
-    name: string;
-    relationship: string;
-}
 
 interface Member {
   id: string;
@@ -32,7 +28,8 @@ interface Member {
   category: 'kid' | 'youth' | 'parent';
   attendanceType: 'online' | 'physical';
   registrationType: 'individual' | 'family';
-  familyMembers?: FamilyMember[];
+  familyHead?: string;
+  relationshipToHead?: string;
   createdAt: Timestamp;
 }
 
@@ -46,11 +43,40 @@ export default function MembersPage() {
 
   const { data: members, isLoading, error } = useCollection<Member>(membersQuery);
 
-  const men = useMemoFirebase(() => members?.filter(m => m.category === 'parent' && m.gender === 'male'), [members]);
-  const women = useMemoFirebase(() => members?.filter(m => m.category === 'parent' && m.gender === 'female'), [members]);
-  const youth = useMemoFirebase(() => members?.filter(m => m.category === 'youth'), [members]);
-  const kids = useMemoFirebase(() => members?.filter(m => m.category === 'kid'), [members]);
-  const families = useMemoFirebase(() => members?.filter(m => m.registrationType === 'family'), [members]);
+  const men = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'male'), [members]);
+  const women = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'female'), [members]);
+  const youth = useMemo(() => members?.filter(m => m.category === 'youth'), [members]);
+  const kids = useMemo(() => members?.filter(m => m.category === 'kid'), [members]);
+  const families = useMemo(() => {
+    if (!members) return [];
+    // Group members by familyHead
+    const familyGroups = members.reduce((acc, member) => {
+      if (member.familyHead) {
+        if (!acc[member.familyHead]) {
+          acc[member.familyHead] = [];
+        }
+        acc[member.familyHead].push(member);
+      } else if(member.registrationType === 'family') {
+        // This is the head of the family
+        if (!acc[member.name]) {
+          acc[member.name] = [];
+        }
+        acc[member.name].unshift(member); // Add head to the start
+      }
+      return acc;
+    }, {} as Record<string, Member[]>);
+
+    // Find the primary registrant for each family to get contact info
+    return Object.entries(familyGroups).map(([headName, familyMembers]) => {
+        const head = members.find(m => m.name === headName && m.registrationType === 'family');
+        return {
+            head: head || familyMembers.find(m => m.name === headName), // Fallback
+            members: familyMembers.filter(m => m.name !== headName),
+        };
+    }).filter(f => f.head);
+
+  }, [members]);
+
 
   const formatDate = (timestamp: Timestamp | undefined) => {
     if (!timestamp) return 'N/A';
@@ -104,7 +130,7 @@ export default function MembersPage() {
     )
   }
 
-  const renderFamilyTable = (data: Member[] | undefined | null) => {
+  const renderFamilyTable = (familyData: { head: Member, members: Member[] }[] | undefined) => {
      if (isLoading) {
         return (
              <div className="space-y-4 mt-4">
@@ -112,7 +138,7 @@ export default function MembersPage() {
              </div>
         )
     }
-    if (!data || data.length === 0) {
+    if (!familyData || familyData.length === 0) {
       return (
         <div className="text-center py-10 border-2 border-dashed rounded-lg mt-4">
             <Users className="mx-auto h-12 w-12 text-gray-400" />
@@ -124,15 +150,15 @@ export default function MembersPage() {
 
     return (
         <div className="space-y-6">
-            {data.map(familyHead => (
-                <Card key={familyHead.id} className="bg-muted/40 dark:bg-muted/20">
+            {familyData.map(({head, members}) => (
+                <Card key={head.id} className="bg-muted/40 dark:bg-muted/20">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-xl">
                             <UserSquare2 className="w-6 h-6 text-primary"/>
-                            {familyHead.name}'s Family
+                            {head.name}'s Family
                         </CardTitle>
                         <CardDescription>
-                            Registered on {formatDate(familyHead.createdAt)} | Contact: {familyHead.phone}
+                            Registered on {formatDate(head.createdAt)} | Contact: {head.phone}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -141,13 +167,20 @@ export default function MembersPage() {
                                 <TableRow>
                                     <TableHead>Member Name</TableHead>
                                     <TableHead>Relationship</TableHead>
+                                    <TableHead>Category</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {familyHead.familyMembers?.map((member, index) => (
+                                <TableRow>
+                                    <TableCell>{head.name}</TableCell>
+                                    <TableCell>Primary Registrant</TableCell>
+                                    <TableCell className="capitalize">{head.category}</TableCell>
+                                </TableRow>
+                                {members.map((member, index) => (
                                     <TableRow key={index}>
                                         <TableCell>{member.name}</TableCell>
-                                        <TableCell>{member.relationship}</TableCell>
+                                        <TableCell>{member.relationshipToHead}</TableCell>
+                                        <TableCell className="capitalize">{member.category}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

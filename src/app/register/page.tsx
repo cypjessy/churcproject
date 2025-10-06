@@ -5,13 +5,13 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2 } from 'lucide-react';
 import Link from 'next/link';
@@ -19,6 +19,8 @@ import Link from 'next/link';
 const familyMemberSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   relationship: z.string().min(1, 'Relationship is required'),
+  gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
+  category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Please select a category' }),
 });
 
 const memberSchema = z.object({
@@ -60,14 +62,44 @@ export default function RegisterPage() {
   const onSubmit = async (values: MemberFormValues) => {
     if (!firestore) return;
     setIsSubmitting(true);
+    
     try {
+      const batch = writeBatch(firestore);
       const membersColRef = collection(firestore, 'members');
-      await addDocumentNonBlocking(membersColRef, { 
-        ...values, 
-        // Ensure familyMembers is not submitted if registration is individual
-        familyMembers: values.registrationType === 'family' ? values.familyMembers : [],
-        createdAt: serverTimestamp() 
+
+      // Add the primary registrant
+      const primaryMemberRef = collection(firestore, 'members').doc();
+      batch.set(primaryMemberRef, {
+        name: values.name,
+        phone: values.phone,
+        email: values.email,
+        gender: values.gender,
+        category: values.category,
+        attendanceType: values.attendanceType,
+        registrationType: values.registrationType,
+        createdAt: serverTimestamp(),
       });
+      
+      // Add family members if registration type is 'family'
+      if (values.registrationType === 'family' && values.familyMembers) {
+        values.familyMembers.forEach(member => {
+          const familyMemberRef = collection(firestore, 'members').doc();
+          batch.set(familyMemberRef, {
+            name: member.name,
+            phone: values.phone, // Use primary registrant's phone for the family
+            email: values.email, // Use primary registrant's email for the family
+            gender: member.gender,
+            category: member.category,
+            attendanceType: values.attendanceType,
+            registrationType: 'individual', // Each family member is stored as an individual record
+            relationshipToHead: member.relationship, // Store relationship
+            familyHead: values.name, // Link back to the primary registrant
+            createdAt: serverTimestamp(),
+          });
+        });
+      }
+
+      await batch.commit();
       
       setIsSubmitted(true);
       form.reset();
@@ -84,7 +116,7 @@ export default function RegisterPage() {
 
   return (
     <div className="bg-gray-50 dark:bg-gray-900 min-h-screen flex items-center justify-center py-24 px-4">
-      <Card className="w-full max-w-2xl shadow-2xl">
+      <Card className="w-full max-w-3xl shadow-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-extrabold">Join Our Community</CardTitle>
           <CardDescription>Register to stay connected with church updates and events.</CardDescription>
@@ -93,7 +125,7 @@ export default function RegisterPage() {
           {isSubmitted ? (
             <div className="text-center p-8">
               <h3 className="text-2xl font-bold text-green-600 mb-4">Registration Successful!</h3>
-              <p className="text-muted-foreground mb-6">Thank you for joining our community. We're excited to have you with us.</p>
+              <p className="text-muted-foreground mb-6">Thank you for joining our community. We're excited to have you and your family with us.</p>
               <Button asChild>
                 <Link href="/">Return to Home</Link>
               </Button>
@@ -103,7 +135,7 @@ export default function RegisterPage() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 {/* Personal Details */}
                 <div className="space-y-4">
-                    <h3 className="text-lg font-medium border-b pb-2">Your Details</h3>
+                    <h3 className="text-lg font-medium border-b pb-2">Your Details (Primary Contact)</h3>
                      <FormField
                       control={form.control}
                       name="name"
@@ -233,8 +265,14 @@ export default function RegisterPage() {
                     <div className="space-y-4">
                         <h3 className="text-lg font-medium border-b pb-2">Family Members</h3>
                         {fields.map((field, index) => (
-                            <div key={field.id} className="flex items-end gap-4 p-4 border rounded-lg">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-grow">
+                            <div key={field.id} className="space-y-4 p-4 border rounded-lg bg-gray-50">
+                                <div className="flex justify-between items-center">
+                                    <p className="font-semibold">Family Member {index + 1}</p>
+                                    <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}>
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                      <FormField
                                         control={form.control}
                                         name={`familyMembers.${index}.name`}
@@ -258,12 +296,55 @@ export default function RegisterPage() {
                                         )}
                                     />
                                 </div>
-                                <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}>
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
+                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                     <FormField
+                                        control={form.control}
+                                        name={`familyMembers.${index}.gender`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Gender</FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Select gender" />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        <SelectItem value="male">Male</SelectItem>
+                                                        <SelectItem value="female">Female</SelectItem>
+                                                        <SelectItem value="other">Other</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name={`familyMembers.${index}.category`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Category</FormLabel>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Select category" />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        <SelectItem value="kid">Kid (Under 13)</SelectItem>
+                                                        <SelectItem value="youth">Youth (13-18)</SelectItem>
+                                                        <SelectItem value="parent">Adult / Parent</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                 </div>
                             </div>
                         ))}
-                        <Button type="button" variant="outline" onClick={() => append({ name: '', relationship: '' })}>
+                        <Button type="button" variant="outline" onClick={() => append({ name: '', relationship: '', gender: 'male', category: 'parent' })}>
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Add Family Member
                         </Button>

@@ -160,9 +160,11 @@
                 "type": "object",
                 "properties": {
                     "name": { "type": "string" },
-                    "relationship": { "type": "string" }
+                    "relationship": { "type": "string" },
+                    "gender": { "type": "string", "enum": ["male", "female", "other"] },
+                    "category": { "type": "string", "enum": ["kid", "youth", "parent"] }
                 },
-                "required": ["name", "relationship"]
+                "required": ["name", "relationship", "gender", "category"]
             }
         },
         "createdAt": {
