@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, Timestamp, doc } from 'firebase/firestore';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useChatAnalytics } from '@/hooks/use-chat-analytics';
+import { useChatPerformance } from '@/hooks/use-chat-performance';
 
 interface Message {
   id: string;
@@ -25,6 +26,8 @@ export default function ChatDetailsPage() {
   const params = useParams();
   const chatId = params.chatId as string;
   const { trackChatView, trackChatMarkedRead, trackChatError } = useChatAnalytics();
+  const { trackMessageLoadTime } = useChatPerformance(chatId);
+  const loadStartTimeRef = useRef<number | null>(null);
 
   // Mark chat as read and track the event
   useEffect(() => {
@@ -37,17 +40,20 @@ export default function ChatDetailsPage() {
 
   const messagesQuery = useMemoFirebase(() => {
     if (!firestore || !chatId) return null;
+    loadStartTimeRef.current = Date.now();
     return query(collection(firestore, 'chats', chatId, 'messages'), orderBy('timestamp', 'asc'));
   }, [firestore, chatId]);
 
   const { data: messages, isLoading, error } = useCollection<Message>(messagesQuery);
 
-  // Track chat view once messages are loaded
+  // Track chat view and performance once messages are loaded
   useEffect(() => {
-    if (messages && messages.length > 0) {
+    if (!isLoading && messages && loadStartTimeRef.current) {
+      trackMessageLoadTime(loadStartTimeRef.current, messages.length);
       trackChatView(chatId, messages.length);
+      loadStartTimeRef.current = null; // Reset after tracking
     }
-  }, [messages, chatId, trackChatView]);
+  }, [messages, isLoading, chatId, trackChatView, trackMessageLoadTime]);
 
   // Track errors
   useEffect(() => {
