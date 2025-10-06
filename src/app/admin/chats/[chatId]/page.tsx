@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useChatAnalytics } from '@/hooks/use-chat-analytics';
 import { useChatPerformance } from '@/hooks/use-chat-performance';
 import { formatMessageDate } from '@/lib/date-utils';
+import { ChatMessageSkeleton } from '@/components/chat-message-skeleton';
 
 interface Message {
   id: string;
@@ -74,11 +75,9 @@ export default function ChatDetailsPage() {
       <CardContent>
         <div className="space-y-6">
           {isLoading && (
-            <>
-              <Skeleton className="h-16 w-3/4 bg-slate-800" />
-              <Skeleton className="h-16 w-3/4 ml-auto bg-slate-800" />
-              <Skeleton className="h-24 w-3/4 bg-slate-800" />
-            </>
+            <div className="space-y-6">
+              <ChatMessageSkeleton count={4} />
+            </div>
           )}
 
           {error && (
