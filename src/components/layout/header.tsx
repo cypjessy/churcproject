@@ -90,6 +90,17 @@ export function Header() {
                 </Link>
               ))}
                <Link
+                  href="/register"
+                  className={cn(
+                    'transition-colors text-sm',
+                    isScrolled
+                      ? 'text-gray-600 hover:text-yellow-600'
+                      : 'text-white hover:text-yellow-400'
+                  )}
+                >
+                  Register
+                </Link>
+               <Link
                   href="/admin"
                   onClick={handleAdminClick}
                   className={cn(
@@ -145,6 +156,11 @@ export function Header() {
                           </Link>
                        </SheetClose>
                     ))}
+                     <SheetClose asChild>
+                        <Link href="/register" className="block px-4 py-3 text-lg text-gray-600 hover:bg-yellow-50 rounded-lg">
+                          Register
+                        </Link>
+                    </SheetClose>
                     <SheetClose asChild>
                         <Link href="/admin" onClick={handleAdminClick} className="block px-4 py-3 text-lg text-gray-600 hover:bg-yellow-50 rounded-lg">
                           Admin

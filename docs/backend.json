@@ -108,6 +108,32 @@
         }
       },
       "required": ["name", "phone", "reason", "requestedDate", "status", "createdAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "type": "object",
+      "description": "Represents a registered church member for data collection.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The member's contact phone number."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The member's email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the member registered."
+        }
+      },
+      "required": ["name", "phone", "email", "createdAt"]
     }
   },
   "auth": {
@@ -140,6 +166,12 @@
             "$ref": "#/entities/Appointment"
         },
         "description": "Stores all appointment requests made by users."
+    },
+    "/members/{memberId}": {
+        "schema": {
+            "$ref": "#/entities/Member"
+        },
+        "description": "Stores registered church member information."
     }
   }
 }
