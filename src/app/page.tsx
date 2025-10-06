@@ -94,7 +94,7 @@ export default function Home() {
   
   const videoUrl = useMemo(() => {
     const desktopVideo = `https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1`;
-    const mobileVideo = `https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1`;
+    const mobileVideo = `https://www.youtube.com/embed/ZrQ-Blqloac?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ZrQ-Blqloac&controls=0&showinfo=0&modestbranding=1`;
     return isDesktop ? desktopVideo : mobileVideo;
   }, [isMuted, isDesktop]);
 
@@ -542,3 +542,5 @@ export default function Home() {
     </>
   );
 }
+
+    
