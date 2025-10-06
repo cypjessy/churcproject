@@ -87,14 +87,16 @@ export default function AdminPage() {
           {chats && chats.length > 0 && (
             <div className="space-y-4">
               {chats.map(chat => (
-                <Link href={`/admin/chats/${chat.id}`} key={chat.id} legacyBehavior>
-                  <a className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg shadow hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                    <p className="font-semibold text-gray-800 dark:text-gray-200 truncate">"{chat.firstMessage}"</p>
-                    <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mt-2">
-                      <Clock className="h-4 w-4 mr-1.5" />
-                      <span>{formatDate(chat.startTime)}</span>
-                    </div>
-                  </a>
+                <Link 
+                  href={`/admin/chats/${chat.id}`} 
+                  key={chat.id} 
+                  className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg shadow hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <p className="font-semibold text-gray-800 dark:text-gray-200 truncate">"{chat.firstMessage}"</p>
+                  <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mt-2">
+                    <Clock className="h-4 w-4 mr-1.5" />
+                    <span>{formatDate(chat.startTime)}</span>
+                  </div>
                 </Link>
               ))}
             </div>
