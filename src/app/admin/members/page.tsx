@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -221,7 +220,7 @@ export default function MembersPage() {
         
         {members && (
             <Tabs defaultValue="men">
-                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5 h-auto">
+                <TabsList className="h-auto w-full justify-start flex-wrap">
                     <TabsTrigger value="men">Men</TabsTrigger>
                     <TabsTrigger value="women">Women</TabsTrigger>
                     <TabsTrigger value="youth">Youth</TabsTrigger>
