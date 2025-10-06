@@ -113,7 +113,7 @@ export default function EventsAdminPage() {
     }
   }
 
-  const cardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
 
 
   return (
@@ -223,7 +223,7 @@ export default function EventsAdminPage() {
           {events && events.length > 0 && (
             <div className="space-y-4">
               {events.map((event) => (
-                <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-xl border p-4 bg-slate-800/50">
+                <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-xl border border-white/10 p-4 bg-black/20">
                    <div className="text-center w-20 flex-shrink-0">
                       <p className="text-primary text-xl font-bold">{getMonthAbbreviation(event.date)}</p>
                       <p className="text-white text-4xl font-extrabold">{getDay(event.date)}</p>

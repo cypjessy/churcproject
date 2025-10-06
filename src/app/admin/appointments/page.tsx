@@ -53,7 +53,8 @@ export default function AppointmentsPage() {
     }
   };
 
-  const cardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
+
 
   return (
     <Card className={cardClassName}>
@@ -85,7 +86,7 @@ export default function AppointmentsPage() {
 
         <div className="space-y-6">
           {appointments && appointments.map((appt) => (
-            <div key={appt.id} className="border rounded-xl p-4 space-y-4 bg-slate-800/50">
+            <div key={appt.id} className="border border-white/10 rounded-xl p-4 space-y-4 bg-black/20">
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                 <div className="space-y-1">
                    <Badge variant={appt.status === 'pending' ? 'secondary' : appt.status === 'confirmed' ? 'default' : 'destructive'}

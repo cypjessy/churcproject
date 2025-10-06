@@ -49,7 +49,7 @@ export default function ChatDetailsPage() {
   const chatId = params.chatId as string;
   
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
-  const [loadStartTime, setLoadStartTime] = useState(Date.now());
+  const [loadStartTime] = useState(Date.now());
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { trackChatView, trackChatMarkedRead, trackChatError } = useChatAnalytics();
@@ -285,7 +285,7 @@ export default function ChatDetailsPage() {
     );
   };
   
-  const cardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
 
 
   return (
