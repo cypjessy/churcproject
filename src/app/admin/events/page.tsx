@@ -117,7 +117,7 @@ export default function EventsAdminPage() {
 
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
+    <div className="grid gap-8 lg:grid-cols-2">
       <Card className={cardClassName}>
         <CardHeader>
           <CardTitle>Add New Event</CardTitle>
@@ -223,17 +223,17 @@ export default function EventsAdminPage() {
           {events && events.length > 0 && (
             <div className="space-y-4">
               {events.map((event) => (
-                <div key={event.id} className="flex items-center space-x-4 rounded-lg border p-4 bg-slate-50">
-                   <div className="text-center w-20">
+                <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-lg border p-4 bg-slate-50">
+                   <div className="text-center w-20 flex-shrink-0">
                       <p className="text-primary text-xl font-bold">{getMonthAbbreviation(event.date)}</p>
                       <p className="text-gray-900 dark:text-white text-4xl font-extrabold">{getDay(event.date)}</p>
                     </div>
-                  <div className="flex-1 space-y-1">
+                  <div className="flex-1 space-y-1 text-center sm:text-left">
                     <h4 className="font-semibold text-lg">{event.title}</h4>
-                    <p className="text-sm text-muted-foreground flex items-center"><Clock className="mr-1.5 h-4 w-4" /> {event.time}</p>
-                    <p className="text-sm text-muted-foreground flex items-center"><MapPin className="mr-1.5 h-4 w-4" /> {event.location}</p>
+                    <p className="text-sm text-muted-foreground flex items-center justify-center sm:justify-start"><Clock className="mr-1.5 h-4 w-4" /> {event.time}</p>
+                    <p className="text-sm text-muted-foreground flex items-center justify-center sm:justify-start"><MapPin className="mr-1.5 h-4 w-4" /> {event.location}</p>
                   </div>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(event.id, event.title)}>
+                  <Button variant="ghost" size="icon" onClick={() => handleDelete(event.id, event.title)} className="flex-shrink-0">
                     <Trash className="h-5 w-5 text-red-500" />
                     <span className="sr-only">Delete</span>
                   </Button>

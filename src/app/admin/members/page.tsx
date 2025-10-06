@@ -113,30 +113,32 @@ export default function MembersPage() {
     }
 
     return (
-        <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead><Mail className="inline-block mr-1 h-4 w-4" />Email</TableHead>
-                <TableHead><Phone className="inline-block mr-1 h-4 w-4" />Phone Number</TableHead>
-                <TableHead>Attendance</TableHead>
-                <TableHead><Clock className="inline-block mr-1 h-4 w-4" />Registered</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.map((member) => (
-                <TableRow key={member.id}>
-                  <TableCell className="font-medium">{member.name}</TableCell>
-                  <TableCell>{member.email}</TableCell>
-                  <TableCell>{member.phone}</TableCell>
-                  <TableCell>
-                      <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
-                  </TableCell>
-                  <TableCell>{formatDate(member.createdAt)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="w-full overflow-x-auto">
+            <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead className="hidden md:table-cell"><Mail className="inline-block mr-1 h-4 w-4" />Email</TableHead>
+                    <TableHead><Phone className="inline-block mr-1 h-4 w-4" />Phone</TableHead>
+                    <TableHead className="hidden sm:table-cell">Attendance</TableHead>
+                    <TableHead className="hidden lg:table-cell"><Clock className="inline-block mr-1 h-4 w-4" />Registered</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.map((member) => (
+                    <TableRow key={member.id}>
+                      <TableCell className="font-medium">{member.name}</TableCell>
+                      <TableCell className="hidden md:table-cell">{member.email}</TableCell>
+                      <TableCell>{member.phone}</TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                          <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
+                      </TableCell>
+                      <TableCell className="hidden lg:table-cell">{formatDate(member.createdAt)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+        </div>
     )
   }
 
@@ -162,45 +164,47 @@ export default function MembersPage() {
       <Accordion type="single" collapsible className="w-full space-y-4 mt-4">
           {familyData.map(({head, members}) => (
               <AccordionItem value={head.id} key={head.id} className="border rounded-lg bg-slate-50">
-                  <AccordionTrigger className="p-6 hover:no-underline">
-                      <div className="flex items-center gap-4 text-left">
-                          <UserSquare2 className="w-8 h-8 text-primary"/>
+                  <AccordionTrigger className="p-4 md:p-6 hover:no-underline">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-left">
+                          <UserSquare2 className="w-8 h-8 text-primary flex-shrink-0"/>
                           <div>
-                              <p className="text-xl font-semibold">{head.name}'s Family</p>
-                              <p className="text-sm text-muted-foreground">
+                              <p className="text-lg sm:text-xl font-semibold">{head.name}'s Family</p>
+                              <p className="text-xs sm:text-sm text-muted-foreground">
                                   Registered on {formatDate(head.createdAt)} | Contact: {head.phone}
                               </p>
                           </div>
                       </div>
                   </AccordionTrigger>
-                  <AccordionContent className="px-6 pb-6">
-                       <Table>
-                          <TableHeader>
-                              <TableRow>
-                                  <TableHead>Member Name</TableHead>
-                                  <TableHead>Relationship</TableHead>
-                                  <TableHead>Category</TableHead>
-                                  <TableHead>Gender</TableHead>
-                              </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                              {/* Always include the head in the list */}
-                              <TableRow>
-                                  <TableCell>{head.name}</TableCell>
-                                  <TableCell>Primary Registrant</TableCell>
-                                  <TableCell className="capitalize">{head.category}</TableCell>
-                                  <TableCell className="capitalize">{head.gender}</TableCell>
-                              </TableRow>
-                              {members.map((member, index) => (
-                                  <TableRow key={index}>
-                                      <TableCell>{member.name}</TableCell>
-                                      <TableCell>{member.relationshipToHead}</TableCell>
-                                      <TableCell className="capitalize">{member.category}</TableCell>
-                                      <TableCell className="capitalize">{member.gender}</TableCell>
+                  <AccordionContent className="px-4 md:px-6 pb-6">
+                       <div className="w-full overflow-x-auto">
+                           <Table>
+                              <TableHeader>
+                                  <TableRow>
+                                      <TableHead>Member Name</TableHead>
+                                      <TableHead>Relationship</TableHead>
+                                      <TableHead>Category</TableHead>
+                                      <TableHead>Gender</TableHead>
                                   </TableRow>
-                              ))}
-                          </TableBody>
-                       </Table>
+                              </TableHeader>
+                              <TableBody>
+                                  {/* Always include the head in the list */}
+                                  <TableRow>
+                                      <TableCell>{head.name}</TableCell>
+                                      <TableCell>Primary</TableCell>
+                                      <TableCell className="capitalize">{head.category}</TableCell>
+                                      <TableCell className="capitalize">{head.gender}</TableCell>
+                                  </TableRow>
+                                  {members.map((member, index) => (
+                                      <TableRow key={index}>
+                                          <TableCell>{member.name}</TableCell>
+                                          <TableCell>{member.relationshipToHead}</TableCell>
+                                          <TableCell className="capitalize">{member.category}</TableCell>
+                                          <TableCell className="capitalize">{member.gender}</TableCell>
+                                      </TableRow>
+                                  ))}
+                              </TableBody>
+                           </Table>
+                       </div>
                   </AccordionContent>
               </AccordionItem>
           ))}
@@ -224,14 +228,14 @@ export default function MembersPage() {
         
         {(!members && isLoading) && (
              <div className="space-y-2">
-                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full max-w-sm" />
                 <Skeleton className="h-48 w-full" />
             </div>
         )}
         
         {members && (
             <Tabs defaultValue="men">
-                <TabsList className="grid w-full grid-cols-5">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5">
                     <TabsTrigger value="men">Men</TabsTrigger>
                     <TabsTrigger value="women">Women</TabsTrigger>
                     <TabsTrigger value="youth">Youth</TabsTrigger>
@@ -258,5 +262,3 @@ export default function MembersPage() {
     </Card>
   );
 }
-
-    

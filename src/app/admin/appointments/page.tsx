@@ -88,7 +88,7 @@ export default function AppointmentsPage() {
         <div className="space-y-6">
           {appointments && appointments.map((appt) => (
             <div key={appt.id} className="border rounded-lg p-4 space-y-4 bg-slate-50">
-              <div className="flex justify-between items-start">
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                 <div className="space-y-1">
                    <Badge variant={appt.status === 'pending' ? 'secondary' : appt.status === 'confirmed' ? 'default' : 'destructive'}
                           className={cn(appt.status === 'confirmed' && 'bg-green-600 text-white')}
@@ -98,11 +98,11 @@ export default function AppointmentsPage() {
                   <p className="text-xs text-muted-foreground flex items-center"><Clock className="mr-1.5 h-3 w-3" /> Requested on: {formatDate(appt.createdAt)}</p>
                 </div>
                 {appt.status === 'pending' && (
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="outline" className="text-green-600 border-green-600 hover:bg-green-100 hover:text-green-700" onClick={() => handleStatusUpdate(appt.id, appt.name, 'confirmed')}>
+                  <div className="flex gap-2 w-full sm:w-auto">
+                    <Button size="sm" variant="outline" className="text-green-600 border-green-600 hover:bg-green-100 hover:text-green-700 flex-1" onClick={() => handleStatusUpdate(appt.id, appt.name, 'confirmed')}>
                       <Check className="h-4 w-4 mr-2" /> Confirm
                     </Button>
-                    <Button size="sm" variant="outline" className="text-red-600 border-red-600 hover:bg-red-100 hover:text-red-700" onClick={() => handleStatusUpdate(appt.id, appt.name, 'cancelled')}>
+                    <Button size="sm" variant="outline" className="text-red-600 border-red-600 hover:bg-red-100 hover:text-red-700 flex-1" onClick={() => handleStatusUpdate(appt.id, appt.name, 'cancelled')}>
                       <X className="h-4 w-4 mr-2" /> Cancel
                     </Button>
                   </div>
@@ -112,8 +112,8 @@ export default function AppointmentsPage() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <p className="flex items-center"><User className="h-4 w-4 mr-2 text-primary" /> <strong>{appt.name}</strong></p>
                 <p className="flex items-center"><Phone className="h-4 w-4 mr-2 text-primary" /> {appt.phone}</p>
-                <p className="flex items-center col-span-2"><Calendar className="h-4 w-4 mr-2 text-primary" /> Requested Time: {appt.requestedDate}</p>
-                <p className="flex items-start col-span-2"><MessageSquare className="h-4 w-4 mr-2 mt-1 text-primary" /> <span className="flex-1">Reason: {appt.reason}</span></p>
+                <p className="flex items-center col-span-1 sm:col-span-2"><Calendar className="h-4 w-4 mr-2 text-primary" /> Requested Time: {appt.requestedDate}</p>
+                <p className="flex items-start col-span-1 sm:col-span-2"><MessageSquare className="h-4 w-4 mr-2 mt-1 text-primary" /> <span className="flex-1">Reason: {appt.reason}</span></p>
               </div>
             </div>
           ))}

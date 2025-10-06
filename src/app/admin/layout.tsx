@@ -50,12 +50,12 @@ export default function AdminLayout({
         <div className="min-h-screen pt-8">
             <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg shadow-md">
                 <div className="container mx-auto px-4 sm:px-6 lg:p-4 flex justify-between items-center">
-                    <nav className="flex items-center gap-4">
-                        <Link href="/admin" className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>
-                        <Link href="/admin/appointments" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Appointments</Link>
-                        <Link href="/admin/events" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Events</Link>
-                        <Link href="/admin/members" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Members</Link>
-                        <Link href="/" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Back to Site</Link>
+                    <nav className="flex items-center gap-2 md:gap-4">
+                        <Link href="/admin" className="text-base md:text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>
+                        <Link href="/admin/appointments" className="hidden md:block text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Appointments</Link>
+                        <Link href="/admin/events" className="hidden md:block text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Events</Link>
+                        <Link href="/admin/members" className="hidden md:block text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Members</Link>
+                        <Link href="/" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Site</Link>
                     </nav>
                     <Button variant="ghost" onClick={handleSignOut} className="text-sm">
                         <LogOut className="mr-2 h-4 w-4" />
