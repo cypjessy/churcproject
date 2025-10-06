@@ -23,6 +23,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Users, Mail, Phone, Clock, UserSquare2, Tv, UserCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 interface Member {
   id: string;
@@ -98,49 +99,51 @@ export default function MembersPage() {
         {/* Mobile View - Cards */}
         <div className="md:hidden space-y-4">
           {data.map(member => (
-            <Card key={member.id} className="bg-gray-50 dark:bg-gray-800/50 shadow-md rounded-xl">
-              <CardContent className="p-4 space-y-3">
-                <p className="font-bold text-lg">{member.name}</p>
-                <div className="space-y-2 text-sm text-muted-foreground">
-                  <p className="flex items-center"><Mail className="w-4 h-4 mr-2" /> {member.email}</p>
-                  <p className="flex items-center"><Phone className="w-4 h-4 mr-2" /> {member.phone}</p>
-                   <div className="flex items-center">
-                       {member.attendanceType === 'physical' ? <UserCheck className="w-4 h-4 mr-2" /> : <Tv className="w-4 h-4 mr-2" />}
-                       <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
-                   </div>
-                  <p className="flex items-center"><Clock className="w-4 h-4 mr-2" /> Registered: {formatDate(member.createdAt)}</p>
-                </div>
-              </CardContent>
+            <Card key={member.id} className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl p-4 hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] text-white">
+              <h3 className="text-lg font-bold">{member.name}</h3>
+              <div className="mt-2 text-xs text-gray-300 space-y-1">
+                 <p className="flex items-center text-gray-200"><Mail className="w-4 h-4 mr-2" /> {member.email}</p>
+                 <p className="flex items-center text-gray-200"><Phone className="w-4 h-4 mr-2" /> {member.phone}</p>
+                 <div className="flex items-center text-gray-200">
+                     {member.attendanceType === 'physical' ? <UserCheck className="w-4 h-4 mr-2" /> : <Tv className="w-4 h-4 mr-2" />}
+                     <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
+                 </div>
+                 <p className="flex items-center text-gray-200"><Clock className="w-4 h-4 mr-2" /> Registered: {formatDate(member.createdAt)}</p>
+              </div>
             </Card>
           ))}
         </div>
 
         {/* Desktop View - Table */}
         <div className="hidden md:block w-full overflow-x-auto">
-            <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Attendance</TableHead>
-                    <TableHead>Registered</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+            <table className="w-full border-separate border-spacing-y-2 text-sm">
+                <thead>
+                    <tr className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
+                        <th className="rounded-l-xl p-3 text-left">Name</th>
+                        <th className="p-3 text-left">Email</th>
+                        <th className="p-3 text-left">Phone</th>
+                        <th className="p-3 text-left">Attendance</th>
+                        <th className="p-3 text-left">Registered</th>
+                        <th className="rounded-r-xl p-3 text-left">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
                   {data.map((member) => (
-                    <TableRow key={member.id}>
-                      <TableCell className="font-medium">{member.name}</TableCell>
-                      <TableCell>{member.email}</TableCell>
-                      <TableCell>{member.phone}</TableCell>
-                      <TableCell>
+                    <tr key={member.id} className="bg-white/10 backdrop-blur-md hover:bg-white/20 transition rounded-xl">
+                      <td className="p-3 font-semibold text-white">{member.name}</td>
+                      <td className="p-3 text-gray-200">{member.email}</td>
+                      <td className="p-3 text-gray-300">{member.phone}</td>
+                      <td className="p-3 text-gray-300">
                           <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
-                      </TableCell>
-                      <TableCell>{formatDate(member.createdAt)}</TableCell>
-                    </TableRow>
+                      </td>
+                      <td className="p-3 text-gray-300">{formatDate(member.createdAt)}</td>
+                       <td className="p-3">
+                          <Button variant="outline" size="sm" className="text-xs">View</Button>
+                        </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
+                </tbody>
+              </table>
         </div>
       </div>
     )
@@ -167,13 +170,13 @@ export default function MembersPage() {
     return (
       <Accordion type="single" collapsible className="w-full space-y-4 mt-4">
           {familyData.map(({head, members}) => (
-              <AccordionItem value={head.id} key={head.id} className="border rounded-xl bg-gray-50 dark:bg-gray-800/50 shadow-md">
-                  <AccordionTrigger className="p-4 md:p-6 hover:no-underline">
+              <AccordionItem value={head.id} key={head.id} className="border-none rounded-xl bg-white/10 backdrop-blur-md shadow-xl hover:shadow-2xl transition-all duration-300 text-white">
+                  <AccordionTrigger className="p-4 md:p-6 hover:no-underline rounded-t-xl">
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-left">
                           <UserSquare2 className="w-8 h-8 text-primary flex-shrink-0"/>
                           <div>
                               <p className="text-lg sm:text-xl font-semibold">{head.name}'s Family</p>
-                              <p className="text-xs sm:text-sm text-muted-foreground">
+                              <p className="text-xs sm:text-sm text-gray-300">
                                   Registered on {formatDate(head.createdAt)} | Contact: {head.phone}
                               </p>
                           </div>
@@ -181,33 +184,33 @@ export default function MembersPage() {
                   </AccordionTrigger>
                   <AccordionContent className="px-4 md:px-6 pb-6">
                        <div className="w-full overflow-x-auto">
-                           <Table>
-                              <TableHeader>
-                                  <TableRow>
-                                      <TableHead>Member Name</TableHead>
-                                      <TableHead>Relationship</TableHead>
-                                      <TableHead className="hidden sm:table-cell">Category</TableHead>
-                                      <TableHead className="hidden sm:table-cell">Gender</TableHead>
-                                  </TableRow>
-                              </TableHeader>
-                              <TableBody>
+                           <table className="w-full border-separate border-spacing-y-2 text-sm">
+                              <thead>
+                                  <tr className="bg-gradient-to-r from-indigo-500/50 to-purple-600/50 text-white">
+                                      <th className="rounded-l-xl p-3 text-left">Member Name</th>
+                                      <th className="p-3 text-left">Relationship</th>
+                                      <th className="hidden sm:table-cell p-3 text-left">Category</th>
+                                      <th className="rounded-r-xl hidden sm:table-cell p-3 text-left">Gender</th>
+                                  </tr>
+                              </thead>
+                              <tbody>
                                   {/* Always include the head in the list */}
-                                  <TableRow>
-                                      <TableCell>{head.name}</TableCell>
-                                      <TableCell>Primary</TableCell>
-                                      <TableCell className="capitalize hidden sm:table-cell">{head.category}</TableCell>
-                                      <TableCell className="capitalize hidden sm:table-cell">{head.gender}</TableCell>
-                                  </TableRow>
+                                  <tr className="bg-black/20 hover:bg-black/30 transition rounded-xl">
+                                      <td className="p-3 rounded-l-xl">{head.name}</td>
+                                      <td className="p-3">Primary</td>
+                                      <td className="capitalize hidden sm:table-cell p-3">{head.category}</td>
+                                      <td className="capitalize hidden sm:table-cell p-3 rounded-r-xl">{head.gender}</td>
+                                  </tr>
                                   {members.map((member, index) => (
-                                      <TableRow key={index}>
-                                          <TableCell>{member.name}</TableCell>
-                                          <TableCell>{member.relationshipToHead}</TableCell>
-                                          <TableCell className="capitalize hidden sm:table-cell">{member.category}</TableCell>
-                                          <TableCell className="capitalize hidden sm:table-cell">{member.gender}</TableCell>
-                                      </TableRow>
+                                      <tr key={index} className="bg-black/20 hover:bg-black/30 transition rounded-xl">
+                                          <td className="p-3 rounded-l-xl">{member.name}</td>
+                                          <td className="p-3">{member.relationshipToHead}</td>
+                                          <td className="capitalize hidden sm:table-cell p-3">{member.category}</td>
+                                          <td className="capitalize hidden sm:table-cell p-3 rounded-r-xl">{member.gender}</td>
+                                      </tr>
                                   ))}
-                              </TableBody>
-                           </Table>
+                              </tbody>
+                           </table>
                        </div>
                   </AccordionContent>
               </AccordionItem>
@@ -216,8 +219,10 @@ export default function MembersPage() {
     )
   }
 
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
+
   return (
-    <Card className="bg-white dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200 dark:border-white/20 rounded-2xl shadow-lg">
+    <Card className={cardClassName}>
       <CardHeader>
         <CardTitle>Church Members</CardTitle>
         <CardDescription>A list of all users who have registered through the website, organized by category.</CardDescription>
@@ -239,12 +244,12 @@ export default function MembersPage() {
         
         {members && (
             <Tabs defaultValue="men">
-                <TabsList className="h-auto w-full justify-start flex-wrap">
-                    <TabsTrigger value="men">Men</TabsTrigger>
-                    <TabsTrigger value="women">Women</TabsTrigger>
-                    <TabsTrigger value="youth">Youth</TabsTrigger>
-                    <TabsTrigger value="kids">Kids</TabsTrigger>
-                    <TabsTrigger value="families">Families</TabsTrigger>
+                <TabsList className="h-auto w-full justify-start flex-wrap bg-transparent border-b border-white/20 rounded-none p-0">
+                    <TabsTrigger value="men" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Men</TabsTrigger>
+                    <TabsTrigger value="women" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Women</TabsTrigger>
+                    <TabsTrigger value="youth" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Youth</TabsTrigger>
+                    <TabsTrigger value="kids" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Kids</TabsTrigger>
+                    <TabsTrigger value="families" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Families</TabsTrigger>
                 </TabsList>
                 <TabsContent value="men">{renderMembersTable(men, "Men")}</TabsContent>
                 <TabsContent value="women">{renderMembersTable(women, "Women")}</TabsContent>
