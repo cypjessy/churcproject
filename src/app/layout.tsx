@@ -12,6 +12,10 @@ import { Toaster as SonnerToaster } from 'sonner';
 import { ChatBubble } from '@/components/chat-bubble';
 import { FirebaseClientProvider } from '@/firebase';
 import Image from 'next/image';
+import { usePerformanceMonitoring } from '@/hooks/use-performance';
+
+// Add type declaration for gtag
+declare const gtag: Function;
 
 const inter = Inter({
   subsets: ['latin'],
@@ -33,6 +37,9 @@ export default function RootLayout({
 }>) {
   const pathname = usePathname();
   const isAdminPage = pathname.startsWith('/admin');
+
+  // Call the performance monitoring hook
+  usePerformanceMonitoring();
 
   return (
     <html lang="en" className={cn('scroll-smooth', inter.variable)}>
