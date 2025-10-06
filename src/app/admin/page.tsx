@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -212,7 +213,9 @@ export default function AdminPage() {
     [appointments]
   );
 
-  const cardClassName = "bg-white dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200 dark:border-white/20 rounded-2xl shadow-lg";
+  const cardClassName = "bg-gradient-to-br from-indigo-600/40 to-purple-700/40 text-white p-5 rounded-2xl backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1 duration-300";
+  const quickActionCardClassName = "bg-white dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200 dark:border-white/20 rounded-2xl shadow-lg";
+
 
   return (
     <div className="space-y-8">
@@ -248,14 +251,14 @@ export default function AdminPage() {
             <Card className={cardClassName}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Members</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
+                <Users className="h-4 w-4 text-gray-300" />
               </CardHeader>
               <CardContent>
-                {isLoading ? <Skeleton className="h-8 w-1/4" /> : (
+                {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
                   <>
                     <div className="text-2xl font-bold">{stats.totalMembers}</div>
-                    <p className="text-xs text-muted-foreground flex items-center">
-                      <TrendingUp className="h-3 w-3 mr-1 text-green-600" />
+                    <p className="text-xs text-gray-300 flex items-center">
+                      <TrendingUp className="h-3 w-3 mr-1 text-green-400" />
                       +{stats.recentMembers} this week
                     </p>
                   </>
@@ -266,39 +269,39 @@ export default function AdminPage() {
             <Card className={cardClassName}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Men</CardTitle>
-                <PersonStanding className="h-4 w-4 text-muted-foreground" />
+                <PersonStanding className="h-4 w-4 text-gray-300" />
               </CardHeader>
               <CardContent>
-                {isLoading ? <Skeleton className="h-8 w-1/4" /> : (
+                {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
                   <div className="text-2xl font-bold">{stats.menCount}</div>
                 )}
-                <p className="text-xs text-muted-foreground">Registered adult men</p>
+                <p className="text-xs text-gray-300">Registered adult men</p>
               </CardContent>
             </Card>
 
             <Card className={cardClassName}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Women</CardTitle>
-                <FemaleIcon className="h-4 w-4 text-muted-foreground" />
+                <FemaleIcon className="h-4 w-4 text-gray-300" />
               </CardHeader>
               <CardContent>
-                {isLoading ? <Skeleton className="h-8 w-1/4" /> : (
+                {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
                   <div className="text-2xl font-bold">{stats.womenCount}</div>
                 )}
-                <p className="text-xs text-muted-foreground">Registered adult women</p>
+                <p className="text-xs text-gray-300">Registered adult women</p>
               </CardContent>
             </Card>
 
             <Card className={cardClassName}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Kids & Youth</CardTitle>
-                <Baby className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-medium">Kids &amp; Youth</CardTitle>
+                <Baby className="h-4 w-4 text-gray-300" />
               </CardHeader>
               <CardContent>
-                {isLoading ? <Skeleton className="h-8 w-1/4" /> : (
+                {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
                   <>
                     <div className="text-2xl font-bold">{stats.kidsCount + stats.youthCount}</div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-300">
                       {stats.kidsCount} kids, {stats.youthCount} youth
                     </p>
                   </>
@@ -309,13 +312,13 @@ export default function AdminPage() {
             <Card className={cardClassName}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
-                <CalendarCheck className="h-4 w-4 text-muted-foreground" />
+                <CalendarCheck className="h-4 w-4 text-gray-300" />
               </CardHeader>
               <CardContent>
-                {isLoading ? <Skeleton className="h-8 w-1/4" /> : (
+                {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
                   <>
                     <div className="text-2xl font-bold">{stats.pendingAppointments}</div>
-                    <p className="text-xs text-muted-foreground">Need confirmation</p>
+                    <p className="text-xs text-gray-300">Need confirmation</p>
                   </>
                 )}
               </CardContent>
@@ -324,13 +327,13 @@ export default function AdminPage() {
             <Card className={cardClassName}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
-                <CalendarPlus className="h-4 w-4 text-muted-foreground" />
+                <CalendarPlus className="h-4 w-4 text-gray-300" />
               </CardHeader>
               <CardContent>
-                {isLoading ? <Skeleton className="h-8 w-1/4" /> : (
+                {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
                   <>
                     <div className="text-2xl font-bold">{stats.upcomingEvents}</div>
-                    <p className="text-xs text-muted-foreground">of {stats.totalEvents} total</p>
+                    <p className="text-xs text-gray-300">of {stats.totalEvents} total</p>
                   </>
                 )}
               </CardContent>
@@ -339,13 +342,13 @@ export default function AdminPage() {
             <Card className={cardClassName}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Unread Chats</CardTitle>
-                <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                <MessageSquare className="h-4 w-4 text-gray-300" />
               </CardHeader>
               <CardContent>
-                {isLoadingChats ? <Skeleton className="h-8 w-1/4" /> : (
+                {isLoadingChats ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
                   <>
                     <div className="text-2xl font-bold">{stats.unreadChats}</div>
-                    <p className="text-xs text-muted-foreground">New conversations</p>
+                    <p className="text-xs text-gray-300">New conversations</p>
                   </>
                 )}
               </CardContent>
@@ -354,13 +357,13 @@ export default function AdminPage() {
             <Card className={cardClassName}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Family Registrations</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
+                <Users className="h-4 w-4 text-gray-300" />
               </CardHeader>
               <CardContent>
-                {isLoading ? <Skeleton className="h-8 w-1/4" /> : (
+                {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
                   <>
                     <div className="text-2xl font-bold">{stats.familyRegistrations}</div>
-                    <p className="text-xs text-muted-foreground">Family signups</p>
+                    <p className="text-xs text-gray-300">Family signups</p>
                   </>
                 )}
               </CardContent>
@@ -370,7 +373,7 @@ export default function AdminPage() {
           {/* Quick Actions & Recent Activity */}
           <div className="grid md:grid-cols-2 gap-8">
             {/* Quick Actions */}
-            <Card className={cardClassName}>
+            <Card className={quickActionCardClassName}>
               <CardHeader>
                 <CardTitle>Quick Actions</CardTitle>
                 <CardDescription>Manage your church operations</CardDescription>
@@ -403,7 +406,7 @@ export default function AdminPage() {
             </Card>
 
             {/* Recent Pending Appointments */}
-            <Card className={cardClassName}>
+            <Card className={quickActionCardClassName}>
               <CardHeader>
                 <CardTitle>Recent Pending Appointments</CardTitle>
                 <CardDescription>Appointments needing attention</CardDescription>
@@ -449,7 +452,7 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="chats">
-          <Card className={`${cardClassName} mt-6`}>
+          <Card className={`${quickActionCardClassName} mt-6`}>
             <CardHeader>
               <CardTitle>Recent Chat Sessions</CardTitle>
               <div className="flex items-center gap-2">
@@ -525,7 +528,7 @@ export default function AdminPage() {
         <TabsContent value="recent">
           <div className="grid md:grid-cols-2 gap-8 mt-6">
             {/* Recent Members */}
-            <Card className={cardClassName}>
+            <Card className={quickActionCardClassName}>
               <CardHeader>
                 <CardTitle>Recent Members</CardTitle>
                 <CardDescription>New registrations this week</CardDescription>
@@ -571,7 +574,7 @@ export default function AdminPage() {
             </Card>
 
             {/* System Status */}
-            <Card className={cardClassName}>
+            <Card className={quickActionCardClassName}>
               <CardHeader>
                 <CardTitle>System Status</CardTitle>
                 <CardDescription>Service availability</CardDescription>
@@ -606,3 +609,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    
