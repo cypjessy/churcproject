@@ -115,6 +115,36 @@
       },
       "required": ["name", "phone", "reason", "requestedDate", "status", "createdAt"]
     },
+    "Visit": {
+      "title": "Visit",
+      "type": "object",
+      "description": "Represents a user's plan to visit the church.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the person planning to visit."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The contact phone number for the visitor."
+        },
+        "visitDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The intended date of the visit."
+        },
+        "visitorCount": {
+          "type": "number",
+          "description": "The number of people visiting."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp indicating when the visit was planned."
+        }
+      },
+      "required": ["name", "phone", "visitDate", "visitorCount", "createdAt"]
+    },
     "Member": {
       "title": "Member",
       "type": "object",
@@ -206,6 +236,12 @@
             "$ref": "#/entities/Appointment"
         },
         "description": "Stores all appointment requests made by users."
+    },
+    "/visits/{visitId}": {
+      "schema": {
+        "$ref": "#/entities/Visit"
+      },
+      "description": "Stores all planned visits from new visitors."
     },
     "/members/{memberId}": {
         "schema": {

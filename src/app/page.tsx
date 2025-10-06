@@ -14,12 +14,12 @@ import { TopicsSection } from '@/components/home/topics-section';
 import { OracleTvSection } from '@/components/home/oracle-tv-section';
 import { GivingSection } from '@/components/home/giving-section';
 import { useGivingModal } from '@/hooks/use-giving-modal';
-import { useAppointmentSheet } from '@/hooks/use-appointment-sheet';
-import { AppointmentForm } from '@/components/appointment-form';
+import { useVisitSheet } from '@/hooks/use-visit-sheet';
+import { VisitorForm } from '@/components/visitor-form';
 
 export default function Home() {
   const { givingModal, openGivingModal, handleOpenChange: handleGivingModalChange } = useGivingModal();
-  const { isAppointmentSheetOpen, openAppointmentSheet, handleAppointmentSheetChange } = useAppointmentSheet();
+  const { isVisitSheetOpen, openVisitSheet, handleVisitSheetChange } = useVisitSheet();
 
   const givingOptions = useMemo(() => ({
     general: {
@@ -64,13 +64,13 @@ export default function Home() {
         />
       )}
 
-      <AppointmentForm 
-        open={isAppointmentSheetOpen}
-        onOpenChange={handleAppointmentSheetChange}
+      <VisitorForm 
+        open={isVisitSheetOpen}
+        onOpenChange={handleVisitSheetChange}
       />
       
       <main className="min-h-screen">
-        <HeroSection onPlanVisitClick={openAppointmentSheet} />
+        <HeroSection onPlanVisitClick={openVisitSheet} />
         <AboutSection />
         <ServicesSection />
         <AppointmentStatusSection />
