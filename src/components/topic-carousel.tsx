@@ -3,28 +3,46 @@
 import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from '@/components/ui/carousel';
 import Autoplay from "embla-carousel-autoplay"
 import { Button } from '@/components/ui/button';
 import { TOPICS } from '@/lib/placeholder-data';
 import { getImage } from '@/lib/placeholder-images';
+import { Loader } from '@/components/ui/loader';
 
 export function TopicCarousel() {
+  const [api, setApi] = React.useState<CarouselApi>()
+  const [loadingTopic, setLoadingTopic] = React.useState<string | null>(null);
+  const autoplayPlugin = React.useRef(
+    Autoplay({ delay: 2000, stopOnInteraction: true })
+  );
+
+  const handleTopicClick = (topicId: string) => {
+    setLoadingTopic(topicId);
+    autoplayPlugin.current.stop();
+  };
+
+  React.useEffect(() => {
+    if (!api) {
+      return
+    }
+ 
+    api.on("select", () => {
+        // Do something on select.
+    })
+  }, [api])
+
   return (
     <Carousel
-      plugins={[
-        Autoplay({
-          delay: 2000,
-          stopOnInteraction: false,
-        }),
-      ]}
+      setApi={setApi}
+      plugins={[autoplayPlugin.current]}
       opts={{
         align: 'start',
         loop: true,
@@ -34,6 +52,8 @@ export function TopicCarousel() {
       <CarouselContent>
         {TOPICS.map((topic) => {
           const image = getImage(topic.imageId);
+          const isLoading = loadingTopic === topic.id;
+
           return (
             <CarouselItem key={topic.id} className="md:basis-1/2 lg:basis-1/3">
               <div className="p-1">
@@ -51,9 +71,26 @@ export function TopicCarousel() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                       <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
                         <h3 className="text-3xl font-bold mb-4">{topic.title}</h3>
-                        <Button asChild variant="secondary" className="bg-white/90 text-black hover:bg-white">
-                          <Link href={`/topic/${topic.slug}`}>Browse Topic</Link>
-                        </Button>
+                        <Link href={`/topic/${topic.slug}`} passHref>
+                          <Button 
+                            asChild
+                            variant="secondary" 
+                            className="bg-white/90 text-black hover:bg-white"
+                            onClick={() => handleTopicClick(topic.id)}
+                            disabled={isLoading}
+                          >
+                            <a>
+                              {isLoading ? (
+                                  <>
+                                    <Loader className="mr-2" />
+                                    Opening...
+                                  </>
+                                ) : (
+                                  'Browse Topic'
+                                )}
+                            </a>
+                          </Button>
+                        </Link>
                       </div>
                     </div>
                 </div>
