@@ -1,34 +1,27 @@
-
 'use client';
 
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { SERVICE_TIMES } from '@/lib/placeholder-data';
 import { getImage } from '@/lib/placeholder-images';
-import { fadeIn, bounce, staggerContainer } from '@/lib/animations';
 
 export function ServicesSection() {
     const churchBuildingImage = getImage('church-building');
 
     return (
-        <motion.section 
+        <section 
             id="services" 
             className="py-20 md:py-28 bg-white text-gray-800"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={staggerContainer}
         >
             <div
             className="container mx-auto px-6 text-center relative z-10"
             >
-            <motion.h2 variants={fadeIn} className="text-4xl font-extrabold text-gray-900 mb-4">Join Us This Sunday</motion.h2>
-            <motion.p variants={fadeIn} className="text-lg text-gray-600 max-w-3xl mx-auto mb-12">
+            <h2 className="text-4xl font-extrabold text-gray-900 mb-4">Join Us This Sunday</h2>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto mb-12">
                 We can&apos;t wait to meet you. Our services are filled with passionate worship, inspiring messages, and a welcoming atmosphere for the whole family.
-            </motion.p>
+            </p>
             <div className="grid md:grid-cols-2 gap-10 items-center">
-                <motion.div variants={bounce} className="text-left bg-gray-100 p-8 rounded-xl shadow-lg">
+                <div className="text-left bg-gray-100 p-8 rounded-xl shadow-lg">
                 <h3 className="text-3xl font-bold mb-6 text-gray-900">Service Times</h3>
                 <div className="divide-y divide-gray-300">
                     {SERVICE_TIMES.map((service) => (
@@ -45,8 +38,8 @@ export function ServicesSection() {
                     Nakuru Nairobi Highway opposite Blankets Free Area
                     </a>
                 </div>
-                </motion.div>
-                <motion.div variants={bounce} className="h-96 md:h-full rounded-xl shadow-lg overflow-hidden relative">
+                </div>
+                <div className="h-96 md:h-full rounded-xl shadow-lg overflow-hidden relative">
                     <Image
                     src={churchBuildingImage.imageUrl}
                     alt={churchBuildingImage.description}
@@ -56,9 +49,9 @@ export function ServicesSection() {
                     sizes="(max-width: 768px) 100vw, 50vw"
                     loading="lazy"
                     />
-                </motion.div>
+                </div>
             </div>
             </div>
-      </motion.section>
+      </section>
     );
 }

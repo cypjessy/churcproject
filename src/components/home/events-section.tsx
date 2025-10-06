@@ -1,8 +1,6 @@
-
 'use client';
 
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,7 +9,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { FiClock } from 'react-icons/fi';
 import { FaMapMarkerAlt } from 'react-icons/fa';
-import { fadeIn, bounce, staggerContainer } from '@/lib/animations';
 
 interface Event {
     id: string;
@@ -48,27 +45,21 @@ export function EventsSection() {
     }
 
     return (
-        <motion.section 
+        <section 
             id="events" 
             className="py-20 md:py-28 bg-white text-gray-800"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={staggerContainer}
         >
             <div className="container mx-auto px-6 relative z-10">
-            <motion.div
+            <div
                 className="text-center mb-12"
-                variants={fadeIn}
             >
                 <h2 className="text-4xl font-extrabold text-gray-900">Upcoming Events</h2>
                 <p className="text-lg text-gray-600 max-w-3xl mx-auto">
                 There&apos;s always something happening at Mountain of Deliverance. Check out our upcoming events and get involved.
                 </p>
-            </motion.div>
-            <motion.div
+            </div>
+            <div
                 className="max-w-4xl mx-auto"
-                variants={staggerContainer}
             >
                 {isLoadingEvents && (
                 <div className="space-y-6">
@@ -82,7 +73,7 @@ export function EventsSection() {
                 </Alert>
                 )}
                 {events && events.map((event) => (
-                <motion.div variants={bounce} key={event.id}>
+                <div key={event.id}>
                     <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-gray-50 border-gray-200">
                     <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
                         <div className="text-center w-24">
@@ -107,15 +98,15 @@ export function EventsSection() {
                         </div>
                     </CardContent>
                     </Card>
-                </motion.div>
+                </div>
                 ))}
                 {events && events.length === 0 && !isLoadingEvents && (
                     <div className="text-center py-10 border-2 border-dashed rounded-lg">
                         <p className="text-gray-500">No upcoming events at this time. Please check back soon!</p>
                     </div>
                 )}
-            </motion.div>
             </div>
-        </motion.section>
+            </div>
+        </section>
     );
 }
