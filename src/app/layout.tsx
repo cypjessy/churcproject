@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
+import { ChatBubble } from '@/components/chat-bubble';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -29,6 +30,7 @@ export default function RootLayout({
           <Header />
           <main>{children}</main>
           <Footer />
+          <ChatBubble />
           <Toaster />
       </body>
     </html>
