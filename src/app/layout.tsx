@@ -11,8 +11,8 @@ import { Inter } from 'next/font/google';
 import { Toaster as SonnerToaster } from 'sonner';
 import { ChatBubble } from '@/components/chat-bubble';
 import { FirebaseClientProvider } from '@/firebase';
-import Image from 'next/image';
 import { usePerformanceMonitoring } from '@/hooks/use-performance';
+import { ErrorBoundary } from '@/components/error-boundary';
 
 // Add type declaration for gtag
 declare const gtag: Function;
@@ -45,11 +45,13 @@ export default function RootLayout({
     <html lang="en" className={cn('scroll-smooth', inter.variable)}>
       <body className={cn('bg-white text-gray-800 font-sans')}>
         <FirebaseClientProvider>
-          {!isAdminPage && <Header />}
-          <main className={cn(isAdminPage && 'relative z-10')}>{children}</main>
-          {!isAdminPage && <Footer />}
-          <ChatBubble />
-          <SonnerToaster richColors />
+          <ErrorBoundary>
+            {!isAdminPage && <Header />}
+            <main className={cn(isAdminPage && 'relative z-10')}>{children}</main>
+            {!isAdminPage && <Footer />}
+            <ChatBubble />
+            <SonnerToaster richColors />
+          </ErrorBoundary>
         </FirebaseClientProvider>
       </body>
     </html>
