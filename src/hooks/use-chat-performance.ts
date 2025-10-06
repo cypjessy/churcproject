@@ -15,7 +15,6 @@ export function useChatPerformance(chatId: string) {
         value: loadTime,
         event_category: 'Performance',
         event_label: chatId,
-        value: messageCount
       });
     }
 
@@ -26,3 +25,5 @@ export function useChatPerformance(chatId: string) {
 
   return { trackMessageLoadTime };
 }
+
+      
