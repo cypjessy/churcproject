@@ -15,7 +15,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     const isDesktop = useMediaQuery('(min-width: 768px)');
 
     const videoUrl = useMemo(() => {
-        const desktopVideo = `https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1`;
+        const desktopVideo = `https://www.youtube.com/embed/22ZboXarzTA?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=22ZboXarzTA&controls=0&showinfo=0&modestbranding=1`;
         const mobileVideo = `https://www.youtube.com/embed/ZrQ-Blqloac?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ZrQ-Blqloac&controls=0&showinfo=0&modestbranding=1`;
         return isDesktop ? desktopVideo : mobileVideo;
     }, [isMuted, isDesktop]);
