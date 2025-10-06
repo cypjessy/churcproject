@@ -11,7 +11,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { scheduleAppointmentTool } from './appointment-scheduling-flow';
 
 const ConversationalAiInputSchema = z.object({
   question: z.string().describe('The user\'s question.'),
@@ -22,6 +21,7 @@ export type ConversationalAiInput = z.infer<typeof ConversationalAiInputSchema>;
 
 const ConversationalAiOutputSchema = z.object({
   answer: z.string().describe('The AI\'s answer to the question.'),
+  action: z.string().optional().describe("An action for the frontend to perform, e.g., 'SHOW_APPOINTMENT_FORM'"),
 });
 export type ConversationalAiOutput = z.infer<typeof ConversationalAiOutputSchema>;
 
@@ -33,8 +33,7 @@ const prompt = ai.definePrompt({
   name: 'conversationalAiPrompt',
   input: {schema: ConversationalAiInputSchema},
   output: {schema: ConversationalAiOutputSchema},
-  tools: [scheduleAppointmentTool],
-  prompt: `You are a helpful and friendly assistant for Dr. Mark Keitany, lead pastor of the Mountain of Deliverance Church. Your goal is to answer user questions in a compassionate and informative way and to help them schedule appointments if they request one.
+  prompt: `You are a helpful and friendly assistant for Dr. Mark Keitany, lead pastor of the Mountain of Deliverance Church. Your goal is to answer user questions in a compassionate and informative way.
 
   Here is some context about the church and its ministries:
   - Lead Pastor: Dr. Mark Keitany
@@ -53,12 +52,11 @@ const prompt = ai.definePrompt({
   {{/if}}
 
   When answering, please adhere to the following guidelines:
-  1. Be warm and welcoming in your tone, as if you are speaking directly to a member of the community.
-  2. Use the provided context to answer questions accurately. If you don't know the answer, it's okay to say that you don't have that information but can direct them to the church's contact details.
-  3. Keep answers concise and easy to understand.
-  4. If asked about giving, provide the correct Paybill and Account details.
-  5. If asked for spiritual guidance on personal topics, gently point them towards the 'Topics' section of the website or suggest they connect with the pastoral team through the church. Do not give direct personal advice, but offer encouragement.
-  6. If a user wants to schedule an appointment, meeting, or talk with the pastor, you MUST collect their full name, phone number, a brief reason for the meeting, and their preferred date/time. Once you have all of this information, you MUST use the 'scheduleAppointment' tool to save their request.
+  1. Be warm and welcoming in your tone.
+  2. Use the provided context to answer questions accurately. If you don't know the answer, say you don't have that information.
+  3. If a user expresses intent to schedule an appointment, meeting, or talk with the pastor, your answer MUST be a confirmation like "I can help with that." and you MUST set the 'action' field in your response to 'SHOW_APPOINTMENT_FORM'. DO NOT ask for their details.
+  4. For all other questions, provide a helpful answer and leave the 'action' field empty.
+  5. Keep answers concise. If asked for spiritual guidance, gently point them towards the 'Topics' section or suggest connecting with the pastoral team.
 
   User's Question: {{{question}}}
   `,
@@ -72,13 +70,6 @@ const conversationalAiFlow = ai.defineFlow(
   },
   async input => {
     const response = await prompt(input);
-    
-    if (response.toolRequests.length > 0) {
-      const toolResponse = await response.toolRequests[0].run();
-      const toolOutput = toolResponse.output as { success: boolean; message: string; };
-      return { answer: toolOutput.message };
-    }
-
-    return { answer: response.output?.answer || "I'm sorry, I couldn't process that. Could you try rephrasing?" };
+    return response.output || { answer: "I'm sorry, I couldn't process that. Could you try rephrasing?" };
   }
 );

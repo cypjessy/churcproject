@@ -15,6 +15,7 @@ import * as admin from 'firebase-admin';
 const initializeFirebaseAdmin = () => {
   if (!admin.apps.length) {
     try {
+      // This works in environments like Google Cloud Functions where GOOGLE_APPLICATION_CREDENTIALS is set.
       admin.initializeApp({
         credential: admin.credential.applicationDefault(),
       });

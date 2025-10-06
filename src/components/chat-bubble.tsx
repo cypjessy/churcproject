@@ -11,6 +11,7 @@ import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { Label } from '@/components/ui/label';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AppointmentForm } from '@/components/appointment-form';
 
 type Message = {
   text: string;
@@ -50,6 +51,8 @@ export function ChatBubble() {
   const [chatStep, setChatStep] = useState<ChatStep>('collectInfo');
   const [userName, setUserName] = useState('');
   const [userLocation, setUserLocation] = useState('');
+  const [isAppointmentFormOpen, setAppointmentFormOpen] = useState(false);
+
 
   const resetState = () => {
     setMessages([]);
@@ -93,6 +96,17 @@ export function ChatBubble() {
     });
   };
 
+  const processAiResponse = (response: { answer: string; action?: string }) => {
+    const aiMessage: Message = { text: response.answer, sender: 'ai' };
+    setMessages((prev) => [...prev, aiMessage]);
+    if (chatId) {
+      saveMessage(aiMessage, chatId);
+    }
+    if (response.action === 'SHOW_APPOINTMENT_FORM') {
+      setAppointmentFormOpen(true);
+    }
+  };
+
   const handleStartChat = async (firstQuestion?: string) => {
     if (!userName.trim() || !userLocation.trim()) return;
     setChatStep('chatting');
@@ -121,9 +135,7 @@ export function ChatBubble() {
           userLocation,
         });
 
-        const aiMessage: Message = { text: response.answer, sender: 'ai' };
-        setMessages((prev) => [...prev, aiMessage]);
-        saveMessage(aiMessage, newChatId);
+        processAiResponse(response);
       }
     } catch (error) {
       console.error('AI Error:', error);
@@ -149,9 +161,7 @@ export function ChatBubble() {
 
     try {
       const response = await conversationalAi({ question: textToSend, userName, userLocation });
-      const aiMessage: Message = { text: response.answer, sender: 'ai' };
-      setMessages((prev) => [...prev, aiMessage]);
-      saveMessage(aiMessage, chatId);
+      processAiResponse(response);
     } catch (error) {
       console.error('AI Error:', error);
       const errorMessage: Message = {
@@ -175,7 +185,6 @@ export function ChatBubble() {
     }
   };
 
-  // ✅ Smooth auto-scroll to latest message
   useEffect(() => {
     if (scrollAreaRef.current) {
       scrollAreaRef.current.scrollTo({
@@ -187,6 +196,11 @@ export function ChatBubble() {
 
   return (
     <>
+      <AppointmentForm 
+        open={isAppointmentFormOpen}
+        onOpenChange={setAppointmentFormOpen}
+        userName={userName}
+      />
       {/* Floating Button */}
       <div className="fixed bottom-6 right-6 z-50">
         <AnimatePresence>
@@ -277,7 +291,7 @@ export function ChatBubble() {
             </div>
           ) : (
             <>
-              {/* ✅ Scrollable Messages */}
+              {/* Scrollable Messages */}
               <div className="flex-1 overflow-y-auto p-4" ref={scrollAreaRef}>
                 <div className="space-y-4">
                   {messages.map((message, index) => (
