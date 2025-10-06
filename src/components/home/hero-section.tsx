@@ -20,7 +20,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     setHasMounted(true);
   }, []);
 
-  const videoId = isDesktop ? '22ZboXarzTA' : 'ZrQ-Blqloac';
+  const videoId = isDesktop ? 'ZoJj8G5ywrs' : 'ZrQ-Blqloac';
   const videoSrc = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${videoId}&controls=0&showinfo=0&modestbranding=1&rel=0`;
 
   const handleMuteToggle = () => {
