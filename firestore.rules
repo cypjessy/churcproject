@@ -1,92 +1,66 @@
 /**
- * @file Firestore Security Rules
- * @core_philosophy This ruleset implements a public read, owner-only write access control model for events, and a strict user-ownership model for chats.
- * @data_structure
- *   - /events/{eventId}: Publicly readable events.
- *   - /chats/{chatId}: Chats owned by individual users.
- *   - /chats/{chatId}/messages/{messageId}: Messages within a chat, also owned by the user.
- * @key_security_decisions
- *   - Events are publicly readable to facilitate discovery.
- *   - Chats and messages are strictly private and accessible only to the owning user.
- *   - Listing of chats and messages is allowed only for the owner.
- * @denormalization_for_authorization N/A
- * @structural_segregation Events are stored in a top-level collection for public discoverability, while chats and messages are stored under user-specific paths for privacy.
+ * @fileoverview Firestore Security Rules for the application.
+ *
+ * Core Philosophy:
+ * This ruleset prioritizes ease of development in the prototyping stage.
+ * It enforces basic authentication checks but minimizes schema validation to allow for rapid data model iteration.
+ * All read access is public. All write access requires a valid user.
+ *
+ * Data Structure:
+ * - /chats/{chatId}: Stores metadata for each chat session.
+ * - /chats/{chatId}/messages/{messageId}: Stores messages within a specific chat session.
+ * - /events/{eventId}: Stores church events.
+ *
+ * Key Security Decisions:
+ * - Public Read Access: All collections are publicly readable to allow easy data exploration and display.
+ * - Authenticated Writes: Only authenticated users can create, update, or delete data.
+ * - No Data Validation: Data validation is skipped to accelerate development. This should be added in a later stage.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows anyone to read the list of events. Only authenticated users can create, update, or delete events.
+     * @description Grants public read access and authenticated write access to the /chats collection.
+     * @path /chats/{chatId}
+     * @allow (get, list): Any user can read all chats.
+     * @allow (create, update, delete): Only authenticated users can modify chats.
+     * @deny (create, update, delete): Unauthenticated users cannot modify chats.
+     * @principle Allows public read access for prototyping and requires authentication for writes.
+     */
+    match /chats/{chatId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Grants public read access and authenticated write access to the /chats/{chatId}/messages collection.
+     * @path /chats/{chatId}/messages/{messageId}
+     * @allow (get, list): Any user can read all messages.
+     * @allow (create, update, delete): Only authenticated users can modify messages.
+     * @deny (create, update, delete): Unauthenticated users cannot modify messages.
+     * @principle Allows public read access for prototyping and requires authentication for writes.
+     */
+    match /chats/{chatId}/messages/{messageId} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Grants public read access and authenticated write access to the /events collection.
      * @path /events/{eventId}
-     * @allow (get, list): if true
-     * @allow (create): if isSignedIn()
-     * @allow (update): if isSignedIn()
-     * @allow (delete): if isSignedIn()
-     * @deny (create): if false
-     * @deny (update): if false
-     * @deny (delete): if false
-     * @principle Allows public read access for events, but requires authentication for modifications.
+     * @allow (get, list): Any user can read all events.
+     * @allow (create, update, delete): Only authenticated users can modify events.
+     * @deny (create, update, delete): Unauthenticated users cannot modify events.
+     * @principle Allows public read access for prototyping and requires authentication for writes.
      */
     match /events/{eventId} {
       allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
-    }
-
-    /**
-     * @description Restricts access to chat documents to the owner.
-     * @path /chats/{chatId}
-     * @allow (get): if isOwner(chatId)
-     * @allow (list): if isOwner(chatId)
-     * @allow (create): if isOwner(chatId)
-     * @allow (update): if isExistingOwner(chatId)
-     * @allow (delete): if isExistingOwner(chatId)
-     * @deny (create): if !isOwner(chatId)
-     * @deny (update): if !isExistingOwner(chatId)
-     * @deny (delete): if !isExistingOwner(chatId)
-     * @principle Enforces strict ownership for chat documents.
-     */
-    match /chats/{chatId} {
-      allow get: if isOwner(chatId);
-      allow list: if isOwner(chatId);
-      allow create: if isOwner(chatId);
-      allow update: if isExistingOwner(chatId);
-      allow delete: if isExistingOwner(chatId);
-    }
-
-    /**
-     * @description Restricts access to messages within a chat to the owner of the chat.
-     * @path /chats/{chatId}/messages/{messageId}
-     * @allow (get): if isOwner(chatId)
-     * @allow (list): if isOwner(chatId)
-     * @allow (create): if isOwner(chatId)
-     * @allow (update): if isExistingOwner(chatId)
-     * @allow (delete): if isExistingOwner(chatId)
-     * @deny (create): if !isOwner(chatId)
-     * @deny (update): if !isExistingOwner(chatId)
-     * @deny (delete): if !isExistingOwner(chatId)
-     * @principle Enforces strict ownership for messages within a chat.
-     */
-    match /chats/{chatId}/messages/{messageId} {
-      allow get: if isOwner(chatId);
-      allow list: if isOwner(chatId);
-      allow create: if isOwner(chatId);
-      allow update: if isExistingOwner(chatId);
-      allow delete: if isExistingOwner(chatId);
+      allow create, update, delete: if isSignedIn();
     }
 
     function isSignedIn() {
       return request.auth != null;
-    }
-
-    function isOwner(chatId) {
-      return request.auth.uid == chatId;
-    }
-
-        function isExistingOwner(chatId) {
-      return isOwner(chatId) && resource != null;
     }
   }
 }
