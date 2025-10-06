@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
@@ -158,7 +159,7 @@ export default function RegisterPage() {
         updatedAt: serverTimestamp(),
       });
       
-      // Add family members if registration type is 'family'
+      // Add family members if registration type is 'family' and values.familyMembers
       if (values.registrationType === 'family' && values.familyMembers) {
         values.familyMembers.forEach(member => {
           const familyMemberRef = doc(membersColRef);
@@ -206,8 +207,8 @@ export default function RegisterPage() {
   // Show loading state while Firestore initializes
   if (!firestore) {
     return (
-      <div className="bg-gray-50 dark:bg-gray-900 min-h-screen flex items-center justify-center py-24 px-4">
-        <Card className="w-full max-w-3xl shadow-2xl">
+      <div className="min-h-screen flex items-center justify-center py-24 px-4">
+        <Card className="w-full max-w-3xl shadow-2xl bg-slate-900/50">
           <CardContent className="p-8">
             <div className="text-center space-y-4">
               <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
@@ -221,8 +222,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 min-h-screen flex items-center justify-center py-24 px-4">
-      <Card className="w-full max-w-3xl shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center py-24 px-4">
+      <Card className="w-full max-w-3xl shadow-2xl bg-slate-900/50 border border-white/10">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-extrabold" id="registration-title">
             Join Our Community
@@ -234,10 +235,10 @@ export default function RegisterPage() {
         <CardContent>
           {isSubmitted ? (
             <div className="text-center p-8 space-y-6">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 bg-green-900/50 rounded-full flex items-center justify-center mx-auto border border-green-400">
+                <CheckCircle className="w-8 h-8 text-green-400" />
               </div>
-              <h3 className="text-2xl font-bold text-green-600">Registration Successful!</h3>
+              <h3 className="text-2xl font-bold text-green-400">Registration Successful!</h3>
               <p className="text-muted-foreground max-w-md mx-auto">
                 Thank you for joining our community. We're excited to have you and your family with us. 
                 You'll receive a confirmation email shortly.
@@ -261,7 +262,7 @@ export default function RegisterPage() {
               >
                 {/* Personal Details */}
                 <div className="space-y-6">
-                  <h3 className="text-lg font-medium border-b pb-2">Your Details (Primary Contact)</h3>
+                  <h3 className="text-lg font-medium border-b border-white/10 pb-2">Your Details (Primary Contact)</h3>
                   <FormField
                     control={form.control}
                     name="name"
@@ -373,7 +374,7 @@ export default function RegisterPage() {
 
                 {/* Registration Details */}
                 <div className="space-y-6">
-                  <h3 className="text-lg font-medium border-b pb-2">Registration Information</h3>
+                  <h3 className="text-lg font-medium border-b border-white/10 pb-2">Registration Information</h3>
                   <FormField 
                     control={form.control} 
                     name="category" 
@@ -476,14 +477,14 @@ export default function RegisterPage() {
                 {registrationType === 'family' && (
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                      <h3 className="text-lg font-medium border-b pb-2">Family Members</h3>
+                      <h3 className="text-lg font-medium border-b border-white/10 pb-2">Family Members</h3>
                       <span className="text-sm text-muted-foreground">
                         {fields.length} / {MAX_FAMILY_MEMBERS} members
                       </span>
                     </div>
                     
                     {fields.map((field, index) => (
-                      <div key={field.id} className="space-y-4 p-4 border rounded-lg bg-gray-50 dark:bg-gray-800">
+                      <div key={field.id} className="space-y-4 p-4 border rounded-lg bg-slate-800/50">
                         <div className="flex justify-between items-center">
                           <p className="font-semibold">Family Member {index + 1}</p>
                           <Button 
@@ -592,8 +593,8 @@ export default function RegisterPage() {
                     </Button>
                     
                     {fields.length > 0 && (
-                      <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                        <p className="text-sm text-blue-800 dark:text-blue-300 text-center">
+                      <div className="p-3 bg-blue-900/50 rounded-lg">
+                        <p className="text-sm text-blue-300 text-center">
                           Total members being registered: <strong>{totalFamilyMembers}</strong> 
                           (including primary contact)
                         </p>

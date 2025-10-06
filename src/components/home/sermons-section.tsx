@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -10,14 +11,14 @@ export function SermonsSection() {
     return (
         <section 
             id="sermons" 
-            className="py-20 md:py-28 bg-gray-50 text-gray-800"
+            className="py-20 md:py-28 bg-inherit text-white"
         >
             <div className="container mx-auto px-6 relative z-10">
             <div
                 className="text-center mb-12"
             >
-                <h2 className="text-4xl font-extrabold text-gray-900">Recent Messages</h2>
-                <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+                <h2 className="text-4xl font-extrabold text-white">Recent Messages</h2>
+                <p className="text-lg text-gray-300 max-w-3xl mx-auto">
                 Catch up on our latest sermons. Be encouraged and challenged by God&apos;s word anytime, anywhere.
                 </p>
             </div>
@@ -25,11 +26,11 @@ export function SermonsSection() {
                 className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
                 {LATEST_SERMONS.map((sermon) => (
-                <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-white transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
+                <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                     <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
                     <div className="p-6">
-                    <h3 className="text-xl font-bold mb-1 text-gray-900">{sermon.title}</h3>
-                    <p className="text-gray-500">{sermon.speaker} | {sermon.date}</p>
+                    <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
+                    <p className="text-gray-400">{sermon.speaker} | {sermon.date}</p>
                     </div>
                 </Card>
                 ))}

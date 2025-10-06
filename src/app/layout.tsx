@@ -43,14 +43,14 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={cn('scroll-smooth', inter.variable)}>
-      <body className={cn('bg-white text-gray-800 font-sans')}>
+      <body className={cn('text-white font-sans', inter.variable)}>
         <FirebaseClientProvider>
           <ErrorBoundary>
             {!isAdminPage && <Header />}
             <main className={cn(isAdminPage && 'relative z-10')}>{children}</main>
             {!isAdminPage && <Footer />}
             <ChatBubble />
-            <SonnerToaster richColors />
+            <SonnerToaster richColors theme="dark" />
           </ErrorBoundary>
         </FirebaseClientProvider>
       </body>

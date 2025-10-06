@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -57,7 +58,7 @@ export default function AppointmentsPage() {
   };
 
   return (
-    <Card className="bg-white dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200 dark:border-white/20 rounded-2xl shadow-lg">
+    <Card className="bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg">
       <CardHeader>
         <CardTitle>Manage Appointments</CardTitle>
         <CardDescription>Review and respond to appointment requests from users.</CardDescription>
@@ -79,14 +80,14 @@ export default function AppointmentsPage() {
         {appointments && appointments.length === 0 && !isLoading && (
           <div className="text-center py-10 border-2 border-dashed rounded-lg">
             <Calendar className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No Appointments Found</h3>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">New appointment requests will appear here.</p>
+            <h3 className="mt-2 text-sm font-medium text-white">No Appointments Found</h3>
+            <p className="mt-1 text-sm text-gray-400">New appointment requests will appear here.</p>
           </div>
         )}
 
         <div className="space-y-6">
           {appointments && appointments.map((appt) => (
-            <div key={appt.id} className="border rounded-xl p-4 space-y-4 bg-gray-50 dark:bg-gray-900/50">
+            <div key={appt.id} className="border rounded-xl p-4 space-y-4 bg-slate-800/50">
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                 <div className="space-y-1">
                    <Badge variant={appt.status === 'pending' ? 'secondary' : appt.status === 'confirmed' ? 'default' : 'destructive'}
@@ -98,10 +99,10 @@ export default function AppointmentsPage() {
                 </div>
                 {appt.status === 'pending' && (
                   <div className="flex gap-2 w-full sm:w-auto">
-                    <Button size="sm" variant="outline" className="text-green-600 border-green-600 hover:bg-green-100 hover:text-green-700 flex-1" onClick={() => handleStatusUpdate(appt.id, appt.name, 'confirmed')}>
+                    <Button size="sm" variant="outline" className="text-green-400 border-green-400 hover:bg-green-900/50 hover:text-green-300 flex-1" onClick={() => handleStatusUpdate(appt.id, appt.name, 'confirmed')}>
                       <Check className="h-4 w-4 mr-2" /> Confirm
                     </Button>
-                    <Button size="sm" variant="outline" className="text-red-600 border-red-600 hover:bg-red-100 hover:text-red-700 flex-1" onClick={() => handleStatusUpdate(appt.id, appt.name, 'cancelled')}>
+                    <Button size="sm" variant="outline" className="text-red-400 border-red-400 hover:bg-red-900/50 hover:text-red-300 flex-1" onClick={() => handleStatusUpdate(appt.id, appt.name, 'cancelled')}>
                       <X className="h-4 w-4 mr-2" /> Cancel
                     </Button>
                   </div>

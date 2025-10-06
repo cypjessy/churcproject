@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -112,7 +113,7 @@ export default function EventsAdminPage() {
     }
   }
 
-  const cardClassName = "bg-white dark:bg-gray-800 shadow-lg rounded-2xl";
+  const cardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
 
 
   return (
@@ -215,17 +216,17 @@ export default function EventsAdminPage() {
           {events && events.length === 0 && !isLoading && (
             <div className="text-center py-10 border-2 border-dashed rounded-lg">
                 <Calendar className="mx-auto h-12 w-12 text-gray-400" />
-                <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No Events Found</h3>
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Add a new event using the form on the left.</p>
+                <h3 className="mt-2 text-sm font-medium text-white">No Events Found</h3>
+                <p className="mt-1 text-sm text-gray-400">Add a new event using the form on the left.</p>
           </div>
           )}
           {events && events.length > 0 && (
             <div className="space-y-4">
               {events.map((event) => (
-                <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-xl border p-4 bg-gray-50 dark:bg-gray-700/50">
+                <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-xl border p-4 bg-slate-800/50">
                    <div className="text-center w-20 flex-shrink-0">
                       <p className="text-primary text-xl font-bold">{getMonthAbbreviation(event.date)}</p>
-                      <p className="text-gray-900 dark:text-white text-4xl font-extrabold">{getDay(event.date)}</p>
+                      <p className="text-white text-4xl font-extrabold">{getDay(event.date)}</p>
                     </div>
                   <div className="flex-1 space-y-1 text-center sm:text-left">
                     <h4 className="font-semibold text-lg">{event.title}</h4>

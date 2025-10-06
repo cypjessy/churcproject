@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -14,7 +15,7 @@ export function OracleTvSection({ onSupportClick }: OracleTvSectionProps) {
     return (
         <section 
             id="oracle-tv" 
-            className="py-20 md:py-28 bg-white text-gray-800"
+            className="py-20 md:py-28 bg-inherit text-white"
         >
             <div
             className="container mx-auto px-6"
@@ -32,11 +33,11 @@ export function OracleTvSection({ onSupportClick }: OracleTvSectionProps) {
                 />
                 </div>
                 <div className="text-left">
-                <h2 className="text-4xl font-extrabold text-gray-900 mb-4">Broadcasting Hope: Oracle TV</h2>
-                <p className="text-lg text-gray-600 mb-6 leading-relaxed">
+                <h2 className="text-4xl font-extrabold text-white mb-4">Broadcasting Hope: Oracle TV</h2>
+                <p className="text-lg text-gray-300 mb-6 leading-relaxed">
                     Oracle TV is our media ministry dedicated to spreading the gospel beyond our church walls. Through television broadcasts and online streaming, we are reaching thousands of homes across the nation with powerful messages of hope, faith, and deliverance. It's a vital tool for discipleship and evangelism in the digital age.
                 </p>
-                <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+                <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                     Your support can help us continue this vital work. By giving to Oracle TV, you partner with us to produce high-quality content, cover airtime costs, and expand our reach to touch even more lives with the love of Christ.
                 </p>
                 <Button size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105" onClick={onSupportClick}>

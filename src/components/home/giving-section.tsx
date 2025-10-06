@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -10,13 +11,13 @@ export function GivingSection({ onGiveClick }: GivingSectionProps) {
     return (
         <section 
             id="giving" 
-            className="py-20 md:py-28 bg-white text-gray-800"
+            className="py-20 md:py-28 bg-inherit"
         >
             <div
             className="container mx-auto px-6 text-center"
             >
-            <h2 className="text-4xl font-extrabold text-gray-900 mb-4">Partner With Us</h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto mb-10">
+            <h2 className="text-4xl font-extrabold text-white mb-4">Partner With Us</h2>
+            <p className="text-lg text-gray-300 max-w-3xl mx-auto mb-10">
                 Your generosity enables us to fulfill our mission of reaching our city and beyond with the love of Christ. Thank you for your faithful giving.
             </p>
             <div>

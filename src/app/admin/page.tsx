@@ -214,7 +214,7 @@ export default function AdminPage() {
   );
 
   const cardClassName = "bg-gradient-to-br from-indigo-600/40 to-purple-700/40 text-white p-5 rounded-2xl backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1 duration-300";
-  const quickActionCardClassName = "bg-white dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200 dark:border-white/20 rounded-2xl shadow-lg";
+  const quickActionCardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
 
 
   return (
@@ -496,7 +496,7 @@ export default function AdminPage() {
                     <Link
                       href={`/admin/chats/${chat.id}`}
                       key={chat.id}
-                      className="block p-4 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-white/20 rounded-lg shadow-sm hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors"
+                      className="block p-4 bg-slate-800/50 border border-white/20 rounded-lg shadow-sm hover:bg-slate-800 transition-colors"
                     >
                       <div className="flex justify-between items-start mb-2">
                         <p className="font-medium line-clamp-2 flex-1 mr-2">

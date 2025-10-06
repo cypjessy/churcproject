@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -47,14 +48,14 @@ export function EventsSection() {
     return (
         <section 
             id="events" 
-            className="py-20 md:py-28 bg-gray-50 text-gray-800"
+            className="py-20 md:py-28 bg-inherit text-white"
         >
             <div className="container mx-auto px-6 relative z-10">
             <div
                 className="text-center mb-12"
             >
-                <h2 className="text-4xl font-extrabold text-gray-900">Upcoming Events</h2>
-                <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+                <h2 className="text-4xl font-extrabold text-white">Upcoming Events</h2>
+                <p className="text-lg text-gray-300 max-w-3xl mx-auto">
                 There&apos;s always something happening at Mountain of Deliverance. Check out our upcoming events and get involved.
                 </p>
             </div>
@@ -63,8 +64,8 @@ export function EventsSection() {
             >
                 {isLoadingEvents && (
                 <div className="space-y-6">
-                    <Skeleton className="h-32 w-full" />
-                    <Skeleton className="h-32 w-full" />
+                    <Skeleton className="h-32 w-full bg-slate-800" />
+                    <Skeleton className="h-32 w-full bg-slate-800" />
                 </div>
                 )}
                 {eventsError && (
@@ -74,19 +75,19 @@ export function EventsSection() {
                 )}
                 {events && events.map((event) => (
                 <div key={event.id}>
-                    <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-white border-gray-200 shadow-lg rounded-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
+                    <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-slate-900/50 border-white/10 shadow-lg rounded-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                     <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
                         <div className="text-center w-24">
                         <p className="text-primary text-2xl font-bold">{getMonthAbbreviation(event.date)}</p>
-                        <p className="text-gray-900 text-5xl font-extrabold">{getDay(event.date)}</p>
+                        <p className="text-white text-5xl font-extrabold">{getDay(event.date)}</p>
                         </div>
                         <div className="text-center sm:text-left flex-grow">
-                        <h3 className="text-2xl font-bold text-gray-900">{event.title}</h3>
-                        <p className="text-gray-600 flex items-center justify-center sm:justify-start">
+                        <h3 className="text-2xl font-bold text-white">{event.title}</h3>
+                        <p className="text-gray-300 flex items-center justify-center sm:justify-start">
                             <FiClock className="mr-2" />
                             {event.time}
                         </p>
-                        <p className="text-gray-600 flex items-center justify-center sm:justify-start">
+                        <p className="text-gray-300 flex items-center justify-center sm:justify-start">
                             <FaMapMarkerAlt className="mr-2" />
                             {event.location}
                         </p>
@@ -101,8 +102,8 @@ export function EventsSection() {
                 </div>
                 ))}
                 {events && events.length === 0 && !isLoadingEvents && (
-                    <div className="text-center py-10 border-2 border-dashed rounded-lg">
-                        <p className="text-gray-500">No upcoming events at this time. Please check back soon!</p>
+                    <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
+                        <p className="text-gray-400">No upcoming events at this time. Please check back soon!</p>
                     </div>
                 )}
             </div>
