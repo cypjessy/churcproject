@@ -49,37 +49,41 @@ export default function MembersPage() {
 
   const { data: members, isLoading, error } = useCollection<Member>(membersQuery);
 
-  const men = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'male'), [members]);
-  const women = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'female'), [members]);
-  const youth = useMemo(() => members?.filter(m => m.category === 'youth'), [members]);
-  const kids = useMemo(() => members?.filter(m => m.category === 'kid'), [members]);
+  const men = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'male') || [], [members]);
+  const women = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'female') || [], [members]);
+  const youth = useMemo(() => members?.filter(m => m.category === 'youth') || [], [members]);
+  const kids = useMemo(() => members?.filter(m => m.category === 'kid') || [], [members]);
+
   const families = useMemo(() => {
     if (!members) return [];
-    // Group members by familyHead
+    // Group members by familyHead for those who are not the primary registrant
     const familyGroups = members.reduce((acc, member) => {
-      if (member.familyHead) {
-        if (!acc[member.familyHead]) {
-          acc[member.familyHead] = [];
+        // Find the primary registrant for each member
+        const headName = member.familyHead || (member.registrationType === 'family' ? member.name : undefined);
+        
+        if (headName) {
+            if (!acc[headName]) {
+                acc[headName] = [];
+            }
+            acc[headName].push(member);
         }
-        acc[member.familyHead].push(member);
-      } else if(member.registrationType === 'family') {
-        // This is the head of the family
-        if (!acc[member.name]) {
-          acc[member.name] = [];
-        }
-        acc[member.name].unshift(member); // Add head to the start
-      }
-      return acc;
+        return acc;
     }, {} as Record<string, Member[]>);
-
-    // Find the primary registrant for each family to get contact info
-    return Object.entries(familyGroups).map(([headName, familyMembers]) => {
+    
+    // Create the final structure, ensuring we only list families (groups with more than 1 or a single 'family' registrant)
+    return Object.entries(familyGroups)
+      .map(([headName, familyMembers]) => {
+        // The head is the one who registered as 'family' or the one named as 'familyHead'
         const head = members.find(m => m.name === headName && m.registrationType === 'family');
-        return {
-            head: head || familyMembers.find(m => m.name === headName), // Fallback
-            members: familyMembers.filter(m => m.name !== headName),
-        };
-    }).filter(f => f.head);
+        if (head) {
+           return {
+             head: head,
+             members: familyMembers.filter(m => m.id !== head.id), // All other members
+           };
+        }
+        return null;
+      })
+      .filter(f => f !== null && (f.members.length > 0 || f.head.registrationType === 'family')) as { head: Member; members: Member[] }[];
 
   }, [members]);
 
@@ -180,6 +184,7 @@ export default function MembersPage() {
                               </TableRow>
                           </TableHeader>
                           <TableBody>
+                              {/* Always include the head in the list */}
                               <TableRow>
                                   <TableCell>{head.name}</TableCell>
                                   <TableCell>Primary Registrant</TableCell>
@@ -241,7 +246,7 @@ export default function MembersPage() {
             </Tabs>
         )}
 
-        {members && members.length === 0 && !isLoading && (
+        {(members && members.length === 0 && !isLoading) && (
           <div className="text-center py-10 border-2 border-dashed rounded-lg">
             <Users className="mx-auto h-12 w-12 text-gray-400" />
             <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No Members Found</h3>
@@ -253,3 +258,5 @@ export default function MembersPage() {
     </Card>
   );
 }
+
+    
