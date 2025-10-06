@@ -11,18 +11,19 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import * as admin from 'firebase-admin';
 
-// Initialize Firebase admin for server-side operations
-if (!admin.apps.length) {
-  try {
-    admin.initializeApp({
-      credential: admin.credential.applicationDefault(),
-    });
-  } catch (e) {
-    console.error("Firebase admin initialization failed:", e);
+// This function ensures Firebase is initialized, but only once.
+const initializeFirebaseAdmin = () => {
+  if (!admin.apps.length) {
+    try {
+      admin.initializeApp({
+        credential: admin.credential.applicationDefault(),
+      });
+    } catch (e) {
+      console.error("Firebase admin initialization failed:", e);
+    }
   }
-}
-
-const db = admin.firestore();
+  return admin.firestore();
+};
 
 
 const AppointmentSchema = z.object({
@@ -43,6 +44,7 @@ export const scheduleAppointmentTool = ai.defineTool(
     }),
   },
   async (input) => {
+    const db = initializeFirebaseAdmin();
     if (!db) {
       const errorMessage = "I'm sorry, but I'm unable to access the calendar right now. Please try again later.";
       console.error("Firestore not available for scheduleAppointmentTool.");
