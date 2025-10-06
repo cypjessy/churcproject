@@ -18,7 +18,7 @@ export default function AdminLayout({
 
   useEffect(() => {
     if (!isUserLoading && !user) {
-      router.push('/admin/login');
+      router.push('/');
     }
   }, [user, isUserLoading, router]);
 
@@ -38,15 +38,7 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
-        <header className="bg-white dark:bg-gray-800 shadow-md">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-16">
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Admin Dashboard</h1>
-                    <Button variant="ghost" onClick={() => signOut(auth)}>Sign Out</Button>
-                </div>
-            </div>
-        </header>
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 pt-16">
         <main className="container mx-auto p-4 sm:p-6 lg:p-8">
             {children}
         </main>

@@ -2,63 +2,51 @@
 'use client';
 
 import { useState } from 'react';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth } from '@/firebase';
 import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
-import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useEffect } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-export default function AdminLoginPage() {
+interface AdminLoginDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function AdminLoginDialog({ open, onOpenChange }: AdminLoginDialogProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
-  const { user, isUserLoading } = useUser();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!isUserLoading && user) {
-        router.push('/admin');
-    }
-  }, [user, isUserLoading, router]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
     try {
-      initiateEmailSignIn(auth, email, password);
-      // The onAuthStateChanged listener in the provider will handle the redirect
+      await initiateEmailSignIn(auth, email, password);
+      // The onAuthStateChanged listener will handle the redirect if successful
+      // We can close the dialog optimistically
+      onOpenChange(false);
     } catch (err: any) {
       setError(err.message);
-      setIsLoading(false);
+    } finally {
+        setIsLoading(false);
     }
   };
 
-  if (isUserLoading || user) {
-    return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
-            <div className="flex flex-col items-center">
-                <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-                <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">Loading...</p>
-            </div>
-        </div>
-    );
-  }
-
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
-      <Card className="w-full max-w-md mx-4">
-        <CardHeader className="text-center">
-          <CardTitle>Admin Login</CardTitle>
-          <CardDescription>Enter your credentials to access the dashboard.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSignIn} className="space-y-6">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Admin Login</DialogTitle>
+          <DialogDescription>
+            Enter your credentials to access the dashboard.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSignIn} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -87,8 +75,7 @@ export default function AdminLoginPage() {
               {isLoading ? 'Signing In...' : 'Sign In'}
             </Button>
           </form>
-        </CardContent>
-      </Card>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
