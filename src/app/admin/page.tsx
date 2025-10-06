@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -7,7 +6,7 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { MessageSquare, Clock, ArrowRight, UserPlus, Users, CalendarCheck, CalendarPlus, PersonStanding, Female, Baby } from 'lucide-react';
+import { MessageSquare, Clock, ArrowRight, UserPlus, Users, CalendarCheck, CalendarPlus, PersonStanding, Baby } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Chat {
@@ -30,6 +29,24 @@ interface Member {
     gender: 'male' | 'female' | 'other';
     category: 'kid' | 'youth' | 'parent';
 }
+
+const FemaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <circle cx="12" cy="7" r="4" />
+      <path d="M5 22v-5l-1-1v-4h14v4l-1 1v5" />
+    </svg>
+  );
 
 export default function AdminPage() {
   const firestore = useFirestore();
@@ -105,7 +122,7 @@ export default function AdminPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Women</CardTitle>
-            <Female className="h-4 w-4 text-muted-foreground" />
+            <FemaleIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             {isLoading ? <Skeleton className="h-8 w-1/4" /> : <div className="text-2xl font-bold">{womenCount}</div>}
