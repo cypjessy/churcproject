@@ -35,10 +35,18 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
-    background: radial-gradient(circle at top, #0f172a, #020617);
+    background: radial-gradient(circle at top left, #0f172a, #1e1b4b);
+    color: white;
     font-family: 'Inter', sans-serif;
   }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #4f46e5, #9333ea);
+  border-radius: 10px;
 }
 
 /* ---------- Hero Section ---------- */
