@@ -2,18 +2,31 @@
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp, where } from 'firebase/firestore';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { MessageSquare, Clock, ArrowRight, UserPlus, Users } from 'lucide-react';
+import { MessageSquare, Clock, ArrowRight, UserPlus, Users, CalendarCheck, CalendarPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Chat {
   id: string;
   startTime: Timestamp;
   firstMessage: string;
+}
+
+interface Appointment {
+  id: string;
+  status: 'pending' | 'confirmed' | 'cancelled';
+}
+
+interface Event {
+    id: string;
+}
+
+interface Member {
+    id: string;
 }
 
 export default function AdminPage() {
@@ -24,19 +37,78 @@ export default function AdminPage() {
     return query(collection(firestore, 'chats'), orderBy('startTime', 'desc'));
   }, [firestore]);
 
-  const { data: chats, isLoading, error } = useCollection<Chat>(chatsQuery);
+  const appointmentsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'appointments'));
+  }, [firestore]);
+
+  const eventsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'events'));
+  }, [firestore]);
+
+  const membersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'members'));
+  }, [firestore]);
+
+
+  const { data: chats, isLoading: isLoadingChats, error } = useCollection<Chat>(chatsQuery);
+  const { data: appointments, isLoading: isLoadingAppointments } = useCollection<Appointment>(appointmentsQuery);
+  const { data: events, isLoading: isLoadingEvents } = useCollection<Event>(eventsQuery);
+  const { data: members, isLoading: isLoadingMembers } = useCollection<Member>(membersQuery);
+
+  const pendingAppointments = appointments?.filter(a => a.status === 'pending').length || 0;
 
   const formatDate = (timestamp: Timestamp) => {
     if (!timestamp) return 'No date';
     return new Date(timestamp.seconds * 1000).toLocaleString();
   };
 
+  const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers;
+
   return (
     <div className="space-y-8">
       <div className="text-center">
         <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Manage your website content and user interactions.</p>
+        <p className="text-muted-foreground">An overview of your website's activity.</p>
       </div>
+
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Members</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {isLoading ? <Skeleton className="h-8 w-1/4" /> : <div className="text-2xl font-bold">{members?.length || 0}</div>}
+            <p className="text-xs text-muted-foreground">Total registered members</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
+            <CalendarCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+          {isLoading ? <Skeleton className="h-8 w-1/4" /> : <div className="text-2xl font-bold">{pendingAppointments}</div>}
+            <p className="text-xs text-muted-foreground">Appointments needing confirmation</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
+            <CalendarPlus className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+          {isLoading ? <Skeleton className="h-8 w-1/4" /> : <div className="text-2xl font-bold">{events?.length || 0}</div>}
+            <p className="text-xs text-muted-foreground">Total events scheduled</p>
+          </CardContent>
+        </Card>
+      </div>
+
+
       <div className="grid md:grid-cols-3 gap-8">
         <Card>
             <CardHeader>
@@ -84,7 +156,7 @@ export default function AdminPage() {
           <CardDescription>Here are the latest chat conversations initiated by users.</CardDescription>
         </CardHeader>
         <CardContent>
-          {isLoading && (
+          {isLoadingChats && (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
                 <Skeleton key={i} className="h-20 w-full" />
@@ -96,7 +168,7 @@ export default function AdminPage() {
               <AlertDescription>{error.message}</AlertDescription>
             </Alert>
           )}
-          {chats && chats.length === 0 && !isLoading && (
+          {chats && chats.length === 0 && !isLoadingChats && (
             <div className="text-center py-10 border-2 border-dashed rounded-lg">
               <MessageSquare className="mx-auto h-12 w-12 text-gray-400" />
               <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No chat sessions</h3>
