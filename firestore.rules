@@ -2,39 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 💬 Chats & Messages (open access)
-    match /chats/{chatId} {
-      allow read, write: if true;
-
-      match /messages/{messageId} {
-        allow read, write: if true;
-      }
-    }
-
-    // 📅 Appointments (open access)
-    match /appointments/{appointmentId} {
-      allow read, write: if true;
-    }
-
-    // 🕊️ Events (view only)
-    match /events/{eventId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    // 👥 Members (open registration allowed)
-    match /members/{memberId} {
-      allow read, write: if true;
-    }
-
-    // 📖 Visits (allow signed-in users only)
-    match /visits/{visitId} {
-      allow read, write: if request.auth != null;
-    }
-
-    // 🚫 Block everything else
+    // 🔓 TEMP: allow everything for testing
     match /{document=**} {
-      allow read, write: if false;
+      allow read, write: if true;
     }
   }
 }

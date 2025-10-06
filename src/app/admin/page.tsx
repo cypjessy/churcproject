@@ -369,6 +369,12 @@ export default function AdminPage() {
                   </Link>
                 </Button>
                 <Button asChild variant="outline" className="w-full justify-start">
+                  <Link href="/admin/visits">
+                    <PersonStanding className="mr-2 h-4 w-4" />
+                    Manage Visits
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="w-full justify-start">
                   <Link href="/admin/events">
                     <CalendarPlus className="mr-2 h-4 w-4" />
                     Manage Events
