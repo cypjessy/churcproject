@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { MessageSquare, Clock, ArrowRight, UserPlus, Users, CalendarCheck, CalendarPlus, PersonStanding, Woman, Baby } from 'lucide-react';
+import { MessageSquare, Clock, ArrowRight, UserPlus, Users, CalendarCheck, CalendarPlus, PersonStanding, Female, Baby } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Chat {
@@ -105,7 +105,7 @@ export default function AdminPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Women</CardTitle>
-            <Woman className="h-4 w-4 text-muted-foreground" />
+            <Female className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             {isLoading ? <Skeleton className="h-8 w-1/4" /> : <div className="text-2xl font-bold">{womenCount}</div>}
