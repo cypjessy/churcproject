@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -15,6 +16,7 @@ import { TopicCarousel } from '@/components/topic-carousel';
 import { useState, useMemo } from 'react';
 import { GivingModal } from '@/components/giving-modal';
 import { VolumeX, Volume2 } from 'lucide-react';
+import { useMediaQuery } from '@/hooks/use-media-query';
 
 type GivingDetails = {
   title: string;
@@ -33,6 +35,8 @@ export default function Home() {
   const oracleTvImage = getImage('oracle-tv');
   const topicsBgDesktopImage = getImage('topics-bg-desktop');
   const topicsBgMobileImage = getImage('topics-bg-mobile');
+  
+  const isDesktop = useMediaQuery('(min-width: 768px)');
 
   const [givingDetails, setGivingDetails] = useState<GivingDetails | null>(null);
   const [isMuted, setIsMuted] = useState(true);
@@ -88,8 +92,11 @@ export default function Home() {
     },
   };
   
-  const desktopVideoUrl = useMemo(() => `https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1`, [isMuted]);
-  const mobileVideoUrl = useMemo(() => `https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1`, [isMuted]);
+  const videoUrl = useMemo(() => {
+    const desktopVideo = `https://www.youtube.com/embed/ays-HlUxAs8?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ays-HlUxAs8&controls=0&showinfo=0&modestbranding=1`;
+    const mobileVideo = `https://www.youtube.com/embed/Agn1IoAmScY?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=Agn1IoAmScY&controls=0&showinfo=0&modestbranding=1`;
+    return isDesktop ? desktopVideo : mobileVideo;
+  }, [isMuted, isDesktop]);
 
   return (
     <>
@@ -104,24 +111,13 @@ export default function Home() {
       {/* Hero Section */}
       <section id="home" className="hero">
         <div className="video-background">
-          {/* Desktop Video */}
           <iframe
-            key={desktopVideoUrl}
-            className="hidden md:block"
-            src={desktopVideoUrl}
+            key={videoUrl}
+            className={isDesktop ? "hidden md:block" : "block md:hidden"}
+            src={videoUrl}
             frameBorder="0"
             allow="autoplay; fullscreen; encrypted-media"
-            title="Church Welcome Video Desktop"
-            loading="eager"
-          ></iframe>
-          {/* Mobile Video */}
-          <iframe
-            key={mobileVideoUrl}
-            className="block md:hidden"
-            src={mobileVideoUrl}
-            frameBorder="0"
-            allow="autoplay; fullscreen; encrypted-media"
-            title="Church Welcome Video Mobile"
+            title={`Church Welcome Video ${isDesktop ? 'Desktop' : 'Mobile'}`}
             loading="eager"
           ></iframe>
         </div>
