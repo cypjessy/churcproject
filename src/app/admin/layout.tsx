@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useUser, useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminLayout({
   children,
@@ -19,12 +20,24 @@ export default function AdminLayout({
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const auth = useAuth();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/');
     }
   }, [user, isUserLoading, router]);
+
+  useEffect(() => {
+    if (user && sessionStorage.getItem('login_success') === 'true') {
+      toast({
+        title: 'Login Successful',
+        description: `Welcome back, ${user.email}!`,
+      });
+      sessionStorage.removeItem('login_success');
+    }
+  }, [user, toast]);
+
 
   const handleSignOut = async () => {
     if (!auth) return;

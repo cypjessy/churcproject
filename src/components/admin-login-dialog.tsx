@@ -27,6 +27,8 @@ export function AdminLoginDialog({ open, onOpenChange }: AdminLoginDialogProps) 
     setError(null);
     try {
       await initiateEmailSignIn(auth, email, password);
+      // Set a flag to indicate a successful login attempt
+      sessionStorage.setItem('login_success', 'true');
       // The onAuthStateChanged listener will handle the redirect if successful
       // We can close the dialog optimistically
       onOpenChange(false);
