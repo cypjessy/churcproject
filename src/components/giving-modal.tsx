@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Copy } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 
 interface GivingModalProps {
   open: boolean;
@@ -20,18 +19,20 @@ interface GivingModalProps {
   description: string;
   paybill: string;
   account: string;
+  onCopyPaybill: () => void;
+  onCopyAccount: () => void;
 }
 
-export function GivingModal({ open, onOpenChange, title, description, paybill, account }: GivingModalProps) {
-  const { toast } = useToast();
-
-  const handleCopy = (text: string, field: string) => {
-    navigator.clipboard.writeText(text);
-    toast({
-      title: 'Copied to clipboard!',
-      description: `${field} "${text}" has been copied.`,
-    });
-  };
+export function GivingModal({ 
+  open, 
+  onOpenChange, 
+  title, 
+  description, 
+  paybill, 
+  account, 
+  onCopyPaybill, 
+  onCopyAccount 
+}: GivingModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -62,7 +63,7 @@ export function GivingModal({ open, onOpenChange, title, description, paybill, a
                     <span className="font-mono text-lg">{paybill}</span>
                 </div>
             </div>
-            <Button variant="outline" size="icon" onClick={() => handleCopy(paybill, 'Paybill')}>
+            <Button variant="outline" size="icon" onClick={onCopyPaybill}>
               <Copy className="h-4 w-4" />
             </Button>
           </div>
@@ -73,7 +74,7 @@ export function GivingModal({ open, onOpenChange, title, description, paybill, a
                     <span className="font-mono text-lg">{account}</span>
                 </div>
             </div>
-            <Button variant="outline" size="icon" onClick={() => handleCopy(account, 'Account')}>
+            <Button variant="outline" size="icon" onClick={onCopyAccount}>
               <Copy className="h-4 w-4" />
             </Button>
           </div>

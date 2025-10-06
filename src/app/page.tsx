@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useMemo, useCallback } from 'react';
-import { GivingModal } from '@/components/giving-modal';
+import { EnhancedGivingModal } from '@/components/enhanced-giving-modal';
 import { HeroSection } from '@/components/home/hero-section';
 import { AboutSection } from '@/components/home/about-section';
 import { ServicesSection } from '@/components/home/services-section';
@@ -47,14 +48,17 @@ export default function Home() {
 
   return (
     <>
-      <GivingModal 
-        open={givingModal.isOpen} 
-        onOpenChange={handleOpenChange}
-        title={givingModal.details?.title || ''}
-        description={givingModal.details?.description || ''}
-        paybill={givingModal.details?.paybill || ''}
-        account={givingModal.details?.account || ''}
-      />
+      {givingModal.isOpen && givingModal.details && (
+        <EnhancedGivingModal
+          open={givingModal.isOpen}
+          onOpenChange={handleOpenChange}
+          title={givingModal.details.title}
+          description={givingModal.details.description}
+          paybill={givingModal.details.paybill}
+          account={givingModal.details.account}
+          givingType={givingModal.details.type}
+        />
+      )}
       
       <main className="min-h-screen">
         <HeroSection />
