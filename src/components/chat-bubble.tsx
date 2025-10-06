@@ -57,7 +57,7 @@ export function ChatBubble() {
             viewport.scrollTop = viewport.scrollHeight;
         }
     }
-  }, [messages]);
+  }, [messages, isOpen]);
 
   return (
     <>
@@ -73,7 +73,7 @@ export function ChatBubble() {
 
       <div
         className={cn(
-          'fixed bottom-6 right-6 z-50 w-[calc(100vw-48px)] max-w-sm h-[70vh] max-h-[600px] transition-all duration-300 ease-in-out',
+          'fixed bottom-6 right-6 z-50 w-[calc(100vw-48px)] max-w-sm h-[80vh] max-h-[600px] transition-all duration-300 ease-in-out',
           isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
         )}
       >
