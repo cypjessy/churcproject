@@ -25,6 +25,7 @@ export default function AdminLayout({
   }, [user, isUserLoading, router]);
 
   const handleSignOut = async () => {
+    if (!auth) return;
     await signOut(auth);
     // The useEffect above will handle the redirect.
   };
@@ -52,6 +53,7 @@ export default function AdminLayout({
                      <Link href="/admin" className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>
                      <Link href="/admin/appointments" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Appointments</Link>
                      <Link href="/admin/events" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Events</Link>
+                     <Link href="/admin/members" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Members</Link>
                      <Link href="/" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Back to Site</Link>
                 </nav>
                 <Button variant="ghost" onClick={handleSignOut} className="text-sm">

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { MessageSquare, Clock, Calendar, ArrowRight, UserPlus } from 'lucide-react';
+import { MessageSquare, Clock, ArrowRight, UserPlus, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Chat {
@@ -37,7 +37,7 @@ export default function AdminPage() {
         <h1 className="text-3xl font-bold">Admin Dashboard</h1>
         <p className="text-muted-foreground">Manage your website content and user interactions.</p>
       </div>
-      <div className="grid md:grid-cols-2 gap-8">
+      <div className="grid md:grid-cols-3 gap-8">
         <Card>
             <CardHeader>
                 <CardTitle>Manage Appointments</CardTitle>
@@ -60,6 +60,19 @@ export default function AdminPage() {
                 <Button asChild>
                     <Link href="/admin/events">
                         Go to Events <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader>
+                <CardTitle>Manage Members</CardTitle>
+                <CardDescription>View all registered church members.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild>
+                    <Link href="/admin/members">
+                        Go to Members <Users className="ml-2 h-4 w-4" />
                     </Link>
                 </Button>
             </CardContent>
