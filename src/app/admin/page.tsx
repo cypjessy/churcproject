@@ -90,6 +90,8 @@ export default function AdminPage() {
 
   const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers;
 
+  const cardClassName = "bg-card/60 dark:bg-card/30 backdrop-blur-lg border-white/20";
+
   return (
     <div className="space-y-8">
       <div className="text-center">
@@ -99,7 +101,7 @@ export default function AdminPage() {
 
       {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <Card>
+        <Card className={cardClassName}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Members</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -109,7 +111,7 @@ export default function AdminPage() {
             <p className="text-xs text-muted-foreground">Total registered members</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={cardClassName}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Men</CardTitle>
             <PersonStanding className="h-4 w-4 text-muted-foreground" />
@@ -119,7 +121,7 @@ export default function AdminPage() {
             <p className="text-xs text-muted-foreground">Registered adult men</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={cardClassName}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Women</CardTitle>
             <FemaleIcon className="h-4 w-4 text-muted-foreground" />
@@ -129,7 +131,7 @@ export default function AdminPage() {
             <p className="text-xs text-muted-foreground">Registered adult women</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={cardClassName}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Kids & Youth</CardTitle>
             <Baby className="h-4 w-4 text-muted-foreground" />
@@ -139,7 +141,7 @@ export default function AdminPage() {
             <p className="text-xs text-muted-foreground">Registered children and teens</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={cardClassName}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
             <CalendarCheck className="h-4 w-4 text-muted-foreground" />
@@ -149,7 +151,7 @@ export default function AdminPage() {
             <p className="text-xs text-muted-foreground">Appointments needing confirmation</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={cardClassName}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
             <CalendarPlus className="h-4 w-4 text-muted-foreground" />
@@ -163,7 +165,7 @@ export default function AdminPage() {
 
 
       <div className="grid md:grid-cols-3 gap-8">
-        <Card>
+        <Card className={cardClassName}>
             <CardHeader>
                 <CardTitle>Manage Appointments</CardTitle>
                 <CardDescription>View and confirm user appointment requests.</CardDescription>
@@ -176,7 +178,7 @@ export default function AdminPage() {
                 </Button>
             </CardContent>
         </Card>
-        <Card>
+        <Card className={cardClassName}>
             <CardHeader>
                 <CardTitle>Manage Events</CardTitle>
                 <CardDescription>Add, edit, or remove church events.</CardDescription>
@@ -189,7 +191,7 @@ export default function AdminPage() {
                 </Button>
             </CardContent>
         </Card>
-         <Card>
+         <Card className={cardClassName}>
             <CardHeader>
                 <CardTitle>Manage Members</CardTitle>
                 <CardDescription>View all registered church members.</CardDescription>
@@ -203,7 +205,7 @@ export default function AdminPage() {
             </CardContent>
         </Card>
       </div>
-      <Card>
+      <Card className={cardClassName}>
         <CardHeader>
           <CardTitle>Recent Chat Sessions</CardTitle>
           <CardDescription>Here are the latest chat conversations initiated by users.</CardDescription>
@@ -234,7 +236,7 @@ export default function AdminPage() {
                 <Link
                   href={`/admin/chats/${chat.id}`}
                   key={chat.id}
-                  className="block p-4 bg-gray-50 dark:bg-gray-800 rounded-lg shadow hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  className="block p-4 bg-gray-50/60 dark:bg-gray-800/60 rounded-lg shadow hover:bg-gray-100/70 dark:hover:bg-gray-700/70 transition-colors"
                 >
                   <p className="font-semibold text-gray-800 dark:text-gray-200 truncate">"{chat.firstMessage}"</p>
                   <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mt-2">
@@ -250,3 +252,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    

@@ -58,7 +58,7 @@ export default function AppointmentsPage() {
   };
 
   return (
-    <Card>
+    <Card className="bg-card/60 dark:bg-card/30 backdrop-blur-lg border-white/20">
       <CardHeader>
         <CardTitle>Manage Appointments</CardTitle>
         <CardDescription>Review and respond to appointment requests from users.</CardDescription>
@@ -87,7 +87,7 @@ export default function AppointmentsPage() {
 
         <div className="space-y-6">
           {appointments && appointments.map((appt) => (
-            <div key={appt.id} className="border rounded-lg p-4 space-y-4">
+            <div key={appt.id} className="border rounded-lg p-4 space-y-4 bg-muted/40 dark:bg-muted/20">
               <div className="flex justify-between items-start">
                 <div className="space-y-1">
                    <Badge variant={appt.status === 'pending' ? 'secondary' : appt.status === 'confirmed' ? 'default' : 'destructive'}
@@ -122,3 +122,5 @@ export default function AppointmentsPage() {
     </Card>
   );
 }
+
+    

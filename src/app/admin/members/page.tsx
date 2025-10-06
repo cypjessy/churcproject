@@ -57,6 +57,14 @@ export default function MembersPage() {
   };
 
   const renderMembersTable = (data: Member[] | undefined | null, title: string) => {
+    if (isLoading) {
+        return (
+             <div className="space-y-2 mt-4">
+                {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+             </div>
+        )
+    }
+
     if (!data || data.length === 0) {
       return (
          <div className="text-center py-10 border-2 border-dashed rounded-lg mt-4">
@@ -96,6 +104,13 @@ export default function MembersPage() {
   }
 
   const renderFamilyTable = (data: Member[] | undefined | null) => {
+     if (isLoading) {
+        return (
+             <div className="space-y-4 mt-4">
+                {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-48 w-full" />)}
+             </div>
+        )
+    }
     if (!data || data.length === 0) {
       return (
         <div className="text-center py-10 border-2 border-dashed rounded-lg mt-4">
@@ -109,7 +124,7 @@ export default function MembersPage() {
     return (
         <div className="space-y-6">
             {data.map(familyHead => (
-                <Card key={familyHead.id} className="bg-muted/30">
+                <Card key={familyHead.id} className="bg-muted/40 dark:bg-muted/20">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-xl">
                             <UserSquare2 className="w-6 h-6 text-primary"/>
@@ -144,26 +159,27 @@ export default function MembersPage() {
   }
 
   return (
-    <Card>
+    <Card className="bg-card/60 dark:bg-card/30 backdrop-blur-lg border-white/20">
       <CardHeader>
         <CardTitle>Church Members</CardTitle>
         <CardDescription>A list of all users who have registered through the website, organized by category.</CardDescription>
       </CardHeader>
       <CardContent>
-         {isLoading && (
-          <div className="space-y-2">
-            {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
-          </div>
-        )}
-
-        {error && (
+         {error && (
           <Alert variant="destructive">
             <AlertTitle>Error</AlertTitle>
             <AlertDescription>{error.message}</AlertDescription>
           </Alert>
         )}
         
-        {members && !isLoading && (
+        {(!members && isLoading) && (
+             <div className="space-y-2">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-48 w-full" />
+            </div>
+        )}
+        
+        {members && (
             <Tabs defaultValue="men">
                 <TabsList className="grid w-full grid-cols-5">
                     <TabsTrigger value="men">Men</TabsTrigger>
@@ -192,3 +208,5 @@ export default function MembersPage() {
     </Card>
   );
 }
+
+    

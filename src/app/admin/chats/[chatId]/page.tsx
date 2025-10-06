@@ -35,7 +35,7 @@ export default function ChatDetailsPage() {
   };
 
   return (
-    <Card>
+    <Card className="bg-card/60 dark:bg-card/30 backdrop-blur-lg border-white/20">
       <CardHeader>
         <CardTitle>Conversation Details</CardTitle>
       </CardHeader>
@@ -98,3 +98,5 @@ export default function ChatDetailsPage() {
     </Card>
   );
 }
+
+    

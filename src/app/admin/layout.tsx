@@ -46,8 +46,8 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 pt-8">
-        <header className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 shadow-md">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-200 dark:from-gray-900 dark:to-gray-800 pt-8">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-white/60 dark:bg-gray-900/60 backdrop-blur-lg shadow-md">
             <div className="container mx-auto px-4 sm:px-6 lg:p-4 flex justify-between items-center">
                 <nav className="flex items-center gap-4">
                      <Link href="/admin" className="text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>
@@ -68,3 +68,5 @@ export default function AdminLayout({
     </div>
   );
 }
+
+    
