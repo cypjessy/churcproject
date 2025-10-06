@@ -93,14 +93,14 @@
     {
       "id": "topics-bg-desktop",
       "description": "Background for the topics section on desktop.",
-      "imageUrl": "https://i.postimg.cc/1Rk8Vg1J/Screenshot-663.png",
-      "imageHint": "topics background"
+      "imageUrl": "https://i.postimg.cc/3J8Y816k/topics-bg-desktop.png",
+      "imageHint": "worship background"
     },
     {
       "id": "topics-bg-mobile",
       "description": "Background for the topics section on mobile.",
-      "imageUrl": "https://i.postimg.cc/d16p4J2x/Screenshot-664.png",
-      "imageHint": "topics background"
+      "imageUrl": "https://i.postimg.cc/mDcf4Pj9/topics-bg-mobile.png",
+      "imageHint": "worship background"
     },
     {
       "id": "oracle-tv",
