@@ -273,7 +273,7 @@ export function ChatBubble() {
         )}
       >
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden h-full max-h-[inherit]">
-          <header className="flex items-center justify-between p-4 border-b dark:border-gray-700">
+          <header className="flex-shrink-0 flex items-center justify-between p-4 border-b dark:border-gray-700">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">Dr. Mark's Assistant</h3>
             <Button variant="ghost" size="icon" onClick={handleCloseChat}>
               <X className="h-5 w-5" />
@@ -348,7 +348,7 @@ export function ChatBubble() {
                 </div>
               </ScrollArea>
 
-              <footer className="p-4 border-t dark:border-gray-700">
+              <footer className="flex-shrink-0 p-4 border-t dark:border-gray-700">
                 <div className="flex items-center gap-2">
                   <Input
                     type="text"
