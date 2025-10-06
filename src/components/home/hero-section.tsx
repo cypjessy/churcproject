@@ -6,7 +6,11 @@ import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2 } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 
-export function HeroSection() {
+type HeroSectionProps = {
+  onPlanVisitClick: () => void;
+};
+
+export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     const [isMuted, setIsMuted] = useState(true);
     const isDesktop = useMediaQuery('(min-width: 768px)');
 
@@ -47,8 +51,8 @@ export function HeroSection() {
                 Experience God&apos;s love, find your purpose, and connect with a vibrant community of believers.
                 </p>
                 <div className="space-y-4 sm:space-y-0 sm:space-x-6">
-                <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
-                    <Link href="#services">Plan Your Visit</Link>
+                <Button size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105" onClick={onPlanVisitClick}>
+                    Plan Your Visit
                 </Button>
                 <Button asChild size="lg" variant="outline" className="px-10 py-4 h-auto text-lg rounded-full border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-transform hover:scale-105">
                     <Link href="https://www.youtube.com/channel/UClJC1T28ehRu4iEOfspIIvQ" target="_blank">Watch Online</Link>

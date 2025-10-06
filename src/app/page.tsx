@@ -14,9 +14,12 @@ import { TopicsSection } from '@/components/home/topics-section';
 import { OracleTvSection } from '@/components/home/oracle-tv-section';
 import { GivingSection } from '@/components/home/giving-section';
 import { useGivingModal } from '@/hooks/use-giving-modal';
+import { useAppointmentSheet } from '@/hooks/use-appointment-sheet';
+import { AppointmentForm } from '@/components/appointment-form';
 
 export default function Home() {
-  const { givingModal, openGivingModal, handleOpenChange } = useGivingModal();
+  const { givingModal, openGivingModal, handleOpenChange: handleGivingModalChange } = useGivingModal();
+  const { isAppointmentSheetOpen, openAppointmentSheet, handleAppointmentSheetChange } = useAppointmentSheet();
 
   const givingOptions = useMemo(() => ({
     general: {
@@ -52,7 +55,7 @@ export default function Home() {
       {givingModal.isOpen && givingModal.details && (
         <EnhancedGivingModal
           open={givingModal.isOpen}
-          onOpenChange={handleOpenChange}
+          onOpenChange={handleGivingModalChange}
           title={givingModal.details.title}
           description={givingModal.details.description}
           paybill={givingModal.details.paybill}
@@ -60,9 +63,14 @@ export default function Home() {
           givingType={givingModal.details.type}
         />
       )}
+
+      <AppointmentForm 
+        open={isAppointmentSheetOpen}
+        onOpenChange={handleAppointmentSheetChange}
+      />
       
       <main className="min-h-screen">
-        <HeroSection />
+        <HeroSection onPlanVisitClick={openAppointmentSheet} />
         <AboutSection />
         <ServicesSection />
         <AppointmentStatusSection />

@@ -25,8 +25,9 @@ import { Loader2 } from 'lucide-react';
 const appointmentSchema = z.object({
   name: z.string().min(1, 'Your name is required.'),
   phone: z.string().min(1, 'Your phone number is required.'),
-  reason: z.string().min(1, 'Please provide a reason for your appointment.'),
+  location: z.string().min(1, 'Your location is required.'),
   requestedDate: z.string().min(1, 'Please suggest a date and time.'),
+  reason: z.string().min(1, 'Please provide a reason for your appointment.'),
 });
 
 type AppointmentFormValues = z.infer<typeof appointmentSchema>;
@@ -47,6 +48,7 @@ export function AppointmentForm({ open, onOpenChange, userName }: AppointmentFor
     defaultValues: {
       name: userName || '',
       phone: '',
+      location: '',
       reason: '',
       requestedDate: '',
     },
@@ -112,6 +114,19 @@ export function AppointmentForm({ open, onOpenChange, userName }: AppointmentFor
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., +254 7XX XXX XXX" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Your Location</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Nairobi" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
