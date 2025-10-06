@@ -44,6 +44,36 @@
         "sender",
         "timestamp"
       ]
+    },
+    "Event": {
+      "title": "Event",
+      "type": "object",
+      "description": "Represents a church event.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the event."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date of the event."
+        },
+        "time": {
+          "type": "string",
+          "description": "The time of the event."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the event."
+        }
+      },
+      "required": [
+        "title",
+        "date",
+        "time",
+        "location"
+      ]
     }
   },
   "auth": {
@@ -64,6 +94,12 @@
         "$ref": "#/entities/Message"
       },
       "description": "Stores all messages within a specific chat session."
+    },
+    "/events/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/Event"
+      },
+      "description": "Stores all church events."
     }
   }
 }

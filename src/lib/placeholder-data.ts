@@ -49,25 +49,6 @@ export const MINISTRIES = [
     }
 ];
 
-export const EVENTS = [
-    {
-        id: '1',
-        title: 'Annual Community Thanksgiving Fair',
-        month: 'OCT',
-        day: '26',
-        time: 'Saturday, 10:00 AM - 4:00 PM',
-        location: 'Church Grounds',
-    },
-    {
-        id: '2',
-        title: 'An Evening of Worship & Prayer',
-        month: 'NOV',
-        day: '15',
-        time: 'Friday, 7:30 PM',
-        location: 'Main Sanctuary',
-    }
-];
-
 export const LATEST_SERMONS = [
     {
         id: 'sermon1',

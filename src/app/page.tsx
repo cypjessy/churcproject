@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { getImage } from '@/lib/placeholder-images';
-import { LATEST_SERMONS, MINISTRIES, EVENTS, ABOUT_US, SERVICE_TIMES } from '@/lib/placeholder-data';
+import { LATEST_SERMONS, MINISTRIES, ABOUT_US, SERVICE_TIMES } from '@/lib/placeholder-data';
 import { FaCross, FaMapMarkerAlt } from 'react-icons/fa';
 import { FaArrowRight } from 'react-icons/fa6';
 import { FiClock } from 'react-icons/fi';
@@ -17,6 +17,10 @@ import { useState, useMemo } from 'react';
 import { GivingModal } from '@/components/giving-modal';
 import { VolumeX, Volume2 } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 type GivingDetails = {
   title: string;
@@ -24,6 +28,14 @@ type GivingDetails = {
   paybill: string;
   account: string;
 };
+
+interface Event {
+    id: string;
+    title: string;
+    date: string;
+    time: string;
+    location: string;
+}
 
 export default function Home() {
   const pastorImage = getImage('pastor');
@@ -40,6 +52,13 @@ export default function Home() {
 
   const [givingDetails, setGivingDetails] = useState<GivingDetails | null>(null);
   const [isMuted, setIsMuted] = useState(true);
+  
+  const firestore = useFirestore();
+  const eventsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'events'), orderBy('date', 'asc'));
+  }, [firestore]);
+  const { data: events, isLoading: isLoadingEvents, error: eventsError } = useCollection<Event>(eventsQuery);
 
   const generalGiving: GivingDetails = {
     title: 'Partner With Us',
@@ -97,6 +116,24 @@ export default function Home() {
     const mobileVideo = `https://www.youtube.com/embed/ZrQ-Blqloac?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ZrQ-Blqloac&controls=0&showinfo=0&modestbranding=1`;
     return isDesktop ? desktopVideo : mobileVideo;
   }, [isMuted, isDesktop]);
+
+  const getMonthAbbreviation = (dateString: string) => {
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleString('default', { month: 'short' }).toUpperCase();
+    } catch (e) {
+      return 'N/A';
+    }
+  };
+  
+  const getDay = (dateString: string) => {
+    try {
+      const date = new Date(dateString);
+      return date.getDate();
+    } catch (e) {
+      return 'N/A';
+    }
+  }
 
   return (
     <>
@@ -360,13 +397,24 @@ export default function Home() {
             className="max-w-4xl mx-auto"
             variants={staggerContainer}
           >
-            {EVENTS.map((event) => (
+            {isLoadingEvents && (
+              <div className="space-y-6">
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
+              </div>
+            )}
+            {eventsError && (
+              <Alert variant="destructive">
+                <AlertDescription>{eventsError.message}</AlertDescription>
+              </Alert>
+            )}
+            {events && events.map((event) => (
               <motion.div variants={bounce} key={event.id}>
                 <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-gray-50 border-gray-200">
                   <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
                     <div className="text-center w-24">
-                      <p className="text-primary text-2xl font-bold">{event.month}</p>
-                      <p className="text-gray-900 text-5xl font-extrabold">{event.day}</p>
+                      <p className="text-primary text-2xl font-bold">{getMonthAbbreviation(event.date)}</p>
+                      <p className="text-gray-900 text-5xl font-extrabold">{getDay(event.date)}</p>
                     </div>
                     <div className="text-center sm:text-left flex-grow">
                       <h3 className="text-2xl font-bold text-gray-900">{event.title}</h3>
@@ -388,6 +436,11 @@ export default function Home() {
                 </Card>
               </motion.div>
             ))}
+            {events && events.length === 0 && !isLoadingEvents && (
+                 <div className="text-center py-10 border-2 border-dashed rounded-lg">
+                    <p className="text-gray-500">No upcoming events at this time. Please check back soon!</p>
+                </div>
+            )}
           </motion.div>
         </div>
       </motion.section>
@@ -542,5 +595,3 @@ export default function Home() {
     </>
   );
 }
-
-    
