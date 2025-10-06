@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -8,17 +9,20 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase/index';
+import * as admin from 'firebase-admin';
 
 // Initialize Firebase admin for server-side operations
-let db: ReturnType<typeof getFirestore>;
-try {
-  const { firestore } = initializeFirebase();
-  db = firestore;
-} catch (e) {
-  console.error("Firebase initialization failed in appointment-scheduling-flow:", e);
+if (!admin.apps.length) {
+  try {
+    admin.initializeApp({
+      credential: admin.credential.applicationDefault(),
+    });
+  } catch (e) {
+    console.error("Firebase admin initialization failed:", e);
+  }
 }
+
+const db = admin.firestore();
 
 
 const AppointmentSchema = z.object({
@@ -40,14 +44,15 @@ export const scheduleAppointmentTool = ai.defineTool(
   },
   async (input) => {
     if (!db) {
+      const errorMessage = "I'm sorry, but I'm unable to access the calendar right now. Please try again later.";
       console.error("Firestore not available for scheduleAppointmentTool.");
-      return { success: false, message: "I'm sorry, but I'm unable to access the calendar right now. Please try again later." };
+      return { success: false, message: errorMessage };
     }
     try {
-      await addDoc(collection(db, 'appointments'), {
+      await db.collection('appointments').add({
         ...input,
         status: 'pending',
-        createdAt: serverTimestamp(),
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
       return { success: true, message: `I have scheduled an appointment for ${input.name}. Someone from our team will call you at ${input.phone} to confirm the details.` };
     } catch (error) {
