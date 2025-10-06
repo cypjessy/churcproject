@@ -13,6 +13,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -134,7 +140,7 @@ export default function MembersPage() {
      if (isLoading) {
         return (
              <div className="space-y-4 mt-4">
-                {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-48 w-full" />)}
+                {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
              </div>
         )
     }
@@ -149,46 +155,51 @@ export default function MembersPage() {
     }
 
     return (
-        <div className="space-y-6">
-            {familyData.map(({head, members}) => (
-                <Card key={head.id} className="bg-slate-50">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-xl">
-                            <UserSquare2 className="w-6 h-6 text-primary"/>
-                            {head.name}'s Family
-                        </CardTitle>
-                        <CardDescription>
-                            Registered on {formatDate(head.createdAt)} | Contact: {head.phone}
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                         <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Member Name</TableHead>
-                                    <TableHead>Relationship</TableHead>
-                                    <TableHead>Category</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                <TableRow>
-                                    <TableCell>{head.name}</TableCell>
-                                    <TableCell>Primary Registrant</TableCell>
-                                    <TableCell className="capitalize">{head.category}</TableCell>
-                                </TableRow>
-                                {members.map((member, index) => (
-                                    <TableRow key={index}>
-                                        <TableCell>{member.name}</TableCell>
-                                        <TableCell>{member.relationshipToHead}</TableCell>
-                                        <TableCell className="capitalize">{member.category}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                         </Table>
-                    </CardContent>
-                </Card>
-            ))}
-        </div>
+      <Accordion type="single" collapsible className="w-full space-y-4 mt-4">
+          {familyData.map(({head, members}) => (
+              <AccordionItem value={head.id} key={head.id} className="border rounded-lg bg-slate-50">
+                  <AccordionTrigger className="p-6 hover:no-underline">
+                      <div className="flex items-center gap-4 text-left">
+                          <UserSquare2 className="w-8 h-8 text-primary"/>
+                          <div>
+                              <p className="text-xl font-semibold">{head.name}'s Family</p>
+                              <p className="text-sm text-muted-foreground">
+                                  Registered on {formatDate(head.createdAt)} | Contact: {head.phone}
+                              </p>
+                          </div>
+                      </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-6 pb-6">
+                       <Table>
+                          <TableHeader>
+                              <TableRow>
+                                  <TableHead>Member Name</TableHead>
+                                  <TableHead>Relationship</TableHead>
+                                  <TableHead>Category</TableHead>
+                                  <TableHead>Gender</TableHead>
+                              </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                              <TableRow>
+                                  <TableCell>{head.name}</TableCell>
+                                  <TableCell>Primary Registrant</TableCell>
+                                  <TableCell className="capitalize">{head.category}</TableCell>
+                                  <TableCell className="capitalize">{head.gender}</TableCell>
+                              </TableRow>
+                              {members.map((member, index) => (
+                                  <TableRow key={index}>
+                                      <TableCell>{member.name}</TableCell>
+                                      <TableCell>{member.relationshipToHead}</TableCell>
+                                      <TableCell className="capitalize">{member.category}</TableCell>
+                                      <TableCell className="capitalize">{member.gender}</TableCell>
+                                  </TableRow>
+                              ))}
+                          </TableBody>
+                       </Table>
+                  </AccordionContent>
+              </AccordionItem>
+          ))}
+      </Accordion>
     )
   }
 
