@@ -23,7 +23,7 @@ export function TopicCarousel() {
       plugins={[
         Autoplay({
           delay: 2000,
-          stopOnInteraction: true,
+          stopOnInteraction: false,
         }),
       ]}
       opts={{
