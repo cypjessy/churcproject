@@ -56,35 +56,17 @@ export default function MembersPage() {
 
   const families = useMemo(() => {
     if (!members) return [];
-    // Group members by familyHead for those who are not the primary registrant
-    const familyGroups = members.reduce((acc, member) => {
-        // Find the primary registrant for each member
-        const headName = member.familyHead || (member.registrationType === 'family' ? member.name : undefined);
-        
-        if (headName) {
-            if (!acc[headName]) {
-                acc[headName] = [];
-            }
-            acc[headName].push(member);
-        }
-        return acc;
-    }, {} as Record<string, Member[]>);
     
-    // Create the final structure, ensuring we only list families (groups with more than 1 or a single 'family' registrant)
-    return Object.entries(familyGroups)
-      .map(([headName, familyMembers]) => {
-        // The head is the one who registered as 'family' or the one named as 'familyHead'
-        const head = members.find(m => m.name === headName && m.registrationType === 'family');
-        if (head) {
-           return {
-             head: head,
-             members: familyMembers.filter(m => m.id !== head.id), // All other members
-           };
-        }
-        return null;
-      })
-      .filter(f => f !== null && (f.members.length > 0 || f.head.registrationType === 'family')) as { head: Member; members: Member[] }[];
+    const familyRegistrants = members.filter(m => m.registrationType === 'family');
+    const familyMembers = members.filter(m => !!m.familyHead);
 
+    return familyRegistrants.map(head => {
+        const membersOfFamily = familyMembers.filter(m => m.familyHead === head.name);
+        return {
+            head,
+            members: membersOfFamily,
+        };
+    }).filter(f => f !== null) as { head: Member; members: Member[] }[];
   }, [members]);
 
 
@@ -119,7 +101,7 @@ export default function MembersPage() {
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead className="hidden md:table-cell"><Mail className="inline-block mr-1 h-4 w-4" />Email</TableHead>
-                    <TableHead><Phone className="inline-block mr-1 h-4 w-4" />Phone</TableHead>
+                    <TableHead className="hidden md:table-cell"><Phone className="inline-block mr-1 h-4 w-4" />Phone</TableHead>
                     <TableHead className="hidden sm:table-cell">Attendance</TableHead>
                     <TableHead className="hidden lg:table-cell"><Clock className="inline-block mr-1 h-4 w-4" />Registered</TableHead>
                   </TableRow>
@@ -127,9 +109,13 @@ export default function MembersPage() {
                 <TableBody>
                   {data.map((member) => (
                     <TableRow key={member.id}>
-                      <TableCell className="font-medium">{member.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <div className="font-medium">{member.name}</div>
+                        <div className="text-muted-foreground md:hidden text-sm mt-1">{member.email}</div>
+                        <div className="text-muted-foreground md:hidden text-sm">{member.phone}</div>
+                      </TableCell>
                       <TableCell className="hidden md:table-cell">{member.email}</TableCell>
-                      <TableCell>{member.phone}</TableCell>
+                      <TableCell className="hidden md:table-cell">{member.phone}</TableCell>
                       <TableCell className="hidden sm:table-cell">
                           <Badge variant={member.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{member.attendanceType}</Badge>
                       </TableCell>
@@ -182,8 +168,8 @@ export default function MembersPage() {
                                   <TableRow>
                                       <TableHead>Member Name</TableHead>
                                       <TableHead>Relationship</TableHead>
-                                      <TableHead>Category</TableHead>
-                                      <TableHead>Gender</TableHead>
+                                      <TableHead className="hidden sm:table-cell">Category</TableHead>
+                                      <TableHead className="hidden sm:table-cell">Gender</TableHead>
                                   </TableRow>
                               </TableHeader>
                               <TableBody>
@@ -191,15 +177,15 @@ export default function MembersPage() {
                                   <TableRow>
                                       <TableCell>{head.name}</TableCell>
                                       <TableCell>Primary</TableCell>
-                                      <TableCell className="capitalize">{head.category}</TableCell>
-                                      <TableCell className="capitalize">{head.gender}</TableCell>
+                                      <TableCell className="capitalize hidden sm:table-cell">{head.category}</TableCell>
+                                      <TableCell className="capitalize hidden sm:table-cell">{head.gender}</TableCell>
                                   </TableRow>
                                   {members.map((member, index) => (
                                       <TableRow key={index}>
                                           <TableCell>{member.name}</TableCell>
                                           <TableCell>{member.relationshipToHead}</TableCell>
-                                          <TableCell className="capitalize">{member.category}</TableCell>
-                                          <TableCell className="capitalize">{member.gender}</TableCell>
+                                          <TableCell className="capitalize hidden sm:table-cell">{member.category}</TableCell>
+                                          <TableCell className="capitalize hidden sm:table-cell">{member.gender}</TableCell>
                                       </TableRow>
                                   ))}
                               </TableBody>
@@ -235,7 +221,7 @@ export default function MembersPage() {
         
         {members && (
             <Tabs defaultValue="men">
-                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5 h-auto">
                     <TabsTrigger value="men">Men</TabsTrigger>
                     <TabsTrigger value="women">Women</TabsTrigger>
                     <TabsTrigger value="youth">Youth</TabsTrigger>
