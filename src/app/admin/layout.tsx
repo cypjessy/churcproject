@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useUser, useAuth } from '@/firebase';
@@ -10,7 +11,9 @@ import Link from 'next/link';
 import {
   Sheet,
   SheetContent,
-  SheetClose,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
   SheetTrigger,
 } from "@/components/ui/sheet"
 
@@ -87,6 +90,12 @@ export default function AdminLayout({
                             </Button>
                           </SheetTrigger>
                           <SheetContent side="right">
+                              <SheetHeader className="sr-only">
+                                <SheetTitle>Admin Menu</SheetTitle>
+                                <SheetDescription>
+                                  Navigation links for the admin dashboard.
+                                </SheetDescription>
+                              </SheetHeader>
                               <nav className="flex flex-col gap-4 mt-8" onClick={() => setIsSheetOpen(false)}>
                                   {navLinks}
                               </nav>
