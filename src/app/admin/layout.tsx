@@ -1,13 +1,18 @@
-
 'use client';
 
 import { useUser, useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
-import { LogOut } from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 import Link from 'next/link';
+import {
+  Sheet,
+  SheetContent,
+  SheetClose,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 
 export default function AdminLayout({
   children,
@@ -17,6 +22,7 @@ export default function AdminLayout({
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const auth = useAuth();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -45,22 +51,48 @@ export default function AdminLayout({
     return null; // or a redirect component
   }
 
+  const navLinks = (
+    <>
+      <Link href="/admin/appointments" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary block py-2 md:py-0">Appointments</Link>
+      <Link href="/admin/events" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary block py-2 md:py-0">Events</Link>
+      <Link href="/admin/members" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary block py-2 md:py-0">Members</Link>
+      <Link href="/" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary block py-2 md:py-0">Site</Link>
+    </>
+  );
+
   return (
     <div className="min-h-screen w-full bg-white">
         <div className="min-h-screen pt-8">
             <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg shadow-md">
                 <div className="container mx-auto px-4 sm:px-6 lg:p-4 flex justify-between items-center">
-                    <nav className="flex items-center gap-2 md:gap-4">
-                        <Link href="/admin" className="text-base md:text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>
-                        <Link href="/admin/appointments" className="hidden md:block text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Appointments</Link>
-                        <Link href="/admin/events" className="hidden md:block text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Events</Link>
-                        <Link href="/admin/members" className="hidden md:block text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Members</Link>
-                        <Link href="/" className="text-sm text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary">Site</Link>
+                    <Link href="/admin" className="text-base md:text-lg font-semibold text-gray-800 dark:text-white">Dashboard</Link>
+                    
+                    {/* Desktop Nav */}
+                    <nav className="hidden md:flex items-center gap-2 md:gap-4">
+                        {navLinks}
                     </nav>
-                    <Button variant="ghost" onClick={handleSignOut} className="text-sm">
-                        <LogOut className="mr-2 h-4 w-4" />
-                        Sign Out
-                    </Button>
+
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" onClick={handleSignOut} className="text-sm">
+                          <LogOut className="mr-2 h-4 w-4" />
+                          <span className="hidden sm:inline">Sign Out</span>
+                      </Button>
+                      
+                      {/* Mobile Nav Trigger */}
+                      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                          <SheetTrigger asChild className="md:hidden">
+                            <Button variant="ghost" size="icon">
+                                <Menu className="h-6 w-6" />
+                                <span className="sr-only">Open menu</span>
+                            </Button>
+                          </SheetTrigger>
+                          <SheetContent side="right">
+                              <nav className="flex flex-col gap-4 mt-8" onClick={() => setIsSheetOpen(false)}>
+                                  {navLinks}
+                              </nav>
+                          </SheetContent>
+                      </Sheet>
+                    </div>
                 </div>
             </header>
             <main className="container mx-auto p-4 sm:p-6 lg:p-8 mt-16">
