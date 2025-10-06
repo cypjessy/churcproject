@@ -6,6 +6,7 @@ import { EnhancedGivingModal } from '@/components/enhanced-giving-modal';
 import { HeroSection } from '@/components/home/hero-section';
 import { AboutSection } from '@/components/home/about-section';
 import { ServicesSection } from '@/components/home/services-section';
+import { AppointmentStatusSection } from '@/components/home/appointment-status-section';
 import { MinistriesSection } from '@/components/home/ministries-section';
 import { EventsSection } from '@/components/home/events-section';
 import { SermonsSection } from '@/components/home/sermons-section';
@@ -64,6 +65,7 @@ export default function Home() {
         <HeroSection />
         <AboutSection />
         <ServicesSection />
+        <AppointmentStatusSection />
         <MinistriesSection />
         <EventsSection />
         <SermonsSection />
