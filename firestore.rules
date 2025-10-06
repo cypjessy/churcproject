@@ -1,88 +1,31 @@
-/**
- * @fileoverview Firestore Security Rules for the application.
- *
- * Core Philosophy:
- * This ruleset prioritizes security by enforcing a strict authorization model.
- * Chats can be created by any signed-in user and all are public read.
- * Events and Appointments are public read, but creation, updating, and deletion are disabled.
- *
- * Data Structure:
- * - /chats/{chatId}: Stores chat metadata. Publicly readable, creation allowed for authenticated users.
- * - /chats/{chatId}/messages/{messageId}: Stores individual messages within a chat. Publicly readable, creation allowed for authenticated users.
- * - /events/{eventId}: Stores church events. Publicly readable, writes disabled.
- * - /appointments/{appointmentId}: Stores user appointment requests. Publicly readable, writes disabled.
- *
- * Key Security Decisions:
- * - No user-specific data trees exist.
- * - Listing of chats, events and appointments is allowed for all users.
- * - Writes to /events and /appointments are explicitly denied, making them read-only.
- * - The rules explicitly prevent unauthorized data modification or deletion.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Controls access to the /chats collection. Allows any authenticated user to create a chat.
-     * @path /chats/{chatId}
-     * @allow (create) - Authenticated user can create a new chat.
-     * @deny (create) - Unauthenticated user attempts to create a chat.
-     * @allow (get, list) - Any user can read chat metadata.
-     * @deny (update, delete) - No one can update or delete a chat document.
-     * @principle Allows creation by authenticated users, public read access.
-     */
-    match /chats/{chatId} {
-      allow create: if isSignedIn();
-      allow get, list: if true;
-      allow update, delete: if false;
-    }
-
-    /**
-     * @description Controls access to the /chats/{chatId}/messages subcollection. Allows any authenticated user to create a message.
-     * @path /chats/{chatId}/messages/{messageId}
-     * @allow (create) - Authenticated user can create a new message within a chat.
-     * @deny (create) - Unauthenticated user attempts to create a message.
-     * @allow (get, list) - Any user can read messages.
-     * @deny (update, delete) - No one can update or delete a message.
-     * @principle Allows creation by authenticated users, public read access.
-     */
-    match /chats/{chatId}/messages/{messageId} {
-      allow create: if isSignedIn();
-      allow get, list: if true;
-      allow update, delete: if false;
-    }
-
-    /**
-     * @description Controls access to the /events collection. Read-only access for all.
-     * @path /events/{eventId}
-     * @allow (get, list) - Any user can read event data.
-     * @deny (create, update, delete) - No one can create, update, or delete events.
-     * @principle Enforces read-only access for events.
-     */
+    // 🕊️ Events: anyone can read, but cannot write
     match /events/{eventId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow read: if true;
+      allow write: if false;
     }
 
-    /**
-     * @description Controls access to the /appointments collection. Read-only access for all.
-     * @path /appointments/{appointmentId}
-     * @allow (get, list) - Any user can read appointment data.
-     * @deny (create, update, delete) - No one can create, update, or delete appointments.
-     * @principle Enforces read-only access for appointments.
-     */
+    // 💬 Chats & Messages: open for everyone
+    match /chats/{chatId} {
+      allow read, write: if true;
+
+      // nested messages
+      match /messages/{messageId} {
+        allow read, write: if true;
+      }
+    }
+
+    // 📅 Appointments: anyone can create and read
     match /appointments/{appointmentId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow read, write: if true;
     }
 
-  }
-
-  /**
-   * @description Checks if the user is signed in.
-   * @return {bool} True if the user is signed in, false otherwise.
-   */
-  function isSignedIn() {
-    return request.auth != null;
+    // 🚫 Block all other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }

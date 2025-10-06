@@ -5,13 +5,14 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageSquare, Send, X, Bot, User, MapPin } from 'lucide-react';
+import { MessageSquare, Send, X, Bot, User, MapPin, Calendar, Compass } from 'lucide-react';
 import { conversationalAi } from '@/ai/flows/conversational-ai-flow';
 import { cn } from '@/lib/utils';
 import { useFirestore } from '@/firebase';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { Label } from '@/components/ui/label';
+import { motion, AnimatePresence } from 'framer-motion';
 
 type Message = {
   text: string;
@@ -24,6 +25,19 @@ const INITIAL_MESSAGE: Message = {
   text: "I'm Dr. Mark Keitany's assistant. How can I help you today?",
   sender: 'ai',
 };
+
+const SUGGESTIONS = [
+  {
+    text: 'Schedule Appointment',
+    message: "I'd like to schedule an appointment.",
+    icon: Calendar,
+  },
+  {
+    text: 'Where are we located?',
+    message: 'Where are you located?',
+    icon: Compass,
+  },
+];
 
 export function ChatBubble() {
   const [isOpen, setIsOpen] = useState(false);
@@ -96,14 +110,14 @@ export function ChatBubble() {
     });
   };
 
-  const handleStartChat = async () => {
+  const handleStartChat = async (firstQuestion?: string) => {
     if (!userName.trim() || !userLocation.trim()) {
       return;
     }
     setChatStep('chatting');
     setIsLoading(true);
 
-    const firstMessageText = `Hi, I'm ${userName} from ${userLocation}.`;
+    const firstMessageText = firstQuestion || `Hi, I'm ${userName} from ${userLocation}.`;
     const firstUserMessage: Message = { text: firstMessageText, sender: 'user' };
 
     try {
@@ -111,7 +125,7 @@ export function ChatBubble() {
       const chatsColRef = collection(firestore, 'chats');
       const newChatRef = await addDocumentNonBlocking(chatsColRef, {
         startTime: serverTimestamp(),
-        firstMessage: `Chat started by ${userName} from ${userLocation}.`,
+        firstMessage: firstQuestion || `Chat started by ${userName} from ${userLocation}.`,
       });
 
       if (newChatRef) {
@@ -127,7 +141,7 @@ export function ChatBubble() {
         
         // 4. Call AI with the introductory context
         const response = await conversationalAi({ 
-          question: 'Please greet me and ask how you can help.',
+          question: firstQuestion || 'Please greet me and ask how you can help.',
           userName: userName,
           userLocation: userLocation,
         });
@@ -148,10 +162,11 @@ export function ChatBubble() {
     }
   };
 
-  const handleSend = async () => {
-    if (input.trim() === '' || isLoading || !chatId) return;
+  const handleSend = async (messageText?: string) => {
+    const textToSend = messageText || input;
+    if (textToSend.trim() === '' || isLoading || !chatId) return;
 
-    const userMessage: Message = { text: input, sender: 'user' };
+    const userMessage: Message = { text: textToSend, sender: 'user' };
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
@@ -159,7 +174,7 @@ export function ChatBubble() {
     saveMessage(userMessage, chatId);
 
     try {
-      const response = await conversationalAi({ question: input, userName, userLocation });
+      const response = await conversationalAi({ question: textToSend, userName, userLocation });
       const aiMessage: Message = { text: response.answer, sender: 'ai' };
       setMessages((prev) => [...prev, aiMessage]);
       saveMessage(aiMessage, chatId);
@@ -176,6 +191,22 @@ export function ChatBubble() {
     }
   };
 
+  const handleSuggestionClick = (suggestionMessage: string) => {
+    handleOpenChat();
+    // If we're still collecting info, we need to start the chat with the suggestion
+    if (chatStep === 'collectInfo') {
+        if (!userName || !userLocation) {
+            // If info is missing, just open the chat and let them fill it out.
+            // We could also pre-fill the input after they start.
+            return;
+        }
+        handleStartChat(suggestionMessage);
+    } else {
+        // If chat is already active, just send the message
+        handleSend(suggestionMessage);
+    }
+  };
+
   useEffect(() => {
     if (scrollAreaRef.current) {
         const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
@@ -187,14 +218,52 @@ export function ChatBubble() {
 
   return (
     <>
-      <div className={cn("fixed bottom-6 right-6 z-50 transition-transform duration-300", isOpen ? 'scale-0' : 'scale-100')}>
-        <Button
-          onClick={handleOpenChat}
-          className="rounded-full w-16 h-16 bg-primary hover:bg-primary/90 shadow-lg"
-          aria-label="Open chat"
+      <div className="fixed bottom-6 right-6 z-50">
+        <AnimatePresence>
+          {!isOpen && (
+            <motion.div
+              initial="closed"
+              animate="open"
+              exit="closed"
+              variants={{
+                open: { transition: { staggerChildren: 0.1 } },
+                closed: { transition: { staggerChildren: 0.1, staggerDirection: -1 } },
+              }}
+              className="absolute bottom-full right-0 mb-4 flex flex-col items-end gap-3"
+            >
+              {SUGGESTIONS.map((suggestion, index) => (
+                <motion.button
+                  key={index}
+                  onClick={() => handleSuggestionClick(suggestion.message)}
+                  className="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground shadow-lg hover:bg-muted"
+                  variants={{
+                    open: { opacity: 1, y: 0, scale: 1 },
+                    closed: { opacity: 0, y: 20, scale: 0.9 },
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <suggestion.icon className="h-4 w-4 text-primary" />
+                  {suggestion.text}
+                </motion.button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: isOpen ? 0 : 1 }}
+          transition={{ duration: 0.3 }}
         >
-          <MessageSquare className="h-8 w-8 text-primary-foreground" />
-        </Button>
+            <Button
+            onClick={handleOpenChat}
+            className="rounded-full w-16 h-16 bg-primary hover:bg-primary/90 shadow-lg"
+            aria-label="Open chat"
+            >
+            <MessageSquare className="h-8 w-8 text-primary-foreground" />
+            </Button>
+        </motion.div>
       </div>
 
       <div
@@ -237,7 +306,7 @@ export function ChatBubble() {
                   </div>
                 </div>
               </div>
-              <Button onClick={handleStartChat} className="w-full" disabled={!userName.trim() || !userLocation.trim()}>
+              <Button onClick={() => handleStartChat()} className="w-full" disabled={!userName.trim() || !userLocation.trim()}>
                 Start Chat
               </Button>
             </div>
@@ -290,7 +359,7 @@ export function ChatBubble() {
                     className="flex-1"
                     disabled={isLoading}
                   />
-                  <Button onClick={handleSend} disabled={isLoading} className="rounded-full w-10 h-10 p-0">
+                  <Button onClick={() => handleSend()} disabled={isLoading} className="rounded-full w-10 h-10 p-0">
                     <Send className="h-5 w-5" />
                     <span className="sr-only">Send message</span>
                   </Button>
