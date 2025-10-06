@@ -217,7 +217,7 @@ export default function AdminPage() {
         <TabsContent value="chats">
            <Card 
                 className="bg-cover bg-center relative overflow-hidden rounded-lg border-white/20 mt-6"
-                style={{ backgroundImage: 'url(https://i.postimg.cc/8PyS2cMz/pexels-eberhardgross-443446.jpg)' }}
+                style={{ backgroundImage: 'url(https://i.postimg.cc/NGNyPYsm/pexels-eberhardgross-1612351.jpg)' }}
             >
                 <div className="absolute inset-0 bg-black/50" />
                 <div className="relative">
