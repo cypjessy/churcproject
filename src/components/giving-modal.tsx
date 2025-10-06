@@ -25,11 +25,11 @@ interface GivingModalProps {
 export function GivingModal({ open, onOpenChange, title, description, paybill, account }: GivingModalProps) {
   const { toast } = useToast();
 
-  const handleCopy = (text: string) => {
+  const handleCopy = (text: string, field: string) => {
     navigator.clipboard.writeText(text);
     toast({
       title: 'Copied to clipboard!',
-      description: `${text} has been copied.`,
+      description: `${field} "${text}" has been copied.`,
     });
   };
 
@@ -62,7 +62,7 @@ export function GivingModal({ open, onOpenChange, title, description, paybill, a
                     <span className="font-mono text-lg">{paybill}</span>
                 </div>
             </div>
-            <Button variant="outline" size="icon" onClick={() => handleCopy(paybill)}>
+            <Button variant="outline" size="icon" onClick={() => handleCopy(paybill, 'Paybill')}>
               <Copy className="h-4 w-4" />
             </Button>
           </div>
@@ -73,7 +73,7 @@ export function GivingModal({ open, onOpenChange, title, description, paybill, a
                     <span className="font-mono text-lg">{account}</span>
                 </div>
             </div>
-            <Button variant="outline" size="icon" onClick={() => handleCopy(account)}>
+            <Button variant="outline" size="icon" onClick={() => handleCopy(account, 'Account')}>
               <Copy className="h-4 w-4" />
             </Button>
           </div>
@@ -85,5 +85,3 @@ export function GivingModal({ open, onOpenChange, title, description, paybill, a
     </Dialog>
   );
 }
-
-    

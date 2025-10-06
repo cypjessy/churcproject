@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
-import { Toaster } from '@/components/ui/toaster';
+import { Toaster as SonnerToaster } from 'sonner';
 import { ChatBubble } from '@/components/chat-bubble';
 import { FirebaseClientProvider } from '@/firebase';
 import Image from 'next/image';
@@ -36,13 +36,13 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={cn('scroll-smooth', inter.variable)}>
-      <body className={cn("bg-gray-50 text-gray-800 font-sans")}>
+      <body className={cn('bg-white text-gray-800 font-sans')}>
         <FirebaseClientProvider>
           {!isAdminPage && <Header />}
           <main className={cn(isAdminPage && 'relative z-10')}>{children}</main>
           {!isAdminPage && <Footer />}
           <ChatBubble />
-          <Toaster />
+          <SonnerToaster richColors />
         </FirebaseClientProvider>
       </body>
     </html>

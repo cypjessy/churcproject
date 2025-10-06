@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 import { GivingModal } from '@/components/giving-modal';
 import { HeroSection } from '@/components/home/hero-section';
 import { AboutSection } from '@/components/home/about-section';
@@ -11,27 +11,11 @@ import { SermonsSection } from '@/components/home/sermons-section';
 import { TopicsSection } from '@/components/home/topics-section';
 import { OracleTvSection } from '@/components/home/oracle-tv-section';
 import { GivingSection } from '@/components/home/giving-section';
-
-type GivingDetails = {
-  title: string;
-  description: string;
-  paybill: string;
-  account: string;
-  type: 'general' | 'oracle-tv';
-};
-
-type GivingModalState = {
-  isOpen: boolean;
-  details: GivingDetails | null;
-};
+import { useGivingModal } from '@/hooks/use-giving-modal';
 
 export default function Home() {
-  const [givingModal, setGivingModal] = useState<GivingModalState>({
-    isOpen: false,
-    details: null
-  });
+  const { givingModal, openGivingModal, handleOpenChange } = useGivingModal();
 
-  // Memoized giving details to prevent unnecessary re-renders
   const givingOptions = useMemo(() => ({
     general: {
       title: 'Partner With Us',
@@ -49,32 +33,17 @@ export default function Home() {
     }
   }), []);
 
-  // Optimized modal handlers
-  const openGivingModal = useCallback((type: 'general' | 'oracle-tv') => {
-    setGivingModal({
-      isOpen: true,
-      details: type === 'general' ? givingOptions.general : givingOptions.oracleTv
-    });
-  }, [givingOptions]);
+  const handleGiveClick = useCallback((type: 'general' | 'oracle-tv') => {
+    openGivingModal(givingOptions[type]);
+  }, [openGivingModal, givingOptions]);
 
-  const closeGivingModal = useCallback(() => {
-    setGivingModal(prev => ({ ...prev, isOpen: false }));
-  }, []);
-
-  const handleOpenChange = useCallback((open: boolean) => {
-    if (!open) {
-      closeGivingModal();
-    }
-  }, [closeGivingModal]);
-
-  // Memoized section props to prevent unnecessary re-renders
   const oracleTvProps = useMemo(() => ({
-    onSupportClick: () => openGivingModal('oracle-tv')
-  }), [openGivingModal]);
+    onSupportClick: () => handleGiveClick('oracle-tv')
+  }), [handleGiveClick]);
 
   const givingSectionProps = useMemo(() => ({
-    onGiveClick: () => openGivingModal('general')
-  }), [openGivingModal]);
+    onGiveClick: () => handleGiveClick('general')
+  }), [handleGiveClick]);
 
   return (
     <>
@@ -85,7 +54,6 @@ export default function Home() {
         description={givingModal.details?.description || ''}
         paybill={givingModal.details?.paybill || ''}
         account={givingModal.details?.account || ''}
-        givingType={givingModal.details?.type || 'general'}
       />
       
       <main className="min-h-screen">
