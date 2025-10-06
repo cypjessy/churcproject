@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2 } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { useYouTubePlayer } from '@/hooks/use-youtube-player';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
@@ -13,24 +14,33 @@ type HeroSectionProps = {
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     const [isMuted, setIsMuted] = useState(true);
     const isDesktop = useMediaQuery('(min-width: 768px)');
+    
+    const videoId = isDesktop ? '22ZboXarzTA' : 'ZrQ-Blqloac';
+    const playerRef = useYouTubePlayer(videoId, {
+        autoplay: 1,
+        mute: isMuted ? 1 : 0,
+        loop: 1,
+        controls: 0,
+        showinfo: 0,
+        modestbranding: 1,
+    });
 
-    const videoUrl = useMemo(() => {
-        const desktopVideo = `https://www.youtube.com/embed/22ZboXarzTA?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=22ZboXarzTA&controls=0&showinfo=0&modestbranding=1`;
-        const mobileVideo = `https://www.youtube.com/embed/ZrQ-Blqloac?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ZrQ-Blqloac&controls=0&showinfo=0&modestbranding=1`;
-        return isDesktop ? desktopVideo : mobileVideo;
-    }, [isMuted, isDesktop]);
+    const handleMuteToggle = () => {
+        const player = (playerRef.current as any)?.player;
+        if (player) {
+            if (isMuted) {
+                player.unMute();
+            } else {
+                player.mute();
+            }
+            setIsMuted(!isMuted);
+        }
+    };
 
     return (
         <section id="home" className="hero">
             <div className="video-background">
-            <iframe
-                key={videoUrl}
-                src={videoUrl}
-                frameBorder="0"
-                allow="autoplay; fullscreen; encrypted-media"
-                title={`Church Welcome Video ${isDesktop ? 'Desktop' : 'Mobile'}`}
-                loading="eager"
-            ></iframe>
+                <div id="youtube-player-container" ref={playerRef}></div>
             </div>
             <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
             <div className="absolute inset-0 bg-black/60" />
@@ -60,7 +70,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             </div>
             </div>
             <button 
-                onClick={() => setIsMuted(!isMuted)} 
+                onClick={handleMuteToggle} 
                 className="absolute bottom-6 right-6 z-20 bg-black/30 text-white rounded-full p-2 hover:bg-black/50 transition-colors"
                 aria-label={isMuted ? 'Unmute video' : 'Mute video'}
             >
