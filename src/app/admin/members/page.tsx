@@ -35,7 +35,7 @@ interface Member {
   createdAt: Timestamp;
 }
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 5;
 
 export default function MembersPage() {
   const firestore = useFirestore();
