@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { FiClock } from 'react-icons/fi';
 import { FaMapMarkerAlt } from 'react-icons/fa';
+import { useMemo } from 'react';
 
 interface Event {
     id: string;
@@ -25,7 +26,21 @@ export function EventsSection() {
         if (!firestore) return null;
         return query(collection(firestore, 'events'), orderBy('date', 'asc'));
     }, [firestore]);
-    const { data: events, isLoading: isLoadingEvents, error: eventsError } = useCollection<Event>(eventsQuery);
+    const { data: allEvents, isLoading: isLoadingEvents, error: eventsError } = useCollection<Event>(eventsQuery);
+
+    const upcomingEvents = useMemo(() => {
+        if (!allEvents) return [];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // Set time to the beginning of the day for accurate comparison
+        return allEvents.filter(event => {
+            try {
+                const eventDate = new Date(event.date);
+                return eventDate >= today;
+            } catch (e) {
+                return false; // Invalid date format will be filtered out
+            }
+        });
+    }, [allEvents]);
 
     const getMonthAbbreviation = (dateString: string) => {
         try {
@@ -73,7 +88,7 @@ export function EventsSection() {
                     <AlertDescription>{eventsError.message}</AlertDescription>
                 </Alert>
                 )}
-                {events && events.map((event) => (
+                {upcomingEvents && upcomingEvents.map((event) => (
                 <div key={event.id}>
                     <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-slate-900/50 border-white/10 shadow-lg rounded-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                     <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
@@ -101,7 +116,7 @@ export function EventsSection() {
                     </Card>
                 </div>
                 ))}
-                {events && events.length === 0 && !isLoadingEvents && (
+                {upcomingEvents && upcomingEvents.length === 0 && !isLoadingEvents && (
                     <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
                         <p className="text-gray-400">No upcoming events at this time. Please check back soon!</p>
                     </div>
