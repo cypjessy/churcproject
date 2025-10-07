@@ -2,11 +2,21 @@
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, Timestamp, where, limit } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp, where, limit, getDocs, writeBatch } from 'firebase/firestore';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle as AlertDialogTitle } from '@/components/ui/alert';
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { 
   MessageSquare, 
   Clock, 
@@ -24,7 +34,9 @@ import {
   Home,
   User,
   Phone,
-  MapPin
+  MapPin,
+  Trash2,
+  Loader2
 } from 'lucide-react';
 import {
   Accordion,
@@ -35,9 +47,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useState } from 'react';
 import { formatDetailedDate, formatMessageDate } from '@/lib/date-utils';
 import { EmptyChatState } from '@/components/empty-chat-state';
+import { useToast } from '@/hooks/use-toast';
 
 interface Chat {
   id: string;
@@ -150,6 +163,8 @@ const YouthIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export default function AdminPage() {
   const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isDeletingChats, setIsDeletingChats] = useState(false);
   
   // Queries with limits for better performance
   const chatsQuery = useMemoFirebase(() => {
@@ -194,7 +209,7 @@ export default function AdminPage() {
   }, [firestore]);
 
   // Data fetching
-  const { data: chats, isLoading: isLoadingChats, error: chatsError } = useCollection<Chat>(chatsQuery);
+  const { data: chats, isLoading: isLoadingChats, error: chatsError, refetch: refetchChats } = useCollection<Chat>(chatsQuery);
   const { data: appointments, isLoading: isLoadingAppointments, error: appointmentsError } = useCollection<Appointment>(appointmentsQuery);
   const { data: events, isLoading: isLoadingEvents, error: eventsError } = useCollection<Event>(eventsQuery);
   const { data: members, isLoading: isLoadingMembers, error: membersError } = useCollection<Member>(membersQuery);
@@ -236,6 +251,67 @@ export default function AdminPage() {
     }, { men: 0, women: 0, youth: 0, kids: 0 });
   };
 
+  const handleClearAllChats = async () => {
+    if (!firestore) return;
+    setIsDeletingChats(true);
+    toast({
+      title: 'Deleting all chats...',
+      description: 'This may take a few moments.',
+    });
+
+    try {
+      const allChatsQuery = query(collection(firestore, 'chats'));
+      const chatsSnapshot = await getDocs(allChatsQuery);
+      const batchSize = 400; // Firestore batch limit is 500 writes
+      let batch = writeBatch(firestore);
+      let operationCount = 0;
+
+      for (const chatDoc of chatsSnapshot.docs) {
+        // Delete messages subcollection
+        const messagesQuery = collection(firestore, 'chats', chatDoc.id, 'messages');
+        const messagesSnapshot = await getDocs(messagesQuery);
+        messagesSnapshot.forEach(msgDoc => {
+          batch.delete(msgDoc.ref);
+          operationCount++;
+          if (operationCount >= batchSize) {
+            batch.commit();
+            batch = writeBatch(firestore);
+            operationCount = 0;
+          }
+        });
+
+        // Delete main chat document
+        batch.delete(chatDoc.ref);
+        operationCount++;
+        if (operationCount >= batchSize) {
+          await batch.commit();
+          batch = writeBatch(firestore);
+          operationCount = 0;
+        }
+      }
+
+      if (operationCount > 0) {
+        await batch.commit();
+      }
+      
+      toast({
+        title: 'Success!',
+        description: 'All chat history has been permanently deleted.',
+      });
+      refetchChats(); // Refetch the chat data to update the UI
+    } catch (error: any) {
+      console.error("Error deleting all chats:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Deletion Failed',
+        description: error.message || 'Could not delete all chats.',
+      });
+    } finally {
+      setIsDeletingChats(false);
+    }
+  };
+
+
   // Error handling
   const hasError = chatsError || appointmentsError || eventsError || membersError || homeChurchesError;
   const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers || isLoadingHomeChurches;
@@ -268,6 +344,7 @@ export default function AdminPage() {
       {hasError && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
+          <AlertDialogTitle>Error</AlertDialogTitle>
           <AlertDescription>
             There was an error loading some data. Please refresh the page.
             {chatsError && ` Chats: ${chatsError.message}`}
@@ -520,16 +597,43 @@ export default function AdminPage() {
             <div className="absolute inset-0 bg-black/60"/>
             <div className="relative z-10">
               <CardHeader>
-                <CardTitle>Recent Chat Sessions</CardTitle>
-                <div className="flex items-center gap-2">
-                  <CardDescription>
-                      Latest conversations with users
-                  </CardDescription>
-                  {stats.unreadChats > 0 && (
-                      <Badge variant="destructive">
-                          {stats.unreadChats} unread
-                      </Badge>
-                  )}
+                <div className="flex justify-between items-center">
+                    <div>
+                        <CardTitle>Recent Chat Sessions</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <CardDescription>
+                                Latest conversations with users
+                            </CardDescription>
+                            {stats.unreadChats > 0 && (
+                                <Badge variant="destructive">
+                                    {stats.unreadChats} unread
+                                </Badge>
+                            )}
+                        </div>
+                    </div>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="destructive" size="sm" disabled={isDeletingChats || (chats && chats.length === 0)}>
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Clear All
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete all chat history, including all messages, from our servers.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={handleClearAllChats} disabled={isDeletingChats}>
+                            {isDeletingChats && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Yes, delete all
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                 </div>
               </CardHeader>
               <CardContent className="max-h-[600px] overflow-y-auto">
@@ -542,6 +646,7 @@ export default function AdminPage() {
                 )}
                 {chatsError && (
                   <Alert variant="destructive">
+                    <AlertDialogTitle>Error</AlertDialogTitle>
                     <AlertDescription>
                       Failed to load chats: {chatsError.message}
                     </AlertDescription>
@@ -605,7 +710,7 @@ export default function AdminPage() {
 
               {homeChurchesError && (
                 <Alert variant="destructive">
-                  <AlertTitle>Error</AlertTitle>
+                  <AlertDialogTitle>Error</AlertDialogTitle>
                   <AlertDescription>{homeChurchesError.message}</AlertDescription>
                 </Alert>
               )}
