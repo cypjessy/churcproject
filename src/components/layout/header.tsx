@@ -13,6 +13,7 @@ import { useUser, useAuth } from '@/firebase';
 import { AdminLoginDialog } from '@/components/admin-login-dialog';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 export function Header() {
@@ -74,35 +75,37 @@ export function Header() {
             transition={{ type: "spring", stiffness: 120, damping: 20 }}
             className="fixed top-0 right-0 h-full w-72 bg-white/10 backdrop-blur-lg border-l border-white/20 shadow-2xl z-40"
           >
-            <div className="flex flex-col h-full p-6 space-y-8">
-              <div className="flex justify-between items-center pt-16">
+            <div className="flex flex-col h-full p-6">
+              <div className="flex justify-between items-center pt-16 mb-8 flex-shrink-0">
                 <h2 className="text-xl font-bold text-white">Menu</h2>
                 <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
                   <X className="h-5 w-5 text-white" />
                 </Button>
               </div>
 
-              <nav className="flex flex-col space-y-2">
-                {mainSiteLinks.map(({ label, href }) => (
-                  <Link
-                    key={label}
-                    href={href}
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
-                  >
-                    <span>{label}</span>
-                  </Link>
-                ))}
-                 <Link
-                    href="/admin"
-                    onClick={handleAdminClick}
-                    className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
-                  >
-                    <span>Admin Panel</span>
-                  </Link>
-              </nav>
+              <ScrollArea className="flex-grow">
+                <nav className="flex flex-col space-y-2">
+                  {mainSiteLinks.map(({ label, href }) => (
+                    <Link
+                      key={label}
+                      href={href}
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
+                    >
+                      <span>{label}</span>
+                    </Link>
+                  ))}
+                   <Link
+                      href="/admin"
+                      onClick={handleAdminClick}
+                      className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
+                    >
+                      <span>Admin Panel</span>
+                    </Link>
+                </nav>
+              </ScrollArea>
 
-              <div className="mt-auto">
+              <div className="mt-auto flex-shrink-0 pt-4">
                 {user && (
                     <button onClick={handleSignOut} className="flex w-full items-center space-x-3 p-3 rounded-xl text-red-400 hover:bg-red-500/20 transition-all">
                       <LogOut className="h-5 w-5" />
