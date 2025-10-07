@@ -56,10 +56,14 @@ export default function MembersPage() {
     setIsModalOpen(true);
   };
 
-  const filteredMembers = useMemo(() => {
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
     setCurrentPage(1); // Reset to first page on search
+  };
+  
+  const filteredMembers = useMemo(() => {
     if (!members) return [];
-    if (!searchTerm) return members;
+    if (!searchTerm) return members; // Return all members if search is empty
     
     const lowercasedFilter = searchTerm.toLowerCase();
     return members.filter(member => 
@@ -69,10 +73,11 @@ export default function MembersPage() {
     );
   }, [members, searchTerm]);
 
-  const men = useMemo(() => filteredMembers?.filter(m => m.category === 'parent' && m.gender === 'male') || [], [filteredMembers]);
-  const women = useMemo(() => filteredMembers?.filter(m => m.category === 'parent' && m.gender === 'female') || [], [filteredMembers]);
-  const youth = useMemo(() => filteredMembers?.filter(m => m.category === 'youth') || [], [filteredMembers]);
-  const kids = useMemo(() => filteredMembers?.filter(m => m.category === 'kid') || [], [filteredMembers]);
+
+  const men = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'male') || [], [members]);
+  const women = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'female') || [], [members]);
+  const youth = useMemo(() => members?.filter(m => m.category === 'youth') || [], [members]);
+  const kids = useMemo(() => members?.filter(m => m.category === 'kid') || [], [members]);
 
   const families = useMemo(() => {
     if (!members) return [];
@@ -283,7 +288,7 @@ export default function MembersPage() {
               type="search"
               placeholder="Search by name, email, or phone..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={handleSearchChange}
               className="w-full pl-9"
             />
         </div>
@@ -304,20 +309,26 @@ export default function MembersPage() {
         )}
         
         {members && (
-            <Tabs defaultValue="men" onValueChange={() => setCurrentPage(1)}>
-                <TabsList className="h-auto w-full justify-start flex-wrap bg-transparent border-b border-white/20 rounded-none p-0">
-                    <TabsTrigger value="men" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Men ({men.length})</TabsTrigger>
-                    <TabsTrigger value="women" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Women ({women.length})</TabsTrigger>
-                    <TabsTrigger value="youth" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Youth ({youth.length})</TabsTrigger>
-                    <TabsTrigger value="kids" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Kids ({kids.length})</TabsTrigger>
-                    <TabsTrigger value="families" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Families ({families.length})</TabsTrigger>
-                </TabsList>
-                <TabsContent value="men">{renderMembersTable(men, "Men")}</TabsContent>
-                <TabsContent value="women">{renderMembersTable(women, "Women")}</TabsContent>
-                <TabsContent value="youth">{renderMembersTable(youth, "Youth")}</TabsContent>
-                <TabsContent value="kids">{renderMembersTable(kids, "Kids")}</TabsContent>
-                <TabsContent value="families">{renderFamilyTable(families)}</TabsContent>
-            </Tabs>
+          <>
+            {searchTerm ? (
+                renderMembersTable(filteredMembers, "Search Results")
+            ) : (
+                <Tabs defaultValue="men" onValueChange={() => setCurrentPage(1)}>
+                    <TabsList className="h-auto w-full justify-start flex-wrap bg-transparent border-b border-white/20 rounded-none p-0">
+                        <TabsTrigger value="men" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Men ({men.length})</TabsTrigger>
+                        <TabsTrigger value="women" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Women ({women.length})</TabsTrigger>
+                        <TabsTrigger value="youth" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Youth ({youth.length})</TabsTrigger>
+                        <TabsTrigger value="kids" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Kids ({kids.length})</TabsTrigger>
+                        <TabsTrigger value="families" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Families ({families.length})</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="men">{renderMembersTable(men, "Men")}</TabsContent>
+                    <TabsContent value="women">{renderMembersTable(women, "Women")}</TabsContent>
+                    <TabsContent value="youth">{renderMembersTable(youth, "Youth")}</TabsContent>
+                    <TabsContent value="kids">{renderMembersTable(kids, "Kids")}</TabsContent>
+                    <TabsContent value="families">{renderFamilyTable(families)}</TabsContent>
+                </Tabs>
+            )}
+          </>
         )}
 
         {(members && members.length === 0 && !isLoading) && (
