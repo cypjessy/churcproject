@@ -1,35 +1,30 @@
 
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, Timestamp, doc, where, limit } from 'firebase/firestore';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { useFirestore } from '@/firebase';
+import { collection, query, orderBy, Timestamp, doc, where, limit, getDocs, QueryDocumentSnapshot, startAfter, endBefore, limitToLast } from 'firebase/firestore';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useParams, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { formatMessageDate, formatDetailedDate } from '@/lib/date-utils';
-import { Bot, User, ArrowLeft, Copy, Check, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Bot, User, ArrowLeft, Copy, Check, RefreshCw, AlertTriangle, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
-import { useChatAnalytics } from '@/hooks/use-chat-analytics';
-import { useChatPerformance } from '@/hooks/use-chat-performance';
 import { ChatMessageSkeleton } from '@/components/chat-message-skeleton';
 import { EmptyChatState } from '@/components/empty-chat-state';
+
+const MESSAGES_PER_PAGE = 50;
 
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'ai';
   timestamp: Timestamp;
-  metadata?: {
-    responseTime?: number;
-    tokensUsed?: number;
-  };
 }
 
 interface ChatMetadata {
@@ -37,8 +32,6 @@ interface ChatMetadata {
   startTime: Timestamp;
   firstMessage: string;
   read: boolean;
-  messageCount?: number;
-  lastActivity?: Timestamp;
 }
 
 export default function ChatDetailsPage() {
@@ -47,47 +40,84 @@ export default function ChatDetailsPage() {
   const router = useRouter();
   const { toast } = useToast();
   const chatId = params.chatId as string;
-  
-  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
-  const [loadStartTime] = useState(Date.now());
-  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const { trackChatView, trackChatMarkedRead, trackChatError } = useChatAnalytics();
-  const { trackMessageLoadTime } = useChatPerformance(chatId);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(true);
+  const [messagesError, setMessagesError] = useState<Error | null>(null);
+
+  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  const [firstDoc, setFirstDoc] = useState<QueryDocumentSnapshot | null>(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   // Mark chat as read when viewed
   useEffect(() => {
     if (firestore && chatId) {
       const chatRef = doc(firestore, 'chats', chatId);
-      updateDocumentNonBlocking(chatRef, { 
-        read: true,
-      });
-      trackChatMarkedRead(chatId);
+      updateDocumentNonBlocking(chatRef, { read: true });
     }
-  }, [firestore, chatId, trackChatMarkedRead]);
-
-  // Queries
-  const messagesQuery = useMemoFirebase(() => {
-    if (!firestore || !chatId) return null;
-    return query(
-      collection(firestore, 'chats', chatId, 'messages'), 
-      orderBy('timestamp', 'asc'),
-      limit(500) // Limit to prevent excessive data loading
-    );
   }, [firestore, chatId]);
 
-  const chatMetadataQuery = useMemoFirebase(() => {
-    if (!firestore || !chatId) return null;
-    return doc(firestore, 'chats', chatId);
+  // Initial message fetch
+  const fetchMessages = useCallback(async () => {
+    if (!firestore || !chatId) return;
+
+    setIsLoadingMessages(true);
+    setMessagesError(null);
+
+    try {
+      const messagesColRef = collection(firestore, 'chats', chatId, 'messages');
+      const q = query(messagesColRef, orderBy('timestamp', 'desc'), limit(MESSAGES_PER_PAGE));
+      
+      const querySnapshot = await getDocs(q);
+      const newMessages = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Message));
+      
+      setMessages(newMessages.reverse());
+      setFirstDoc(querySnapshot.docs[querySnapshot.docs.length - 1]);
+      setHasMore(querySnapshot.docs.length === MESSAGES_PER_PAGE);
+
+    } catch (error: any) {
+      setMessagesError(error);
+    } finally {
+      setIsLoadingMessages(false);
+    }
   }, [firestore, chatId]);
 
-  // Data fetching
-  const { 
-    data: messages, 
-    isLoading: isLoadingMessages, 
-    error: messagesError 
-  } = useCollection<Message>(messagesQuery);
+  useEffect(() => {
+    fetchMessages();
+  }, [fetchMessages]);
   
+  const loadMoreMessages = async () => {
+    if (!firestore || !chatId || !firstDoc || isLoadingMore || !hasMore) return;
+
+    setIsLoadingMore(true);
+    try {
+        const messagesColRef = collection(firestore, 'chats', chatId, 'messages');
+        const q = query(
+            messagesColRef, 
+            orderBy('timestamp', 'desc'), 
+            startAfter(firstDoc), 
+            limit(MESSAGES_PER_PAGE)
+        );
+
+        const querySnapshot = await getDocs(q);
+        const newMessages = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Message));
+
+        setMessages(prev => [...newMessages.reverse(), ...prev]);
+        setFirstDoc(querySnapshot.docs[querySnapshot.docs.length - 1] || firstDoc);
+        setHasMore(querySnapshot.docs.length === MESSAGES_PER_PAGE);
+    } catch (error: any) {
+        setMessagesError(error);
+        toast({ title: 'Error loading older messages', description: error.message, variant: 'destructive' });
+    } finally {
+        setIsLoadingMore(false);
+    }
+  };
+
+
   const { 
       data: chatMetadata, 
       isLoading: isLoadingMetadata 
@@ -99,25 +129,16 @@ export default function ChatDetailsPage() {
   );
 
 
-  // Track analytics when messages are loaded
+  // Auto-scroll to bottom only on initial load
   useEffect(() => {
-    if (messages && !isLoadingMessages) {
-      trackChatView(chatId, messages.length);
-      trackMessageLoadTime(loadStartTime, messages.length);
+    if (!isLoadingMessages && messages.length > 0) {
+        const timer = setTimeout(() => {
+            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+        return () => clearTimeout(timer);
     }
-  }, [messages, isLoadingMessages, chatId, trackChatView, trackMessageLoadTime, loadStartTime]);
+  }, [isLoadingMessages]); // Runs only once after initial load
 
-  // Auto-scroll to bottom when new messages arrive
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
-
-  // Track errors
-  useEffect(() => {
-    if (messagesError) {
-      trackChatError(chatId, messagesError.message);
-    }
-  }, [messagesError, chatId, trackChatError]);
 
   // Memoized computed values
   const chatInfo = useMemo(() => {
@@ -152,8 +173,7 @@ export default function ChatDetailsPage() {
   };
 
   const handleRefresh = () => {
-    // This is a placeholder. useCollection needs a refetch mechanism.
-    window.location.reload();
+    fetchMessages();
     toast({
       title: 'Refreshing messages...',
       description: 'Checking for new messages.',
@@ -195,7 +215,6 @@ export default function ChatDetailsPage() {
           >
             <p className="whitespace-pre-wrap break-words">{message.text}</p>
             
-            {/* Copy button that appears on hover */}
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -261,7 +280,6 @@ export default function ChatDetailsPage() {
               {chatInfo ? (
                 <>
                   Started {formatDetailedDate(chatInfo.startTime)}
-                  {messageCount > 0 && ` • ${messageCount} message${messageCount === 1 ? '' : 's'}`}
                 </>
               ) : (
                 'Loading conversation details...'
@@ -295,7 +313,7 @@ export default function ChatDetailsPage() {
       </CardHeader>
       
       <CardContent>
-        <div className="space-y-6">
+        <div className="space-y-6" ref={chatContainerRef}>
           {isLoadingMessages && <ChatMessageSkeleton count={4} />}
 
           {messagesError && (
@@ -326,6 +344,19 @@ export default function ChatDetailsPage() {
 
           {hasMessages && !isLoadingMessages && (
             <div className="space-y-6">
+                {hasMore && (
+                    <div className="text-center">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={loadMoreMessages}
+                            disabled={isLoadingMore}
+                        >
+                            {isLoadingMore && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Load More Messages
+                        </Button>
+                    </div>
+                )}
               {messages.map(renderMessage)}
               <div ref={messagesEndRef} />
             </div>
@@ -336,4 +367,38 @@ export default function ChatDetailsPage() {
   );
 }
 
-    
+// Minimal useCollection to not break other components dependent on it
+// In a real scenario, this might be better handled by creating a separate paginated hook.
+import { useMemo as useMemoFirebase } from '@/firebase/provider'; 
+interface UseCollectionResult<T> {
+  data: (T & { id: string })[] | null;
+  isLoading: boolean;
+  error: Error | null;
+}
+function useCollection<T>(query: any): UseCollectionResult<T> {
+  const [data, setData] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<any>(null);
+
+  useEffect(() => {
+    if (!query) {
+      setData(null);
+      setIsLoading(false);
+      return;
+    }
+    const unsub = onSnapshot(query, 
+      (snapshot) => {
+        setData(snapshot.docs.map(d => ({...d.data(), id: d.id})));
+        setIsLoading(false);
+      },
+      (err) => {
+        setError(err);
+        setIsLoading(false);
+      }
+    );
+    return unsub;
+  }, [query]);
+
+  return { data, isLoading, error };
+}
+
