@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, User, Home, PlusCircle, Trash2, CheckCircle, Users, Phone, MapPin } from 'lucide-react';
+import { Loader2, User, Home, PlusCircle, Trash2, CheckCircle, Users, Phone, MapPin, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
 const memberSchema = z.object({
@@ -107,8 +107,14 @@ export default function HomeChurchRegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center py-24 px-4">
-      <Card className="w-full max-w-4xl shadow-2xl bg-slate-900/50 border border-white/10">
-        <CardHeader className="text-center">
+      <Card className="w-full max-w-4xl shadow-2xl bg-slate-900/50 border border-white/10 relative">
+         <Link href="/" passHref>
+            <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-10 text-white">
+                <ArrowLeft className="h-6 w-6" />
+                <span className="sr-only">Back to Home</span>
+            </Button>
+        </Link>
+        <CardHeader className="text-center pt-16">
           <CardTitle className="text-3xl font-extrabold">
             Home Church Registration
           </CardTitle>

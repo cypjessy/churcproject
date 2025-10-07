@@ -14,7 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2, CheckCircle } from 'lucide-react';
+import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2, CheckCircle, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
 // Enhanced validation schemas
@@ -223,8 +223,14 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center py-24 px-4">
-      <Card className="w-full max-w-3xl shadow-2xl bg-slate-900/50 border border-white/10">
-        <CardHeader className="text-center">
+      <Card className="w-full max-w-3xl shadow-2xl bg-slate-900/50 border border-white/10 relative">
+        <Link href="/" passHref>
+            <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-10 text-white">
+                <ArrowLeft className="h-6 w-6" />
+                <span className="sr-only">Back to Home</span>
+            </Button>
+        </Link>
+        <CardHeader className="text-center pt-16">
           <CardTitle className="text-3xl font-extrabold" id="registration-title">
             Join Our Community
           </CardTitle>
