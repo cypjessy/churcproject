@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Home, Users, Calendar, LogOut, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church, Bell } from 'lucide-react';
 import Link from 'next/link';
@@ -78,13 +78,13 @@ function SidebarContent({
 
 
   return (
-    <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white p-4">
-      <div className="flex items-center space-x-3 px-2">
+    <div className="flex flex-col h-full bg-gray-900 text-white p-4 overflow-y-auto">
+       <div className="flex items-center space-x-3 px-2 flex-shrink-0">
         <Church className="h-8 w-8 text-primary flex-shrink-0" />
         <h1 className="text-2xl font-bold whitespace-nowrap">Admin Panel</h1>
       </div>
 
-      <nav className="mt-8 flex-grow overflow-y-auto">
+      <nav className="mt-8 flex-grow">
         {links.map(({ name, icon: Icon, href, page }) => {
            const badgeCount = getBadgeCount(page);
            return (
@@ -93,7 +93,7 @@ function SidebarContent({
                 href={href}
                 onClick={() => onLinkClick(page)}
                 className={cn(
-                  "sidebar-link flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200 hover:bg-gray-700",
+                  "sidebar-link flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200 hover:bg-gray-700/50",
                   activePage === page && "bg-gray-700 text-white"
                 )}
               >
@@ -147,7 +147,6 @@ export default function AdminLayout({
     return link ? link.name : 'Admin';
   }, [pathname]);
 
-
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/');
@@ -190,7 +189,7 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">
+    <div className="flex h-screen bg-gray-900 overflow-hidden">
       <AnimatePresence>
         {isSidebarOpen && (
            <>
@@ -199,7 +198,7 @@ export default function AdminLayout({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="fixed inset-0 bg-black/60 z-30"
+              className="fixed inset-0 bg-black/60 z-30 md:hidden"
               onClick={() => setIsSidebarOpen(false)}
             />
             <motion.div
@@ -219,15 +218,15 @@ export default function AdminLayout({
       </AnimatePresence>
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm flex-shrink-0">
+        <header className="flex justify-between items-center p-4 bg-gray-800 border-b border-gray-700 shadow-sm flex-shrink-0">
             <div className="flex items-center">
-                <button onClick={() => setIsSidebarOpen(true)} className="text-gray-500 dark:text-gray-300 focus:outline-none">
+                <button onClick={() => setIsSidebarOpen(true)} className="text-gray-300 focus:outline-none">
                     <Menu className="h-6 w-6" />
                 </button>
-                <h2 className="text-2xl font-semibold text-gray-800 dark:text-white ml-4">{pageTitle}</h2>
+                <h2 className="text-2xl font-semibold text-white ml-4">{pageTitle}</h2>
             </div>
             <div className="flex items-center space-x-4">
-                <button className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white">
+                <button className="text-gray-400 hover:text-white">
                     <Badge className="relative">
                         <Bell className="h-6 w-6" />
                         <span className="absolute -top-1 -right-1 flex h-3 w-3">
@@ -243,7 +242,7 @@ export default function AdminLayout({
             </div>
         </header>
         
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto">
             {children}
         </main>
       </div>
