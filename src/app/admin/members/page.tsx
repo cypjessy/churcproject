@@ -331,9 +331,13 @@ export default function MembersPage() {
                         <TabsContent value="women">{renderMembersTable(women, "Women")}</TabsContent>
                         <TabsContent value="youth">{renderMembersTable(youth, "Youth")}</TabsContent>
                         <TabsContent value="kids">{renderMembersTable(kids, "Kids")}</TabsContent>
-                        <TabsContent value="families">{renderFamilyTable(families)}</TabsContent>
                       </ScrollArea>
                     </div>
+                    <TabsContent value="families" className="flex-grow overflow-hidden relative">
+                        <ScrollArea className='absolute inset-0 pr-4 -mr-4'>
+                           {renderFamilyTable(families)}
+                        </ScrollArea>
+                    </TabsContent>
                 </Tabs>
             )}
           </div>
