@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Users, Calendar, LogOut, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church, Bell } from 'lucide-react';
+import { Menu, X, Home, Users, Calendar, LogOut, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church, Bell, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -13,6 +13,9 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+
 
 // Define types for better TypeScript support
 type PageType = 
@@ -37,7 +40,7 @@ interface SidebarContentProps {
   onSignOut: () => void;
 }
 
-// Custom hook for badge counts
+// Custom hook for badge counts, now exposing loading and error states
 function useBadgeCounts() {
   const firestore = useFirestore();
   
@@ -56,15 +59,21 @@ function useBadgeCounts() {
     return query(collection(firestore, 'visits'), where('read', '==', false));
   }, [firestore]);
   
-  const { data: unreadChats } = useCollection(unreadChatsQuery);
-  const { data: pendingAppointments } = useCollection(pendingAppointmentsQuery);
-  const { data: unreadVisits } = useCollection(unreadVisitsQuery);
+  const { data: unreadChats, isLoading: loadingChats, error: errorChats } = useCollection(unreadChatsQuery);
+  const { data: pendingAppointments, isLoading: loadingAppointments, error: errorAppointments } = useCollection(pendingAppointmentsQuery);
+  const { data: unreadVisits, isLoading: loadingVisits, error: errorVisits } = useCollection(unreadVisitsQuery);
   
-  return useMemo(() => ({
+  const counts = useMemo(() => ({
     chat: unreadChats?.length || 0,
     appointments: pendingAppointments?.length || 0,
     visits: unreadVisits?.length || 0,
   }), [unreadChats, pendingAppointments, unreadVisits]);
+
+  return {
+    counts,
+    isLoading: loadingChats || loadingAppointments || loadingVisits,
+    error: errorChats || errorAppointments || errorVisits
+  };
 }
 
 function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
@@ -80,14 +89,14 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
     return '';
   }, [pathname]) as PageType;
 
-  const badgeCounts = useBadgeCounts();
+  const { counts, isLoading, error } = useBadgeCounts();
 
   const links: SidebarLink[] = [
     { name: "Dashboard", icon: LayoutDashboard, href: "/admin", page: "dashboard" },
-    { name: "AI Assistant", icon: Bot, href: "/admin/chats", page: "chat", badgeCount: () => badgeCounts.chat },
+    { name: "AI Assistant", icon: Bot, href: "/admin/chats", page: "chat", badgeCount: () => counts.chat },
     { name: "Home Churches", icon: Home, href: "/admin/home-churches", page: "home-churches" },
-    { name: "Appointments", icon: CalendarClock, href: "/admin/appointments", page: "appointments", badgeCount: () => badgeCounts.appointments },
-    { name: "Planned Visits", icon: UserCheck, href: "/admin/visits", page: "visits", badgeCount: () => badgeCounts.visits },
+    { name: "Appointments", icon: CalendarClock, href: "/admin/appointments", page: "appointments", badgeCount: () => counts.appointments },
+    { name: "Planned Visits", icon: UserCheck, href: "/admin/visits", page: "visits", badgeCount: () => counts.visits },
     { name: "Members", icon: Users, href: "/admin/members", page: "members" },
     { name: "Events", icon: CalendarPlus, href: "/admin/events", page: "events" },
   ];
@@ -99,6 +108,7 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
            <h1 className="text-2xl font-bold">Admin Panel</h1>
        </div>
        <nav className="mt-8">
+        <TooltipProvider delayDuration={0}>
         {links.map(({ name, icon: Icon, href, page, badgeCount }) => {
            const count = badgeCount ? badgeCount() : 0;
            return (
@@ -118,14 +128,30 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
                   <Icon className="h-5 w-5 mr-3 flex-shrink-0" />
                   <span className="whitespace-nowrap">{name}</span>
                 </div>
-                {count > 0 && (
-                  <Badge className="bg-primary text-primary-foreground h-6 w-6 flex items-center justify-center p-0 min-w-6">
-                    {count}
-                  </Badge>
+                {badgeCount && (
+                  <>
+                    {isLoading && <Skeleton className="h-5 w-5 rounded-full" />}
+                    {!isLoading && error && (
+                       <Tooltip>
+                        <TooltipTrigger>
+                          <AlertCircle className="h-5 w-5 text-red-500" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Error loading count</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
+                    {!isLoading && !error && count > 0 && (
+                      <Badge className="bg-primary text-primary-foreground h-6 w-6 flex items-center justify-center p-0 min-w-6">
+                        {count}
+                      </Badge>
+                    )}
+                  </>
                 )}
               </Link>
            );
         })}
+        </TooltipProvider>
       </nav>
       <div className="absolute bottom-4 left-4 right-4">
         <button 
@@ -276,4 +302,4 @@ function AdminLayout({
   );
 }
 
-export default React.memo(AdminLayout);
+export default AdminLayout;
