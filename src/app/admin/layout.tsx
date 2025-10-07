@@ -43,26 +43,24 @@ function SidebarContent({
         <span>Studio Panel</span>
       </Link>
       
-      <ScrollArea className="flex-grow">
-        <nav className="px-4 space-y-2">
-          {links.map(({ name, icon: Icon, href, count }) => (
-            <Link
-              key={name}
-              href={href}
-              onClick={onLinkClick}
-              className="flex items-center justify-between space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
-            >
-              <div className="flex items-center space-x-3">
-                <Icon className="h-5 w-5" />
-                <span className="font-medium">{name}</span>
-              </div>
-              {count > 0 && (
-                <Badge variant="destructive" className="flex-shrink-0">{count}</Badge>
-              )}
-            </Link>
-          ))}
-        </nav>
-      </ScrollArea>
+      <nav className="px-4 space-y-2 flex-grow">
+        {links.map(({ name, icon: Icon, href, count }) => (
+          <Link
+            key={name}
+            href={href}
+            onClick={onLinkClick}
+            className="flex items-center justify-between space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
+          >
+            <div className="flex items-center space-x-3">
+              <Icon className="h-5 w-5" />
+              <span className="font-medium">{name}</span>
+            </div>
+            {count > 0 && (
+              <Badge variant="destructive" className="flex-shrink-0">{count}</Badge>
+            )}
+          </Link>
+        ))}
+      </nav>
 
       <div className="p-4 mt-auto flex-shrink-0">
         <button onClick={onSignOut} className="flex w-full items-center space-x-3 p-3 rounded-xl text-red-400 hover:bg-red-500/20 transition-all">
@@ -143,15 +141,15 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="fixed top-0 left-0 w-full bg-gradient-to-r from-indigo-600/60 to-purple-700/60 backdrop-blur-md border-b border-white/20 flex justify-between items-center px-4 py-3 z-50">
+    <div className="h-screen flex flex-col overflow-hidden">
+      <header className="flex-shrink-0 fixed top-0 left-0 w-full bg-gradient-to-r from-indigo-600/60 to-purple-700/60 backdrop-blur-md border-b border-white/20 flex justify-between items-center px-4 py-3 z-50">
         <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="text-white">
               {isSidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </Button>
             <Link href="/admin" className="text-lg font-bold text-white tracking-wide">✨ Studio Panel</Link>
         </div>
-      </div>
+      </header>
 
       <AnimatePresence>
         {isSidebarOpen && (
@@ -182,9 +180,9 @@ export default function AdminLayout({
         )}
       </AnimatePresence>
 
-      <main className="flex-grow pt-16">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 h-full">
-            <div className="h-full py-4">
+      <main className="flex-grow pt-16 h-full overflow-hidden">
+          <div className="h-full overflow-y-auto">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
              {children}
             </div>
           </div>
