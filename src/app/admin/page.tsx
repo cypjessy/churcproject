@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Users, UserCheck, Calendar, Home, User, Baby, PersonStanding, Tv, Clock, Bot, CheckCircle, XCircle } from 'lucide-react';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection } from '@/firebase';
 import { collection, query, where, Timestamp, orderBy, limit } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -129,27 +129,27 @@ export default function AdminDashboardPage() {
   const firestore = useFirestore();
 
   // --- Data Fetching ---
-  const membersQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'members')), [firestore]);
+  const membersQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'members')), [firestore]);
   const { data: members, isLoading: loadingMembers } = useCollection(membersQuery);
 
-  const appointmentsQuery = useMemoFirebase(() => !firestore ? null : 
+  const appointmentsQuery = useMemo(() => !firestore ? null : 
     query(collection(firestore, 'appointments'), orderBy('createdAt', 'desc'), limit(5)), 
   [firestore]);
   const { data: appointments, isLoading: loadingAppointments } = useCollection<Appointment>(appointmentsQuery);
 
-  const visitsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'visits')), [firestore]);
+  const visitsQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'visits')), [firestore]);
   const { data: visits, isLoading: loadingVisits } = useCollection(visitsQuery);
   
-  const eventsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'events')), [firestore]);
+  const eventsQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'events')), [firestore]);
   const { data: events, isLoading: loadingEvents } = useCollection(eventsQuery);
 
-  const homeChurchesQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'homeChurches')), [firestore]);
+  const homeChurchesQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'homeChurches')), [firestore]);
   const { data: homeChurches, isLoading: loadingHomeChurches } = useCollection(homeChurchesQuery);
 
-  const unreadChatsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'chats'), where('read', '==', false)), [firestore]);
+  const unreadChatsQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'chats'), where('read', '==', false)), [firestore]);
   const { data: unreadChats, isLoading: loadingUnreadChats } = useCollection(unreadChatsQuery);
   
-  const pendingAppointmentsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'appointments'), where('status', '==', 'pending')), [firestore]);
+  const pendingAppointmentsQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'appointments'), where('status', '==', 'pending')), [firestore]);
   const { data: pendingAppointmentsData, isLoading: loadingPendingAppointments } = useCollection(pendingAppointmentsQuery);
 
   // --- Memoized Statistics ---
