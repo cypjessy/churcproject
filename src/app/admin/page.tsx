@@ -340,8 +340,8 @@ export default function AdminPage() {
     [appointments]
   );
 
-  const statCardClassName = "text-white p-5 rounded-2xl bg-slate-900/50 backdrop-blur-sm overflow-hidden border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1 duration-300";
-  const quickActionCardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
+  const statCardClassName = "relative text-white p-5 rounded-2xl bg-gradient-to-br from-indigo-900/70 to-purple-900/50 backdrop-blur-sm overflow-hidden border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1 duration-300";
+  const quickActionCardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
   const statCardClassNameInAccordion = "bg-slate-900/50 p-3 rounded-lg flex items-center gap-3 transition-colors";
   const bgImageStyle = { 
     backgroundImage: 'url(https://i.postimg.cc/sxhrKsnH/ben-white-W8-Qqn1-Pm-QH0-unsplash.jpg)',
@@ -352,7 +352,7 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-8">
-      <div className="text-center">
+      <div className="pt-8 text-center">
         <h1 className="text-3xl font-bold">Admin Dashboard</h1>
         <p className="text-muted-foreground">An overview of your website's activity and statistics.</p>
       </div>
@@ -374,18 +374,19 @@ export default function AdminPage() {
       )}
 
       <Tabs defaultValue="dashboard" className="w-full">
-        <TabsList className="w-full justify-start rounded-none border-b border-white/10 bg-transparent p-0">
-          <TabsTrigger value="dashboard" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Overview</TabsTrigger>
-          <TabsTrigger value="chats" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Chat Sessions</TabsTrigger>
-          <TabsTrigger value="home-churches" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Home Churches</TabsTrigger>
-          <TabsTrigger value="recent" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Recent Activity</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-4 h-auto border-b border-white/10 rounded-none bg-transparent p-0">
+          <TabsTrigger value="dashboard" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-lg text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Overview</TabsTrigger>
+          <TabsTrigger value="chats" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-lg text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Chat Sessions</TabsTrigger>
+          <TabsTrigger value="home-churches" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-lg text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Home Churches</TabsTrigger>
+          <TabsTrigger value="recent" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-lg text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Recent Activity</TabsTrigger>
         </TabsList>
         
         <TabsContent value="dashboard" className="mt-6 space-y-8">
           {/* Stats Cards */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <Card className={statCardClassName}>
-              <div>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Total Members</CardTitle>
                   <Users className="h-4 w-4 text-gray-300" />
@@ -405,7 +406,8 @@ export default function AdminPage() {
             </Card>
 
             <Card className={statCardClassName}>
-              <div>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Men</CardTitle>
                   <PersonStanding className="h-4 w-4 text-gray-300" />
@@ -420,7 +422,8 @@ export default function AdminPage() {
             </Card>
 
             <Card className={statCardClassName}>
-              <div>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Women</CardTitle>
                   <FemaleIcon className="h-4 w-4 text-gray-300" />
@@ -435,7 +438,8 @@ export default function AdminPage() {
             </Card>
 
             <Card className={statCardClassName}>
-              <div>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Kids &amp; Youth</CardTitle>
                   <Baby className="h-4 w-4 text-gray-300" />
@@ -454,7 +458,8 @@ export default function AdminPage() {
             </Card>
 
             <Card className={statCardClassName}>
-              <div>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
                   <CalendarCheck className="h-4 w-4 text-gray-300" />
@@ -471,7 +476,8 @@ export default function AdminPage() {
             </Card>
 
             <Card className={statCardClassName}>
-              <div>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
                   <CalendarPlus className="h-4 w-4 text-gray-300" />
@@ -488,7 +494,8 @@ export default function AdminPage() {
             </Card>
 
             <Card className={statCardClassName}>
-              <div>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Unread Chats</CardTitle>
                   <MessageSquare className="h-4 w-4 text-gray-300" />
@@ -505,7 +512,8 @@ export default function AdminPage() {
             </Card>
 
             <Card className={statCardClassName}>
-              <div>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Home Churches</CardTitle>
                   <Home className="h-4 w-4 text-gray-300" />
