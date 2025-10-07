@@ -66,6 +66,7 @@ export function VisitorForm({ open, onOpenChange }: VisitorFormProps) {
       const dataToSave = {
         ...values,
         visitDate: format(values.visitDate, 'PPP'), // Format date to a readable string
+        read: false, // Add the read field
         createdAt: serverTimestamp(),
       };
 

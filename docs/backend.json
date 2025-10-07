@@ -137,6 +137,11 @@
           "type": "number",
           "description": "The number of people visiting."
         },
+        "read": {
+          "type": "boolean",
+          "description": "Indicates if the visit has been viewed by an admin.",
+          "default": false
+        },
         "createdAt": {
             "type": "string",
             "format": "date-time",

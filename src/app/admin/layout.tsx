@@ -92,16 +92,16 @@ export default function AdminLayout({
     return query(collection(firestore, 'appointments'), where('status', '==', 'pending'));
   }, [firestore]);
 
-  const visitsQuery = useMemoFirebase(() => {
+  const unreadVisitsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'visits'));
+    return query(collection(firestore, 'visits'), where('read', '==', false));
   }, [firestore]);
 
   const { data: pendingAppointments } = useCollection(pendingAppointmentsQuery);
-  const { data: visits } = useCollection(visitsQuery);
+  const { data: unreadVisits } = useCollection(unreadVisitsQuery);
   
   const appointmentsCount = pendingAppointments?.length || 0;
-  const visitsCount = visits?.length || 0;
+  const visitsCount = unreadVisits?.length || 0;
 
 
   useEffect(() => {

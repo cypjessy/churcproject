@@ -2,13 +2,13 @@
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp, where, getDocs, writeBatch } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Users, Phone, Calendar, Clock, PersonStanding } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 
@@ -19,6 +19,7 @@ interface Visit {
   visitDate: string;
   visitorCount: number;
   createdAt: Timestamp;
+  read: boolean;
 }
 
 const ITEMS_PER_PAGE = 5;
@@ -34,6 +35,29 @@ export default function VisitsPage() {
 
   const { data: visits, isLoading, error } = useCollection<Visit>(visitsQuery);
   
+  // Mark all unread visits as read
+  useEffect(() => {
+    const markVisitsAsRead = async () => {
+      if (!firestore) return;
+      
+      const unreadQuery = query(collection(firestore, 'visits'), where('read', '==', false));
+      const unreadSnapshot = await getDocs(unreadQuery);
+
+      if (unreadSnapshot.empty) return;
+
+      const batch = writeBatch(firestore);
+      unreadSnapshot.docs.forEach(doc => {
+        batch.update(doc.ref, { read: true });
+      });
+      
+      // We don't await this so it doesn't block the UI
+      batch.commit().catch(console.error);
+    };
+
+    markVisitsAsRead();
+  }, [firestore]);
+
+
   const paginatedVisits = useMemo(() => {
     if (!visits) return [];
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;

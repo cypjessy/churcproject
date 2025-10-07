@@ -107,6 +107,7 @@ interface HomeChurch {
 
 interface Visit {
     id: string;
+    read: boolean;
 }
 
 interface DashboardStats {
@@ -117,6 +118,7 @@ interface DashboardStats {
   youthCount: number;
   pendingAppointments: number;
   totalVisits: number;
+  unreadVisits: number;
   totalEvents: number;
   upcomingEvents: number;
   unreadChats: number;
@@ -249,6 +251,7 @@ export default function AdminPage() {
       youthCount: members?.filter(m => m.category === 'youth').length || 0,
       pendingAppointments: appointments?.filter(a => a.status === 'pending').length || 0,
       totalVisits: visits?.length || 0,
+      unreadVisits: visits?.filter(v => !v.read).length || 0,
       totalEvents: events?.length || 0,
       upcomingEvents: events?.filter(e => e.date && new Date(e.date) > now).length || 0,
       unreadChats: chats?.filter(c => !c.read).length || 0,
@@ -625,8 +628,8 @@ export default function AdminPage() {
                         <PersonStanding className="mr-2 h-4 w-4" />
                         Manage Visits
                     </div>
-                     {stats.totalVisits > 0 && (
-                      <Badge variant="destructive">{stats.totalVisits}</Badge>
+                     {stats.unreadVisits > 0 && (
+                      <Badge variant="destructive">{stats.unreadVisits}</Badge>
                     )}
                   </Link>
                 </Button>
