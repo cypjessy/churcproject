@@ -312,9 +312,11 @@ export default function MembersPage() {
         {members && (
           <div className="flex-grow flex flex-col overflow-hidden">
             {searchTerm ? (
-              <ScrollArea className='pr-4 -mr-4'>
-                {renderMembersTable(filteredMembers, "Search Results")}
-              </ScrollArea>
+              <div className="flex-grow overflow-hidden relative">
+                <ScrollArea className='absolute inset-0 pr-4 -mr-4'>
+                  {renderMembersTable(filteredMembers, "Search Results")}
+                </ScrollArea>
+              </div>
             ) : (
                 <Tabs defaultValue="men" onValueChange={() => setCurrentPage(1)} className="flex-grow flex flex-col overflow-hidden">
                     <TabsList className="h-auto w-full justify-start flex-wrap bg-transparent border-b border-white/20 rounded-none p-0 flex-shrink-0">
