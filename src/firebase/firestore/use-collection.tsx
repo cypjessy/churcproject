@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Query,
   onSnapshot,
@@ -23,22 +23,12 @@ export interface UseCollectionResult<T> {
   refetch: () => void;
 }
 
-// This is an internal type and not part of the public API.
-// It's used to get a stable key from a Firestore query.
-interface InternalQuery extends Query<DocumentData> {
-  _query: {
-    path: {
-      canonicalString(): string;
-    };
-  };
-}
-
 /**
  * React hook to subscribe to a Firestore collection or query in real-time.
  * 
  * ⚠️ CRITICAL: The query passed to this hook MUST be memoized with `useMemo`
  * to prevent infinite re-renders and excessive Firestore reads. The hook will
- * issue a console warning in development if a non-memoized query is detected.
+ * not function correctly if a new query object is created on every render.
  * 
  * @example
  * const membersQuery = useMemo(() => {
@@ -48,8 +38,9 @@ interface InternalQuery extends Query<DocumentData> {
  * const { data, isLoading, error } = useCollection(membersQuery);
  */
 export function useCollection<T = any>(
-  memoizedTargetRefOrQuery:
-    | ((CollectionReference<DocumentData> | Query<DocumentData>) & { __memo?: boolean })
+  query:
+    | CollectionReference<DocumentData>
+    | Query<DocumentData>
     | null
     | undefined,
 ): UseCollectionResult<T> {
@@ -57,39 +48,25 @@ export function useCollection<T = any>(
   type StateDataType = ResultItemType[] | null;
 
   const [data, setData] = useState<StateDataType>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(!!memoizedTargetRefOrQuery);
+  const [isLoading, setIsLoading] = useState<boolean>(!!query);
   const [error, setError] = useState<FirestoreError | Error | null>(null);
   const [nonce, setNonce] = useState(0);
-  const prevKeyRef = useRef<string | null>(null);
 
   const refetch = useCallback(() => setNonce((n) => n + 1), []);
 
   useEffect(() => {
-    if (!memoizedTargetRefOrQuery) {
+    if (!query) {
       setData(null);
       setIsLoading(false);
       setError(null);
       return;
     }
 
-    const currentKey =
-      memoizedTargetRefOrQuery.type === 'collection'
-        ? (memoizedTargetRefOrQuery as CollectionReference).path
-        : (memoizedTargetRefOrQuery as unknown as InternalQuery)._query.path.canonicalString();
-
-    // Only re-subscribe if the query key changes or if a manual refetch is requested.
-    if (prevKeyRef.current === currentKey && nonce === 0) {
-      // If the key is the same and it's not a manual refetch, do nothing.
-      setIsLoading(false); // Ensure loading is false if we bail early
-      return;
-    }
-    
-    prevKeyRef.current = currentKey;
     setIsLoading(true);
     setError(null);
 
     const unsubscribe = onSnapshot(
-      memoizedTargetRefOrQuery,
+      query,
       (snapshot: QuerySnapshot<DocumentData>) => {
         const results: ResultItemType[] = snapshot.docs.map((doc) => ({
           ...(doc.data() as T),
@@ -102,7 +79,7 @@ export function useCollection<T = any>(
       (err: FirestoreError) => {
         const contextualError = new FirestorePermissionError({
           operation: 'list',
-          path: currentKey,
+          path: (query as Query).toString(), // A simplified path representation
         });
         setError(contextualError);
         setData(null);
@@ -111,33 +88,9 @@ export function useCollection<T = any>(
       },
     );
 
+    // Cleanup function that runs when the component unmounts or deps change
     return () => unsubscribe();
-  }, [memoizedTargetRefOrQuery, nonce]);
-
-  // In development, warn if the query object isn't memoized.
-  if (process.env.NODE_ENV === 'development') {
-      // This effect runs on every render. We store the query in a ref
-      // and compare it to the previous render's query.
-      const queryRef = useRef(memoizedTargetRefOrQuery);
-      if (
-        memoizedTargetRefOrQuery &&
-        queryRef.current &&
-        memoizedTargetRefOrQuery !== queryRef.current // Different object reference
-      ) {
-        // Generate keys to check if they are functionally identical despite being different objects.
-        const oldKey = queryRef.current.type === 'collection' ? queryRef.current.path : (queryRef.current as any)._query.path.canonicalString();
-        const newKey = memoizedTargetRefOrQuery.type === 'collection' ? memoizedTargetRefOrQuery.path : (memoizedTargetRefOrQuery as any)._query.path.canonicalString();
-        
-        if (oldKey === newKey) {
-            console.warn(
-                '⚠️ `useCollection` received a new query object on re-render that was functionally identical to the previous one. This indicates that the query was not memoized. Please wrap the query creation in a `useMemo` hook to prevent performance issues.',
-                { currentQuery: memoizedTargetRefOrQuery }
-            );
-        }
-      }
-      // Update the ref for the next render.
-      queryRef.current = memoizedTargetRefOrQuery;
-  }
+  }, [query, nonce]); // Effect depends on the memoized query and the refetch nonce
 
   return { data, isLoading, error, refetch };
 }
