@@ -102,7 +102,7 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
 
   const links: SidebarLink[] = [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
-    { name: "AI Assistant", icon: Bot, page: "chat", badgeCount: () => counts.chat },
+    { name: "AI Assistant", icon: Bot, page: "chat" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
     { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => counts.appointments },
     { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => counts.visits },
@@ -376,3 +376,4 @@ function AdminLayout({
 export default AdminLayout;
 
     
+
