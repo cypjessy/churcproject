@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Calendar, User, Phone, MessageSquare, Check, X, Clock, Briefcase } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDetailedDate } from '@/lib/date-utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface Appointment {
   id: string;
@@ -59,7 +60,7 @@ export default function AppointmentsPage() {
     }
   };
 
-  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl flex flex-col h-[calc(100vh-10rem)]";
 
   const renderAppointmentList = (appointmentList: Appointment[] | undefined, listTitle: string) => {
     if (!appointmentList || appointmentList.length === 0) {
@@ -115,11 +116,11 @@ export default function AppointmentsPage() {
 
   return (
     <Card className={cardClassName}>
-      <CardHeader>
+      <CardHeader className="flex-shrink-0">
         <CardTitle>Manage Appointments</CardTitle>
         <CardDescription>Review and respond to appointment requests from users.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-grow overflow-hidden flex flex-col">
         {isLoading && (
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-36 w-full" />)}
@@ -134,21 +135,23 @@ export default function AppointmentsPage() {
         )}
         
         {appointments && (
-            <Tabs defaultValue="pending">
-                <TabsList className="grid w-full grid-cols-3">
+            <Tabs defaultValue="pending" className="flex flex-col flex-grow overflow-hidden">
+                <TabsList className="grid w-full grid-cols-3 flex-shrink-0">
                     <TabsTrigger value="pending">Pending</TabsTrigger>
                     <TabsTrigger value="confirmed">Confirmed</TabsTrigger>
                     <TabsTrigger value="cancelled">Cancelled</TabsTrigger>
                 </TabsList>
-                <TabsContent value="pending">
-                    {renderAppointmentList(pendingAppointments, "Pending")}
-                </TabsContent>
-                <TabsContent value="confirmed">
-                    {renderAppointmentList(confirmedAppointments, "Confirmed")}
-                </TabsContent>
-                <TabsContent value="cancelled">
-                    {renderAppointmentList(cancelledAppointments, "Cancelled")}
-                </TabsContent>
+                <ScrollArea className="flex-grow pr-4 -mr-4">
+                    <TabsContent value="pending">
+                        {renderAppointmentList(pendingAppointments, "Pending")}
+                    </TabsContent>
+                    <TabsContent value="confirmed">
+                        {renderAppointmentList(confirmedAppointments, "Confirmed")}
+                    </TabsContent>
+                    <TabsContent value="cancelled">
+                        {renderAppointmentList(cancelledAppointments, "Cancelled")}
+                    </TabsContent>
+                </ScrollArea>
             </Tabs>
         )}
       </CardContent>
