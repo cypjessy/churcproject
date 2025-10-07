@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
@@ -18,7 +17,6 @@ import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/comp
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { PopupNotification } from '@/components/PopupNotification';
 import { useAdminNotifications } from '@/hooks/use-admin-notifications';
 
@@ -33,29 +31,36 @@ const PAGE_ROUTES = {
   'home-churches': '/admin/home-churches',
 } as const;
 
-// 🔹 Badge count hook
 function useBadgeCounts() {
   const firestore = useFirestore();
-  const unreadChatsQuery = useMemo(() => firestore ? query(collection(firestore, 'chats'), where('read', '==', false)) : null, [firestore]);
-  const pendingAppointmentsQuery = useMemo(() => firestore ? query(collection(firestore, 'appointments'), where('status', '==', 'pending')) : null, [firestore]);
-  const unreadVisitsQuery = useMemo(() => firestore ? query(collection(firestore, 'visits'), where('read', '==', false)) : null, [firestore]);
+  
+  const unreadChatsQuery = useMemo(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'chats'), where('read', '==', false));
+  }, [firestore]);
+  
+  const pendingAppointmentsQuery = useMemo(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'appointments'), where('status', '==', 'pending'));
+  }, [firestore]);
+  
+  const unreadVisitsQuery = useMemo(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'visits'), where('read', '==', false));
+  }, [firestore]);
 
-  const { data: unreadChats, isLoading: loadingChats, error: errorChats } = useCollection(unreadChatsQuery);
-  const { data: pendingAppointments, isLoading: loadingAppointments, error: errorAppointments } = useCollection(pendingAppointmentsQuery);
-  const { data: unreadVisits, isLoading: loadingVisits, error: errorVisits } = useCollection(unreadVisitsQuery);
+  const { data: unreadChats } = useCollection(unreadChatsQuery);
+  const { data: pendingAppointments } = useCollection(pendingAppointmentsQuery);
+  const { data: unreadVisits } = useCollection(unreadVisitsQuery);
 
-  return {
-    counts: {
-      chat: unreadChats?.length ?? 0,
-      appointments: pendingAppointments?.length ?? 0,
-      visits: unreadVisits?.length ?? 0,
-    },
-    isLoading: loadingChats || loadingAppointments || loadingVisits,
-    error: errorChats || errorAppointments || errorVisits,
-  };
+  return useMemo(() => ({
+    chat: unreadChats?.length ?? 0,
+    appointments: pendingAppointments?.length ?? 0,
+    visits: unreadVisits?.length ?? 0,
+  }), [unreadChats, pendingAppointments, unreadVisits]);
 }
 
-// 🔹 Memoized SidebarContent
+
 const SidebarContent = React.memo(function SidebarContent({
   onSignOut,
   onLinkClick,
@@ -64,19 +69,18 @@ const SidebarContent = React.memo(function SidebarContent({
   onLinkClick?: () => void;
 }) {
   const pathname = usePathname();
-  const { counts, isLoading: isLoadingBadges, error: badgeError } = useBadgeCounts();
-
+  const badgeCounts = useBadgeCounts();
 
   const links = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
-    { name: "AI Assistant", icon: Bot, page: "chat", badgeCount: () => counts.chat },
+    { name: "AI Assistant", icon: Bot, page: "chat", badge: badgeCounts.chat },
     { name: "Sermons", icon: Clapperboard, page: "sermons" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
-    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => counts.appointments },
-    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => counts.visits },
+    { name: "Appointments", icon: CalendarClock, page: "appointments", badge: badgeCounts.appointments },
+    { name: "Planned Visits", icon: UserCheck, page: "visits", badge: badgeCounts.visits },
     { name: "Members", icon: Users, page: "members" },
     { name: "Events", icon: CalendarPlus, page: "events" },
-  ], [counts]);
+  ], [badgeCounts]);
 
   const activePage = useMemo(() => {
     const route = Object.entries(PAGE_ROUTES).find(([, value]) => pathname.startsWith(value) && value !== '/admin');
@@ -95,37 +99,33 @@ const SidebarContent = React.memo(function SidebarContent({
       <ScrollArea className="flex-grow mt-4">
         <nav className="px-4">
           <TooltipProvider delayDuration={0}>
-            {links.map(({ name, icon: Icon, page, badgeCount }) => {
-              const count = badgeCount ? badgeCount() : 0;
+            {links.map(({ name, icon: Icon, page, badge }) => {
               const pageKey = page as keyof typeof PAGE_ROUTES;
               
               return (
-                <Link
-                  key={name}
-                  href={PAGE_ROUTES[pageKey]}
-                  onClick={onLinkClick}
-                  className={cn(
-                    "flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
-                    activePage === page ? "bg-gray-700 text-white border-l-4 border-primary" : "hover:bg-gray-700/50"
-                  )}
-                >
-                  <div className="flex items-center">
-                    <Icon className="h-5 w-5 mr-3" />
-                    <span>{name}</span>
-                  </div>
-                  {isLoadingBadges ? (
-                    <Skeleton className="h-5 w-5 rounded-full" />
-                  ) : badgeError ? (
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <AlertCircle className="h-5 w-5 text-red-500" />
-                      </TooltipTrigger>
-                      <TooltipContent>Error loading</TooltipContent>
-                    </Tooltip>
-                  ) : count > 0 && (
-                    <Badge className="bg-primary text-white h-6 w-6 flex items-center justify-center">{count}</Badge>
-                  )}
-                </Link>
+                 <Tooltip key={name}>
+                   <TooltipTrigger asChild>
+                      <Link
+                        href={PAGE_ROUTES[pageKey]}
+                        onClick={onLinkClick}
+                        className={cn(
+                          "flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
+                          activePage === page ? "bg-gray-700 text-white border-l-4 border-primary" : "hover:bg-gray-700/50"
+                        )}
+                      >
+                        <div className="flex items-center">
+                          <Icon className="h-5 w-5 mr-3" />
+                          <span>{name}</span>
+                        </div>
+                        {badge !== undefined && badge > 0 && (
+                           <Badge className="bg-primary text-primary-foreground">{badge}</Badge>
+                        )}
+                      </Link>
+                   </TooltipTrigger>
+                   <TooltipContent side="right" className="lg:hidden">
+                      <p>{name}</p>
+                   </TooltipContent>
+                 </Tooltip>
               );
             })}
           </TooltipProvider>
@@ -135,7 +135,7 @@ const SidebarContent = React.memo(function SidebarContent({
       <div className="p-4 border-t border-gray-700">
         <button
           onClick={onSignOut}
-          className="flex items-center w-full py-3 px-4 rounded-lg text-gray-400 hover:bg-red-500 hover:text-white"
+          className="flex items-center w-full py-3 px-4 rounded-lg text-gray-400 hover:bg-red-500 hover:text-white transition-colors"
         >
           <LogOut className="h-5 w-5 mr-3" />
           Logout
@@ -144,27 +144,21 @@ const SidebarContent = React.memo(function SidebarContent({
     </div>
   );
 });
-SidebarContent.displayName = "SidebarContent";
 
-// 🔹 Sidebar state hook
 function useSidebar() {
   const [isOpen, setIsOpen] = useState(false);
-  const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
   const toggle = useCallback(() => setIsOpen((p) => !p), []);
-  return { isOpen, open, close, toggle };
+  return { isOpen, close, toggle };
 }
 
-// 🔹 Main Layout
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { isOpen, toggle, close } = useSidebar();
+  const { isOpen, close, toggle } = useSidebar();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const auth = useAuth();
   const { toast } = useToast();
-  const { counts, isLoading, error } = useBadgeCounts();
-  const totalNotifications = counts.chat + counts.appointments + counts.visits;
   const { notification, closeNotification } = useAdminNotifications();
   const pathname = usePathname();
 
@@ -179,22 +173,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [auth, router, toast]);
 
-  const handleLinkClick = useCallback(() => {
+  const onLinkClick = useCallback(() => {
     if (!isDesktop) {
       close();
     }
   }, [isDesktop, close]);
 
   useEffect(() => {
-    if (!isUserLoading && !user) router.push('/');
+    if (!isUserLoading && !user) {
+      router.push('/');
+    }
   }, [isUserLoading, user, router]);
 
-  if (isUserLoading || !user)
+  if (isUserLoading || !user) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-900">
         <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
+  }
 
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">
@@ -226,7 +223,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               >
                 <SidebarContent
                   onSignOut={handleSignOut}
-                  onLinkClick={handleLinkClick}
+                  onLinkClick={onLinkClick}
                 />
               </motion.div>
             </>
@@ -236,9 +233,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {isDesktop && (
         <div className="w-64 h-full flex-shrink-0">
-          <SidebarContent
-            onSignOut={handleSignOut}
-          />
+          <SidebarContent onSignOut={handleSignOut} />
         </div>
       )}
 
@@ -246,7 +241,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm">
           <div className="flex items-center">
             {!isDesktop && (
-              <button onClick={toggle} className="text-gray-500 dark:text-gray-300">
+              <button 
+                onClick={toggle} 
+                className="text-gray-500 dark:text-gray-300 p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors"
+              >
                 <Menu className="h-6 w-6" />
               </button>
             )}
@@ -254,42 +252,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {pathname.split('/').pop()?.replace(/-/g, ' ') || 'Dashboard'}
             </h2>
           </div>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" className="relative">
-                <Bell className="h-6 w-6" />
-                {totalNotifications > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                  </span>
-                )}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-80 mr-4">
-              {isLoading ? (
-                <Skeleton className="h-10 w-full" />
-              ) : (
-                <>
-                  {totalNotifications === 0 ? (
-                    <p className="text-center text-sm text-muted-foreground py-4">No new notifications</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {counts.chat > 0 && <p>{counts.chat} unread chat(s)</p>}
-                      {counts.appointments > 0 && <p>{counts.appointments} pending appointment(s)</p>}
-                      {counts.visits > 0 && <p>{counts.visits} planned visit(s)</p>}
-                    </div>
-                  )}
-                </>
-              )}
-            </PopoverContent>
-          </Popover>
+          
+          <Button variant="ghost" size="icon" className="relative">
+            <Bell className="h-6 w-6" />
+          </Button>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-6 py-6">{children}</main>
+        <main className="flex-1 overflow-y-auto px-6 py-6 bg-gray-50 dark:bg-gray-900">
+          {children}
+        </main>
       </div>
     </div>
   );
 }
-
-    

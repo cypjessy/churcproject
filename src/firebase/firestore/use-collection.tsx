@@ -79,7 +79,7 @@ export function useCollection<T = any>(
       (err: FirestoreError) => {
         const contextualError = new FirestorePermissionError({
           operation: 'list',
-          path: (query as Query).toString(), // A simplified path representation
+          path: (query as Query).toString(),
         });
         setError(contextualError);
         setData(null);
@@ -88,9 +88,8 @@ export function useCollection<T = any>(
       },
     );
 
-    // Cleanup function that runs when the component unmounts or deps change
     return () => unsubscribe();
-  }, [query, nonce]); // Effect depends on the memoized query and the refetch nonce
+  }, [query, nonce]); // This is correct - the issue is in how the query is created
 
   return { data, isLoading, error, refetch };
 }
