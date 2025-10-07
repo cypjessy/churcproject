@@ -12,9 +12,10 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Users, Mail, Phone, Clock, UserSquare2, Tv, UserCheck, Search } from 'lucide-react';
+import { Users, Mail, Phone, Clock, UserSquare2, Tv, UserCheck, Search, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +41,8 @@ export default function MembersPage() {
   const firestore = useFirestore();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const membersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -47,6 +50,11 @@ export default function MembersPage() {
   }, [firestore]);
 
   const { data: members, isLoading, error } = useCollection<Member>(membersQuery);
+
+  const handleViewMember = (member: Member) => {
+    setSelectedMember(member);
+    setIsModalOpen(true);
+  };
 
   const filteredMembers = useMemo(() => {
     setCurrentPage(1); // Reset to first page on search
@@ -115,9 +123,14 @@ export default function MembersPage() {
         <div className="md:hidden space-y-4">
           {paginatedData.map(member => (
             <Card key={member.id} className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl p-4 hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] text-white">
-              <h3 className="text-lg font-bold">{member.name}</h3>
+              <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="text-lg font-bold">{member.name}</h3>
+                    <p className="flex items-center text-gray-200 text-sm"><Mail className="w-4 h-4 mr-2" /> {member.email}</p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={() => handleViewMember(member)}>View</Button>
+              </div>
               <div className="mt-2 text-xs text-gray-300 space-y-1">
-                 <p className="flex items-center text-gray-200"><Mail className="w-4 h-4 mr-2" /> {member.email}</p>
                  <p className="flex items-center text-gray-200"><Phone className="w-4 h-4 mr-2" /> {member.phone}</p>
                  <div className="flex items-center text-gray-200">
                      {member.attendanceType === 'physical' ? <UserCheck className="w-4 h-4 mr-2" /> : <Tv className="w-4 h-4 mr-2" />}
@@ -153,7 +166,7 @@ export default function MembersPage() {
                       </td>
                       <td className="p-3 text-gray-300">{formatDetailedDate(member.createdAt)}</td>
                        <td className="p-3">
-                          <Button variant="outline" size="sm" className="text-xs">View</Button>
+                          <Button variant="outline" size="sm" className="text-xs" onClick={() => handleViewMember(member)}>View</Button>
                         </td>
                     </tr>
                   ))}
@@ -259,6 +272,7 @@ export default function MembersPage() {
   const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
 
   return (
+    <>
     <Card className={cardClassName}>
       <CardHeader>
         <CardTitle>Church Members</CardTitle>
@@ -316,4 +330,57 @@ export default function MembersPage() {
         
       </CardContent>
     </Card>
+
+    {selectedMember && (
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Member Details</DialogTitle>
+              <DialogDescription>
+                  Full information for {selectedMember.name}.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+                <div className="space-y-1">
+                    <p className="text-sm font-medium text-muted-foreground">Name</p>
+                    <p className="flex items-center"><UserSquare2 className="mr-2 h-4 w-4" /> {selectedMember.name}</p>
+                </div>
+                 <div className="space-y-1">
+                    <p className="text-sm font-medium text-muted-foreground">Email</p>
+                    <p className="flex items-center"><Mail className="mr-2 h-4 w-4" /> {selectedMember.email}</p>
+                </div>
+                 <div className="space-y-1">
+                    <p className="text-sm font-medium text-muted-foreground">Phone</p>
+                    <p className="flex items-center"><Phone className="mr-2 h-4 w-4" /> {selectedMember.phone}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                        <p className="text-sm font-medium text-muted-foreground">Gender</p>
+                        <p className="capitalize">{selectedMember.gender}</p>
+                    </div>
+                     <div className="space-y-1">
+                        <p className="text-sm font-medium text-muted-foreground">Category</p>
+                        <p className="capitalize">{selectedMember.category}</p>
+                    </div>
+                </div>
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                        <p className="text-sm font-medium text-muted-foreground">Attendance</p>
+                        <Badge variant={selectedMember.attendanceType === 'physical' ? 'default' : 'secondary'} className="capitalize">{selectedMember.attendanceType}</Badge>
+                    </div>
+                     <div className="space-y-1">
+                        <p className="text-sm font-medium text-muted-foreground">Registration</p>
+                        <p className="capitalize">{selectedMember.registrationType}</p>
+                    </div>
+                </div>
+                 <div className="space-y-1 pt-2 border-t border-border">
+                    <p className="text-sm font-medium text-muted-foreground">Registered On</p>
+                    <p className="flex items-center text-xs"><Clock className="mr-2 h-4 w-4" /> {formatDetailedDate(selectedMember.createdAt)}</p>
+                </div>
+            </div>
+          </DialogContent>
+      </Dialog>
+    )}
+    </>
   );
+}
