@@ -1,13 +1,18 @@
-
 'use client';
 
 import { useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Users, UserCheck, Calendar, Home, UserPlus, CalendarPlus, Bot, Clock, User, Briefcase, Baby, PersonStanding, Tv, Church } from 'lucide-react';
+import { Users, UserCheck, Calendar, Home, User, Briefcase, Baby, PersonStanding, Tv, Church, Clock, Bot, CheckCircle, XCircle, MoreHorizontal } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, Timestamp } from 'firebase/firestore';
+import { collection, query, where, Timestamp, orderBy, limit } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { formatDetailedDate } from '@/lib/date-utils';
+
 
 const iconColorClasses = {
     orange: 'bg-orange-100 dark:bg-orange-500/20 text-orange-500 dark:text-orange-400',
@@ -46,6 +51,79 @@ function StatCard({ title, value, icon: Icon, color = 'orange', isLoading }: { t
   );
 }
 
+const getStatusInfo = (status: 'pending' | 'confirmed' | 'cancelled') => {
+    switch (status) {
+      case 'confirmed':
+        return { icon: CheckCircle, className: 'bg-green-600 text-white' };
+      case 'cancelled':
+        return { icon: XCircle, className: 'bg-red-600 text-white' };
+      case 'pending':
+      default:
+        return { icon: Clock, className: 'bg-yellow-500 text-black' };
+    }
+};
+
+interface Appointment {
+  id: string;
+  name: string;
+  reason: string;
+  requestedDate: string;
+  status: 'pending' | 'confirmed' | 'cancelled';
+  createdAt: Timestamp;
+}
+
+function RecentAppointmentsCard({ appointments, isLoading }: { appointments: Appointment[] | null, isLoading: boolean}) {
+  return (
+    <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-lg font-semibold text-gray-700 dark:text-white">Recent Appointments</h3>
+        <Button asChild variant="ghost" size="sm">
+            <Link href="/admin/appointments">View All</Link>
+        </Button>
+      </div>
+      <div className="space-y-4">
+        {isLoading && (
+          <>
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </>
+        )}
+        {!isLoading && appointments?.length === 0 && (
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">No recent appointment requests.</p>
+        )}
+        {appointments?.map((appointment) => {
+            const statusInfo = getStatusInfo(appointment.status);
+            const StatusIcon = statusInfo.icon;
+            return (
+              <div key={appointment.id} className="flex items-center space-x-4">
+                <div className="flex-shrink-0">
+                  <Badge variant={appointment.status === 'pending' ? 'secondary' : appointment.status === 'confirmed' ? 'default' : 'destructive'}
+                      className={cn('capitalize w-28 justify-center', statusInfo.className)}
+                  >
+                      <StatusIcon className="mr-2 h-4 w-4" />
+                      {appointment.status}
+                  </Badge>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-900 truncate dark:text-white">
+                    {appointment.name}
+                  </p>
+                  <p className="text-sm text-gray-500 truncate dark:text-gray-400">
+                    {appointment.reason}
+                  </p>
+                </div>
+                <div className="inline-flex items-center text-xs text-gray-500 dark:text-gray-400">
+                  {formatDetailedDate(appointment.createdAt)}
+                </div>
+              </div>
+            )
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function AdminDashboardPage() {
   const firestore = useFirestore();
 
@@ -53,8 +131,10 @@ export default function AdminDashboardPage() {
   const membersQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'members')), [firestore]);
   const { data: members, isLoading: loadingMembers } = useCollection(membersQuery);
 
-  const appointmentsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'appointments')), [firestore]);
-  const { data: appointments, isLoading: loadingAppointments } = useCollection(appointmentsQuery);
+  const appointmentsQuery = useMemoFirebase(() => !firestore ? null : 
+    query(collection(firestore, 'appointments'), orderBy('createdAt', 'desc'), limit(5)), 
+  [firestore]);
+  const { data: appointments, isLoading: loadingAppointments } = useCollection<Appointment>(appointmentsQuery);
 
   const visitsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'visits')), [firestore]);
   const { data: visits, isLoading: loadingVisits } = useCollection(visitsQuery);
@@ -101,12 +181,6 @@ export default function AdminDashboardPage() {
     { name: 'October', 'New Members': 28 },
   ];
 
-  const recentActivity = [
-    { icon: UserPlus, text: "New member signup: John Doe", time: "2 hours ago", color: "blue" },
-    { icon: CalendarPlus, text: '"Youth Conference" event created', time: "5 hours ago", color: "green" },
-    { icon: UserCheck, text: "Jane Smith planned a visit for Sunday", time: "1 day ago", color: "orange" },
-  ];
-
   const isLoading = loadingMembers || loadingAppointments || loadingVisits || loadingEvents || loadingHomeChurches || loadingUnreadChats;
 
   return (
@@ -149,25 +223,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
-          <h3 className="text-lg font-semibold text-gray-700 dark:text-white">Recent Activity</h3>
-          <ul className="mt-4 space-y-4">
-            {recentActivity.map((activity, index) => {
-              const Icon = activity.icon;
-              return (
-                <li key={index} className="flex items-center">
-                  <div className={`${iconColorClasses[activity.color as keyof typeof iconColorClasses]} p-2 rounded-full mr-4`}>
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{activity.text}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{activity.time}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <RecentAppointmentsCard appointments={appointments} isLoading={loadingAppointments} />
       </div>
     </div>
   );
