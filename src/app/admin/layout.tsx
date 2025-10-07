@@ -12,6 +12,7 @@ import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 function SidebarContent({ onSignOut, onLinkClick }: { onSignOut: () => void; onLinkClick: () => void; }) {
   const links = [
@@ -25,26 +26,28 @@ function SidebarContent({ onSignOut, onLinkClick }: { onSignOut: () => void; onL
 
   return (
     <div className="flex flex-col h-full">
-      <Link href="/admin" className="text-2xl font-bold text-white tracking-wide px-4 pt-6 pb-8 flex items-center gap-2">
+      <Link href="/admin" className="text-2xl font-bold text-white tracking-wide px-4 pt-6 pb-8 flex items-center gap-2 flex-shrink-0">
         ✨
         <span>Studio Panel</span>
       </Link>
+      
+      <ScrollArea className="flex-grow">
+        <nav className="px-4 space-y-2">
+          {links.map(({ name, icon: Icon, href }) => (
+            <Link
+              key={name}
+              href={href}
+              onClick={onLinkClick}
+              className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
+            >
+              <Icon className="h-5 w-5" />
+              <span className="font-medium">{name}</span>
+            </Link>
+          ))}
+        </nav>
+      </ScrollArea>
 
-      <nav className="flex-grow px-4 space-y-2">
-        {links.map(({ name, icon: Icon, href }) => (
-          <Link
-            key={name}
-            href={href}
-            onClick={onLinkClick}
-            className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
-          >
-            <Icon className="h-5 w-5" />
-            <span className="font-medium">{name}</span>
-          </Link>
-        ))}
-      </nav>
-
-      <div className="p-4 mt-auto">
+      <div className="p-4 mt-auto flex-shrink-0">
         <button onClick={onSignOut} className="flex w-full items-center space-x-3 p-3 rounded-xl text-red-400 hover:bg-red-500/20 transition-all">
           <LogOut className="h-5 w-5" />
           <span className="font-medium">Logout</span>
