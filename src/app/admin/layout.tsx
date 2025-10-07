@@ -10,7 +10,6 @@ import { useUser, useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
-import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -68,8 +67,6 @@ export default function AdminLayout({
   const router = useRouter();
   const auth = useAuth();
   const { toast } = useToast();
-  const isDesktop = useMediaQuery('(min-width: 768px)');
-
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -109,50 +106,45 @@ export default function AdminLayout({
     return null; // or a redirect component
   }
 
-  if (isDesktop) {
-    return (
-      <div className="min-h-screen">
-        <div className="fixed top-0 left-0 h-full w-72 bg-white/10 backdrop-blur-lg border-r border-white/20 shadow-2xl z-40">
-           <SidebarContent onSignOut={handleSignOut} onLinkClick={() => {}} />
-        </div>
-        <main className="md:pl-72">
-          <div className="container mx-auto p-4 sm:p-6 lg:p-8">
-            {children}
-          </div>
-        </main>
-      </div>
-    );
-  }
-
   return (
-    <div className="relative min-h-screen">
+    <div className="min-h-screen">
       <div className="fixed top-0 left-0 w-full bg-gradient-to-r from-indigo-600/60 to-purple-700/60 backdrop-blur-md border-b border-white/20 flex justify-between items-center px-4 py-3 z-50">
-        <Link href="/admin" className="text-lg font-bold text-white tracking-wide">✨ Studio Panel</Link>
-        <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
-          {isSidebarOpen ? <X className="h-6 w-6 text-white" /> : <Menu className="h-6 w-6 text-white" />}
-        </Button>
+        <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="text-white">
+              {isSidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </Button>
+            <Link href="/admin" className="text-lg font-bold text-white tracking-wide">✨ Studio Panel</Link>
+        </div>
       </div>
 
       <AnimatePresence>
         {isSidebarOpen && (
-          <motion.div
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed top-0 left-0 h-full w-72 bg-white/10 backdrop-blur-lg border-r border-white/20 shadow-2xl z-40"
-          >
-             <div className="pt-16 h-full">
-                <SidebarContent onSignOut={handleSignOut} onLinkClick={() => setIsSidebarOpen(false)} />
-             </div>
-          </motion.div>
+          <>
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="fixed inset-0 bg-black/60 z-30"
+                onClick={() => setIsSidebarOpen(false)}
+             />
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="fixed top-0 left-0 h-full w-72 bg-slate-900/90 backdrop-blur-lg border-r border-white/20 shadow-2xl z-40"
+            >
+              <SidebarContent onSignOut={handleSignOut} onLinkClick={() => setIsSidebarOpen(false)} />
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
 
-      <div className="pt-16" />
-
-      <main className="container mx-auto p-4 sm:p-6 lg:p-8">
-          {children}
+      <main className="pt-20">
+          <div className="container mx-auto p-4 sm:p-6 lg:p-8">
+            {children}
+          </div>
       </main>
     </div>
   );
