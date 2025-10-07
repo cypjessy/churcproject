@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, User, Home, PlusCircle, Trash2, CheckCircle, Users, Phone, MapPin, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -19,6 +20,7 @@ import Link from 'next/link';
 const memberSchema = z.object({
   name: z.string().min(1, 'Member name is required.'),
   phone: z.string().min(1, 'Phone number is required.'),
+  gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
 });
 
 const homeChurchSchema = z.object({
@@ -44,7 +46,7 @@ export default function HomeChurchRegisterPage() {
       groupName: '',
       leaderName: '',
       location: '',
-      members: [{ name: '', phone: '' }],
+      members: [{ name: '', phone: '', gender: 'male' }],
     },
     mode: 'onChange',
   });
@@ -210,14 +212,27 @@ export default function HomeChurchRegisterPage() {
                     </div>
                     
                     {fields.map((field, index) => (
-                      <div key={field.id} className="flex items-start md:items-center gap-4 flex-col md:flex-row">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-grow w-full">
+                      <div key={field.id} className="space-y-4 p-4 border rounded-lg bg-slate-800/50">
+                        <div className="flex justify-between items-center">
+                          <p className="font-semibold">Member {index + 1}</p>
+                           <Button 
+                            type="button" 
+                            variant="destructive" 
+                            size="icon" 
+                            onClick={() => remove(index)}
+                            aria-label={`Remove member ${index + 1}`}
+                            className="flex-shrink-0"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             <FormField
                                 control={form.control}
                                 name={`members.${index}.name`}
                                 render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="md:hidden">Member {index + 1} Name</FormLabel>
+                                    <FormLabel>Member Name</FormLabel>
                                     <FormControl>
                                     <div className="relative">
                                         <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -233,7 +248,7 @@ export default function HomeChurchRegisterPage() {
                                 name={`members.${index}.phone`}
                                 render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="md:hidden">Phone Number</FormLabel>
+                                    <FormLabel>Phone Number</FormLabel>
                                     <FormControl>
                                     <div className="relative">
                                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -244,24 +259,36 @@ export default function HomeChurchRegisterPage() {
                                 </FormItem>
                                 )}
                             />
+                             <FormField
+                              control={form.control}
+                              name={`members.${index}.gender`}
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Gender</FormLabel>
+                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                      <SelectTrigger>
+                                        <SelectValue placeholder="Select gender" />
+                                      </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                      <SelectItem value="male">Male</SelectItem>
+                                      <SelectItem value="female">Female</SelectItem>
+                                      <SelectItem value="other">Other</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
                         </div>
-                          <Button 
-                            type="button" 
-                            variant="destructive" 
-                            size="icon" 
-                            onClick={() => remove(index)}
-                            aria-label={`Remove member ${index + 1}`}
-                            className="flex-shrink-0 mt-4 md:mt-0"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
                       </div>
                     ))}
                     
                     <Button 
                       type="button" 
                       variant="outline" 
-                      onClick={() => append({ name: '', phone: '' })}
+                      onClick={() => append({ name: '', phone: '', gender: 'male' })}
                       disabled={fields.length >= MAX_MEMBERS}
                       className="w-full"
                     >
