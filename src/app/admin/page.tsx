@@ -429,6 +429,58 @@ export default function AdminPage() {
               <div className="absolute inset-0 bg-black/10"/>
               <div className="relative">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                  <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
+                  <CalendarCheck className="h-4 w-4 text-gray-300" />
+                </CardHeader>
+                <CardContent className="p-0">
+                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                    <>
+                      <div className="text-2xl font-bold">{stats.pendingAppointments}</div>
+                      <p className="text-xs text-gray-300">Need confirmation</p>
+                    </>
+                  )}
+                </CardContent>
+              </div>
+            </Card>
+
+            <Card className={statCardClassName}>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                  <CardTitle className="text-sm font-medium">Unread Chats</CardTitle>
+                  <MessageSquare className="h-4 w-4 text-gray-300" />
+                </CardHeader>
+                <CardContent className="p-0">
+                  {isLoadingChats ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                    <>
+                      <div className="text-2xl font-bold">{stats.unreadChats}</div>
+                      <p className="text-xs text-gray-300">New conversations</p>
+                    </>
+                  )}
+                </CardContent>
+              </div>
+            </Card>
+            
+            <Card className={statCardClassName}>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                  <CardTitle className="text-sm font-medium">Planned Visits</CardTitle>
+                  <PersonStanding className="h-4 w-4 text-gray-300" />
+                </CardHeader>
+                <CardContent className="p-0">
+                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                    <div className="text-2xl font-bold">{stats.totalVisits}</div>
+                  )}
+                  <p className="text-xs text-gray-300">Total visitors expected</p>
+                </CardContent>
+              </div>
+            </Card>
+
+            <Card className={statCardClassName}>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Physical Attendance</CardTitle>
                   <UserCheck className="h-4 w-4 text-gray-300" />
                 </CardHeader>
@@ -508,25 +560,7 @@ export default function AdminPage() {
                 </CardContent>
               </div>
             </Card>
-
-            <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
-                  <CalendarCheck className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <>
-                      <div className="text-2xl font-bold">{stats.pendingAppointments}</div>
-                      <p className="text-xs text-gray-300">Need confirmation</p>
-                    </>
-                  )}
-                </CardContent>
-              </div>
-            </Card>
-
+            
             <Card className={statCardClassName}>
               <div className="absolute inset-0 bg-black/10"/>
               <div className="relative">
@@ -539,24 +573,6 @@ export default function AdminPage() {
                     <>
                       <div className="text-2xl font-bold">{stats.upcomingEvents}</div>
                       <p className="text-xs text-gray-300">of {stats.totalEvents} total</p>
-                    </>
-                  )}
-                </CardContent>
-              </div>
-            </Card>
-
-            <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Unread Chats</CardTitle>
-                  <MessageSquare className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoadingChats ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <>
-                      <div className="text-2xl font-bold">{stats.unreadChats}</div>
-                      <p className="text-xs text-gray-300">New conversations</p>
                     </>
                   )}
                 </CardContent>
@@ -986,4 +1002,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
 
