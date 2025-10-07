@@ -14,10 +14,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Users, User, Clock, Home, Phone, MapPin } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
+import { Badge } from '@/components/ui/badge';
 
 interface HomeChurchMember {
     name: string;
     phone: string;
+    gender: 'male' | 'female' | 'other';
+    category: 'kid' | 'youth' | 'parent';
 }
 
 interface HomeChurch {
@@ -90,14 +93,18 @@ export default function HomeChurchesPage() {
                              <div className="w-full overflow-x-auto">
                                 <ul className="space-y-2">
                                     {group.members.map((member, index) => (
-                                        <li key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 p-3 bg-black/20 rounded-md">
-                                            <div className="flex items-center gap-3 w-full sm:w-1/3">
+                                        <li key={index} className="grid grid-cols-1 sm:grid-cols-3 items-start gap-2 sm:gap-3 p-3 bg-black/20 rounded-md">
+                                            <div className="flex items-center gap-3">
                                                 <User className="w-4 h-4 text-primary/80 flex-shrink-0" />
                                                 <span className="font-medium">{member.name}</span>
                                             </div>
-                                            <div className="flex items-center gap-3 w-full sm:w-2/3 pl-7 sm:pl-0">
+                                            <div className="flex items-center gap-3 pl-7 sm:pl-0">
                                                 <Phone className="w-4 h-4 text-primary/80 flex-shrink-0" />
                                                 <span className="text-gray-300">{member.phone}</span>
+                                            </div>
+                                            <div className="flex items-center gap-2 pl-7 sm:pl-0">
+                                                <Badge variant="outline" className="capitalize">{member.gender}</Badge>
+                                                <Badge variant="secondary" className="capitalize">{member.category}</Badge>
                                             </div>
                                         </li>
                                     ))}

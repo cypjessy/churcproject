@@ -230,9 +230,10 @@
                     "properties": {
                         "name": { "type": "string" },
                         "phone": { "type": "string" },
-                        "gender": { "type": "string", "enum": ["male", "female", "other"] }
+                        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+                        "category": { "type": "string", "enum": ["kid", "youth", "parent"] }
                     },
-                    "required": ["name", "phone", "gender"]
+                    "required": ["name", "phone", "gender", "category"]
                 }
             },
             "createdAt": {
