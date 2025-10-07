@@ -143,7 +143,7 @@ export default function ChatDetailsPage() {
   };
 
   const handleRefresh = () => fetchMessages();
-  const handleBack = () => router.push('/admin');
+  const handleBack = () => router.push('/admin/chats');
 
   const renderMessage = (message: Message) => {
     const isUser = message.sender === 'user';
@@ -187,7 +187,7 @@ export default function ChatDetailsPage() {
     <Card className={cardClassName}>
       <CardHeader className="flex-shrink-0">{renderHeader()}</CardHeader>
       <CardContent className="flex-grow overflow-hidden flex flex-col">
-        <ScrollArea className="flex-grow" ref={scrollAreaRef} viewportRef={scrollViewportRef}>
+        <ScrollArea className="flex-grow pr-4 -mr-4" ref={scrollAreaRef} viewportRef={scrollViewportRef}>
           <div className="space-y-6 p-4">
             {isLoadingMessages && <ChatMessageSkeleton count={4} />}
             {messagesError && (

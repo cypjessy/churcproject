@@ -206,9 +206,9 @@ export default function EventsAdminPage() {
                 <CardDescription>Here is a list of all upcoming events.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow overflow-hidden">
-                <ScrollArea className="h-full max-h-[calc(100vh-18rem)]">
+                <ScrollArea className="h-full max-h-[calc(100vh-18rem)] pr-4 -mr-4">
                     {isLoading && (
-                        <div className="space-y-4 pr-4">
+                        <div className="space-y-4">
                             {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
                         </div>
                     )}
@@ -226,7 +226,7 @@ export default function EventsAdminPage() {
                     </div>
                     )}
                     {events && events.length > 0 && (
-                    <div className="space-y-4 pr-4">
+                    <div className="space-y-4">
                         {events.map((event) => (
                         <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-xl border border-white/10 p-4 bg-black/20">
                             <div className="text-center w-20 flex-shrink-0">
