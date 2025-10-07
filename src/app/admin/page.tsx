@@ -101,6 +101,10 @@ interface HomeChurch {
   createdAt: Timestamp;
 }
 
+interface Visit {
+    id: string;
+}
+
 interface DashboardStats {
   totalMembers: number;
   menCount: number;
@@ -108,6 +112,7 @@ interface DashboardStats {
   kidsCount: number;
   youthCount: number;
   pendingAppointments: number;
+  totalVisits: number;
   totalEvents: number;
   upcomingEvents: number;
   unreadChats: number;
@@ -211,12 +216,18 @@ export default function AdminPage() {
     return query(collection(firestore, 'homeChurches'), orderBy('createdAt', 'desc'));
   }, [firestore]);
 
+  const visitsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'visits'));
+  }, [firestore]);
+
   // Data fetching
   const { data: chats, isLoading: isLoadingChats, error: chatsError, refetch: refetchChats } = useCollection<Chat>(chatsQuery);
   const { data: appointments, isLoading: isLoadingAppointments, error: appointmentsError } = useCollection<Appointment>(appointmentsQuery);
   const { data: events, isLoading: isLoadingEvents, error: eventsError } = useCollection<Event>(eventsQuery);
   const { data: members, isLoading: isLoadingMembers, error: membersError } = useCollection<Member>(membersQuery);
   const { data: homeChurches, isLoading: isLoadingHomeChurches, error: homeChurchesError } = useCollection<HomeChurch>(homeChurchesQuery);
+  const { data: visits, isLoading: isLoadingVisits, error: visitsError } = useCollection<Visit>(visitsQuery);
 
 
   // Memoized statistics calculations
@@ -231,6 +242,7 @@ export default function AdminPage() {
       kidsCount: members?.filter(m => m.category === 'kid').length || 0,
       youthCount: members?.filter(m => m.category === 'youth').length || 0,
       pendingAppointments: appointments?.filter(a => a.status === 'pending').length || 0,
+      totalVisits: visits?.length || 0,
       totalEvents: events?.length || 0,
       upcomingEvents: events?.filter(e => e.date && new Date(e.date) > now).length || 0,
       unreadChats: chats?.filter(c => !c.read).length || 0,
@@ -238,7 +250,7 @@ export default function AdminPage() {
       familyRegistrations: members?.filter(m => m.registrationType === 'family').length || 0,
       totalHomeChurches: homeChurches?.length || 0,
     };
-  }, [members, appointments, events, chats, homeChurches]);
+  }, [members, appointments, events, chats, homeChurches, visits]);
   
   const filteredHomeChurches = useMemo(() => {
     if (!homeChurches) return [];
@@ -331,7 +343,7 @@ export default function AdminPage() {
 
   // Error handling
   const hasError = chatsError || appointmentsError || eventsError || membersError || homeChurchesError;
-  const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers || isLoadingHomeChurches;
+  const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers || isLoadingHomeChurches || isLoadingVisits;
 
   // Recent data for quick overview
   const recentChats = useMemo(() => chats?.slice(0, 5) || [], [chats]);
@@ -369,6 +381,7 @@ export default function AdminPage() {
             {eventsError && ` Events: ${eventsError.message}`}
             {membersError && ` Members: ${membersError.message}`}
             {homeChurchesError && ` Home Churches: ${homeChurchesError.message}`}
+            {visitsError && ` Visits: ${visitsError.message}`}
           </AlertDescription>
         </Alert>
       )}
@@ -540,20 +553,25 @@ export default function AdminPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <Button asChild className="w-full justify-start">
-                  <Link href="/admin/appointments">
-                    <UserPlus className="mr-2 h-4 w-4" />
-                    Manage Appointments
+                  <Link href="/admin/appointments" className="flex justify-between items-center w-full">
+                    <div className="flex items-center">
+                      <UserPlus className="mr-2 h-4 w-4" />
+                      Manage Appointments
+                    </div>
                     {stats.pendingAppointments > 0 && (
-                      <Badge variant="destructive" className="ml-auto">
-                        {stats.pendingAppointments}
-                      </Badge>
+                      <Badge variant="destructive">{stats.pendingAppointments}</Badge>
                     )}
                   </Link>
                 </Button>
                 <Button asChild variant="outline" className="w-full justify-start">
-                  <Link href="/admin/visits">
-                    <PersonStanding className="mr-2 h-4 w-4" />
-                    Manage Visits
+                  <Link href="/admin/visits" className="flex justify-between items-center w-full">
+                    <div className="flex items-center">
+                        <PersonStanding className="mr-2 h-4 w-4" />
+                        Manage Visits
+                    </div>
+                     {stats.totalVisits > 0 && (
+                      <Badge variant="destructive">{stats.totalVisits}</Badge>
+                    )}
                   </Link>
                 </Button>
                 <Button asChild variant="outline" className="w-full justify-start">
