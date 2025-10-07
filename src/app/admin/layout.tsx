@@ -46,6 +46,7 @@ interface SidebarLink {
   icon: React.ElementType;
   page: PageType;
   badgeCount?: () => number;
+  hasNotification?: () => boolean;
 }
 
 interface SidebarContentProps {
@@ -97,9 +98,10 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
   }, [pathname]);
 
   const { counts, isLoading, error } = useBadgeCounts();
+  const totalNotifications = useMemo(() => counts.chat + counts.appointments + counts.visits, [counts]);
 
   const links: SidebarLink[] = [
-    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
+    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
     { name: "AI Assistant", icon: Bot, page: "chat", badgeCount: () => counts.chat },
     { name: "Home Churches", icon: Home, page: "home-churches" },
     { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => counts.appointments },
@@ -112,7 +114,7 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
     <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white">
       <div className="p-4 flex-shrink-0">
         <div className="flex items-center space-x-3 px-2">
-            <Church className="h-8 w-8 text-orange-400" />
+            <Church className="h-8 w-8 text-primary" />
             <h1 className="text-2xl font-bold">Admin Panel</h1>
         </div>
       </div>
@@ -120,8 +122,10 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
       <ScrollArea className="flex-grow mt-4">
         <nav className="px-4">
           <TooltipProvider delayDuration={0}>
-          {links.map(({ name, icon: Icon, page, badgeCount }) => {
+          {links.map(({ name, icon: Icon, page, badgeCount, hasNotification }) => {
             const count = badgeCount ? badgeCount() : 0;
+            const showNotification = hasNotification ? hasNotification() : false;
+
             return (
                 <Link
                   key={name}
@@ -130,7 +134,7 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
                   className={cn(
                     "sidebar-link flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
                     activePage === page 
-                      ? "bg-gray-700 text-white border-l-4 border-orange-400"
+                      ? "bg-gray-700 text-white border-l-4 border-primary"
                       : "hover:bg-gray-700/50"
                   )}
                   aria-current={activePage === page ? 'page' : undefined}
@@ -139,23 +143,29 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
                     <Icon className="h-5 w-5 mr-3 flex-shrink-0" />
                     <span className="whitespace-nowrap">{name}</span>
                   </div>
-                  {badgeCount && (
+                  {isLoading && (badgeCount || hasNotification) && <Skeleton className="h-5 w-5 rounded-full" />}
+                  {!isLoading && error && (badgeCount || hasNotification) &&(
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <AlertCircle className="h-5 w-5 text-red-500" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Error loading count</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                  {!isLoading && !error && (
                     <>
-                      {isLoading && <Skeleton className="h-5 w-5 rounded-full" />}
-                      {!isLoading && error && (
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <AlertCircle className="h-5 w-5 text-red-500" />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Error loading count</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      )}
-                      {!isLoading && !error && count > 0 && (
+                      {count > 0 && (
                         <Badge className="bg-primary text-primary-foreground h-6 w-6 flex items-center justify-center p-0 min-w-6">
                           {count}
                         </Badge>
+                      )}
+                      {showNotification && count === 0 && (
+                        <span className="relative flex h-3 w-3">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                        </span>
                       )}
                     </>
                   )}
@@ -277,7 +287,7 @@ function AdminLayout({
   if (isUserLoading || !user) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-900">
-        <div className="w-16 h-16 border-4 border-orange-400 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -364,3 +374,5 @@ function AdminLayout({
 }
 
 export default AdminLayout;
+
+    
