@@ -1,153 +1,19 @@
 
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, LogOut, Home, Bot, CalendarClock, UserCheck, CalendarPlus, LayoutDashboard, Users, Church, Bell, AlertCircle, Clapperboard } from 'lucide-react';
-import Link from 'next/link';
+import { Menu, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useUser, useAuth, useFirestore } from '@/firebase';
+import { useUser, useAuth } from '@/firebase';
 import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
-import { collection, query, where } from 'firebase/firestore';
-import { useCollection } from '@/firebase';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { PopupNotification } from '@/components/PopupNotification';
 import { useAdminNotifications } from '@/hooks/use-admin-notifications';
 import { SidebarProvider, useSidebar } from '@/context/AdminSidebarContext';
-
-const PAGE_ROUTES = {
-  dashboard: '/admin',
-  chat: '/admin/chats',
-  members: '/admin/members',
-  appointments: '/admin/appointments',
-  visits: '/admin/visits',
-  events: '/admin/events',
-  sermons: '/admin/sermons',
-  'home-churches': '/admin/home-churches',
-} as const;
-
-function useBadgeCounts() {
-  const firestore = useFirestore();
-
-  const unreadChatsQuery = useMemo(() => 
-    firestore ? query(collection(firestore, 'chats'), where('read', '==', false)) : null, 
-    [firestore]
-  );
-  const { data: unreadChats } = useCollection(unreadChatsQuery);
-  
-  const pendingAppointmentsQuery = useMemo(() => 
-    firestore ? query(collection(firestore, 'appointments'), where('status', '==', 'pending')) : null, 
-    [firestore]
-  );
-  const { data: pendingAppointments } = useCollection(pendingAppointmentsQuery);
-
-  const unreadVisitsQuery = useMemo(() => 
-    firestore ? query(collection(firestore, 'visits'), where('read', '==', false)) : null, 
-    [firestore]
-  );
-  const { data: unreadVisits } = useCollection(unreadVisitsQuery);
-
-  return useMemo(() => ({
-    chat: unreadChats?.length || 0,
-    appointments: pendingAppointments?.length || 0,
-    visits: unreadVisits?.length || 0,
-  }), [unreadChats, pendingAppointments, unreadVisits]);
-}
-
-const SidebarContent = React.memo(function SidebarContent({
-  onSignOut,
-  currentPath,
-}: {
-  onSignOut: () => void;
-  currentPath: string;
-}) {
-  const counts = useBadgeCounts();
-  const { close: closeSidebar } = useSidebar();
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
-
-  const handleLinkClick = useCallback(() => {
-    if (!isDesktop) {
-      closeSidebar();
-    }
-  }, [isDesktop, closeSidebar]);
-
-  const links = useMemo(() => [
-    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", badgeCount: 0 },
-    { name: "AI Assistant", icon: Bot, page: "chat", badgeCount: counts.chat },
-    { name: "Sermons", icon: Clapperboard, page: "sermons", badgeCount: 0 },
-    { name: "Home Churches", icon: Home, page: "home-churches", badgeCount: 0 },
-    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: counts.appointments },
-    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: counts.visits },
-    { name: "Members", icon: Users, page: "members", badgeCount: 0 },
-    { name: "Events", icon: CalendarPlus, page: "events", badgeCount: 0 },
-  ], [counts]);
-
-  const activePage = useMemo(() => {
-    const route = Object.entries(PAGE_ROUTES).find(([, value]) => currentPath.startsWith(value) && value !== '/admin');
-    if (route) return route[0];
-    if (currentPath === '/admin') return 'dashboard';
-    return '';
-  }, [currentPath]);
-
-  return (
-    <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white">
-      <div className="p-4 flex-shrink-0 flex items-center space-x-3">
-        <Church className="h-8 w-8 text-primary" />
-        <h1 className="text-2xl font-bold">Admin Panel</h1>
-      </div>
-
-      <ScrollArea className="flex-grow mt-4">
-        <nav className="px-4">
-          <TooltipProvider delayDuration={0}>
-            {links.map(({ name, icon: Icon, page, badgeCount }) => {
-              const pageKey = page as keyof typeof PAGE_ROUTES;
-              
-              return (
-                <Link
-                  key={name}
-                  href={PAGE_ROUTES[pageKey]}
-                  onClick={handleLinkClick}
-                  className={cn(
-                    "flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
-                    activePage === page ? "bg-gray-700 text-white border-l-4 border-primary" : "hover:bg-gray-700/50"
-                  )}
-                >
-                  <div className="flex items-center">
-                    <Icon className="h-5 w-5 mr-3" />
-                    <span>{name}</span>
-                  </div>
-                  {badgeCount > 0 && (
-                    <Badge className="bg-primary text-white h-6 w-6 flex items-center justify-center">
-                      {badgeCount}
-                    </Badge>
-                  )}
-                </Link>
-              );
-            })}
-          </TooltipProvider>
-        </nav>
-      </ScrollArea>
-
-      <div className="p-4 border-t border-gray-700">
-        <button
-          onClick={onSignOut}
-          className="flex items-center w-full py-3 px-4 rounded-lg text-gray-400 hover:bg-red-500 hover:text-white transition-colors"
-        >
-          <LogOut className="h-5 w-5 mr-3" />
-          Logout
-        </button>
-      </div>
-    </div>
-  );
-});
+import { AdminSidebar } from '@/components/layout/AdminSidebar';
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { isOpen, toggle, close } = useSidebar();
@@ -213,10 +79,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                 transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                 className="fixed top-0 left-0 h-full w-64 z-40 lg:hidden"
               >
-                <SidebarContent
-                  onSignOut={handleSignOut}
-                  currentPath={pathname}
-                />
+                <AdminSidebar onSignOut={handleSignOut} />
               </motion.div>
             </>
           )}
@@ -226,10 +89,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       {isDesktop && (
         <div className="w-64 h-full flex-shrink-0">
-          <SidebarContent
-            onSignOut={handleSignOut}
-            currentPath={pathname}
-          />
+          <AdminSidebar onSignOut={handleSignOut} />
         </div>
       )}
 
