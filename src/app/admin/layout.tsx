@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Users, Calendar, LogOut, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church, Bell, AlertCircle } from 'lucide-react';
+import { Menu, X, Home, Users, Calendar, LogOut, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church, Bell, AlertCircle, Clapperboard } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -30,7 +30,8 @@ type PageType =
   | 'members' 
   | 'appointments' 
   | 'visits' 
-  | 'events' 
+  | 'events'
+  | 'sermons'
   | 'home-churches';
 
 const PAGE_ROUTES: Record<PageType, string> = {
@@ -40,6 +41,7 @@ const PAGE_ROUTES: Record<PageType, string> = {
   appointments: '/admin/appointments',
   visits: '/admin/visits',
   events: '/admin/events',
+  sermons: '/admin/sermons',
   'home-churches': '/admin/home-churches'
 } as const;
 
@@ -119,6 +121,7 @@ function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, 
     { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
     { name: "Members", icon: Users, page: "members" },
     { name: "Events", icon: CalendarPlus, page: "events" },
+    { name: "Sermons", icon: Clapperboard, page: "sermons" },
   ];
 
   return (
@@ -269,6 +272,9 @@ function AdminLayout({
 
   const pageTitle = useMemo(() => {
     const segments = pathname.split('/').filter(Boolean);
+    const pageKey = Object.entries(PAGE_ROUTES).find(([, value]) => pathname === value)?.[0];
+    const link = Object.values(links).flat().find(l => l.page === pageKey);
+    if(link) return link.name;
     if (segments.length < 2) return 'Dashboard';
     const lastSegment = segments[segments.length - 1];
     return lastSegment.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
@@ -308,6 +314,17 @@ function AdminLayout({
       </div>
     );
   }
+
+  const links: SidebarLink[] = [
+    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
+    { name: "AI Assistant", icon: Bot, page: "chat" },
+    { name: "Home Churches", icon: Home, page: "home-churches" },
+    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
+    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
+    { name: "Members", icon: Users, page: "members" },
+    { name: "Events", icon: CalendarPlus, page: "events" },
+    { name: "Sermons", icon: Clapperboard, page: "sermons" },
+  ];
 
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">

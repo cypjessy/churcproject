@@ -1,0 +1,346 @@
+
+{
+  "entities": {
+    "Chat": {
+      "title": "Chat",
+      "type": "object",
+      "description": "Represents a single chat conversation.",
+      "properties": {
+        "startTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the chat was initiated."
+        },
+        "firstMessage": {
+          "type": "string",
+          "description": "The first message from the user that started the chat."
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Indicates if the chat has been read by an admin.",
+          "default": false
+        }
+      },
+      "required": [
+        "startTime",
+        "read"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a single message within a chat.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The actual text content of the message."
+        },
+        "sender": {
+          "type": "string",
+          "description": "Indicates who sent the message ('user' or 'ai')."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the message was sent."
+        }
+      },
+      "required": [
+        "text",
+        "sender",
+        "timestamp"
+      ]
+    },
+    "Event": {
+      "title": "Event",
+      "type": "object",
+      "description": "Represents a church event.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the event."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date of the event."
+        },
+        "time": {
+          "type": "string",
+          "description": "The time of the event."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the event."
+        }
+      },
+      "required": [
+        "title",
+        "date",
+        "time",
+        "location"
+      ]
+    },
+    "Sermon": {
+      "title": "Sermon",
+      "type": "object",
+      "description": "Represents a single sermon.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the sermon."
+        },
+        "speaker": {
+          "type": "string",
+          "description": "The name of the person who gave the sermon."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the sermon was preached."
+        },
+        "videoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL to the sermon video (e.g., on YouTube)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the sermon was added."
+        }
+      },
+      "required": [
+        "title",
+        "speaker",
+        "date",
+        "videoUrl",
+        "createdAt"
+      ]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "type": "object",
+      "description": "Represents a user's appointment request.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the person requesting the appointment."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The contact phone number for the appointment."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for the appointment."
+        },
+        "requestedDate": {
+            "type": "string",
+            "description": "The user's preferred date and time for the appointment."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled"],
+          "description": "The current status of the appointment."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp indicating when the appointment was created."
+        }
+      },
+      "required": ["name", "phone", "reason", "requestedDate", "status", "createdAt"]
+    },
+    "Visit": {
+      "title": "Visit",
+      "type": "object",
+      "description": "Represents a user's plan to visit the church.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the person planning to visit."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The contact phone number for the visitor."
+        },
+        "visitDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The intended date of the visit."
+        },
+        "visitorCount": {
+          "type": "number",
+          "description": "The number of people visiting."
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Indicates if the visit has been viewed by an admin.",
+          "default": false
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp indicating when the visit was planned."
+        }
+      },
+      "required": ["name", "phone", "visitDate", "visitorCount", "createdAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "type": "object",
+      "description": "Represents a registered church member for data collection.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The member's contact phone number."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The member's email address."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["male", "female", "other"],
+          "description": "The gender of the member."
+        },
+        "category": {
+            "type": "string",
+            "enum": ["kid", "youth", "parent"],
+            "description": "The member's category (e.g., kid, youth, parent)."
+        },
+        "attendanceType": {
+            "type": "string",
+            "enum": ["online", "physical"],
+            "description": "The member's primary mode of attendance."
+        },
+        "registrationType": {
+            "type": "string",
+            "enum": ["individual", "family"],
+            "description": "The type of registration."
+        },
+        "familyMembers": {
+            "type": "array",
+            "description": "An array of family members if registering as a family.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string" },
+                    "relationship": { "type": "string" },
+                    "gender": { "type": "string", "enum": ["male", "female", "other"] },
+                    "category": { "type": "string", "enum": ["kid", "youth", "parent"] }
+                },
+                "required": ["name", "relationship", "gender", "category"]
+            }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the member registered."
+        }
+      },
+      "required": ["name", "phone", "email", "gender", "category", "attendanceType", "registrationType", "createdAt"]
+    },
+    "HomeChurch": {
+        "title": "Home Church",
+        "type": "object",
+        "description": "Represents a registered home church group.",
+        "properties": {
+            "groupName": {
+                "type": "string",
+                "description": "The name of the home church group."
+            },
+            "leaderName": {
+                "type": "string",
+                "description": "The name of the group leader."
+            },
+            "location": {
+                "type": "string",
+                "description": "The physical location or area of the home church."
+            },
+            "members": {
+                "type": "array",
+                "description": "A list of members in the home church.",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": { "type": "string" },
+                        "phone": { "type": "string" },
+                        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+                        "category": { "type": "string", "enum": ["kid", "youth", "parent"] }
+                    },
+                    "required": ["name", "phone", "gender", "category"]
+                }
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Timestamp indicating when the home church was registered."
+            }
+        },
+        "required": ["groupName", "leaderName", "location", "members", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": [
+      "anonymous",
+      "emailPassword"
+    ]
+  },
+  "firestore": {
+    "/chats/{chatId}": {
+      "schema": {
+        "$ref": "#/entities/Chat"
+      },
+      "description": "Stores metadata for each chat session."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/Message"
+      },
+      "description": "Stores all messages within a specific chat session."
+    },
+    "/events/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/Event"
+      },
+      "description": "Stores all church events."
+    },
+    "/sermons/{sermonId}": {
+      "schema": {
+        "$ref": "#/entities/Sermon"
+      },
+      "description": "Stores all sermon records for the archive."
+    },
+    "/appointments/{appointmentId}": {
+        "schema": {
+            "$ref": "#/entities/Appointment"
+        },
+        "description": "Stores all appointment requests made by users."
+    },
+    "/visits/{visitId}": {
+      "schema": {
+        "$ref": "#/entities/Visit"
+      },
+      "description": "Stores all planned visits from new visitors."
+    },
+    "/members/{memberId}": {
+        "schema": {
+            "$ref": "#/entities/Member"
+        },
+        "description": "Stores registered church member information."
+    },
+    "/homeChurches/{homeChurchId}": {
+        "schema": {
+            "$ref": "#/entities/HomeChurch"
+        },
+        "description": "Stores registered home church groups."
+    }
+  }
+}

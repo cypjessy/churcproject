@@ -4,7 +4,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useFirestore, useCollection } from '@/firebase';
 import { collection, query, where, Timestamp } from 'firebase/firestore';
-import { Bell, Bot, CalendarClock, UserCheck, Home } from 'lucide-react';
+import { Bell, Bot, CalendarClock, UserCheck, Home, Clapperboard } from 'lucide-react';
 
 interface NotificationState {
   show: boolean;
@@ -84,6 +84,10 @@ export function useAdminNotifications() {
 
   useCollectionWatcher<{ id: string; groupName: string }>('homeChurches', item => {
     triggerNotification('New Home Church Registered', `Group: ${item.groupName}`, Home);
+  });
+
+  useCollectionWatcher<{ id: string; title: string }>('sermons', item => {
+    triggerNotification('New Sermon Added', `Title: ${item.title}`, Clapperboard);
   });
   
   useEffect(() => {

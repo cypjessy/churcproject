@@ -2,12 +2,32 @@
 'use client';
 
 import Link from 'next/link';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { SermonPlayer } from '@/components/sermon-player';
-import { LATEST_SERMONS } from '@/lib/placeholder-data';
 import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+
+interface Sermon {
+    id: string;
+    title: string;
+    speaker: string;
+    date: string;
+    videoUrl: string;
+}
 
 export function SermonsSection() {
+    const firestore = useFirestore();
+
+    const sermonsQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'sermons'), orderBy('date', 'desc'), limit(3));
+    }, [firestore]);
+
+    const { data: sermons, isLoading, error } = useCollection<Sermon>(sermonsQuery);
+
     return (
         <section 
             id="sermons" 
@@ -19,22 +39,45 @@ export function SermonsSection() {
             >
                 <h2 className="text-4xl font-extrabold text-white">Recent Messages</h2>
                 <p className="text-lg text-gray-300 max-w-3xl mx-auto">
-                Catch up on our latest sermons. Be encouraged and challenged by God&apos;s word anytime, anywhere.
+                Catch up on our latest sermons. Be encouraged and challenged by God's word anytime, anywhere.
                 </p>
             </div>
             <div
                 className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
-                {LATEST_SERMONS.map((sermon) => (
+                {isLoading && (
+                    [...Array(3)].map((_, i) => (
+                        <Card key={i} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10">
+                            <Skeleton className="aspect-video w-full" />
+                            <div className="p-6">
+                                <Skeleton className="h-6 w-3/4 mb-2" />
+                                <Skeleton className="h-4 w-1/2" />
+                            </div>
+                        </Card>
+                    ))
+                )}
+                {error && (
+                    <div className="lg:col-span-3">
+                        <Alert variant="destructive">
+                            <AlertDescription>{error.message}</AlertDescription>
+                        </Alert>
+                    </div>
+                )}
+                {sermons && sermons.map((sermon) => (
                 <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                     <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
                     <div className="p-6">
                     <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
-                    <p className="text-gray-400">{sermon.speaker} | {sermon.date}</p>
+                    <p className="text-gray-400">{sermon.speaker} | {new Date(sermon.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</p>
                     </div>
                 </Card>
                 ))}
             </div>
+            {sermons && sermons.length === 0 && !isLoading && (
+                <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg lg:col-span-3">
+                    <p className="text-gray-400">No sermons have been uploaded yet. Please check back soon!</p>
+                </div>
+            )}
             <div
                 className="text-center mt-12"
             >
