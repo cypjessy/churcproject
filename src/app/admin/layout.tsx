@@ -13,6 +13,7 @@ import { PopupNotification } from '@/components/PopupNotification';
 import { useAdminNotifications } from '@/hooks/use-admin-notifications';
 import { SidebarProvider, useSidebar } from '@/context/AdminSidebarContext';
 import { AdminSidebar } from '@/components/layout/AdminSidebar';
+import { useMediaQuery } from '@/hooks/use-media-query';
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
@@ -22,6 +23,13 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { notification, closeNotification } = useAdminNotifications();
   const pathname = usePathname();
   const { isOpen, toggle, close: closeSidebar } = useSidebar();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+
+  useEffect(() => {
+    if (isDesktop) {
+      closeSidebar();
+    }
+  }, [isDesktop, closeSidebar]);
 
 
   const handleSignOut = useCallback(async () => {
@@ -59,9 +67,9 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         icon={notification.icon}
       />
 
-       {/* Sidebar Drawer */}
+       {/* Sidebar Drawer for Mobile */}
       <AnimatePresence>
-        {isOpen && (
+        {isOpen && !isDesktop && (
           <>
             <motion.div
               initial={{ opacity: 0 }}
@@ -76,19 +84,24 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="fixed top-0 left-0 h-full w-64 z-40"
+              className="fixed top-0 left-0 h-full w-64 z-40 lg:hidden"
             >
               <AdminSidebar onSignOut={handleSignOut} />
             </motion.div>
           </>
         )}
       </AnimatePresence>
+      
+      {/* Permanent Sidebar for Desktop */}
+      <div className="hidden lg:block w-64 flex-shrink-0">
+          <AdminSidebar onSignOut={handleSignOut} />
+      </div>
 
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm">
           <div className="flex items-center">
-             <Button variant="ghost" size="icon" onClick={toggle}>
+             <Button variant="ghost" size="icon" onClick={toggle} className="lg:hidden">
                 <Menu className="h-6 w-6" />
              </Button>
             <h2 className="ml-4 text-xl font-semibold text-gray-800 dark:text-white capitalize">
