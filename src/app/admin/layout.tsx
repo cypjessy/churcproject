@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Users, Calendar, MessageSquare, LogOut, PersonStanding, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church } from 'lucide-react';
+import { Menu, X, Home, Users, Calendar, MessageSquare, LogOut, PersonStanding, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church, Bell } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
