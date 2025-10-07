@@ -39,9 +39,7 @@ export function Header() {
   };
 
   const mainSiteLinks = [
-      ...NAV_LINKS,
       { href: '/register', label: 'Register' },
-      { href: '#giving', label: 'Give' },
   ];
 
   return (
