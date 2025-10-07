@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useFirestore } from '@/firebase';
-import { collection, query, orderBy, Timestamp, doc, where, limit, getDocs, QueryDocumentSnapshot, startAfter, endBefore, limitToLast } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp, doc, where, limit, getDocs, QueryDocumentSnapshot, startAfter, endBefore, limitToLast, onSnapshot } from 'firebase/firestore';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useParams, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import { ChatMessageSkeleton } from '@/components/chat-message-skeleton';
 import { EmptyChatState } from '@/components/empty-chat-state';
@@ -369,7 +369,7 @@ export default function ChatDetailsPage() {
 
 // Minimal useCollection to not break other components dependent on it
 // In a real scenario, this might be better handled by creating a separate paginated hook.
-import { useMemo as useMemoFirebase } from '@/firebase/provider'; 
+import { useMemoFirebase } from '@/firebase/provider'; 
 interface UseCollectionResult<T> {
   data: (T & { id: string })[] | null;
   isLoading: boolean;
@@ -401,4 +401,3 @@ function useCollection<T>(query: any): UseCollectionResult<T> {
 
   return { data, isLoading, error };
 }
-
