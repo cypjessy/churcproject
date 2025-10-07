@@ -12,6 +12,7 @@ import { ChevronRight, Bot } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useEffect } from 'react';
 
 interface Chat {
   id: string;
@@ -28,7 +29,17 @@ export default function ChatsPage() {
     return query(collection(firestore, 'chats'), orderBy('startTime', 'desc'));
   }, [firestore]);
 
-  const { data: chats, isLoading, error } = useCollection<Chat>(chatsQuery);
+  const { data: chats, isLoading, error, refetch } = useCollection<Chat>(chatsQuery);
+
+  useEffect(() => {
+    const handleFocus = () => {
+      refetch();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [refetch]);
 
   const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl flex flex-col";
 
