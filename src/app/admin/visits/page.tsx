@@ -9,7 +9,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Users, Phone, Calendar, Clock, PersonStanding } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { useState, useMemo, useEffect } from 'react';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 
 interface Visit {
@@ -22,7 +21,7 @@ interface Visit {
   read: boolean;
 }
 
-const ITEMS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = 10;
 
 export default function VisitsPage() {
   const firestore = useFirestore();
@@ -67,16 +66,15 @@ export default function VisitsPage() {
 
   const totalPages = Math.ceil((visits?.length || 0) / ITEMS_PER_PAGE);
 
-  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl flex flex-col";
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
 
   return (
     <Card className={cardClassName}>
-      <CardHeader className="flex-shrink-0">
+      <CardHeader>
         <CardTitle>Planned Visits</CardTitle>
         <CardDescription>Review information from users who have planned a visit.</CardDescription>
       </CardHeader>
-      <CardContent className="flex-grow overflow-hidden flex flex-col">
-        <ScrollArea className="flex-grow pr-4 -mr-4">
+      <CardContent>
           {isLoading && (
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-28 w-full" />)}
@@ -116,9 +114,8 @@ export default function VisitsPage() {
               </div>
             ))}
           </div>
-        </ScrollArea>
         {totalPages > 1 && (
-            <div className="flex items-center justify-between mt-4 flex-shrink-0 pt-4 border-t border-white/10">
+            <div className="flex items-center justify-between mt-6 pt-4 border-t border-white/10">
               <Button
                 variant="outline"
                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
