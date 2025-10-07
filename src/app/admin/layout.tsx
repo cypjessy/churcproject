@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { collection, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -49,9 +50,18 @@ interface SidebarLink {
   hasNotification?: () => boolean;
 }
 
+interface BadgeCounts {
+  chat: number;
+  appointments: number;
+  visits: number;
+}
+
 interface SidebarContentProps {
   onLinkClick: (page: PageType | string) => void;
   onSignOut: () => void;
+  badgeCounts: BadgeCounts;
+  isLoadingBadges: boolean;
+  badgeError: Error | null;
 }
 
 // Custom hook for badge counts, now exposing loading and error states
@@ -90,22 +100,21 @@ function useBadgeCounts() {
   };
 }
 
-function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
+function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, badgeError }: SidebarContentProps) {
   const pathname = usePathname();
   const activePage = useMemo(() => {
     const route = Object.entries(PAGE_ROUTES).find(([, value]) => pathname.startsWith(value) && (value.length > 6 || pathname === value));
     return route ? route[0] as PageType : 'dashboard';
   }, [pathname]);
 
-  const { counts, isLoading, error } = useBadgeCounts();
-  const totalNotifications = useMemo(() => counts.chat + counts.appointments + counts.visits, [counts]);
+  const totalNotifications = useMemo(() => badgeCounts.chat + badgeCounts.appointments + badgeCounts.visits, [badgeCounts]);
 
   const links: SidebarLink[] = [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
     { name: "AI Assistant", icon: Bot, page: "chat" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
-    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => counts.appointments },
-    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => counts.visits },
+    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
+    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
     { name: "Members", icon: Users, page: "members" },
     { name: "Events", icon: CalendarPlus, page: "events" },
   ];
@@ -143,8 +152,8 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
                     <Icon className="h-5 w-5 mr-3 flex-shrink-0" />
                     <span className="whitespace-nowrap">{name}</span>
                   </div>
-                  {isLoading && (badgeCount || hasNotification) && <Skeleton className="h-5 w-5 rounded-full" />}
-                  {!isLoading && error && (badgeCount || hasNotification) &&(
+                  {isLoadingBadges && (badgeCount || hasNotification) && <Skeleton className="h-5 w-5 rounded-full" />}
+                  {!isLoadingBadges && badgeError && (badgeCount || hasNotification) &&(
                     <Tooltip>
                       <TooltipTrigger>
                         <AlertCircle className="h-5 w-5 text-red-500" />
@@ -154,14 +163,14 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
                       </TooltipContent>
                     </Tooltip>
                   )}
-                  {!isLoading && !error && (
+                  {!isLoadingBadges && !badgeError && (
                     <>
                       {count > 0 && (
                         <Badge className="bg-primary text-primary-foreground h-6 w-6 flex items-center justify-center p-0 min-w-6">
                           {count}
                         </Badge>
                       )}
-                      {showNotification && count === 0 && (
+                      {showNotification && count === 0 && page === 'dashboard' && (
                         <span className="relative flex h-3 w-3">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                           <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
@@ -249,6 +258,10 @@ function AdminLayout({
   const pathname = usePathname();
   const auth = useAuth();
   const { toast } = useToast();
+  
+  const { counts: badgeCounts, isLoading: isLoadingBadges, error: badgeError } = useBadgeCounts();
+  const totalNotifications = useMemo(() => badgeCounts.chat + badgeCounts.appointments + badgeCounts.visits, [badgeCounts]);
+
 
   const pageTitle = useMemo(() => {
     const segments = pathname.split('/').filter(Boolean);
@@ -317,6 +330,9 @@ function AdminLayout({
                 <MemoizedSidebarContent 
                     onSignOut={handleSignOut} 
                     onLinkClick={handleLinkClick}
+                    badgeCounts={badgeCounts}
+                    isLoadingBadges={isLoadingBadges}
+                    badgeError={badgeError}
                 />
                 </motion.div>
             </>
@@ -330,6 +346,9 @@ function AdminLayout({
              <MemoizedSidebarContent 
                 onSignOut={handleSignOut} 
                 onLinkClick={handleLinkClick}
+                badgeCounts={badgeCounts}
+                isLoadingBadges={isLoadingBadges}
+                badgeError={badgeError}
               />
           </div>
       )}
@@ -350,15 +369,56 @@ function AdminLayout({
                 <h2 className="text-2xl font-semibold text-gray-800 dark:text-white ml-4">{pageTitle}</h2>
             </div>
             <div className="flex items-center space-x-4">
-                <button className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white">
-                    <Badge className="relative bg-transparent border-none p-0">
-                        <Bell className="h-6 w-6" />
-                        <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                        </span>
-                    </Badge>
-                </button>
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white relative">
+                            <Bell className="h-6 w-6" />
+                            {totalNotifications > 0 && (
+                                <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                                </span>
+                            )}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-80 mr-4">
+                        <div className="grid gap-4">
+                            <div className="space-y-2">
+                                <h4 className="font-medium leading-none">Notifications</h4>
+                                <p className="text-sm text-muted-foreground">
+                                You have {totalNotifications} new notification{totalNotifications !== 1 ? 's' : ''}.
+                                </p>
+                            </div>
+                             <div className="grid gap-2">
+                                {isLoadingBadges ? <Skeleton className="h-10 w-full" /> : (
+                                    <>
+                                        {badgeCounts.appointments > 0 && (
+                                            <Link href={PAGE_ROUTES.appointments} className="flex items-center space-x-3 rounded-md p-2 hover:bg-accent">
+                                                <CalendarClock className="h-5 w-5 text-primary" />
+                                                <div className="flex-1">
+                                                    <p className="text-sm font-medium">{badgeCounts.appointments} Pending Appointment{badgeCounts.appointments > 1 ? 's' : ''}</p>
+                                                    <p className="text-xs text-muted-foreground">Review new appointment requests.</p>
+                                                </div>
+                                            </Link>
+                                        )}
+                                        {badgeCounts.visits > 0 && (
+                                            <Link href={PAGE_ROUTES.visits} className="flex items-center space-x-3 rounded-md p-2 hover:bg-accent">
+                                                <UserCheck className="h-5 w-5 text-primary" />
+                                                <div className="flex-1">
+                                                    <p className="text-sm font-medium">{badgeCounts.visits} New Planned Visit{badgeCounts.visits > 1 ? 's' : ''}</p>
+                                                    <p className="text-xs text-muted-foreground">Check new visitor details.</p>
+                                                </div>
+                                            </Link>
+                                        )}
+                                        {totalNotifications === 0 && (
+                                             <p className="text-sm text-center text-muted-foreground py-4">No new notifications</p>
+                                        )}
+                                    </>
+                                )}
+                             </div>
+                        </div>
+                    </PopoverContent>
+                </Popover>
                 <UserAvatar user={user} />
             </div>
         </header>
@@ -376,4 +436,3 @@ function AdminLayout({
 export default AdminLayout;
 
     
-
