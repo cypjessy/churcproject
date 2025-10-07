@@ -113,7 +113,7 @@ function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, 
 
   const totalNotifications = useMemo(() => badgeCounts.chat + badgeCounts.appointments + badgeCounts.visits, [badgeCounts]);
 
-  const links: SidebarLink[] = [
+  const links: SidebarLink[] = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
     { name: "AI Assistant", icon: Bot, page: "chat" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
@@ -122,7 +122,7 @@ function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, 
     { name: "Members", icon: Users, page: "members" },
     { name: "Events", icon: CalendarPlus, page: "events" },
     { name: "Sermons", icon: Clapperboard, page: "sermons" },
-  ];
+  ], [totalNotifications, badgeCounts]);
 
   return (
     <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white">
@@ -269,7 +269,7 @@ function AdminLayout({
 
   const { notification, closeNotification } = useAdminNotifications();
 
-  const links: SidebarLink[] = [
+  const links: SidebarLink[] = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
     { name: "AI Assistant", icon: Bot, page: "chat" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
@@ -278,7 +278,7 @@ function AdminLayout({
     { name: "Members", icon: Users, page: "members" },
     { name: "Events", icon: CalendarPlus, page: "events" },
     { name: "Sermons", icon: Clapperboard, page: "sermons" },
-  ];
+  ], [totalNotifications, badgeCounts]);
 
   const pageTitle = useMemo(() => {
     const segments = pathname.split('/').filter(Boolean);
