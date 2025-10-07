@@ -69,7 +69,7 @@ const SidebarContent = React.memo(function SidebarContent({
 
   const links = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
-    { name: "AI Assistant", icon: Bot, page: "chat" },
+    { name: "AI Assistant", icon: Bot, page: "chat", badgeCount: () => counts.chat },
     { name: "Sermons", icon: Clapperboard, page: "sermons" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
     { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => counts.appointments },
@@ -291,3 +291,5 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     </div>
   );
 }
+
+    
