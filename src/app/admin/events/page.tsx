@@ -206,7 +206,7 @@ export default function EventsAdminPage() {
                 <CardDescription>Here is a list of all upcoming events.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow overflow-hidden">
-                <ScrollArea className="h-full max-h-[calc(100vh-18rem)] pr-4 -mr-4">
+                <ScrollArea className="h-full pr-4 -mr-4">
                     {isLoading && (
                         <div className="space-y-4">
                             {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
