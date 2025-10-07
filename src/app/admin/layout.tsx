@@ -8,14 +8,15 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { usePathname, useRouter } from 'next/navigation';
-import { signOut, User } from 'firebase/auth';
+import { signOut, User as FirebaseUser } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 // Define types for better TypeScript support
@@ -107,58 +108,64 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white p-4 space-y-4">
-       <div className="flex items-center space-x-3 px-2">
-           <Church className="h-8 w-8 text-orange-400" />
-           <h1 className="text-2xl font-bold">Admin Panel</h1>
-       </div>
-       <nav className="mt-8">
-        <TooltipProvider delayDuration={0}>
-        {links.map(({ name, icon: Icon, page, badgeCount }) => {
-           const count = badgeCount ? badgeCount() : 0;
-           return (
-              <Link
-                key={name}
-                href={PAGE_ROUTES[page]}
-                onClick={() => onLinkClick(page)}
-                className={cn(
-                  "sidebar-link flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
-                  activePage === page 
-                    ? "bg-gray-700 text-white border-l-3 border-orange-400"
-                    : "hover:bg-gray-700/50"
-                )}
-                aria-current={activePage === page ? 'page' : undefined}
-              >
-                <div className="flex items-center">
-                  <Icon className="h-5 w-5 mr-3 flex-shrink-0" />
-                  <span className="whitespace-nowrap">{name}</span>
-                </div>
-                {badgeCount && (
-                  <>
-                    {isLoading && <Skeleton className="h-5 w-5 rounded-full" />}
-                    {!isLoading && error && (
-                       <Tooltip>
-                        <TooltipTrigger>
-                          <AlertCircle className="h-5 w-5 text-red-500" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Error loading count</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    )}
-                    {!isLoading && !error && count > 0 && (
-                      <Badge className="bg-primary text-primary-foreground h-6 w-6 flex items-center justify-center p-0 min-w-6">
-                        {count}
-                      </Badge>
-                    )}
-                  </>
-                )}
-              </Link>
-           );
-        })}
-        </TooltipProvider>
-      </nav>
-      <div className="absolute bottom-4 left-4 right-4">
+    <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white">
+      <div className="p-4 flex-shrink-0">
+        <div className="flex items-center space-x-3 px-2">
+            <Church className="h-8 w-8 text-orange-400" />
+            <h1 className="text-2xl font-bold">Admin Panel</h1>
+        </div>
+      </div>
+
+      <ScrollArea className="flex-grow mt-4">
+        <nav className="px-4">
+          <TooltipProvider delayDuration={0}>
+          {links.map(({ name, icon: Icon, page, badgeCount }) => {
+            const count = badgeCount ? badgeCount() : 0;
+            return (
+                <Link
+                  key={name}
+                  href={PAGE_ROUTES[page]}
+                  onClick={() => onLinkClick(page)}
+                  className={cn(
+                    "sidebar-link flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
+                    activePage === page 
+                      ? "bg-gray-700 text-white border-l-4 border-orange-400"
+                      : "hover:bg-gray-700/50"
+                  )}
+                  aria-current={activePage === page ? 'page' : undefined}
+                >
+                  <div className="flex items-center">
+                    <Icon className="h-5 w-5 mr-3 flex-shrink-0" />
+                    <span className="whitespace-nowrap">{name}</span>
+                  </div>
+                  {badgeCount && (
+                    <>
+                      {isLoading && <Skeleton className="h-5 w-5 rounded-full" />}
+                      {!isLoading && error && (
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <AlertCircle className="h-5 w-5 text-red-500" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Error loading count</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                      {!isLoading && !error && count > 0 && (
+                        <Badge className="bg-primary text-primary-foreground h-6 w-6 flex items-center justify-center p-0 min-w-6">
+                          {count}
+                        </Badge>
+                      )}
+                    </>
+                  )}
+                </Link>
+            );
+          })}
+          </TooltipProvider>
+        </nav>
+      </ScrollArea>
+
+      <div className="p-4 flex-shrink-0">
         <button 
           onClick={onSignOut} 
           className="flex items-center w-full py-3 px-4 rounded-lg transition-colors duration-200 text-gray-400 hover:bg-red-500 hover:text-white"
@@ -175,7 +182,7 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
 // Memoized sidebar content
 const MemoizedSidebarContent = React.memo(SidebarContent);
 
-const UserAvatar = React.memo(({ user }: { user: User }) => (
+const UserAvatar = React.memo(({ user }: { user: FirebaseUser }) => (
   <div className="relative">
     <img 
       className="h-10 w-10 rounded-full object-cover" 
@@ -335,7 +342,7 @@ function AdminLayout({
             </div>
         </header>
         
-        <main className="flex-1 overflow-y-auto p-6" id="main-content">
+        <main className="flex-1 overflow-y-auto px-6 py-6" id="main-content">
           <div>
             {children}
           </div>
