@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Users, Calendar, MessageSquare, LogOut, PersonStanding, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church, Bell } from 'lucide-react';
+import { Menu, X, Home, Users, Calendar, LogOut, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church, Bell, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -11,15 +11,18 @@ import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
 
 function SidebarContent({
+  isCollapsed,
+  setIsCollapsed,
   activePage,
   onLinkClick,
   onSignOut,
 }: {
+  isCollapsed: boolean;
+  setIsCollapsed: (isCollapsed: boolean) => void;
   activePage: string;
   onLinkClick: (page: string) => void;
   onSignOut: () => void;
@@ -35,11 +38,33 @@ function SidebarContent({
   ];
 
   return (
-    <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white p-4 space-y-4">
-      <div className="flex items-center space-x-3 px-2">
-        <Church className="h-8 w-8 text-primary" />
-        <h1 className="text-2xl font-bold">Admin Panel</h1>
+    <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white p-4">
+      <div className={cn("flex items-center space-x-3 px-2 transition-all duration-300", isCollapsed && "justify-center")}>
+        <Church className="h-8 w-8 text-primary flex-shrink-0" />
+        <AnimatePresence>
+        {!isCollapsed && (
+          <motion.h1
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.2 }}
+            className="text-2xl font-bold whitespace-nowrap"
+          >
+            Admin Panel
+          </motion.h1>
+        )}
+        </AnimatePresence>
       </div>
+
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute top-5 -right-3 hidden md:inline-flex bg-gray-700 hover:bg-gray-600 text-white rounded-full z-10"
+        onClick={() => setIsCollapsed(!isCollapsed)}
+      >
+        {isCollapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+      </Button>
+
       <nav className="mt-8 flex-grow">
         {links.map(({ name, icon: Icon, href, page }) => (
           <Link
@@ -47,19 +72,50 @@ function SidebarContent({
             href={href}
             onClick={() => onLinkClick(page)}
             className={cn(
-                "sidebar-link flex items-center py-3 px-4 rounded-lg transition-colors duration-200 hover:bg-gray-700",
-                activePage === page && "bg-gray-700 text-white border-l-4 border-primary"
+              "sidebar-link flex items-center py-3 px-4 rounded-lg transition-colors duration-200 hover:bg-gray-700",
+              activePage === page && "bg-gray-700 text-white",
+              isCollapsed && "justify-center"
             )}
+            title={isCollapsed ? name : undefined}
           >
-            <Icon className="h-5 w-5 mr-3" />
-            {name}
+            <Icon className={cn("h-5 w-5 flex-shrink-0", !isCollapsed && "mr-3")} />
+            <AnimatePresence>
+            {!isCollapsed && (
+              <motion.span
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="whitespace-nowrap"
+              >
+                {name}
+              </motion.span>
+            )}
+            </AnimatePresence>
           </Link>
         ))}
       </nav>
       <div className="flex-shrink-0">
-        <button onClick={onSignOut} className="flex items-center w-full py-3 px-4 rounded-lg transition-colors duration-200 text-gray-400 hover:bg-red-500 hover:text-white">
-            <LogOut className="h-5 w-5 mr-3" />
-            Logout
+        <button 
+          onClick={onSignOut} 
+          className={cn(
+            "flex items-center w-full py-3 px-4 rounded-lg transition-colors duration-200 text-gray-400 hover:bg-red-500 hover:text-white",
+            isCollapsed && "justify-center"
+          )}
+          title={isCollapsed ? "Logout" : undefined}
+        >
+            <LogOut className={cn("h-5 w-5 flex-shrink-0", !isCollapsed && "mr-3")} />
+            <AnimatePresence>
+            {!isCollapsed && (
+              <motion.span
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                 className="whitespace-nowrap"
+              >Logout</motion.span>
+            )}
+            </AnimatePresence>
         </button>
       </div>
     </div>
@@ -73,6 +129,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const pathname = usePathname();
@@ -148,13 +205,21 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
+    <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">
       {/* Sidebar for Desktop */}
-      <div className="hidden md:flex md:flex-shrink-0">
-        <div className="flex flex-col w-64">
-           <SidebarContent onSignOut={handleSignOut} onLinkClick={handleLinkClick} activePage={activePage} />
-        </div>
-      </div>
+      <motion.div
+        animate={{ width: isCollapsed ? '5rem' : '16rem' }}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
+        className="hidden md:flex md:flex-shrink-0 relative"
+      >
+        <SidebarContent 
+          onSignOut={handleSignOut} 
+          onLinkClick={handleLinkClick} 
+          activePage={activePage}
+          isCollapsed={isCollapsed}
+          setIsCollapsed={setIsCollapsed}
+        />
+      </motion.div>
       
        {/* Sidebar for Mobile */}
       <AnimatePresence>
@@ -175,14 +240,24 @@ export default function AdminLayout({
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               className="fixed top-0 left-0 h-full w-64 z-40 md:hidden"
             >
-              <SidebarContent onSignOut={handleSignOut} onLinkClick={handleLinkClick} activePage={activePage} />
+              <SidebarContent 
+                onSignOut={handleSignOut} 
+                onLinkClick={handleLinkClick} 
+                activePage={activePage}
+                isCollapsed={false}
+                setIsCollapsed={() => {}}
+              />
             </motion.div>
           </>
         )}
       </AnimatePresence>
 
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm">
+      <motion.div 
+        className="flex-1 flex flex-col overflow-hidden"
+        animate={{ marginLeft: isCollapsed ? '0rem' : '0rem' }}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
+      >
+        <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm flex-shrink-0">
             <div className="flex items-center">
                 <button onClick={() => setIsSidebarOpen(true)} className="text-gray-500 dark:text-gray-300 focus:outline-none md:hidden">
                     <Menu className="h-6 w-6" />
@@ -206,10 +281,10 @@ export default function AdminLayout({
             </div>
         </header>
         
-        <main className="flex-1 overflow-x-hidden overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-6">
             {children}
         </main>
-      </div>
+      </motion.div>
     </div>
   );
 }
