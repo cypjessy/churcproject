@@ -31,7 +31,8 @@ type PageType =
   | 'appointments' 
   | 'visits' 
   | 'events'
-  | 'home-churches';
+  | 'home-churches'
+  | 'sermons';
 
 const PAGE_ROUTES: Record<PageType, string> = {
   dashboard: '/admin',
@@ -40,7 +41,8 @@ const PAGE_ROUTES: Record<PageType, string> = {
   appointments: '/admin/appointments',
   visits: '/admin/visits',
   events: '/admin/events',
-  'home-churches': '/admin/home-churches'
+  'home-churches': '/admin/home-churches',
+  sermons: '/admin/sermons',
 } as const;
 
 
@@ -104,6 +106,18 @@ function useBadgeCounts() {
 
 function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, badgeError }: SidebarContentProps) {
   const pathname = usePathname();
+  
+  const links: SidebarLink[] = useMemo(() => [
+    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
+    { name: "AI Assistant", icon: Bot, page: "chat" },
+    { name: "Sermons", icon: Clapperboard, page: "sermons" },
+    { name: "Home Churches", icon: Home, page: "home-churches" },
+    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
+    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
+    { name: "Members", icon: Users, page: "members" },
+    { name: "Events", icon: CalendarPlus, page: "events" },
+  ], [badgeCounts]);
+
   const activePage = useMemo(() => {
     const route = Object.entries(PAGE_ROUTES).find(([, value]) => pathname.startsWith(value) && (value.length > 6 || pathname === value));
     return route ? route[0] as PageType : 'dashboard';
@@ -111,15 +125,6 @@ function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, 
 
   const totalNotifications = useMemo(() => badgeCounts.chat + badgeCounts.appointments + badgeCounts.visits, [badgeCounts]);
 
-  const links: SidebarLink[] = useMemo(() => [
-    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
-    { name: "AI Assistant", icon: Bot, page: "chat" },
-    { name: "Home Churches", icon: Home, page: "home-churches" },
-    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
-    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
-    { name: "Members", icon: Users, page: "members" },
-    { name: "Events", icon: CalendarPlus, page: "events" },
-  ], [totalNotifications, badgeCounts]);
 
   return (
     <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white">
@@ -267,14 +272,15 @@ function AdminLayout({
   const { notification, closeNotification } = useAdminNotifications();
 
   const links: SidebarLink[] = useMemo(() => [
-    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
+    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
     { name: "AI Assistant", icon: Bot, page: "chat" },
+    { name: "Sermons", icon: Clapperboard, page: "sermons" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
     { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
     { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
     { name: "Members", icon: Users, page: "members" },
     { name: "Events", icon: CalendarPlus, page: "events" },
-  ], [totalNotifications, badgeCounts]);
+  ], [badgeCounts]);
 
   const pageTitle = useMemo(() => {
     const segments = pathname.split('/').filter(Boolean);
@@ -467,7 +473,3 @@ function AdminLayout({
 }
 
 export default AdminLayout;
-
-    
-
-    
