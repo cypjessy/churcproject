@@ -189,7 +189,7 @@ export default function SermonsAdminPage() {
                 <CardDescription>Here is a list of all sermons.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow overflow-hidden">
-                <ScrollArea className="h-full max-h-[1200px] pr-4 -mr-4">
+                <ScrollArea className="h-full pr-4 -mr-4">
                     {isLoading && (
                         <div className="space-y-4">
                             {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-48 w-full" />)}
