@@ -182,12 +182,33 @@ const UserAvatar = React.memo(({ user }: { user: User }) => (
 ));
 UserAvatar.displayName = 'UserAvatar';
 
+// Custom Hook for Sidebar State
+function useSidebar() {
+  const [isOpen, setIsOpen] = useState(false);
+  
+  const open = useCallback(() => setIsOpen(true), []);
+  const close = useCallback(() => setIsOpen(false), []);
+  const toggle = useCallback(() => setIsOpen(prev => !prev), []);
+  
+  // Close sidebar on escape key
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [close]);
+  
+  return { isOpen, open, close, toggle };
+}
+
 function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { isOpen: isSidebarOpen, toggle: toggleSidebar, close: closeSidebar } = useSidebar();
   
   const { user, isUserLoading } = useUser();
   const router = useRouter();
@@ -224,8 +245,8 @@ function AdminLayout({
   };
   
   const handleLinkClick = useCallback(() => {
-    setIsSidebarOpen(false);
-  }, []);
+    closeSidebar();
+  }, [closeSidebar]);
 
   if (isUserLoading || !user) {
     return (
@@ -247,7 +268,7 @@ function AdminLayout({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
               className="fixed inset-0 bg-black/60 z-30"
-              onClick={() => setIsSidebarOpen(false)}
+              onClick={closeSidebar}
             />
             <motion.div
               initial={{ x: "-100%" }}
@@ -270,7 +291,7 @@ function AdminLayout({
             <div className="flex items-center">
                 <button 
                   id="menu-button"
-                  onClick={() => setIsSidebarOpen(true)} 
+                  onClick={toggleSidebar} 
                   className="text-gray-500 dark:text-gray-300 focus:outline-none"
                   aria-label="Open menu"
                 >
