@@ -5,8 +5,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { NAV_LINKS } from '@/lib/placeholder-data';
-import { FaCross } from 'react-icons/fa';
-import { Menu, X, LogOut } from 'lucide-react';
+import { Church, Menu, X, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useUser, useAuth } from '@/firebase';
@@ -54,7 +53,7 @@ export function Header() {
         <div className="container mx-auto px-6 py-3">
           <div className="flex items-center justify-between">
              <Link href="#home" className="text-lg font-bold text-white tracking-wide flex items-center gap-2">
-                <FaCross />
+                <Church />
                 <span>Dr Mark Keitany</span>
              </Link>
             <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)}>

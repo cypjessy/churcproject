@@ -3,11 +3,11 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Users, Calendar, MessageSquare, LogOut, PersonStanding, Briefcase } from 'lucide-react';
+import { Menu, X, Home, Users, Calendar, MessageSquare, LogOut, PersonStanding, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -16,56 +16,50 @@ import { Badge } from '@/components/ui/badge';
 import { collection, query, where } from 'firebase/firestore';
 
 function SidebarContent({
-  onSignOut,
+  activePage,
   onLinkClick,
-  appointmentsCount,
-  visitsCount,
+  onSignOut,
 }: {
+  activePage: string;
+  onLinkClick: (page: string) => void;
   onSignOut: () => void;
-  onLinkClick: () => void;
-  appointmentsCount: number;
-  visitsCount: number;
 }) {
   const links = [
-    { name: "Dashboard", icon: Home, href: "/admin", count: 0 },
-    { name: "Appointments", icon: Briefcase, href: "/admin/appointments", count: appointmentsCount },
-    { name: "Visits", icon: PersonStanding, href: "/admin/visits", count: visitsCount },
-    { name: "Events", icon: Calendar, href: "/admin/events", count: 0 },
-    { name: "Members", icon: Users, href: "/admin/members", count: 0 },
-    { name: "Home Churches", icon: Home, href: "/admin/home-churches", count: 0 },
-    { name: "Main Site", icon: Home, href: "/", count: 0 },
+    { name: "Dashboard", icon: LayoutDashboard, href: "/admin", page: "dashboard" },
+    { name: "AI Assistant", icon: Bot, href: "#", page: "chat" },
+    { name: "Home Churches", icon: Home, href: "/admin/home-churches", page: "home-churches" },
+    { name: "Appointments", icon: CalendarClock, href: "/admin/appointments", page: "appointments" },
+    { name: "Planned Visits", icon: UserCheck, href: "/admin/visits", page: "visits" },
+    { name: "Members", icon: Users, href: "/admin/members", page: "members" },
+    { name: "Events", icon: CalendarPlus, href: "/admin/events", page: "events" },
   ];
 
   return (
-    <div className="flex flex-col h-full">
-      <Link href="/admin" className="text-2xl font-bold text-white tracking-wide px-4 pt-6 pb-8 flex items-center gap-2 flex-shrink-0">
-        ✨
-        <span>Studio Panel</span>
-      </Link>
-      
-      <nav className="px-4 space-y-2 flex-grow">
-        {links.map(({ name, icon: Icon, href, count }) => (
+    <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white p-4 space-y-4">
+      <div className="flex items-center space-x-3 px-2">
+        <Church className="h-8 w-8 text-primary" />
+        <h1 className="text-2xl font-bold">Admin Panel</h1>
+      </div>
+      <nav className="mt-8 flex-grow">
+        {links.map(({ name, icon: Icon, href, page }) => (
           <Link
             key={name}
             href={href}
-            onClick={onLinkClick}
-            className="flex items-center justify-between space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
-          >
-            <div className="flex items-center space-x-3">
-              <Icon className="h-5 w-5" />
-              <span className="font-medium">{name}</span>
-            </div>
-            {count > 0 && (
-              <Badge variant="destructive" className="flex-shrink-0">{count}</Badge>
+            onClick={() => onLinkClick(page)}
+            className={cn(
+                "sidebar-link flex items-center py-3 px-4 rounded-lg transition-colors duration-200 hover:bg-gray-700",
+                activePage === page && "bg-gray-700 text-white border-l-4 border-primary"
             )}
+          >
+            <Icon className="h-5 w-5 mr-3" />
+            {name}
           </Link>
         ))}
       </nav>
-
-      <div className="p-4 mt-auto flex-shrink-0">
-        <button onClick={onSignOut} className="flex w-full items-center space-x-3 p-3 rounded-xl text-red-400 hover:bg-red-500/20 transition-all">
-          <LogOut className="h-5 w-5" />
-          <span className="font-medium">Logout</span>
+      <div className="flex-shrink-0">
+        <button onClick={onSignOut} className="flex items-center w-full py-3 px-4 rounded-lg transition-colors duration-200 text-gray-400 hover:bg-red-500 hover:text-white">
+            <LogOut className="h-5 w-5 mr-3" />
+            Logout
         </button>
       </div>
     </div>
@@ -81,25 +75,33 @@ export default function AdminLayout({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
   const auth = useAuth();
-  const firestore = useFirestore();
   const { toast } = useToast();
 
-  const pendingAppointmentsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'appointments'), where('status', '==', 'pending'));
-  }, [firestore]);
+  const activePage = useMemo(() => {
+      if (pathname.startsWith('/admin/members')) return 'members';
+      if (pathname.startsWith('/admin/appointments')) return 'appointments';
+      if (pathname.startsWith('/admin/visits')) return 'visits';
+      if (pathname.startsWith('/admin/events')) return 'events';
+      if (pathname.startsWith('/admin/home-churches')) return 'home-churches';
+      return 'dashboard';
+  }, [pathname]);
 
-  const unreadVisitsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'visits'), where('read', '==', false));
-  }, [firestore]);
-
-  const { data: pendingAppointments } = useCollection(pendingAppointmentsQuery);
-  const { data: unreadVisits } = useCollection(unreadVisitsQuery);
+  const [pageTitle, setPageTitle] = useState('Dashboard');
   
-  const appointmentsCount = pendingAppointments?.length || 0;
-  const visitsCount = unreadVisits?.length || 0;
+  useEffect(() => {
+    const link = [
+        { name: "Dashboard", page: "dashboard" },
+        { name: "AI Assistant", page: "chat" },
+        { name: "Home Churches", page: "home-churches" },
+        { name: "Appointments", page: "appointments" },
+        { name: "Planned Visits", page: "visits" },
+        { name: "Members", page: "members" },
+        { name: "Events", page: "events" },
+    ].find(l => l.page === activePage);
+    if(link) setPageTitle(link.name);
+  }, [activePage]);
 
 
   useEffect(() => {
@@ -118,12 +120,17 @@ export default function AdminLayout({
     }
   }, [user, toast]);
 
-
   const handleSignOut = async () => {
     if (!auth) return;
     await signOut(auth);
-    // The useEffect above will handle the redirect.
+    router.push('/');
   };
+  
+  const handleLinkClick = (page: string) => {
+    if (window.innerWidth < 768) {
+      setIsSidebarOpen(false);
+    }
+  }
 
   if (isUserLoading) {
     return (
@@ -137,56 +144,72 @@ export default function AdminLayout({
   }
 
   if (!user) {
-    return null; // or a redirect component
+    return null; // Redirect is handled by effect
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
-      <header className="flex-shrink-0 fixed top-0 left-0 w-full bg-gradient-to-r from-indigo-600/60 to-purple-700/60 backdrop-blur-md border-b border-white/20 flex justify-between items-center px-4 py-3 z-50">
-        <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="text-white">
-              {isSidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </Button>
-            <Link href="/admin" className="text-lg font-bold text-white tracking-wide">✨ Studio Panel</Link>
+    <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
+      {/* Sidebar for Desktop */}
+      <div className="hidden md:flex md:flex-shrink-0">
+        <div className="flex flex-col w-64">
+           <SidebarContent onSignOut={handleSignOut} onLinkClick={handleLinkClick} activePage={activePage} />
         </div>
-      </header>
-
+      </div>
+      
+       {/* Sidebar for Mobile */}
       <AnimatePresence>
         {isSidebarOpen && (
-          <>
+           <>
             <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                className="fixed inset-0 bg-black/60 z-30"
-                onClick={() => setIsSidebarOpen(false)}
-             />
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 bg-black/60 z-30 md:hidden"
+              onClick={() => setIsSidebarOpen(false)}
+            />
             <motion.div
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed top-0 left-0 h-full w-72 bg-slate-900/90 backdrop-blur-lg border-r border-white/20 shadow-2xl z-40"
+              className="fixed top-0 left-0 h-full w-64 z-40 md:hidden"
             >
-              <SidebarContent 
-                onSignOut={handleSignOut} 
-                onLinkClick={() => setIsSidebarOpen(false)}
-                appointmentsCount={appointmentsCount}
-                visitsCount={visitsCount}
-              />
+              <SidebarContent onSignOut={handleSignOut} onLinkClick={handleLinkClick} activePage={activePage} />
             </motion.div>
           </>
         )}
       </AnimatePresence>
 
-      <main className="flex-grow pt-16 h-full overflow-hidden">
-          <div className="h-full overflow-y-auto">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
-             {children}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm">
+            <div className="flex items-center">
+                <button onClick={() => setIsSidebarOpen(true)} className="text-gray-500 dark:text-gray-300 focus:outline-none md:hidden">
+                    <Menu className="h-6 w-6" />
+                </button>
+                <h2 className="text-2xl font-semibold text-gray-800 dark:text-white ml-4 md:ml-0">{pageTitle}</h2>
             </div>
-          </div>
-      </main>
+            <div className="flex items-center space-x-4">
+                <button className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white">
+                    <Badge className="relative">
+                        <Bell className="h-6 w-6" />
+                        <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                        </span>
+                    </Badge>
+                </button>
+                <div className="relative">
+                    <img className="h-10 w-10 rounded-full object-cover" src="https://placehold.co/100x100/f6ad55/4a5568?text=A" alt="Admin profile photo" />
+                    <span className="absolute right-0 bottom-0 h-3 w-3 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></span>
+                </div>
+            </div>
+        </header>
+        
+        <main className="flex-1 overflow-x-hidden overflow-y-auto p-6">
+            {children}
+        </main>
+      </div>
     </div>
   );
 }
