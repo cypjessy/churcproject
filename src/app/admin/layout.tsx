@@ -260,7 +260,7 @@ function AdminLayout({
         </header>
         
         <main className="flex-1 overflow-y-auto bg-gray-100 dark:bg-gray-900" id="main-content">
-          <div className="p-6">
+          <div className="px-6>
             {children}
           </div>
         </main>
