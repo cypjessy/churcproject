@@ -20,8 +20,18 @@ import {
   TrendingUp,
   AlertTriangle,
   CheckCircle,
-  XCircle
+  XCircle,
+  Home,
+  User,
+  Phone,
+  MapPin
 } from 'lucide-react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -60,6 +70,20 @@ interface Member {
   registrationType: 'individual' | 'family';
 }
 
+interface HomeChurchMember {
+    name: string;
+    phone: string;
+}
+
+interface HomeChurch {
+  id: string;
+  groupName: string;
+  leaderName: string;
+  location: string;
+  members: HomeChurchMember[];
+  createdAt: Timestamp;
+}
+
 interface DashboardStats {
   totalMembers: number;
   menCount: number;
@@ -72,6 +96,7 @@ interface DashboardStats {
   unreadChats: number;
   recentMembers: number;
   familyRegistrations: number;
+  totalHomeChurches: number;
 }
 
 const FemaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -154,11 +179,18 @@ export default function AdminPage() {
     );
   }, [firestore]);
 
+  const homeChurchesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'homeChurches'), orderBy('createdAt', 'desc'));
+  }, [firestore]);
+
   // Data fetching
   const { data: chats, isLoading: isLoadingChats, error: chatsError } = useCollection<Chat>(chatsQuery);
   const { data: appointments, isLoading: isLoadingAppointments, error: appointmentsError } = useCollection<Appointment>(appointmentsQuery);
   const { data: events, isLoading: isLoadingEvents, error: eventsError } = useCollection<Event>(eventsQuery);
   const { data: members, isLoading: isLoadingMembers, error: membersError } = useCollection<Member>(membersQuery);
+  const { data: homeChurches, isLoading: isLoadingHomeChurches, error: homeChurchesError } = useCollection<HomeChurch>(homeChurchesQuery);
+
 
   // Memoized statistics calculations
   const stats: DashboardStats = useMemo(() => {
@@ -177,12 +209,13 @@ export default function AdminPage() {
       unreadChats: chats?.filter(c => !c.read).length || 0,
       recentMembers: members?.filter(m => m.createdAt.toDate() > oneWeekAgo).length || 0,
       familyRegistrations: members?.filter(m => m.registrationType === 'family').length || 0,
+      totalHomeChurches: homeChurches?.length || 0,
     };
-  }, [members, appointments, events, chats]);
+  }, [members, appointments, events, chats, homeChurches]);
 
   // Error handling
-  const hasError = chatsError || appointmentsError || eventsError || membersError;
-  const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers;
+  const hasError = chatsError || appointmentsError || eventsError || membersError || homeChurchesError;
+  const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers || isLoadingHomeChurches;
 
   // Recent data for quick overview
   const recentChats = useMemo(() => chats?.slice(0, 5) || [], [chats]);
@@ -212,6 +245,7 @@ export default function AdminPage() {
             {appointmentsError && ` Appointments: ${appointmentsError.message}`}
             {eventsError && ` Events: ${eventsError.message}`}
             {membersError && ` Members: ${membersError.message}`}
+            {homeChurchesError && ` Home Churches: ${homeChurchesError.message}`}
           </AlertDescription>
         </Alert>
       )}
@@ -220,6 +254,7 @@ export default function AdminPage() {
         <TabsList className="w-full justify-start rounded-none border-b border-white/10 bg-transparent p-0">
           <TabsTrigger value="dashboard" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Overview</TabsTrigger>
           <TabsTrigger value="chats" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Chat Sessions</TabsTrigger>
+          <TabsTrigger value="home-churches" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Home Churches</TabsTrigger>
           <TabsTrigger value="recent" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Recent Activity</TabsTrigger>
         </TabsList>
         
@@ -334,14 +369,14 @@ export default function AdminPage() {
 
             <Card className={cardClassName}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Family Registrations</CardTitle>
-                <Users className="h-4 w-4 text-gray-300" />
+                <CardTitle className="text-sm font-medium">Home Churches</CardTitle>
+                <Home className="h-4 w-4 text-gray-300" />
               </CardHeader>
               <CardContent>
                 {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
                   <>
-                    <div className="text-2xl font-bold">{stats.familyRegistrations}</div>
-                    <p className="text-xs text-gray-300">Family signups</p>
+                    <div className="text-2xl font-bold">{stats.totalHomeChurches}</div>
+                    <p className="text-xs text-gray-300">Registered groups</p>
                   </>
                 )}
               </CardContent>
@@ -506,6 +541,80 @@ export default function AdminPage() {
             </CardContent>
           </Card>
         </TabsContent>
+        
+        <TabsContent value="home-churches">
+          <Card className={`${quickActionCardClassName} mt-6`}>
+            <CardHeader>
+              <CardTitle>Home Church Registrations</CardTitle>
+              <CardDescription>A list of all registered home church groups.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoadingHomeChurches && (
+                <div className="space-y-4">
+                  {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+                </div>
+              )}
+
+              {homeChurchesError && (
+                <Alert variant="destructive">
+                  <AlertTitle>Error</AlertTitle>
+                  <AlertDescription>{homeChurchesError.message}</AlertDescription>
+                </Alert>
+              )}
+
+              {homeChurches && homeChurches.length === 0 && !isLoadingHomeChurches && (
+                <div className="text-center py-10 border-2 border-dashed rounded-lg">
+                  <Home className="mx-auto h-12 w-12 text-gray-400" />
+                  <h3 className="mt-2 text-sm font-medium text-white">No Home Churches Found</h3>
+                  <p className="mt-1 text-sm text-gray-400">New home church registrations will appear here.</p>
+                </div>
+              )}
+              
+              {homeChurches && (
+                  <Accordion type="single" collapsible className="w-full space-y-4">
+                      {homeChurches.map((group) => (
+                          <AccordionItem value={group.id} key={group.id} className="border-none rounded-xl bg-slate-800/50 shadow-lg">
+                              <AccordionTrigger className="p-4 hover:no-underline rounded-t-xl">
+                                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-left">
+                                      <Home className="w-8 h-8 text-primary flex-shrink-0"/>
+                                      <div>
+                                          <p className="text-lg sm:text-xl font-semibold text-white">{group.groupName}</p>
+                                          <div className="text-xs sm:text-sm text-gray-300 flex flex-wrap gap-x-4 gap-y-1">
+                                            <span>Leader: {group.leaderName}</span>
+                                            <span className="flex items-center"><MapPin className="mr-1.5 h-3 w-3" />{group.location}</span>
+                                            <span>{group.members.length} Members</span>
+                                          </div>
+                                      </div>
+                                  </div>
+                              </AccordionTrigger>
+                              <AccordionContent className="px-4 md:px-6 pb-6">
+                                  <div className="w-full overflow-x-auto">
+                                      <ul className="space-y-2">
+                                          {group.members.map((member, index) => (
+                                              <li key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 p-3 bg-black/20 rounded-md">
+                                                  <div className="flex items-center gap-3 w-full sm:w-1/3">
+                                                      <User className="w-4 h-4 text-primary/80 flex-shrink-0" />
+                                                      <span className="font-medium">{member.name}</span>
+                                                  </div>
+                                                  <div className="flex items-center gap-3 w-full sm:w-2/3 pl-7 sm:pl-0">
+                                                      <Phone className="w-4 h-4 text-primary/80 flex-shrink-0" />
+                                                      <span className="text-gray-300">{member.phone}</span>
+                                                  </div>
+                                              </li>
+                                          ))}
+                                      </ul>
+                                      <p className="text-xs text-muted-foreground pt-4 mt-4 border-t border-white/10 flex items-center">
+                                          <Clock className="mr-1.5 h-3 w-3" /> Registered on: {formatDetailedDate(group.createdAt)}
+                                      </p>
+                                  </div>
+                              </AccordionContent>
+                          </AccordionItem>
+                      ))}
+                  </Accordion>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         <TabsContent value="recent">
           <div className="grid md:grid-cols-2 gap-8 mt-6">
@@ -591,5 +700,7 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    
 
     
