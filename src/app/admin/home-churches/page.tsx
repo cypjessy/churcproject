@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Users, User, Clock, Home, Phone, MapPin, PersonStanding, Baby, Search } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const FemaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -121,7 +122,7 @@ export default function HomeChurchesPage() {
     }, { men: 0, women: 0, youth: 0, kids: 0 });
   };
   
-  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl flex flex-col";
 
   const statCardClassName = "bg-slate-900/50 p-3 rounded-lg flex items-center gap-3 transition-colors";
 
