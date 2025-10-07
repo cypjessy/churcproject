@@ -31,8 +31,7 @@ type PageType =
   | 'appointments' 
   | 'visits' 
   | 'events'
-  | 'home-churches'
-  | 'sermons';
+  | 'home-churches';
 
 const PAGE_ROUTES: Record<PageType, string> = {
   dashboard: '/admin',
@@ -42,7 +41,6 @@ const PAGE_ROUTES: Record<PageType, string> = {
   visits: '/admin/visits',
   events: '/admin/events',
   'home-churches': '/admin/home-churches',
-  sermons: '/admin/sermons',
 } as const;
 
 
@@ -61,11 +59,11 @@ interface BadgeCounts {
 }
 
 interface SidebarContentProps {
-  onLinkClick: (page: PageType | string) => void;
   onSignOut: () => void;
   badgeCounts: BadgeCounts;
   isLoadingBadges: boolean;
   badgeError: Error | null;
+  onLinkClick?: () => void;
 }
 
 // Custom hook for badge counts, now exposing loading and error states
@@ -104,13 +102,12 @@ function useBadgeCounts() {
   };
 }
 
-function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, badgeError }: SidebarContentProps) {
+function SidebarContent({ onSignOut, badgeCounts, isLoadingBadges, badgeError, onLinkClick }: SidebarContentProps) {
   const pathname = usePathname();
   
-  const links: SidebarLink[] = useMemo(() => [
+  const links = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
     { name: "AI Assistant", icon: Bot, page: "chat" },
-    { name: "Sermons", icon: Clapperboard, page: "sermons" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
     { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
     { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
@@ -146,7 +143,7 @@ function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, 
                 <Link
                   key={name}
                   href={PAGE_ROUTES[page]}
-                  onClick={() => onLinkClick(page)}
+                  onClick={onLinkClick}
                   className={cn(
                     "sidebar-link flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
                     activePage === page 
@@ -196,7 +193,7 @@ function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, 
         <Separator className="my-2 bg-gray-700" />
         <Link
           href="/"
-          onClick={() => onLinkClick('/')}
+          onClick={onLinkClick}
           className="flex items-center w-full py-3 px-4 rounded-lg transition-colors duration-200 text-gray-400 hover:bg-gray-700/50"
           aria-label="Return to main site"
         >
@@ -274,7 +271,6 @@ function AdminLayout({
   const links = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
     { name: "AI Assistant", icon: Bot, page: "chat" },
-    { name: "Sermons", icon: Clapperboard, page: "sermons" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
     { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
     { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
@@ -312,12 +308,6 @@ function AdminLayout({
       });
     }
   };
-  
-  const handleLinkClick = useCallback(() => {
-    if (!isDesktop) {
-        closeSidebar();
-    }
-  }, [isDesktop, closeSidebar]);
 
   if (isUserLoading || !user) {
     return (
@@ -359,7 +349,7 @@ function AdminLayout({
                 >
                 <MemoizedSidebarContent 
                     onSignOut={handleSignOut} 
-                    onLinkClick={handleLinkClick}
+                    onLinkClick={closeSidebar}
                     badgeCounts={badgeCounts}
                     isLoadingBadges={isLoadingBadges}
                     badgeError={badgeError}
@@ -375,7 +365,6 @@ function AdminLayout({
           <div className="w-64 h-full flex-shrink-0">
              <MemoizedSidebarContent 
                 onSignOut={handleSignOut} 
-                onLinkClick={handleLinkClick}
                 badgeCounts={badgeCounts}
                 isLoadingBadges={isLoadingBadges}
                 badgeError={badgeError}
