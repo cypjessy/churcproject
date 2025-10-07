@@ -217,10 +217,10 @@ export default function AdminPage() {
       )}
 
       <Tabs defaultValue="dashboard" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="dashboard">Overview</TabsTrigger>
-          <TabsTrigger value="chats">Chat Sessions</TabsTrigger>
-          <TabsTrigger value="recent">Recent Activity</TabsTrigger>
+        <TabsList className="w-full justify-start rounded-none border-b border-white/10 bg-transparent p-0">
+          <TabsTrigger value="dashboard" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Overview</TabsTrigger>
+          <TabsTrigger value="chats" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Chat Sessions</TabsTrigger>
+          <TabsTrigger value="recent" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-base text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Recent Activity</TabsTrigger>
         </TabsList>
         
         <TabsContent value="dashboard" className="mt-6 space-y-8">
