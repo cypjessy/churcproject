@@ -81,6 +81,43 @@
         "location"
       ]
     },
+    "Sermon": {
+      "title": "Sermon",
+      "type": "object",
+      "description": "Represents a single sermon.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the sermon."
+        },
+        "speaker": {
+          "type": "string",
+          "description": "The name of the person who gave the sermon."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the sermon was preached."
+        },
+        "videoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL to the sermon video (e.g., on YouTube)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the sermon was added."
+        }
+      },
+      "required": [
+        "title",
+        "speaker",
+        "date",
+        "videoUrl",
+        "createdAt"
+      ]
+    },
     "Appointment": {
       "title": "Appointment",
       "type": "object",
@@ -275,6 +312,12 @@
       },
       "description": "Stores all church events."
     },
+    "/sermons/{sermonId}": {
+      "schema": {
+        "$ref": "#/entities/Sermon"
+      },
+      "description": "Stores all sermon records for the archive."
+    },
     "/appointments/{appointmentId}": {
         "schema": {
             "$ref": "#/entities/Appointment"
@@ -301,5 +344,3 @@
     }
   }
 }
-
-    

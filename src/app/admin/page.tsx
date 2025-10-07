@@ -1,11 +1,10 @@
-
 'use client';
 
 import { useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Users, UserCheck, Calendar, Home, User, Baby, PersonStanding, Tv, Clock, Bot, CheckCircle, XCircle } from 'lucide-react';
-import { useFirestore, useCollection } from '@/firebase';
+import { Users, UserCheck, Calendar, Home, User, Baby, PersonStanding, Tv, Clock, Bot, CheckCircle, XCircle, Clapperboard } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where, Timestamp, orderBy, limit } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -135,8 +134,11 @@ export default function AdminDashboardPage() {
   const appointmentsQuery = useMemo(() => !firestore ? null : 
     query(collection(firestore, 'appointments'), orderBy('createdAt', 'desc'), limit(5)), 
   [firestore]);
-  const { data: appointments, isLoading: loadingAppointments } = useCollection<Appointment>(appointmentsQuery);
+  const { data: recentAppointments, isLoading: loadingRecentAppointments } = useCollection<Appointment>(appointmentsQuery);
 
+  const allAppointmentsQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'appointments')), [firestore]);
+  const { data: allAppointments, isLoading: loadingAllAppointments } = useCollection(allAppointmentsQuery);
+  
   const visitsQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'visits')), [firestore]);
   const { data: visits, isLoading: loadingVisits } = useCollection(visitsQuery);
   
@@ -149,8 +151,9 @@ export default function AdminDashboardPage() {
   const unreadChatsQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'chats'), where('read', '==', false)), [firestore]);
   const { data: unreadChats, isLoading: loadingUnreadChats } = useCollection(unreadChatsQuery);
   
-  const pendingAppointmentsQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'appointments'), where('status', '==', 'pending')), [firestore]);
-  const { data: pendingAppointmentsData, isLoading: loadingPendingAppointments } = useCollection(pendingAppointmentsQuery);
+  const sermonsQuery = useMemo(() => !firestore ? null : query(collection(firestore, 'sermons')), [firestore]);
+  const { data: sermons, isLoading: loadingSermons } = useCollection(sermonsQuery);
+  
 
   // --- Memoized Statistics ---
   const stats = useMemo(() => {
@@ -158,22 +161,23 @@ export default function AdminDashboardPage() {
     today.setHours(0, 0, 0, 0);
 
     return {
-      totalMembers: members?.length || 0,
-      men: members?.filter(m => m.gender === 'male' && m.category === 'parent').length || 0,
-      women: members?.filter(m => m.gender === 'female' && m.category === 'parent').length || 0,
-      youth: members?.filter(m => m.category === 'youth').length || 0,
-      kids: members?.filter(m => m.category === 'kid').length || 0,
-      onlineMembers: members?.filter(m => m.attendanceType === 'online').length || 0,
-      physicalMembers: members?.filter(m => m.attendanceType === 'physical').length || 0,
-      pendingAppointments: pendingAppointmentsData?.length || 0,
-      newVisits: visits?.length || 0,
+      totalMembers: members?.length ?? 0,
+      men: members?.filter(m => m.gender === 'male' && m.category === 'parent').length ?? 0,
+      women: members?.filter(m => m.gender === 'female' && m.category === 'parent').length ?? 0,
+      youth: members?.filter(m => m.category === 'youth').length ?? 0,
+      kids: members?.filter(m => m.category === 'kid').length ?? 0,
+      onlineMembers: members?.filter(m => m.attendanceType === 'online').length ?? 0,
+      physicalMembers: members?.filter(m => m.attendanceType === 'physical').length ?? 0,
+      pendingAppointments: allAppointments?.filter(a => a.status === 'pending').length ?? 0,
+      newVisits: visits?.length ?? 0,
       upcomingEvents: events?.filter(e => {
         try { return new Date(e.date) >= today; } catch { return false; }
-      }).length || 0,
-      homeChurches: homeChurches?.length || 0,
-      unreadChats: unreadChats?.length || 0,
+      }).length ?? 0,
+      homeChurches: homeChurches?.length ?? 0,
+      unreadChats: unreadChats?.length ?? 0,
+      totalSermons: sermons?.length ?? 0,
     };
-  }, [members, pendingAppointmentsData, visits, events, homeChurches, unreadChats]);
+  }, [members, allAppointments, visits, events, homeChurches, unreadChats, sermons]);
   
   const membershipData = useMemo(() => {
     if (!members) return [];
@@ -208,12 +212,13 @@ export default function AdminDashboardPage() {
   }, [members]);
 
 
-  const isLoading = loadingMembers || loadingAppointments || loadingVisits || loadingEvents || loadingHomeChurches || loadingUnreadChats || loadingPendingAppointments;
+  const isLoading = loadingMembers || loadingRecentAppointments || loadingAllAppointments || loadingVisits || loadingEvents || loadingHomeChurches || loadingUnreadChats || loadingSermons;
 
   return (
     <div className="space-y-6">
        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard title="Total Members" value={stats.totalMembers} icon={Users} color="orange" isLoading={isLoading} />
+        <StatCard title="Total Sermons" value={stats.totalSermons} icon={Clapperboard} color="blue" isLoading={isLoading} />
         <StatCard title="Men" value={stats.men} icon={User} color="blue" isLoading={isLoading} />
         <StatCard title="Women" value={stats.women} icon={User} color="pink" isLoading={isLoading} />
         <StatCard title="Youth" value={stats.youth} icon={PersonStanding} color="teal" isLoading={isLoading} />
@@ -256,7 +261,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <RecentAppointmentsCard appointments={appointments} isLoading={isLoading} />
+        <RecentAppointmentsCard appointments={recentAppointments} isLoading={isLoading} />
       </div>
     </div>
   );
