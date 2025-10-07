@@ -12,11 +12,12 @@ import {
 } from "@/components/ui/accordion"
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Users, User, Clock, Home } from 'lucide-react';
+import { Users, User, Clock, Home, Phone } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 
 interface HomeChurchMember {
     name: string;
+    phone: string;
 }
 
 interface HomeChurch {
@@ -86,9 +87,15 @@ export default function HomeChurchesPage() {
                              <div className="w-full overflow-x-auto">
                                 <ul className="space-y-2">
                                     {group.members.map((member, index) => (
-                                        <li key={index} className="flex items-center gap-3 p-2 bg-black/20 rounded-md">
-                                            <User className="w-4 h-4 text-primary/80" />
-                                            <span>{member.name}</span>
+                                        <li key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 p-3 bg-black/20 rounded-md">
+                                            <div className="flex items-center gap-3 w-full sm:w-1/3">
+                                                <User className="w-4 h-4 text-primary/80 flex-shrink-0" />
+                                                <span className="font-medium">{member.name}</span>
+                                            </div>
+                                            <div className="flex items-center gap-3 w-full sm:w-2/3 pl-7 sm:pl-0">
+                                                <Phone className="w-4 h-4 text-primary/80 flex-shrink-0" />
+                                                <span className="text-gray-300">{member.phone}</span>
+                                            </div>
                                         </li>
                                     ))}
                                 </ul>

@@ -13,11 +13,12 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, User, Home, PlusCircle, Trash2, CheckCircle, Users } from 'lucide-react';
+import { Loader2, User, Home, PlusCircle, Trash2, CheckCircle, Users, Phone } from 'lucide-react';
 import Link from 'next/link';
 
 const memberSchema = z.object({
   name: z.string().min(1, 'Member name is required.'),
+  phone: z.string().min(1, 'Phone number is required.'),
 });
 
 const homeChurchSchema = z.object({
@@ -41,7 +42,7 @@ export default function HomeChurchRegisterPage() {
     defaultValues: {
       groupName: '',
       leaderName: '',
-      members: [{ name: '' }],
+      members: [{ name: '', phone: '' }],
     },
     mode: 'onChange',
   });
@@ -104,7 +105,7 @@ export default function HomeChurchRegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center py-24 px-4">
-      <Card className="w-full max-w-3xl shadow-2xl bg-slate-900/50 border border-white/10">
+      <Card className="w-full max-w-4xl shadow-2xl bg-slate-900/50 border border-white/10">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-extrabold">
             Home Church Registration
@@ -185,28 +186,48 @@ export default function HomeChurchRegisterPage() {
                     </div>
                     
                     {fields.map((field, index) => (
-                      <div key={field.id} className="flex items-center gap-4">
-                        <FormField
-                            control={form.control}
-                            name={`members.${index}.name`}
-                            render={({ field }) => (
-                              <FormItem className="flex-grow">
-                                <FormControl>
-                                  <div className="relative">
-                                    <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input placeholder={`Member ${index + 1} Name`} {...field} className="pl-9" />
-                                  </div>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                      <div key={field.id} className="flex items-start md:items-center gap-4 flex-col md:flex-row">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-grow w-full">
+                            <FormField
+                                control={form.control}
+                                name={`members.${index}.name`}
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="md:hidden">Member {index + 1} Name</FormLabel>
+                                    <FormControl>
+                                    <div className="relative">
+                                        <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                        <Input placeholder={`Member ${index + 1} Name`} {...field} className="pl-9" />
+                                    </div>
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name={`members.${index}.phone`}
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="md:hidden">Phone Number</FormLabel>
+                                    <FormControl>
+                                    <div className="relative">
+                                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                        <Input placeholder={`Phone Number`} {...field} className="pl-9" />
+                                    </div>
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                        </div>
                           <Button 
                             type="button" 
                             variant="destructive" 
                             size="icon" 
                             onClick={() => remove(index)}
                             aria-label={`Remove member ${index + 1}`}
+                            className="flex-shrink-0 mt-4 md:mt-0"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -216,7 +237,7 @@ export default function HomeChurchRegisterPage() {
                     <Button 
                       type="button" 
                       variant="outline" 
-                      onClick={() => append({ name: '' })}
+                      onClick={() => append({ name: '', phone: '' })}
                       disabled={fields.length >= MAX_MEMBERS}
                       className="w-full"
                     >
