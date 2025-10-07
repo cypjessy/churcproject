@@ -1,9 +1,10 @@
+
 'use client';
 
 import { useMemo } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Users, UserCheck, Calendar, Home, User, Briefcase, Baby, PersonStanding, Tv, Church, Clock, Bot, CheckCircle, XCircle, MoreHorizontal } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Users, UserCheck, Calendar, Home, User, Baby, PersonStanding, Tv, Clock, Bot, CheckCircle, XCircle } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where, Timestamp, orderBy, limit } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -147,6 +148,9 @@ export default function AdminDashboardPage() {
 
   const unreadChatsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'chats'), where('read', '==', false)), [firestore]);
   const { data: unreadChats, isLoading: loadingUnreadChats } = useCollection(unreadChatsQuery);
+  
+  const pendingAppointmentsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'appointments'), where('status', '==', 'pending')), [firestore]);
+  const { data: pendingAppointmentsData, isLoading: loadingPendingAppointments } = useCollection(pendingAppointmentsQuery);
 
   // --- Memoized Statistics ---
   const stats = useMemo(() => {
@@ -161,7 +165,7 @@ export default function AdminDashboardPage() {
       kids: members?.filter(m => m.category === 'kid').length || 0,
       onlineMembers: members?.filter(m => m.attendanceType === 'online').length || 0,
       physicalMembers: members?.filter(m => m.attendanceType === 'physical').length || 0,
-      pendingAppointments: appointments?.filter(a => a.status === 'pending').length || 0,
+      pendingAppointments: pendingAppointmentsData?.length || 0,
       newVisits: visits?.length || 0,
       upcomingEvents: events?.filter(e => {
         try { return new Date(e.date) >= today; } catch { return false; }
@@ -169,7 +173,7 @@ export default function AdminDashboardPage() {
       homeChurches: homeChurches?.length || 0,
       unreadChats: unreadChats?.length || 0,
     };
-  }, [members, appointments, visits, events, homeChurches, unreadChats]);
+  }, [members, pendingAppointmentsData, visits, events, homeChurches, unreadChats]);
   
   const membershipData = useMemo(() => {
     if (!members) return [];
@@ -204,30 +208,30 @@ export default function AdminDashboardPage() {
   }, [members]);
 
 
-  const isLoading = loadingMembers || loadingAppointments || loadingVisits || loadingEvents || loadingHomeChurches || loadingUnreadChats;
+  const isLoading = loadingMembers || loadingAppointments || loadingVisits || loadingEvents || loadingHomeChurches || loadingUnreadChats || loadingPendingAppointments;
 
   return (
     <div className="space-y-6">
        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Total Members" value={stats.totalMembers} icon={Users} color="orange" isLoading={loadingMembers} />
-        <StatCard title="Men" value={stats.men} icon={User} color="blue" isLoading={loadingMembers} />
-        <StatCard title="Women" value={stats.women} icon={User} color="pink" isLoading={loadingMembers} />
-        <StatCard title="Youth" value={stats.youth} icon={PersonStanding} color="teal" isLoading={loadingMembers} />
-        <StatCard title="Kids" value={stats.kids} icon={Baby} color="yellow" isLoading={loadingMembers} />
-        <StatCard title="Physical Members" value={stats.physicalMembers} icon={UserCheck} color="green" isLoading={loadingMembers} />
-        <StatCard title="Online Members" value={stats.onlineMembers} icon={Tv} color="blue" isLoading={loadingMembers} />
-        <StatCard title="Pending Appointments" value={stats.pendingAppointments} icon={Clock} color="red" isLoading={loadingAppointments} />
-        <StatCard title="Unread Chats" value={stats.unreadChats} icon={Bot} color="purple" isLoading={loadingUnreadChats} />
-        <StatCard title="New Visits Planned" value={stats.newVisits} icon={UserCheck} color="orange" isLoading={loadingVisits} />
-        <StatCard title="Upcoming Events" value={stats.upcomingEvents} icon={Calendar} color="green" isLoading={loadingEvents} />
-        <StatCard title="Home Churches" value={stats.homeChurches} icon={Home} color="purple" isLoading={loadingHomeChurches} />
+        <StatCard title="Total Members" value={stats.totalMembers} icon={Users} color="orange" isLoading={isLoading} />
+        <StatCard title="Men" value={stats.men} icon={User} color="blue" isLoading={isLoading} />
+        <StatCard title="Women" value={stats.women} icon={User} color="pink" isLoading={isLoading} />
+        <StatCard title="Youth" value={stats.youth} icon={PersonStanding} color="teal" isLoading={isLoading} />
+        <StatCard title="Kids" value={stats.kids} icon={Baby} color="yellow" isLoading={isLoading} />
+        <StatCard title="Physical Members" value={stats.physicalMembers} icon={UserCheck} color="green" isLoading={isLoading} />
+        <StatCard title="Online Members" value={stats.onlineMembers} icon={Tv} color="blue" isLoading={isLoading} />
+        <StatCard title="Pending Appointments" value={stats.pendingAppointments} icon={Clock} color="red" isLoading={isLoading} />
+        <StatCard title="Unread Chats" value={stats.unreadChats} icon={Bot} color="purple" isLoading={isLoading} />
+        <StatCard title="New Visits Planned" value={stats.newVisits} icon={UserCheck} color="orange" isLoading={isLoading} />
+        <StatCard title="Upcoming Events" value={stats.upcomingEvents} icon={Calendar} color="green" isLoading={isLoading} />
+        <StatCard title="Home Churches" value={stats.homeChurches} icon={Home} color="purple" isLoading={isLoading} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
           <h3 className="text-lg font-semibold text-gray-700 dark:text-white">Membership Growth</h3>
           <div className="h-72 mt-4">
-            {loadingMembers ? (
+            {isLoading ? (
                 <div className="flex items-center justify-center h-full">
                     <Skeleton className="h-full w-full" />
                 </div>
@@ -236,7 +240,7 @@ export default function AdminDashboardPage() {
                     <LineChart data={membershipData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(200, 200, 200, 0.2)" />
                         <XAxis dataKey="name" tick={{ fill: '#a0aec0' }} />
-                        <YAxis tick={{ fill: '#a0aec0' }} />
+                        <YAxis tick={{ fill: '#a0aec0' }} allowDecimals={false} />
                         <Tooltip 
                             contentStyle={{ 
                                 backgroundColor: '#2d3748', 
@@ -252,7 +256,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <RecentAppointmentsCard appointments={appointments} isLoading={loadingAppointments} />
+        <RecentAppointmentsCard appointments={appointments} isLoading={isLoading} />
       </div>
     </div>
   );
