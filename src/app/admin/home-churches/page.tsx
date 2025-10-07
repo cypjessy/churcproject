@@ -2,7 +2,7 @@
 'use client';
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import {
@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/accordion"
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Users, User, Clock, Home, Phone, MapPin, PersonStanding, Baby } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Users, User, Clock, Home, Phone, MapPin, PersonStanding, Baby, Search } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Badge } from '@/components/ui/badge';
 
@@ -83,6 +84,7 @@ interface GroupStats {
 
 export default function HomeChurchesPage() {
   const firestore = useFirestore();
+  const [searchTerm, setSearchTerm] = useState('');
 
   const homeChurchesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -90,6 +92,20 @@ export default function HomeChurchesPage() {
   }, [firestore]);
 
   const { data: homeChurches, isLoading, error } = useCollection<HomeChurch>(homeChurchesQuery);
+
+  const filteredHomeChurches = useMemo(() => {
+    if (!homeChurches) return [];
+    if (!searchTerm) return homeChurches;
+
+    const lowercasedFilter = searchTerm.toLowerCase();
+    return homeChurches.filter((group) => {
+      return (
+        group.groupName.toLowerCase().includes(lowercasedFilter) ||
+        group.leaderName.toLowerCase().includes(lowercasedFilter) ||
+        group.location.toLowerCase().includes(lowercasedFilter)
+      );
+    });
+  }, [homeChurches, searchTerm]);
 
   const getGroupStats = (members: HomeChurchMember[]): GroupStats => {
     return members.reduce<GroupStats>((acc, member) => {
@@ -114,6 +130,16 @@ export default function HomeChurchesPage() {
       <CardHeader>
         <CardTitle>Home Church Registrations</CardTitle>
         <CardDescription>A list of all registered home church groups and their member demographics.</CardDescription>
+        <div className="relative mt-4">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Search by group name, leader, or location..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9"
+            />
+        </div>
       </CardHeader>
       <CardContent>
         {isLoading && (
@@ -129,17 +155,21 @@ export default function HomeChurchesPage() {
           </Alert>
         )}
 
-        {homeChurches && homeChurches.length === 0 && !isLoading && (
+        {filteredHomeChurches && filteredHomeChurches.length === 0 && !isLoading && (
           <div className="text-center py-10 border-2 border-dashed rounded-lg">
             <Home className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-white">No Home Churches Found</h3>
-            <p className="mt-1 text-sm text-gray-400">New home church registrations will appear here.</p>
+            <h3 className="mt-2 text-sm font-medium text-white">
+              {searchTerm ? 'No Matching Home Churches' : 'No Home Churches Found'}
+            </h3>
+            <p className="mt-1 text-sm text-gray-400">
+              {searchTerm ? 'Try adjusting your search terms.' : 'New home church registrations will appear here.'}
+            </p>
           </div>
         )}
         
-        {homeChurches && (
+        {filteredHomeChurches && (
              <Accordion type="single" collapsible className="w-full space-y-4">
-                {homeChurches.map((group) => {
+                {filteredHomeChurches.map((group) => {
                     const stats = getGroupStats(group.members);
                     return (
                         <AccordionItem value={group.id} key={group.id} className="border-none rounded-xl bg-slate-800/50 shadow-lg">
