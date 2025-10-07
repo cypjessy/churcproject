@@ -1,14 +1,14 @@
 
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { useFirestore } from '@/firebase';
-import { collection, query, orderBy, Timestamp, doc, where, limit, getDocs, QueryDocumentSnapshot, startAfter, endBefore, limitToLast, onSnapshot } from 'firebase/firestore';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, Timestamp, doc, where } from 'firebase/firestore';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useParams, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { formatMessageDate, formatDetailedDate } from '@/lib/date-utils';
-import { Bot, User, ArrowLeft, Copy, Check, RefreshCw, AlertTriangle, Loader2 } from 'lucide-react';
+import { Bot, User, ArrowLeft, Copy, Check, RefreshCw, AlertTriangle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -18,8 +18,6 @@ import { useToast } from '@/hooks/use-toast';
 import { ChatMessageSkeleton } from '@/components/chat-message-skeleton';
 import { EmptyChatState } from '@/components/empty-chat-state';
 import { ScrollArea } from '@/components/ui/scroll-area';
-
-const MESSAGES_PER_PAGE = 50;
 
 interface Message {
   id: string;
@@ -41,20 +39,11 @@ export default function ChatDetailsPage() {
   const router = useRouter();
   const { toast } = useToast();
   const chatId = params.chatId as string;
-
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isLoadingMessages, setIsLoadingMessages] = useState(true);
-  const [messagesError, setMessagesError] = useState<Error | null>(null);
-
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const scrollViewportRef = useRef<HTMLDivElement>(null);
 
-
-  const [firstDoc, setFirstDoc] = useState<QueryDocumentSnapshot | null>(null);
-  const [hasMore, setHasMore] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   // Mark chat as read when viewed
   useEffect(() => {
@@ -64,58 +53,14 @@ export default function ChatDetailsPage() {
     }
   }, [firestore, chatId]);
 
-  // Initial message fetch
-  const fetchMessages = useCallback(async () => {
-    if (!firestore || !chatId) return;
-
-    setIsLoadingMessages(true);
-    setMessagesError(null);
-
-    try {
-      const messagesColRef = collection(firestore, 'chats', chatId, 'messages');
-      const q = query(messagesColRef, orderBy('timestamp', 'desc'), limit(MESSAGES_PER_PAGE));
-      
-      const querySnapshot = await getDocs(q);
-      const newMessages = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Message));
-      
-      setMessages(newMessages.reverse());
-      setFirstDoc(querySnapshot.docs[querySnapshot.docs.length - 1]);
-      setHasMore(querySnapshot.docs.length === MESSAGES_PER_PAGE);
-
-    } catch (error: any) {
-      setMessagesError(error);
-    } finally {
-      setIsLoadingMessages(false);
-    }
+  // Real-time message listener
+  const messagesQuery = useMemoFirebase(() => {
+    if (!firestore || !chatId) return null;
+    return query(collection(firestore, 'chats', chatId, 'messages'), orderBy('timestamp', 'asc'));
   }, [firestore, chatId]);
 
-  useEffect(() => {
-    fetchMessages();
-  }, [fetchMessages]);
+  const { data: messages, isLoading: isLoadingMessages, error: messagesError, refetch } = useCollection<Message>(messagesQuery);
   
-  const loadMoreMessages = async () => {
-    if (!firestore || !chatId || !firstDoc || isLoadingMore || !hasMore) return;
-
-    setIsLoadingMore(true);
-    try {
-        const messagesColRef = collection(firestore, 'chats', chatId, 'messages');
-        const q = query(messagesColRef, orderBy('timestamp', 'desc'), startAfter(firstDoc), limit(MESSAGES_PER_PAGE));
-
-        const querySnapshot = await getDocs(q);
-        const newMessages = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Message));
-
-        setMessages(prev => [...newMessages.reverse(), ...prev]);
-        setFirstDoc(querySnapshot.docs[querySnapshot.docs.length - 1] || firstDoc);
-        setHasMore(querySnapshot.docs.length === MESSAGES_PER_PAGE);
-    } catch (error: any) {
-        setMessagesError(error);
-        toast({ title: 'Error loading older messages', description: error.message, variant: 'destructive' });
-    } finally {
-        setIsLoadingMore(false);
-    }
-  };
-
-
   const { data: chatMetadata, isLoading: isLoadingMetadata } = useCollection<ChatMetadata>(
       useMemoFirebase(() => !firestore || !chatId ? null : query(collection(firestore, "chats"), where("__name__", "==", chatId)), [firestore, chatId])
   );
@@ -126,10 +71,10 @@ export default function ChatDetailsPage() {
         const { scrollHeight, clientHeight } = scrollViewportRef.current;
         scrollViewportRef.current.scrollTo({ top: scrollHeight - clientHeight, behavior: 'smooth' });
     }
-  }, [messages.length, isLoadingMessages]);
+  }, [messages?.length, isLoadingMessages]);
 
   const chatInfo = useMemo(() => chatMetadata?.[0], [chatMetadata]);
-  const hasMessages = messages.length > 0;
+  const hasMessages = messages && messages.length > 0;
 
   const handleCopyMessage = async (text: string, messageId: string) => {
     try {
@@ -142,7 +87,7 @@ export default function ChatDetailsPage() {
     }
   };
 
-  const handleRefresh = () => fetchMessages();
+  const handleRefresh = () => refetch();
   const handleBack = () => router.push('/admin/chats');
 
   const renderMessage = (message: Message) => {
@@ -200,7 +145,6 @@ export default function ChatDetailsPage() {
             {!isLoadingMessages && !hasMessages && !messagesError && <EmptyChatState />}
             {hasMessages && !isLoadingMessages && (
               <div className="space-y-6">
-                {hasMore && <div className="text-center"><Button variant="outline" size="sm" onClick={loadMoreMessages} disabled={isLoadingMore}>{isLoadingMore && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Load More</Button></div>}
                 {messages.map(renderMessage)}
               </div>
             )}
@@ -209,38 +153,4 @@ export default function ChatDetailsPage() {
       </CardContent>
     </Card>
   );
-}
-
-// Minimal useCollection to not break other components dependent on it
-import { useMemoFirebase } from '@/firebase/provider'; 
-interface UseCollectionResult<T> {
-  data: (T & { id: string })[] | null;
-  isLoading: boolean;
-  error: Error | null;
-}
-function useCollection<T>(query: any): UseCollectionResult<T> {
-  const [data, setData] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<any>(null);
-
-  useEffect(() => {
-    if (!query) {
-      setData(null);
-      setIsLoading(false);
-      return;
-    }
-    const unsub = onSnapshot(query, 
-      (snapshot) => {
-        setData(snapshot.docs.map(d => ({...d.data(), id: d.id})));
-        setIsLoading(false);
-      },
-      (err) => {
-        setError(err);
-        setIsLoading(false);
-      }
-    );
-    return unsub;
-  }, [query]);
-
-  return { data, isLoading, error };
 }
