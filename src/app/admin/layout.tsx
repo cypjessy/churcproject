@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, LogOut, Home, Bot, CalendarClock, UserCheck, CalendarPlus, LayoutDashboard, Users, Church, Bell, AlertCircle } from 'lucide-react';
+import { Menu, LogOut, Home, Bot, CalendarClock, UserCheck, CalendarPlus, LayoutDashboard, Users, Church, Bell, AlertCircle, Clapperboard } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth, useFirestore, useCollection } from '@/firebase';
@@ -29,6 +29,7 @@ const PAGE_ROUTES = {
   appointments: '/admin/appointments',
   visits: '/admin/visits',
   events: '/admin/events',
+  sermons: '/admin/sermons',
   'home-churches': '/admin/home-churches',
 } as const;
 
@@ -39,9 +40,9 @@ function useBadgeCounts() {
   const pendingAppointmentsQuery = useMemo(() => firestore ? query(collection(firestore, 'appointments'), where('status', '==', 'pending')) : null, [firestore]);
   const unreadVisitsQuery = useMemo(() => firestore ? query(collection(firestore, 'visits'), where('read', '==', false)) : null, [firestore]);
 
-  const { data: unreadChats = [], isLoading: loadingChats, error: errorChats } = useCollection(unreadChatsQuery);
-  const { data: pendingAppointments = [], isLoading: loadingAppointments, error: errorAppointments } = useCollection(pendingAppointmentsQuery);
-  const { data: unreadVisits = [], isLoading: loadingVisits, error: errorVisits } = useCollection(unreadVisitsQuery);
+  const { data: unreadChats, isLoading: loadingChats, error: errorChats } = useCollection(unreadChatsQuery);
+  const { data: pendingAppointments, isLoading: loadingAppointments, error: errorAppointments } = useCollection(pendingAppointmentsQuery);
+  const { data: unreadVisits, isLoading: loadingVisits, error: errorVisits } = useCollection(unreadVisitsQuery);
 
   return {
     counts: {
@@ -58,6 +59,9 @@ function useBadgeCounts() {
 const SidebarContent = React.memo(function SidebarContent({
   onSignOut,
   onLinkClick,
+}: {
+  onSignOut: () => void;
+  onLinkClick?: () => void;
 }) {
   const pathname = usePathname();
   const { counts, isLoading: isLoadingBadges, error: badgeError } = useBadgeCounts();
@@ -66,6 +70,7 @@ const SidebarContent = React.memo(function SidebarContent({
   const links = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
     { name: "AI Assistant", icon: Bot, page: "chat" },
+    { name: "Sermons", icon: Clapperboard, page: "sermons" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
     { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => counts.appointments },
     { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => counts.visits },
@@ -74,8 +79,10 @@ const SidebarContent = React.memo(function SidebarContent({
   ], [counts]);
 
   const activePage = useMemo(() => {
-    const route = Object.entries(PAGE_ROUTES).find(([, value]) => pathname.startsWith(value));
-    return route ? route[0] : 'dashboard';
+    const route = Object.entries(PAGE_ROUTES).find(([, value]) => pathname.startsWith(value) && value !== '/admin');
+    if (route) return route[0];
+    if (pathname === '/admin') return 'dashboard';
+    return '';
   }, [pathname]);
 
   return (
@@ -90,10 +97,12 @@ const SidebarContent = React.memo(function SidebarContent({
           <TooltipProvider delayDuration={0}>
             {links.map(({ name, icon: Icon, page, badgeCount }) => {
               const count = badgeCount ? badgeCount() : 0;
+              const pageKey = page as keyof typeof PAGE_ROUTES;
+              
               return (
                 <Link
                   key={name}
-                  href={PAGE_ROUTES[page]}
+                  href={PAGE_ROUTES[pageKey]}
                   onClick={onLinkClick}
                   className={cn(
                     "flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
@@ -135,6 +144,7 @@ const SidebarContent = React.memo(function SidebarContent({
     </div>
   );
 });
+SidebarContent.displayName = "SidebarContent";
 
 // 🔹 Sidebar state hook
 function useSidebar() {
@@ -169,10 +179,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [auth, router, toast]);
 
-  // ✅ Prevent recreate functions every render
   const handleLinkClick = useCallback(() => {
-    if (!isDesktop) close();
-  }, [isDesktop, close]);
+    close();
+  }, [close]);
 
   useEffect(() => {
     if (!isUserLoading && !user) router.push('/');
@@ -280,3 +289,5 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     </div>
   );
 }
+
+    
