@@ -247,9 +247,9 @@ export default function AdminPage() {
     [appointments]
   );
 
-  const cardClassName = "relative text-white p-5 rounded-2xl overflow-hidden border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1 duration-300";
+  const statCardClassName = "text-white p-5 rounded-2xl bg-slate-900/50 backdrop-blur-sm overflow-hidden border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1 duration-300";
   const quickActionCardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
-  const statCardClassName = "bg-slate-900/50 p-3 rounded-lg flex items-center gap-3 transition-colors";
+  const statCardClassNameInAccordion = "bg-slate-900/50 p-3 rounded-lg flex items-center gap-3 transition-colors";
   const bgImageStyle = { 
     backgroundImage: 'url(https://i.postimg.cc/sxhrKsnH/ben-white-W8-Qqn1-Pm-QH0-unsplash.jpg)',
     backgroundSize: 'cover',
@@ -290,9 +290,8 @@ export default function AdminPage() {
         <TabsContent value="dashboard" className="mt-6 space-y-8">
           {/* Stats Cards */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <Card className={cardClassName} style={bgImageStyle}>
-              <div className="absolute inset-0 bg-black/60"/>
-              <div className="relative z-10">
+            <Card className={statCardClassName}>
+              <div>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Total Members</CardTitle>
                   <Users className="h-4 w-4 text-gray-300" />
@@ -311,9 +310,8 @@ export default function AdminPage() {
               </div>
             </Card>
 
-            <Card className={cardClassName} style={bgImageStyle}>
-              <div className="absolute inset-0 bg-black/60"/>
-              <div className="relative z-10">
+            <Card className={statCardClassName}>
+              <div>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Men</CardTitle>
                   <PersonStanding className="h-4 w-4 text-gray-300" />
@@ -327,9 +325,8 @@ export default function AdminPage() {
               </div>
             </Card>
 
-            <Card className={cardClassName} style={bgImageStyle}>
-              <div className="absolute inset-0 bg-black/60"/>
-              <div className="relative z-10">
+            <Card className={statCardClassName}>
+              <div>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Women</CardTitle>
                   <FemaleIcon className="h-4 w-4 text-gray-300" />
@@ -343,9 +340,8 @@ export default function AdminPage() {
               </div>
             </Card>
 
-            <Card className={cardClassName} style={bgImageStyle}>
-              <div className="absolute inset-0 bg-black/60"/>
-              <div className="relative z-10">
+            <Card className={statCardClassName}>
+              <div>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Kids &amp; Youth</CardTitle>
                   <Baby className="h-4 w-4 text-gray-300" />
@@ -363,9 +359,8 @@ export default function AdminPage() {
               </div>
             </Card>
 
-            <Card className={cardClassName} style={bgImageStyle}>
-              <div className="absolute inset-0 bg-black/60"/>
-              <div className="relative z-10">
+            <Card className={statCardClassName}>
+              <div>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
                   <CalendarCheck className="h-4 w-4 text-gray-300" />
@@ -381,9 +376,8 @@ export default function AdminPage() {
               </div>
             </Card>
 
-            <Card className={cardClassName} style={bgImageStyle}>
-              <div className="absolute inset-0 bg-black/60"/>
-              <div className="relative z-10">
+            <Card className={statCardClassName}>
+              <div>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
                   <CalendarPlus className="h-4 w-4 text-gray-300" />
@@ -399,9 +393,8 @@ export default function AdminPage() {
               </div>
             </Card>
 
-            <Card className={cardClassName} style={bgImageStyle}>
-              <div className="absolute inset-0 bg-black/60"/>
-              <div className="relative z-10">
+            <Card className={statCardClassName}>
+              <div>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Unread Chats</CardTitle>
                   <MessageSquare className="h-4 w-4 text-gray-300" />
@@ -417,9 +410,8 @@ export default function AdminPage() {
               </div>
             </Card>
 
-            <Card className={cardClassName} style={bgImageStyle}>
-              <div className="absolute inset-0 bg-black/60"/>
-              <div className="relative z-10">
+            <Card className={statCardClassName}>
+              <div>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                   <CardTitle className="text-sm font-medium">Home Churches</CardTitle>
                   <Home className="h-4 w-4 text-gray-300" />
@@ -524,74 +516,77 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="chats">
-          <Card className={`${quickActionCardClassName} mt-6`}>
-            <CardHeader>
-              <CardTitle>Recent Chat Sessions</CardTitle>
-              <div className="flex items-center gap-2">
-                <CardDescription>
-                    Latest conversations with users
-                </CardDescription>
-                {stats.unreadChats > 0 && (
-                    <Badge variant="destructive">
-                        {stats.unreadChats} unread
-                    </Badge>
+          <Card className="relative overflow-hidden mt-6 border border-white/20" style={bgImageStyle}>
+            <div className="absolute inset-0 bg-black/60"/>
+            <div className="relative z-10">
+              <CardHeader>
+                <CardTitle>Recent Chat Sessions</CardTitle>
+                <div className="flex items-center gap-2">
+                  <CardDescription>
+                      Latest conversations with users
+                  </CardDescription>
+                  {stats.unreadChats > 0 && (
+                      <Badge variant="destructive">
+                          {stats.unreadChats} unread
+                      </Badge>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="max-h-[600px] overflow-y-auto">
+                {isLoadingChats && (
+                  <div className="space-y-4">
+                    {[...Array(5)].map((_, i) => (
+                      <Skeleton key={i} className="h-20 w-full" />
+                    ))}
+                  </div>
                 )}
-              </div>
-            </CardHeader>
-            <CardContent className="max-h-[600px] overflow-y-auto">
-              {isLoadingChats && (
-                <div className="space-y-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Skeleton key={i} className="h-20 w-full" />
-                  ))}
-                </div>
-              )}
-              {chatsError && (
-                <Alert variant="destructive">
-                  <AlertDescription>
-                    Failed to load chats: {chatsError.message}
-                  </AlertDescription>
-                </Alert>
-              )}
-              {chats && chats.length === 0 && !isLoadingChats && (
-                <EmptyChatState
-                  title="No Chat Sessions"
-                  description="Conversations will appear here once users start interacting with the chat assistant."
-                  icon="archive"
-                />
-              )}
-              {chats && chats.length > 0 && (
-                <div className="space-y-4">
-                  {chats.map(chat => (
-                    <Link
-                      href={`/admin/chats/${chat.id}`}
-                      key={chat.id}
-                      className="block p-4 bg-slate-800/50 border border-white/20 rounded-lg shadow-sm hover:bg-slate-800 transition-colors"
-                    >
-                      <div className="flex justify-between items-start mb-2">
-                        <p className="font-medium line-clamp-2 flex-1 mr-2">
-                          "{chat.firstMessage}"
-                        </p>
-                        <div className="flex items-center space-x-2 flex-shrink-0">
-                          {!chat.read && (
-                            <Badge variant="default" className="bg-blue-600 animate-pulse">
-                              New
+                {chatsError && (
+                  <Alert variant="destructive">
+                    <AlertDescription>
+                      Failed to load chats: {chatsError.message}
+                    </AlertDescription>
+                  </Alert>
+                )}
+                {chats && chats.length === 0 && !isLoadingChats && (
+                  <EmptyChatState
+                    title="No Chat Sessions"
+                    description="Conversations will appear here once users start interacting with the chat assistant."
+                    icon="archive"
+                  />
+                )}
+                {chats && chats.length > 0 && (
+                  <div className="space-y-4">
+                    {chats.map(chat => (
+                      <Link
+                        href={`/admin/chats/${chat.id}`}
+                        key={chat.id}
+                        className="block p-4 bg-slate-800/50 border border-white/20 rounded-lg shadow-sm hover:bg-slate-800 transition-colors"
+                      >
+                        <div className="flex justify-between items-start mb-2">
+                          <p className="font-medium line-clamp-2 flex-1 mr-2">
+                            "{chat.firstMessage}"
+                          </p>
+                          <div className="flex items-center space-x-2 flex-shrink-0">
+                            {!chat.read && (
+                              <Badge variant="default" className="bg-blue-600 animate-pulse">
+                                New
+                              </Badge>
+                            )}
+                            <Badge variant={chat.status === 'active' ? 'default' : 'outline'}>
+                              {chat.status}
                             </Badge>
-                          )}
-                          <Badge variant={chat.status === 'active' ? 'default' : 'outline'}>
-                            {chat.status}
-                          </Badge>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex items-center text-sm text-muted-foreground">
-                        <Clock className="h-4 w-4 mr-1.5" />
-                        <span>{formatDetailedDate(chat.startTime)}</span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </CardContent>
+                        <div className="flex items-center text-sm text-muted-foreground">
+                          <Clock className="h-4 w-4 mr-1.5" />
+                          <span>{formatDetailedDate(chat.startTime)}</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </div>
           </Card>
         </TabsContent>
         
@@ -644,28 +639,28 @@ export default function AdminPage() {
                               </AccordionTrigger>
                               <AccordionContent className="px-4 md:px-6 pb-6 space-y-4">
                                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                     <div className={statCardClassName}>
+                                     <div className={statCardClassNameInAccordion}>
                                         <PersonStanding className="h-6 w-6 text-blue-400" />
                                         <div>
                                             <div className="text-2xl font-bold">{stats.men}</div>
                                             <div className="text-xs text-muted-foreground">Men</div>
                                         </div>
                                     </div>
-                                    <div className={statCardClassName}>
+                                    <div className={statCardClassNameInAccordion}>
                                         <FemaleIcon className="h-6 w-6 text-pink-400" />
                                         <div>
                                             <div className="text-2xl font-bold">{stats.women}</div>
                                             <div className="text-xs text-muted-foreground">Women</div>
                                         </div>
                                     </div>
-                                     <div className={statCardClassName}>
+                                     <div className={statCardClassNameInAccordion}>
                                         <YouthIcon className="h-6 w-6 text-green-400" />
                                         <div>
                                             <div className="text-2xl font-bold">{stats.youth}</div>
                                             <div className="text-xs text-muted-foreground">Youth</div>
                                         </div>
                                     </div>
-                                     <div className={statCardClassName}>
+                                     <div className={statCardClassNameInAccordion}>
                                         <Baby className="h-6 w-6 text-yellow-400" />
                                         <div>
                                             <div className="text-2xl font-bold">{stats.kids}</div>
@@ -790,5 +785,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-    
