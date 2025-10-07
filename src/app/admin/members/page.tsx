@@ -275,7 +275,7 @@ export default function MembersPage() {
     )
   }
 
-  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl flex flex-col h-[calc(100vh-10rem)]";
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl flex flex-col";
 
   return (
     <>
