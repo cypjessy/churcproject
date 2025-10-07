@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2 } from 'lucide-react';
-import { useMediaQuery } from '@/hooks/use-media-query';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
@@ -12,48 +11,34 @@ type HeroSectionProps = {
 
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
-  const [hasMounted, setHasMounted] = useState(false);
-  const isDesktop = useMediaQuery('(min-width: 768px)');
-  
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
 
-  const videoId = isDesktop ? '22ZboXarzTA' : 'ZrQ-Blqloac';
-  const videoSrc = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${videoId}&controls=0&showinfo=0&modestbranding=1&rel=0`;
+  const desktopVideoId = '22ZboXarzTA';
+  const mobileVideoId = 'ZrQ-Blqloac';
+  
+  const desktopVideoSrc = `https://www.youtube.com/embed/${desktopVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${desktopVideoId}&controls=0&modestbranding=1&rel=0`;
+  const mobileVideoSrc = `https://www.youtube.com/embed/${mobileVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${mobileVideoId}&controls=0&modestbranding=1&rel=0`;
+
 
   const handleMuteToggle = () => {
     setIsMuted(!isMuted);
   };
 
-  if (!hasMounted) {
-    return (
-      <section id="home" className="hero">
-        <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
-          <div className="absolute inset-0 bg-black/60" />
-          <div className="relative z-10">
-            <h1
-              className="text-5xl md:text-7xl font-extrabold leading-tight mb-4 tracking-wide"
-              style={{ textShadow: '2px 2px 8px rgba(0,0,0,0.7)' }}
-            >
-              Welcome Home
-            </h1>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section id="home" className="hero">
       <div className="video-background">
+        {/* Desktop Video */}
         <iframe
-            key={`${videoId}-${isMuted}`} // Force re-render on video or mute change
-            className="absolute top-0 left-0 w-full h-full object-cover"
-            src={videoSrc}
-            allow="autoplay; fullscreen"
-            title="background-video"
-            loading="lazy"
+          className="hidden md:block absolute top-0 left-0 w-full h-full object-cover"
+          src={desktopVideoSrc}
+          allow="autoplay; fullscreen"
+          title="background-video-desktop"
+        ></iframe>
+        {/* Mobile Video */}
+        <iframe
+          className="block md:hidden absolute top-0 left-0 w-full h-full object-cover"
+          src={mobileVideoSrc}
+          allow="autoplay; fullscreen"
+          title="background-video-mobile"
         ></iframe>
       </div>
       <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
