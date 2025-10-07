@@ -73,6 +73,8 @@ interface Member {
 interface HomeChurchMember {
     name: string;
     phone: string;
+    gender: 'male' | 'female' | 'other';
+    category: 'kid' | 'youth' | 'parent';
 }
 
 interface HomeChurch {
@@ -97,6 +99,13 @@ interface DashboardStats {
   recentMembers: number;
   familyRegistrations: number;
   totalHomeChurches: number;
+}
+
+interface GroupStats {
+    men: number;
+    women: number;
+    youth: number;
+    kids: number;
 }
 
 const FemaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -213,6 +222,20 @@ export default function AdminPage() {
     };
   }, [members, appointments, events, chats, homeChurches]);
 
+  const getGroupStats = (members: HomeChurchMember[]): GroupStats => {
+    return members.reduce<GroupStats>((acc, member) => {
+        if (member.category === 'parent') {
+            if (member.gender === 'male') acc.men++;
+            else if (member.gender === 'female') acc.women++;
+        } else if (member.category === 'youth') {
+            acc.youth++;
+        } else if (member.category === 'kid') {
+            acc.kids++;
+        }
+        return acc;
+    }, { men: 0, women: 0, youth: 0, kids: 0 });
+  };
+
   // Error handling
   const hasError = chatsError || appointmentsError || eventsError || membersError || homeChurchesError;
   const isLoading = isLoadingAppointments || isLoadingEvents || isLoadingMembers || isLoadingHomeChurches;
@@ -226,6 +249,7 @@ export default function AdminPage() {
 
   const cardClassName = "bg-gradient-to-br from-indigo-600/40 to-purple-700/40 text-white p-5 rounded-2xl backdrop-blur-md border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1 duration-300";
   const quickActionCardClassName = "bg-slate-900/50 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg";
+  const statCardClassName = "bg-slate-900/50 p-3 rounded-lg flex items-center gap-3 transition-colors";
 
 
   return (
@@ -551,7 +575,7 @@ export default function AdminPage() {
             <CardContent>
               {isLoadingHomeChurches && (
                 <div className="space-y-4">
-                  {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+                  {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-40 w-full" />)}
                 </div>
               )}
 
@@ -572,33 +596,70 @@ export default function AdminPage() {
               
               {homeChurches && (
                   <Accordion type="single" collapsible className="w-full space-y-4">
-                      {homeChurches.map((group) => (
+                      {homeChurches.map((group) => {
+                          const stats = getGroupStats(group.members);
+                          return (
                           <AccordionItem value={group.id} key={group.id} className="border-none rounded-xl bg-slate-800/50 shadow-lg">
                               <AccordionTrigger className="p-4 hover:no-underline rounded-t-xl">
-                                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-left">
+                                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-left w-full">
                                       <Home className="w-8 h-8 text-primary flex-shrink-0"/>
-                                      <div>
+                                      <div className="flex-1">
                                           <p className="text-lg sm:text-xl font-semibold text-white">{group.groupName}</p>
                                           <div className="text-xs sm:text-sm text-gray-300 flex flex-wrap gap-x-4 gap-y-1">
                                             <span>Leader: {group.leaderName}</span>
                                             <span className="flex items-center"><MapPin className="mr-1.5 h-3 w-3" />{group.location}</span>
-                                            <span>{group.members.length} Members</span>
+                                            <span className="flex items-center"><Users className="mr-1.5 h-3 w-3" />{group.members.length} Members Total</span>
                                           </div>
                                       </div>
                                   </div>
                               </AccordionTrigger>
-                              <AccordionContent className="px-4 md:px-6 pb-6">
-                                  <div className="w-full overflow-x-auto">
+                              <AccordionContent className="px-4 md:px-6 pb-6 space-y-4">
+                                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                     <div className={statCardClassName}>
+                                        <PersonStanding className="h-6 w-6 text-blue-400" />
+                                        <div>
+                                            <div className="text-2xl font-bold">{stats.men}</div>
+                                            <div className="text-xs text-muted-foreground">Men</div>
+                                        </div>
+                                    </div>
+                                    <div className={statCardClassName}>
+                                        <FemaleIcon className="h-6 w-6 text-pink-400" />
+                                        <div>
+                                            <div className="text-2xl font-bold">{stats.women}</div>
+                                            <div className="text-xs text-muted-foreground">Women</div>
+                                        </div>
+                                    </div>
+                                     <div className={statCardClassName}>
+                                        <YouthIcon className="h-6 w-6 text-green-400" />
+                                        <div>
+                                            <div className="text-2xl font-bold">{stats.youth}</div>
+                                            <div className="text-xs text-muted-foreground">Youth</div>
+                                        </div>
+                                    </div>
+                                     <div className={statCardClassName}>
+                                        <Baby className="h-6 w-6 text-yellow-400" />
+                                        <div>
+                                            <div className="text-2xl font-bold">{stats.kids}</div>
+                                            <div className="text-xs text-muted-foreground">Kids</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="w-full overflow-x-auto">
+                                      <h4 className="font-semibold mb-2">Member List</h4>
                                       <ul className="space-y-2">
                                           {group.members.map((member, index) => (
-                                              <li key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 p-3 bg-black/20 rounded-md">
-                                                  <div className="flex items-center gap-3 w-full sm:w-1/3">
+                                              <li key={index} className="grid grid-cols-1 sm:grid-cols-3 items-start gap-2 sm:gap-3 p-3 bg-black/20 rounded-md">
+                                                  <div className="flex items-center gap-3">
                                                       <User className="w-4 h-4 text-primary/80 flex-shrink-0" />
                                                       <span className="font-medium">{member.name}</span>
                                                   </div>
-                                                  <div className="flex items-center gap-3 w-full sm:w-2/3 pl-7 sm:pl-0">
+                                                  <div className="flex items-center gap-3 pl-7 sm:pl-0">
                                                       <Phone className="w-4 h-4 text-primary/80 flex-shrink-0" />
                                                       <span className="text-gray-300">{member.phone}</span>
+                                                  </div>
+                                                  <div className="flex items-center gap-2 pl-7 sm:pl-0">
+                                                      <Badge variant="outline" className="capitalize">{member.gender}</Badge>
+                                                      <Badge variant="secondary" className="capitalize">{member.category}</Badge>
                                                   </div>
                                               </li>
                                           ))}
@@ -609,7 +670,7 @@ export default function AdminPage() {
                                   </div>
                               </AccordionContent>
                           </AccordionItem>
-                      ))}
+                      )})}
                   </Accordion>
               )}
             </CardContent>
@@ -700,7 +761,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-    
-
-    
