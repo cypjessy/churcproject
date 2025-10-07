@@ -118,134 +118,138 @@ export default function EventsAdminPage() {
 
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      <Card className={cardClassName}>
-        <CardHeader>
-          <CardTitle>Add New Event</CardTitle>
-          <CardDescription>Fill out the form to add a new event to the website.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Event Title</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Annual Community Fair" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Event Date</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="time"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Event Time</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., 10:00 AM - 4:00 PM" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Event Location</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Church Grounds" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Adding...
-                  </>
-                ) : (
-                    <>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Event
-                    </>
-                )}
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
-      
-      <Card className={`${cardClassName} flex flex-col`}>
-        <CardHeader>
-          <CardTitle>Current Events</CardTitle>
-          <CardDescription>Here is a list of all upcoming events.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex-grow overflow-hidden">
-          <ScrollArea className="h-full">
-            {isLoading && (
-                <div className="space-y-4 pr-4">
-                    {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
-                </div>
-            )}
-            {error && (
-              <Alert variant="destructive">
-                  <AlertTitle>Error</AlertTitle>
-                <AlertDescription>{error.message}</AlertDescription>
-              </Alert>
-            )}
-            {events && events.length === 0 && !isLoading && (
-              <div className="text-center py-10 border-2 border-dashed rounded-lg">
-                  <Calendar className="mx-auto h-12 w-12 text-gray-400" />
-                  <h3 className="mt-2 text-sm font-medium text-white">No Events Found</h3>
-                  <p className="mt-1 text-sm text-gray-400">Add a new event using the form on the left.</p>
-            </div>
-            )}
-            {events && events.length > 0 && (
-              <div className="space-y-4 pr-4">
-                {events.map((event) => (
-                  <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-xl border border-white/10 p-4 bg-black/20">
-                     <div className="text-center w-20 flex-shrink-0">
-                        <p className="text-primary text-xl font-bold">{getMonthAbbreviation(event.date)}</p>
-                        <p className="text-white text-4xl font-extrabold">{getDay(event.date)}</p>
-                      </div>
-                    <div className="flex-1 space-y-1 text-center sm:text-left">
-                      <h4 className="font-semibold text-lg">{event.title}</h4>
-                      <p className="text-sm text-muted-foreground flex items-center justify-center sm:justify-start"><Clock className="mr-1.5 h-4 w-4" /> {event.time}</p>
-                      <p className="text-sm text-muted-foreground flex items-center justify-center sm:justify-start"><MapPin className="mr-1.5 h-4 w-4" /> {event.location}</p>
-                    </div>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(event.id, event.title)} className="flex-shrink-0">
-                      <Trash className="h-5 w-5 text-red-500" />
-                      <span className="sr-only">Delete</span>
+    <div className="grid lg:grid-cols-2 lg:gap-8 lg:items-start">
+        <div className="lg:sticky lg:top-20">
+            <Card className={cardClassName}>
+                <CardHeader>
+                <CardTitle>Add New Event</CardTitle>
+                <CardDescription>Fill out the form to add a new event to the website.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <FormField
+                        control={form.control}
+                        name="title"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Event Title</FormLabel>
+                            <FormControl>
+                            <Input placeholder="e.g., Annual Community Fair" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="date"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Event Date</FormLabel>
+                            <FormControl>
+                            <Input type="date" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="time"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Event Time</FormLabel>
+                            <FormControl>
+                            <Input placeholder="e.g., 10:00 AM - 4:00 PM" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="location"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Event Location</FormLabel>
+                            <FormControl>
+                            <Input placeholder="e.g., Church Grounds" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <Button type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Adding...
+                        </>
+                        ) : (
+                            <>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Event
+                            </>
+                        )}
                     </Button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </ScrollArea>
-        </CardContent>
-      </Card>
+                    </form>
+                </Form>
+                </CardContent>
+            </Card>
+        </div>
+      
+        <div className="mt-8 lg:mt-0">
+            <Card className={`${cardClassName} flex flex-col`}>
+                <CardHeader>
+                <CardTitle>Current Events</CardTitle>
+                <CardDescription>Here is a list of all upcoming events.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow overflow-hidden">
+                <ScrollArea className="h-full max-h-[calc(100vh-18rem)]">
+                    {isLoading && (
+                        <div className="space-y-4 pr-4">
+                            {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+                        </div>
+                    )}
+                    {error && (
+                    <Alert variant="destructive">
+                        <AlertTitle>Error</AlertTitle>
+                        <AlertDescription>{error.message}</AlertDescription>
+                    </Alert>
+                    )}
+                    {events && events.length === 0 && !isLoading && (
+                    <div className="text-center py-10 border-2 border-dashed rounded-lg">
+                        <Calendar className="mx-auto h-12 w-12 text-gray-400" />
+                        <h3 className="mt-2 text-sm font-medium text-white">No Events Found</h3>
+                        <p className="mt-1 text-sm text-gray-400">Add a new event using the form on the left.</p>
+                    </div>
+                    )}
+                    {events && events.length > 0 && (
+                    <div className="space-y-4 pr-4">
+                        {events.map((event) => (
+                        <div key={event.id} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 rounded-xl border border-white/10 p-4 bg-black/20">
+                            <div className="text-center w-20 flex-shrink-0">
+                                <p className="text-primary text-xl font-bold">{getMonthAbbreviation(event.date)}</p>
+                                <p className="text-white text-4xl font-extrabold">{getDay(event.date)}</p>
+                            </div>
+                            <div className="flex-1 space-y-1 text-center sm:text-left">
+                            <h4 className="font-semibold text-lg">{event.title}</h4>
+                            <p className="text-sm text-muted-foreground flex items-center justify-center sm:justify-start"><Clock className="mr-1.5 h-4 w-4" /> {event.time}</p>
+                            <p className="text-sm text-muted-foreground flex items-center justify-center sm:justify-start"><MapPin className="mr-1.5 h-4 w-4" /> {event.location}</p>
+                            </div>
+                            <Button variant="ghost" size="icon" onClick={() => handleDelete(event.id, event.title)} className="flex-shrink-0">
+                            <Trash className="h-5 w-5 text-red-500" />
+                            <span className="sr-only">Delete</span>
+                            </Button>
+                        </div>
+                        ))}
+                    </div>
+                    )}
+                </ScrollArea>
+                </CardContent>
+            </Card>
+        </div>
     </div>
   );
 }
