@@ -3,16 +3,8 @@
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import {
   Accordion,
   AccordionContent,
@@ -22,9 +14,10 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Users, Mail, Phone, Clock, UserSquare2, Tv, UserCheck } from 'lucide-react';
+import { Users, Mail, Phone, Clock, UserSquare2, Tv, UserCheck, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { formatDetailedDate } from '@/lib/date-utils';
 
 interface Member {
@@ -41,8 +34,12 @@ interface Member {
   createdAt: Timestamp;
 }
 
+const ITEMS_PER_PAGE = 10;
+
 export default function MembersPage() {
   const firestore = useFirestore();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
 
   const membersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -51,14 +48,28 @@ export default function MembersPage() {
 
   const { data: members, isLoading, error } = useCollection<Member>(membersQuery);
 
-  const men = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'male') || [], [members]);
-  const women = useMemo(() => members?.filter(m => m.category === 'parent' && m.gender === 'female') || [], [members]);
-  const youth = useMemo(() => members?.filter(m => m.category === 'youth') || [], [members]);
-  const kids = useMemo(() => members?.filter(m => m.category === 'kid') || [], [members]);
+  const filteredMembers = useMemo(() => {
+    setCurrentPage(1); // Reset to first page on search
+    if (!members) return [];
+    if (!searchTerm) return members;
+    
+    const lowercasedFilter = searchTerm.toLowerCase();
+    return members.filter(member => 
+      member.name.toLowerCase().includes(lowercasedFilter) ||
+      member.email.toLowerCase().includes(lowercasedFilter) ||
+      member.phone.toLowerCase().includes(lowercasedFilter)
+    );
+  }, [members, searchTerm]);
+
+  const men = useMemo(() => filteredMembers?.filter(m => m.category === 'parent' && m.gender === 'male') || [], [filteredMembers]);
+  const women = useMemo(() => filteredMembers?.filter(m => m.category === 'parent' && m.gender === 'female') || [], [filteredMembers]);
+  const youth = useMemo(() => filteredMembers?.filter(m => m.category === 'youth') || [], [filteredMembers]);
+  const kids = useMemo(() => filteredMembers?.filter(m => m.category === 'kid') || [], [filteredMembers]);
 
   const families = useMemo(() => {
     if (!members) return [];
     
+    // Use original members list for family structure, not filtered list
     const familyRegistrants = members.filter(m => m.registrationType === 'family');
     const familyMembers = members.filter(m => !!m.familyHead);
 
@@ -73,6 +84,9 @@ export default function MembersPage() {
 
   
   const renderMembersTable = (data: Member[] | undefined | null, title: string) => {
+    const paginatedData = data?.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+    const totalPages = Math.ceil((data?.length || 0) / ITEMS_PER_PAGE);
+
     if (isLoading) {
         return (
              <div className="space-y-2 mt-4">
@@ -81,12 +95,16 @@ export default function MembersPage() {
         )
     }
 
-    if (!data || data.length === 0) {
+    if (!paginatedData || paginatedData.length === 0) {
       return (
          <div className="text-center py-10 border-2 border-dashed rounded-lg mt-4">
             <Users className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No Members Found</h3>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">No members match the "{title}" category.</p>
+            <h3 className="mt-2 text-sm font-medium text-white">
+              {searchTerm ? 'No Matching Members Found' : `No Members in "${title}"`}
+            </h3>
+            <p className="mt-1 text-sm text-gray-400">
+              {searchTerm ? 'Try adjusting your search term.' : 'New member registrations will appear here.'}
+            </p>
         </div>
       )
     }
@@ -95,7 +113,7 @@ export default function MembersPage() {
       <div className="mt-4">
         {/* Mobile View - Cards */}
         <div className="md:hidden space-y-4">
-          {data.map(member => (
+          {paginatedData.map(member => (
             <Card key={member.id} className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl p-4 hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] text-white">
               <h3 className="text-lg font-bold">{member.name}</h3>
               <div className="mt-2 text-xs text-gray-300 space-y-1">
@@ -125,7 +143,7 @@ export default function MembersPage() {
                     </tr>
                 </thead>
                 <tbody>
-                  {data.map((member) => (
+                  {paginatedData.map((member) => (
                     <tr key={member.id} className="bg-white/10 backdrop-blur-md hover:bg-white/20 transition rounded-xl">
                       <td className="p-3 font-semibold text-white">{member.name}</td>
                       <td className="p-3 text-gray-200">{member.email}</td>
@@ -142,6 +160,28 @@ export default function MembersPage() {
                 </tbody>
               </table>
         </div>
+         {/* Pagination Controls */}
+        {totalPages > 1 && (
+            <div className="flex items-center justify-between mt-4">
+              <Button
+                variant="outline"
+                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+              >
+                Previous
+              </Button>
+              <span className="text-sm text-muted-foreground">
+                Page {currentPage} of {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+              >
+                Next
+              </Button>
+            </div>
+        )}
       </div>
     )
   }
@@ -158,8 +198,8 @@ export default function MembersPage() {
       return (
         <div className="text-center py-10 border-2 border-dashed rounded-lg mt-4">
             <Users className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No Families Found</h3>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">No members have registered as a family unit.</p>
+            <h3 className="mt-2 text-sm font-medium text-white">No Families Found</h3>
+            <p className="mt-1 text-sm text-gray-400">No members have registered as a family unit.</p>
         </div>
       )
     }
@@ -223,6 +263,16 @@ export default function MembersPage() {
       <CardHeader>
         <CardTitle>Church Members</CardTitle>
         <CardDescription>A list of all users who have registered through the website, organized by category.</CardDescription>
+        <div className="relative mt-4">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Search by name, email, or phone..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9"
+            />
+        </div>
       </CardHeader>
       <CardContent>
          {error && (
@@ -240,13 +290,13 @@ export default function MembersPage() {
         )}
         
         {members && (
-            <Tabs defaultValue="men">
+            <Tabs defaultValue="men" onValueChange={() => setCurrentPage(1)}>
                 <TabsList className="h-auto w-full justify-start flex-wrap bg-transparent border-b border-white/20 rounded-none p-0">
-                    <TabsTrigger value="men" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Men</TabsTrigger>
-                    <TabsTrigger value="women" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Women</TabsTrigger>
-                    <TabsTrigger value="youth" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Youth</TabsTrigger>
-                    <TabsTrigger value="kids" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Kids</TabsTrigger>
-                    <TabsTrigger value="families" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Families</TabsTrigger>
+                    <TabsTrigger value="men" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Men ({men.length})</TabsTrigger>
+                    <TabsTrigger value="women" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Women ({women.length})</TabsTrigger>
+                    <TabsTrigger value="youth" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Youth ({youth.length})</TabsTrigger>
+                    <TabsTrigger value="kids" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Kids ({kids.length})</TabsTrigger>
+                    <TabsTrigger value="families" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Families ({families.length})</TabsTrigger>
                 </TabsList>
                 <TabsContent value="men">{renderMembersTable(men, "Men")}</TabsContent>
                 <TabsContent value="women">{renderMembersTable(women, "Women")}</TabsContent>
@@ -259,12 +309,11 @@ export default function MembersPage() {
         {(members && members.length === 0 && !isLoading) && (
           <div className="text-center py-10 border-2 border-dashed rounded-lg">
             <Users className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No Members Found</h3>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">New member registrations will appear here.</p>
+            <h3 className="mt-2 text-sm font-medium text-white">No Members Found</h3>
+            <p className="mt-1 text-sm text-gray-400">New member registrations will appear here.</p>
           </div>
         )}
         
       </CardContent>
     </Card>
   );
-}
