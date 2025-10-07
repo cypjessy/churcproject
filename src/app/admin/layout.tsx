@@ -143,7 +143,7 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <div className="fixed top-0 left-0 w-full bg-gradient-to-r from-indigo-600/60 to-purple-700/60 backdrop-blur-md border-b border-white/20 flex justify-between items-center px-4 py-3 z-50">
         <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="text-white">
@@ -182,9 +182,11 @@ export default function AdminLayout({
         )}
       </AnimatePresence>
 
-      <main className="pt-20">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            {children}
+      <main className="flex-grow pt-16">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 h-full">
+            <div className="h-full py-4">
+             {children}
+            </div>
           </div>
       </main>
     </div>

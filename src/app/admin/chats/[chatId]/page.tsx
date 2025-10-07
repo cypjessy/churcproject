@@ -17,6 +17,7 @@ import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/comp
 import { useToast } from '@/hooks/use-toast';
 import { ChatMessageSkeleton } from '@/components/chat-message-skeleton';
 import { EmptyChatState } from '@/components/empty-chat-state';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const MESSAGES_PER_PAGE = 50;
 
@@ -46,8 +47,10 @@ export default function ChatDetailsPage() {
   const [messagesError, setMessagesError] = useState<Error | null>(null);
 
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
+  
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const scrollViewportRef = useRef<HTMLDivElement>(null);
+
 
   const [firstDoc, setFirstDoc] = useState<QueryDocumentSnapshot | null>(null);
   const [hasMore, setHasMore] = useState(true);
@@ -96,12 +99,7 @@ export default function ChatDetailsPage() {
     setIsLoadingMore(true);
     try {
         const messagesColRef = collection(firestore, 'chats', chatId, 'messages');
-        const q = query(
-            messagesColRef, 
-            orderBy('timestamp', 'desc'), 
-            startAfter(firstDoc), 
-            limit(MESSAGES_PER_PAGE)
-        );
+        const q = query(messagesColRef, orderBy('timestamp', 'desc'), startAfter(firstDoc), limit(MESSAGES_PER_PAGE));
 
         const querySnapshot = await getDocs(q);
         const newMessages = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Message));
@@ -118,257 +116,102 @@ export default function ChatDetailsPage() {
   };
 
 
-  const { 
-      data: chatMetadata, 
-      isLoading: isLoadingMetadata 
-  } = useCollection<ChatMetadata>(
-      useMemoFirebase(() => 
-          !firestore || !chatId 
-          ? null 
-          : query(collection(firestore, "chats"), where("__name__", "==", chatId)), [firestore, chatId])
+  const { data: chatMetadata, isLoading: isLoadingMetadata } = useCollection<ChatMetadata>(
+      useMemoFirebase(() => !firestore || !chatId ? null : query(collection(firestore, "chats"), where("__name__", "==", chatId)), [firestore, chatId])
   );
 
-
-  // Auto-scroll to bottom only on initial load
+  // Auto-scroll to bottom on new message or initial load
   useEffect(() => {
-    if (!isLoadingMessages && messages.length > 0) {
-        const timer = setTimeout(() => {
-            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-        return () => clearTimeout(timer);
+    if (scrollViewportRef.current) {
+        const { scrollHeight, clientHeight } = scrollViewportRef.current;
+        scrollViewportRef.current.scrollTo({ top: scrollHeight - clientHeight, behavior: 'smooth' });
     }
-  }, [isLoadingMessages]); // Runs only once after initial load
+  }, [messages.length, isLoadingMessages]);
 
+  const chatInfo = useMemo(() => chatMetadata?.[0], [chatMetadata]);
+  const hasMessages = messages.length > 0;
 
-  // Memoized computed values
-  const chatInfo = useMemo(() => {
-    if (!chatMetadata?.[0]) return null;
-    return chatMetadata[0];
-  }, [chatMetadata]);
-
-  const messageCount = messages?.length || 0;
-  const hasMessages = messageCount > 0;
-
-  // Event handlers
   const handleCopyMessage = async (text: string, messageId: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedMessageId(messageId);
-      
-      toast({
-        title: 'Message copied!',
-        description: 'Message text has been copied to clipboard.',
-        duration: 2000,
-      });
-
+      toast({ title: 'Message copied!', duration: 2000 });
       setTimeout(() => setCopiedMessageId(null), 2000);
     } catch (error) {
-      toast({
-        title: 'Copy failed',
-        description: 'Please manually select and copy the text.',
-        variant: 'destructive',
-        duration: 3000,
-      });
+      toast({ title: 'Copy failed', variant: 'destructive', duration: 3000 });
     }
   };
 
-  const handleRefresh = () => {
-    fetchMessages();
-    toast({
-      title: 'Refreshing messages...',
-      description: 'Checking for new messages.',
-      duration: 1000,
-    });
-  };
+  const handleRefresh = () => fetchMessages();
+  const handleBack = () => router.push('/admin');
 
-  const handleBack = () => {
-    router.push('/admin');
-  };
-
-  // Render functions
   const renderMessage = (message: Message) => {
     const isUser = message.sender === 'user';
     const isCopied = copiedMessageId === message.id;
 
     return (
-      <div
-        key={message.id}
-        className={cn(
-          'flex items-start gap-3 group',
-          isUser ? 'justify-end' : 'justify-start'
-        )}
-      >
-        {!isUser && (
-          <div className="bg-primary text-primary-foreground rounded-full p-2 self-start flex-shrink-0">
-            <Bot className="h-5 w-5" />
-          </div>
-        )}
-        
+      <div key={message.id} className={cn('flex items-start gap-3 group', isUser ? 'justify-end' : 'justify-start')}>
+        {!isUser && <div className="bg-primary text-primary-foreground rounded-full p-2 self-start flex-shrink-0"><Bot className="h-5 w-5" /></div>}
         <div className={cn('flex flex-col max-w-lg', isUser ? 'items-end' : 'items-start')}>
-          <div
-            className={cn(
-              'rounded-xl p-3 text-sm relative',
-              isUser
-                ? 'bg-blue-900/70 text-gray-200'
-                : 'bg-slate-800/80 text-gray-200'
-            )}
-          >
+          <div className={cn('rounded-xl p-3 text-sm relative', isUser ? 'bg-blue-900/70 text-gray-200' : 'bg-slate-800/80 text-gray-200')}>
             <p className="whitespace-pre-wrap break-words">{message.text}</p>
-            
             <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className={cn(
-                      'absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity',
-                      isUser ? 'text-blue-300' : 'text-slate-300'
-                    )}
-                    onClick={() => handleCopyMessage(message.text, message.id)}
-                  >
-                    {isCopied ? (
-                      <Check className="h-3 w-3" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Copy message</p>
-                </TooltipContent>
-              </Tooltip>
+              <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className={cn('absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity', isUser ? 'text-blue-300' : 'text-slate-300')} onClick={() => handleCopyMessage(message.text, message.id)}>{isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}</Button></TooltipTrigger><TooltipContent><p>Copy message</p></TooltipContent></Tooltip>
             </TooltipProvider>
           </div>
-          
-           <p className={cn('text-xs text-gray-400 mt-1', isUser ? 'text-right' : 'text-left')}>
-                {formatMessageDate(message.timestamp)}
-            </p>
+           <p className={cn('text-xs text-gray-400 mt-1', isUser ? 'text-right' : 'text-left')}>{formatMessageDate(message.timestamp)}</p>
         </div>
-        
-        {isUser && (
-          <div className="bg-slate-700 text-gray-300 rounded-full p-2 self-start flex-shrink-0">
-            <User className="h-5 w-5" />
-          </div>
-        )}
+        {isUser && <div className="bg-slate-700 text-gray-300 rounded-full p-2 self-start flex-shrink-0"><User className="h-5 w-5" /></div>}
       </div>
     );
   };
 
-  const renderHeader = () => {
-    if (isLoadingMetadata) {
-      return (
-        <div className="flex items-center gap-4">
-          <Skeleton className="h-10 w-10" />
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-48" />
-            <Skeleton className="h-4 w-32" />
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <Button variant="outline" size="icon" onClick={handleBack} className="flex-shrink-0">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <div>
-            <CardTitle>Conversation Details</CardTitle>
-            <CardDescription>
-              {chatInfo ? (
-                <>
-                  Started {formatDetailedDate(chatInfo.startTime)}
-                </>
-              ) : (
-                'Loading conversation details...'
-              )}
-            </CardDescription>
-          </div>
-        </div>
-        
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            disabled={isLoadingMessages}
-          >
-            <RefreshCw className={cn('h-4 w-4 mr-2', isLoadingMessages && 'animate-spin')} />
-            Refresh
-          </Button>
+  const renderHeader = () => (
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex items-center gap-4">
+        <Button variant="outline" size="icon" onClick={handleBack} className="flex-shrink-0"><ArrowLeft className="h-4 w-4" /></Button>
+        <div>
+          <CardTitle>Conversation Details</CardTitle>
+          <CardDescription>{isLoadingMetadata ? 'Loading...' : chatInfo ? `Started ${formatDetailedDate(chatInfo.startTime)}` : 'Details unavailable'}</CardDescription>
         </div>
       </div>
-    );
-  };
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" onClick={handleRefresh} disabled={isLoadingMessages}><RefreshCw className={cn('h-4 w-4 mr-2', isLoadingMessages && 'animate-spin')} />Refresh</Button>
+      </div>
+    </div>
+  );
   
-  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
-
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl flex flex-col h-[calc(100vh-10rem)]";
 
   return (
     <Card className={cardClassName}>
-      <CardHeader>
-        {renderHeader()}
-      </CardHeader>
-      
-      <CardContent>
-        <div className="space-y-6" ref={chatContainerRef}>
-          {isLoadingMessages && <ChatMessageSkeleton count={4} />}
-
-          {messagesError && (
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Failed to load messages</AlertTitle>
-              <AlertDescription className="flex flex-col gap-2">
-                <span>{messagesError.message}</span>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={handleRefresh}
-                  className="self-start"
-                >
-                  Try Again
-                </Button>
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {!isLoadingMessages && !hasMessages && !messagesError && (
-            <EmptyChatState
-              title="No Messages Found"
-              description="This conversation does not contain any messages yet."
-              icon="message"
-            />
-          )}
-
-          {hasMessages && !isLoadingMessages && (
-            <div className="space-y-6">
-                {hasMore && (
-                    <div className="text-center">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={loadMoreMessages}
-                            disabled={isLoadingMore}
-                        >
-                            {isLoadingMore && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Load More Messages
-                        </Button>
-                    </div>
-                )}
-              {messages.map(renderMessage)}
-              <div ref={messagesEndRef} />
-            </div>
-          )}
-        </div>
+      <CardHeader className="flex-shrink-0">{renderHeader()}</CardHeader>
+      <CardContent className="flex-grow overflow-hidden flex flex-col">
+        <ScrollArea className="flex-grow" ref={scrollAreaRef} viewportRef={scrollViewportRef}>
+          <div className="space-y-6 p-4">
+            {isLoadingMessages && <ChatMessageSkeleton count={4} />}
+            {messagesError && (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Failed to load messages</AlertTitle>
+                <AlertDescription className="flex flex-col gap-2"><span>{messagesError.message}</span><Button variant="outline" size="sm" onClick={handleRefresh} className="self-start">Try Again</Button></AlertDescription>
+              </Alert>
+            )}
+            {!isLoadingMessages && !hasMessages && !messagesError && <EmptyChatState />}
+            {hasMessages && !isLoadingMessages && (
+              <div className="space-y-6">
+                {hasMore && <div className="text-center"><Button variant="outline" size="sm" onClick={loadMoreMessages} disabled={isLoadingMore}>{isLoadingMore && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Load More</Button></div>}
+                {messages.map(renderMessage)}
+              </div>
+            )}
+          </div>
+        </ScrollArea>
       </CardContent>
     </Card>
   );
 }
 
 // Minimal useCollection to not break other components dependent on it
-// In a real scenario, this might be better handled by creating a separate paginated hook.
 import { useMemoFirebase } from '@/firebase/provider'; 
 interface UseCollectionResult<T> {
   data: (T & { id: string })[] | null;
