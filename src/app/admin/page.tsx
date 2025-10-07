@@ -85,9 +85,9 @@ function RecentAppointmentsCard({ appointments, isLoading }: { appointments: App
       <div className="space-y-4">
         {isLoading && (
           <>
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
           </>
         )}
         {!isLoading && appointments?.length === 0 && (
@@ -97,15 +97,7 @@ function RecentAppointmentsCard({ appointments, isLoading }: { appointments: App
             const statusInfo = getStatusInfo(appointment.status);
             const StatusIcon = statusInfo.icon;
             return (
-              <div key={appointment.id} className="flex items-center space-x-4">
-                <div className="flex-shrink-0">
-                  <Badge variant={appointment.status === 'pending' ? 'secondary' : appointment.status === 'confirmed' ? 'default' : 'destructive'}
-                      className={cn('capitalize w-28 justify-center', statusInfo.className)}
-                  >
-                      <StatusIcon className="mr-2 h-4 w-4" />
-                      {appointment.status}
-                  </Badge>
-                </div>
+              <div key={appointment.id} className="flex items-start justify-between space-x-4">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-900 truncate dark:text-white">
                     {appointment.name}
@@ -113,9 +105,17 @@ function RecentAppointmentsCard({ appointments, isLoading }: { appointments: App
                   <p className="text-sm text-gray-500 truncate dark:text-gray-400">
                     {appointment.reason}
                   </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    {formatDetailedDate(appointment.createdAt)}
+                  </p>
                 </div>
-                <div className="inline-flex items-center text-xs text-gray-500 dark:text-gray-400">
-                  {formatDetailedDate(appointment.createdAt)}
+                <div className="flex-shrink-0">
+                  <Badge variant={appointment.status === 'pending' ? 'secondary' : appointment.status === 'confirmed' ? 'default' : 'destructive'}
+                      className={cn('capitalize w-28 justify-center', statusInfo.className)}
+                  >
+                      <StatusIcon className="mr-2 h-4 w-4" />
+                      {appointment.status}
+                  </Badge>
                 </div>
               </div>
             )
