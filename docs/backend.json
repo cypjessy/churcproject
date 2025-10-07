@@ -218,6 +218,10 @@
                 "type": "string",
                 "description": "The name of the group leader."
             },
+            "location": {
+                "type": "string",
+                "description": "The physical location or area of the home church."
+            },
             "members": {
                 "type": "array",
                 "description": "A list of members in the home church.",
@@ -236,7 +240,7 @@
               "description": "Timestamp indicating when the home church was registered."
             }
         },
-        "required": ["groupName", "leaderName", "members", "createdAt"]
+        "required": ["groupName", "leaderName", "location", "members", "createdAt"]
     }
   },
   "auth": {

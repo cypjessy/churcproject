@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, User, Home, PlusCircle, Trash2, CheckCircle, Users, Phone } from 'lucide-react';
+import { Loader2, User, Home, PlusCircle, Trash2, CheckCircle, Users, Phone, MapPin } from 'lucide-react';
 import Link from 'next/link';
 
 const memberSchema = z.object({
@@ -24,6 +24,7 @@ const memberSchema = z.object({
 const homeChurchSchema = z.object({
   groupName: z.string().min(1, 'Home church name is required.'),
   leaderName: z.string().min(1, 'Leader name is required.'),
+  location: z.string().min(1, 'Location is required.'),
   members: z.array(memberSchema).min(1, 'Please add at least one member.'),
 });
 
@@ -42,6 +43,7 @@ export default function HomeChurchRegisterPage() {
     defaultValues: {
       groupName: '',
       leaderName: '',
+      location: '',
       members: [{ name: '', phone: '' }],
     },
     mode: 'onChange',
@@ -175,6 +177,22 @@ export default function HomeChurchRegisterPage() {
                         )}
                     />
                    </div>
+                   <FormField
+                      control={form.control}
+                      name="location"
+                      render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Home Church Location</FormLabel>
+                          <FormControl>
+                          <div className="relative">
+                              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                              <Input placeholder="e.g., Langa Langa Estate" {...field} className="pl-9" />
+                          </div>
+                          </FormControl>
+                          <FormMessage />
+                      </FormItem>
+                      )}
+                  />
                 </div>
 
                 <div className="space-y-4">

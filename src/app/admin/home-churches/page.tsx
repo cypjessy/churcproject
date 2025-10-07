@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/accordion"
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Users, User, Clock, Home, Phone } from 'lucide-react';
+import { Users, User, Clock, Home, Phone, MapPin } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 
 interface HomeChurchMember {
@@ -24,6 +24,7 @@ interface HomeChurch {
   id: string;
   groupName: string;
   leaderName: string;
+  location: string;
   members: HomeChurchMember[];
   createdAt: Timestamp;
 }
@@ -77,9 +78,11 @@ export default function HomeChurchesPage() {
                                 <Home className="w-8 h-8 text-primary flex-shrink-0"/>
                                 <div>
                                     <p className="text-lg sm:text-xl font-semibold text-white">{group.groupName}</p>
-                                    <p className="text-xs sm:text-sm text-gray-300">
-                                        Leader: {group.leaderName} | {group.members.length} Members
-                                    </p>
+                                    <div className="text-xs sm:text-sm text-gray-300 flex flex-wrap gap-x-4 gap-y-1">
+                                      <span>Leader: {group.leaderName}</span>
+                                      <span className="flex items-center"><MapPin className="mr-1.5 h-3 w-3" />{group.location}</span>
+                                      <span>{group.members.length} Members</span>
+                                    </div>
                                 </div>
                             </div>
                         </AccordionTrigger>
