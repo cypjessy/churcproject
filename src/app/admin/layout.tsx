@@ -57,22 +57,21 @@ function useBadgeCounts() {
 // 🔹 Memoized SidebarContent
 const SidebarContent = React.memo(function SidebarContent({
   onSignOut,
-  badgeCounts,
-  isLoadingBadges,
-  badgeError,
   onLinkClick,
 }) {
   const pathname = usePathname();
+  const { counts, isLoading: isLoadingBadges, error: badgeError } = useBadgeCounts();
+
 
   const links = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
     { name: "AI Assistant", icon: Bot, page: "chat" },
     { name: "Home Churches", icon: Home, page: "home-churches" },
-    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
-    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
+    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => counts.appointments },
+    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => counts.visits },
     { name: "Members", icon: Users, page: "members" },
     { name: "Events", icon: CalendarPlus, page: "events" },
-  ], [badgeCounts]);
+  ], [counts]);
 
   const activePage = useMemo(() => {
     const route = Object.entries(PAGE_ROUTES).find(([, value]) => pathname.startsWith(value));
@@ -217,9 +216,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <SidebarContent
                   onSignOut={handleSignOut}
                   onLinkClick={handleLinkClick}
-                  badgeCounts={counts}
-                  isLoadingBadges={isLoading}
-                  badgeError={error}
                 />
               </motion.div>
             </>
@@ -231,9 +227,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="w-64 h-full flex-shrink-0">
           <SidebarContent
             onSignOut={handleSignOut}
-            badgeCounts={counts}
-            isLoadingBadges={isLoading}
-            badgeError={error}
           />
         </div>
       )}
@@ -246,7 +239,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Menu className="h-6 w-6" />
               </button>
             )}
-            <h2 className="ml-4 text-xl font-semibold text-gray-800 dark:text-white">
+            <h2 className="ml-4 text-xl font-semibold text-gray-800 dark:text-white capitalize">
               {pathname.split('/').pop()?.replace(/-/g, ' ') || 'Dashboard'}
             </h2>
           </div>
