@@ -72,17 +72,17 @@ interface SidebarContentProps {
 function useBadgeCounts() {
   const firestore = useFirestore();
   
-  const unreadChatsQuery = useMemoFirebase(() => {
+  const unreadChatsQuery = useMemo(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'chats'), where('read', '==', false));
   }, [firestore]);
   
-  const pendingAppointmentsQuery = useMemoFirebase(() => {
+  const pendingAppointmentsQuery = useMemo(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'appointments'), where('status', '==', 'pending'));
   }, [firestore]);
   
-  const unreadVisitsQuery = useMemoFirebase(() => {
+  const unreadVisitsQuery = useMemo(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'visits'), where('read', '==', false));
   }, [firestore]);
@@ -271,7 +271,7 @@ function AdminLayout({
 
   const { notification, closeNotification } = useAdminNotifications();
 
-  const links: SidebarLink[] = useMemo(() => [
+  const links = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
     { name: "AI Assistant", icon: Bot, page: "chat" },
     { name: "Sermons", icon: Clapperboard, page: "sermons" },
@@ -473,3 +473,5 @@ function AdminLayout({
 }
 
 export default AdminLayout;
+
+    
