@@ -180,8 +180,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [auth, router, toast]);
 
   const handleLinkClick = useCallback(() => {
-    close();
-  }, [close]);
+    if (!isDesktop) {
+      close();
+    }
+  }, [isDesktop, close]);
 
   useEffect(() => {
     if (!isUserLoading && !user) router.push('/');
@@ -289,5 +291,3 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     </div>
   );
 }
-
-    
