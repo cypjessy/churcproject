@@ -394,215 +394,219 @@ export default function AdminPage() {
           <TabsTrigger value="recent" className="relative h-auto border-b-2 border-transparent bg-transparent px-4 py-3 text-lg text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-white">Recent Activity</TabsTrigger>
         </TabsList>
         
-        <TabsContent value="dashboard" className="mt-6 space-y-8">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Total Members</CardTitle>
-                  <Users className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <>
-                      <div className="text-2xl font-bold">{stats.totalMembers}</div>
-                      <p className="text-xs text-gray-300 flex items-center">
-                        <TrendingUp className="h-3 w-3 mr-1 text-green-400" />
-                        +{stats.recentMembers} this week
-                      </p>
-                    </>
-                  )}
-                </CardContent>
-              </div>
-            </Card>
+        <TabsContent value="dashboard" className="mt-6">
+          <ScrollArea className="h-[calc(100vh-18rem)] pr-4 -mr-4">
+            <div className="space-y-8">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <Card className={statCardClassName}>
+                  <div className="absolute inset-0 bg-black/10"/>
+                  <div className="relative">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                      <CardTitle className="text-sm font-medium">Total Members</CardTitle>
+                      <Users className="h-4 w-4 text-gray-300" />
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                        <>
+                          <div className="text-2xl font-bold">{stats.totalMembers}</div>
+                          <p className="text-xs text-gray-300 flex items-center">
+                            <TrendingUp className="h-3 w-3 mr-1 text-green-400" />
+                            +{stats.recentMembers} this week
+                          </p>
+                        </>
+                      )}
+                    </CardContent>
+                  </div>
+                </Card>
 
-            <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
-                  <CalendarCheck className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <>
-                      <div className="text-2xl font-bold">{stats.pendingAppointments}</div>
-                      <p className="text-xs text-gray-300">Need confirmation</p>
-                    </>
-                  )}
-                </CardContent>
-              </div>
-            </Card>
+                <Card className={statCardClassName}>
+                  <div className="absolute inset-0 bg-black/10"/>
+                  <div className="relative">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                      <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
+                      <CalendarCheck className="h-4 w-4 text-gray-300" />
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                        <>
+                          <div className="text-2xl font-bold">{stats.pendingAppointments}</div>
+                          <p className="text-xs text-gray-300">Need confirmation</p>
+                        </>
+                      )}
+                    </CardContent>
+                  </div>
+                </Card>
 
-            <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Unread Chats</CardTitle>
-                  <MessageSquare className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoadingChats ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <>
-                      <div className="text-2xl font-bold">{stats.unreadChats}</div>
-                      <p className="text-xs text-gray-300">New conversations</p>
-                    </>
-                  )}
-                </CardContent>
-              </div>
-            </Card>
-            
-            <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Planned Visits</CardTitle>
-                  <PersonStanding className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <div className="text-2xl font-bold">{stats.totalVisits}</div>
-                  )}
-                  <p className="text-xs text-gray-300">Total visitors expected</p>
-                </CardContent>
-              </div>
-            </Card>
+                <Card className={statCardClassName}>
+                  <div className="absolute inset-0 bg-black/10"/>
+                  <div className="relative">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                      <CardTitle className="text-sm font-medium">Unread Chats</CardTitle>
+                      <MessageSquare className="h-4 w-4 text-gray-300" />
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {isLoadingChats ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                        <>
+                          <div className="text-2xl font-bold">{stats.unreadChats}</div>
+                          <p className="text-xs text-gray-300">New conversations</p>
+                        </>
+                      )}
+                    </CardContent>
+                  </div>
+                </Card>
+                
+                <Card className={statCardClassName}>
+                  <div className="absolute inset-0 bg-black/10"/>
+                  <div className="relative">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                      <CardTitle className="text-sm font-medium">Planned Visits</CardTitle>
+                      <PersonStanding className="h-4 w-4 text-gray-300" />
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                        <div className="text-2xl font-bold">{stats.totalVisits}</div>
+                      )}
+                      <p className="text-xs text-gray-300">Total visitors expected</p>
+                    </CardContent>
+                  </div>
+                </Card>
 
-            <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Physical Attendance</CardTitle>
-                  <UserCheck className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <div className="text-2xl font-bold">{stats.physicalMembers}</div>
-                  )}
-                  <p className="text-xs text-gray-300">Members attending in-person</p>
-                </CardContent>
-              </div>
-            </Card>
-            
-            <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Online Attendance</CardTitle>
-                  <Tv className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <div className="text-2xl font-bold">{stats.onlineMembers}</div>
-                  )}
-                  <p className="text-xs text-gray-300">Members attending online</p>
-                </CardContent>
-              </div>
-            </Card>
+                <Card className={statCardClassName}>
+                  <div className="absolute inset-0 bg-black/10"/>
+                  <div className="relative">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                      <CardTitle className="text-sm font-medium">Physical Attendance</CardTitle>
+                      <UserCheck className="h-4 w-4 text-gray-300" />
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                        <div className="text-2xl font-bold">{stats.physicalMembers}</div>
+                      )}
+                      <p className="text-xs text-gray-300">Members attending in-person</p>
+                    </CardContent>
+                  </div>
+                </Card>
+                
+                <Card className={statCardClassName}>
+                  <div className="absolute inset-0 bg-black/10"/>
+                  <div className="relative">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                      <CardTitle className="text-sm font-medium">Online Attendance</CardTitle>
+                      <Tv className="h-4 w-4 text-gray-300" />
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                        <div className="text-2xl font-bold">{stats.onlineMembers}</div>
+                      )}
+                      <p className="text-xs text-gray-300">Members attending online</p>
+                    </CardContent>
+                  </div>
+                </Card>
 
-             <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Home Churches</CardTitle>
-                  <Home className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <>
-                      <div className="text-2xl font-bold">{stats.totalHomeChurches}</div>
-                      <p className="text-xs text-gray-300">Registered groups</p>
-                    </>
-                  )}
-                </CardContent>
+                 <Card className={statCardClassName}>
+                  <div className="absolute inset-0 bg-black/10"/>
+                  <div className="relative">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                      <CardTitle className="text-sm font-medium">Home Churches</CardTitle>
+                      <Home className="h-4 w-4 text-gray-300" />
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                        <>
+                          <div className="text-2xl font-bold">{stats.totalHomeChurches}</div>
+                          <p className="text-xs text-gray-300">Registered groups</p>
+                        </>
+                      )}
+                    </CardContent>
+                  </div>
+                </Card>
+
+                <Card className={statCardClassName}>
+                  <div className="absolute inset-0 bg-black/10"/>
+                  <div className="relative">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                      <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
+                      <CalendarPlus className="h-4 w-4 text-gray-300" />
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                        <>
+                          <div className="text-2xl font-bold">{stats.upcomingEvents}</div>
+                          <p className="text-xs text-gray-300">of {stats.totalEvents} total</p>
+                        </>
+                      )}
+                    </CardContent>
+                  </div>
+                </Card>
               </div>
-            </Card>
-
-            <Card className={statCardClassName}>
-              <div className="absolute inset-0 bg-black/10"/>
-              <div className="relative">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                  <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
-                  <CalendarPlus className="h-4 w-4 text-gray-300" />
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                    <>
-                      <div className="text-2xl font-bold">{stats.upcomingEvents}</div>
-                      <p className="text-xs text-gray-300">of {stats.totalEvents} total</p>
-                    </>
-                  )}
-                </CardContent>
-              </div>
-            </Card>
-          </div>
-          
-           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card className={statCardClassName}>
-                <div className="absolute inset-0 bg-black/10"/>
-                <div className="relative">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                    <CardTitle className="text-sm font-medium">Men</CardTitle>
-                    <PersonStanding className="h-4 w-4 text-gray-300" />
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                      <div className="text-2xl font-bold">{stats.menCount}</div>
-                    )}
-                    <p className="text-xs text-gray-300">Registered adult men</p>
-                  </CardContent>
-                </div>
-              </Card>
-
-              <Card className={statCardClassName}>
-                <div className="absolute inset-0 bg-black/10"/>
-                <div className="relative">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                    <CardTitle className="text-sm font-medium">Women</CardTitle>
-                    <FemaleIcon className="h-4 w-4 text-gray-300" />
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                      <div className="text-2xl font-bold">{stats.womenCount}</div>
-                    )}
-                    <p className="text-xs text-gray-300">Registered adult women</p>
-                  </CardContent>
-                </div>
-              </Card>
-
-              <Card className={statCardClassName}>
-                <div className="absolute inset-0 bg-black/10"/>
-                <div className="relative">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                    <CardTitle className="text-sm font-medium">Youth</CardTitle>
-                    <YouthIcon className="h-4 w-4 text-gray-300" />
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                        <div className="text-2xl font-bold">{stats.youthCount}</div>
-                    )}
-                     <p className="text-xs text-gray-300">Ages 13-18</p>
-                  </CardContent>
-                </div>
-              </Card>
               
-               <Card className={statCardClassName}>
-                <div className="absolute inset-0 bg-black/10"/>
-                <div className="relative">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
-                    <CardTitle className="text-sm font-medium">Kids</CardTitle>
-                    <Baby className="h-4 w-4 text-gray-300" />
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
-                        <div className="text-2xl font-bold">{stats.kidsCount}</div>
-                    )}
-                     <p className="text-xs text-gray-300">Under 13</p>
-                  </CardContent>
+               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Card className={statCardClassName}>
+                    <div className="absolute inset-0 bg-black/10"/>
+                    <div className="relative">
+                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                        <CardTitle className="text-sm font-medium">Men</CardTitle>
+                        <PersonStanding className="h-4 w-4 text-gray-300" />
+                      </CardHeader>
+                      <CardContent className="p-0">
+                        {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                          <div className="text-2xl font-bold">{stats.menCount}</div>
+                        )}
+                        <p className="text-xs text-gray-300">Registered adult men</p>
+                      </CardContent>
+                    </div>
+                  </Card>
+
+                  <Card className={statCardClassName}>
+                    <div className="absolute inset-0 bg-black/10"/>
+                    <div className="relative">
+                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                        <CardTitle className="text-sm font-medium">Women</CardTitle>
+                        <FemaleIcon className="h-4 w-4 text-gray-300" />
+                      </CardHeader>
+                      <CardContent className="p-0">
+                        {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                          <div className="text-2xl font-bold">{stats.womenCount}</div>
+                        )}
+                        <p className="text-xs text-gray-300">Registered adult women</p>
+                      </CardContent>
+                    </div>
+                  </Card>
+
+                  <Card className={statCardClassName}>
+                    <div className="absolute inset-0 bg-black/10"/>
+                    <div className="relative">
+                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                        <CardTitle className="text-sm font-medium">Youth</CardTitle>
+                        <YouthIcon className="h-4 w-4 text-gray-300" />
+                      </CardHeader>
+                      <CardContent className="p-0">
+                        {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                            <div className="text-2xl font-bold">{stats.youthCount}</div>
+                        )}
+                         <p className="text-xs text-gray-300">Ages 13-18</p>
+                      </CardContent>
+                    </div>
+                  </Card>
+                  
+                   <Card className={statCardClassName}>
+                    <div className="absolute inset-0 bg-black/10"/>
+                    <div className="relative">
+                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                        <CardTitle className="text-sm font-medium">Kids</CardTitle>
+                        <Baby className="h-4 w-4 text-gray-300" />
+                      </CardHeader>
+                      <CardContent className="p-0">
+                        {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                            <div className="text-2xl font-bold">{stats.kidsCount}</div>
+                        )}
+                         <p className="text-xs text-gray-300">Under 13</p>
+                      </CardContent>
+                    </div>
+                  </Card>
                 </div>
-              </Card>
             </div>
+          </ScrollArea>
         </TabsContent>
 
         <TabsContent value="chats" className="mt-6">
