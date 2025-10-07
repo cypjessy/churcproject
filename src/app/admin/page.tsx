@@ -132,7 +132,7 @@ function RecentAppointmentsCard({ appointments, isLoading }: { appointments: App
   );
 }
 
-function DashboardContent() {
+export default function AdminDashboardPage() {
     const firestore = useFirestore();
 
   // --- Data Fetching ---
@@ -273,72 +273,4 @@ function DashboardContent() {
       </div>
     </div>
   );
-}
-
-
-export default function AdminDashboardPage() {
-    const { isOpen, toggle, close } = useSidebar();
-    const isDesktop = useMediaQuery('(min-width: 1024px)');
-    const auth = useAuth();
-    const { toast } = useToast();
-    const router = useRouter();
-
-    const handleSignOut = useCallback(async () => {
-        if (!auth) return;
-        try {
-        await signOut(auth);
-        router.push('/');
-        toast({ title: 'Logged out successfully.' });
-        } catch {
-        toast({ title: 'Error signing out', variant: 'destructive' });
-        }
-    }, [auth, router, toast]);
-
-    return (
-        <div className="flex h-full">
-            {/* Mobile Sidebar */}
-            {!isDesktop && (
-                <AnimatePresence>
-                {isOpen && (
-                    <>
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/60 z-30 lg:hidden"
-                        onClick={close}
-                    />
-                    <motion.div
-                        initial={{ x: '-100%' }}
-                        animate={{ x: 0 }}
-                        exit={{ x: '-100%' }}
-                        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                        className="fixed top-0 left-0 h-full w-64 z-40 lg:hidden"
-                    >
-                        <AdminSidebar onSignOut={handleSignOut} />
-                    </motion.div>
-                    </>
-                )}
-                </AnimatePresence>
-            )}
-
-            {/* Desktop Sidebar */}
-            {isDesktop && (
-                <div className="w-64 h-full flex-shrink-0">
-                <AdminSidebar onSignOut={handleSignOut} />
-                </div>
-            )}
-            <div className="flex-1">
-                 {!isDesktop && (
-                    <button 
-                        onClick={toggle}
-                        className="text-gray-500 dark:text-gray-300 p-1 mb-4 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors"
-                    >
-                        <Menu className="h-6 w-6" />
-                    </button>
-                )}
-                <DashboardContent />
-            </div>
-        </div>
-    )
 }

@@ -21,6 +21,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
   const { notification, closeNotification } = useAdminNotifications();
   const pathname = usePathname();
+  const { isOpen, toggle, close: closeSidebar } = useSidebar();
+
 
   const handleSignOut = useCallback(async () => {
     if (!auth) return;
@@ -57,10 +59,38 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         icon={notification.icon}
       />
 
+       {/* Sidebar Drawer */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 bg-black/60 z-30 lg:hidden"
+              onClick={closeSidebar}
+            />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              className="fixed top-0 left-0 h-full w-64 z-40"
+            >
+              <AdminSidebar onSignOut={handleSignOut} />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+
       <div className="flex-1 flex flex-col overflow-hidden">
         <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm">
           <div className="flex items-center">
-            {/* The menu button would need to be handled by the page now if sidebar is per-page */}
+             <Button variant="ghost" size="icon" onClick={toggle}>
+                <Menu className="h-6 w-6" />
+             </Button>
             <h2 className="ml-4 text-xl font-semibold text-gray-800 dark:text-white capitalize">
               {pathname.split('/').pop()?.replace(/-/g, ' ') || 'Dashboard'}
             </h2>
@@ -85,7 +115,6 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  // SidebarProvider might be needed here if pages need to toggle a mobile sidebar
   return (
     <SidebarProvider>
       <AdminLayoutContent>{children}</AdminLayoutContent>
