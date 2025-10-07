@@ -204,6 +204,38 @@
         }
       },
       "required": ["name", "phone", "email", "gender", "category", "attendanceType", "registrationType", "createdAt"]
+    },
+    "HomeChurch": {
+        "title": "Home Church",
+        "type": "object",
+        "description": "Represents a registered home church group.",
+        "properties": {
+            "groupName": {
+                "type": "string",
+                "description": "The name of the home church group."
+            },
+            "leaderName": {
+                "type": "string",
+                "description": "The name of the group leader."
+            },
+            "members": {
+                "type": "array",
+                "description": "A list of members in the home church.",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": { "type": "string" }
+                    },
+                    "required": ["name"]
+                }
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Timestamp indicating when the home church was registered."
+            }
+        },
+        "required": ["groupName", "leaderName", "members", "createdAt"]
     }
   },
   "auth": {
@@ -248,6 +280,12 @@
             "$ref": "#/entities/Member"
         },
         "description": "Stores registered church member information."
+    },
+    "/homeChurches/{homeChurchId}": {
+        "schema": {
+            "$ref": "#/entities/HomeChurch"
+        },
+        "description": "Stores registered home church groups."
     }
   }
 }

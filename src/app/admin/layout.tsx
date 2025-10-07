@@ -20,6 +20,7 @@ function SidebarContent({ onSignOut, onLinkClick }: { onSignOut: () => void; onL
     { name: "Visits", icon: PersonStanding, href: "/admin/visits" },
     { name: "Events", icon: Calendar, href: "/admin/events" },
     { name: "Members", icon: Users, href: "/admin/members" },
+    { name: "Home Churches", icon: Home, href: "/admin/home-churches" },
     { name: "Main Site", icon: Home, href: "/" },
   ];
 

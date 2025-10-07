@@ -40,6 +40,7 @@ export function Header() {
 
   const mainSiteLinks = [
       { href: '/register', label: 'Register' },
+      { href: '/home-church-registration', label: 'Home Church Registration' },
   ];
 
   return (
