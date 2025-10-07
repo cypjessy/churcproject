@@ -3,12 +3,12 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Users, Calendar, LogOut, Briefcase, LayoutDashboard, Bot, CalendarClock, UserCheck, CalendarPlus, Church, Bell, AlertCircle, Clapperboard } from 'lucide-react';
+import { Menu, LogOut, Home, Bot, CalendarClock, UserCheck, CalendarPlus, LayoutDashboard, Users, Church, Bell, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useAuth, useFirestore, useCollection } from '@/firebase';
 import { usePathname, useRouter } from 'next/navigation';
-import { signOut, User as FirebaseUser } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -22,18 +22,7 @@ import { Separator } from '@/components/ui/separator';
 import { PopupNotification } from '@/components/PopupNotification';
 import { useAdminNotifications } from '@/hooks/use-admin-notifications';
 
-
-// Define types for better TypeScript support
-type PageType = 
-  | 'dashboard' 
-  | 'chat' 
-  | 'members' 
-  | 'appointments' 
-  | 'visits' 
-  | 'events'
-  | 'home-churches';
-
-const PAGE_ROUTES: Record<PageType, string> = {
+const PAGE_ROUTES = {
   dashboard: '/admin',
   chat: '/admin/chats',
   members: '/admin/members',
@@ -43,68 +32,38 @@ const PAGE_ROUTES: Record<PageType, string> = {
   'home-churches': '/admin/home-churches',
 } as const;
 
-
-interface SidebarLink {
-  name: string;
-  icon: React.ElementType;
-  page: PageType;
-  badgeCount?: () => number;
-  hasNotification?: () => boolean;
-}
-
-interface BadgeCounts {
-  chat: number;
-  appointments: number;
-  visits: number;
-}
-
-interface SidebarContentProps {
-  onSignOut: () => void;
-  badgeCounts: BadgeCounts;
-  isLoadingBadges: boolean;
-  badgeError: Error | null;
-  onLinkClick?: () => void;
-}
-
-// Custom hook for badge counts, now exposing loading and error states
+// 🔹 Badge count hook
 function useBadgeCounts() {
   const firestore = useFirestore();
-  
-  const unreadChatsQuery = useMemo(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'chats'), where('read', '==', false));
-  }, [firestore]);
-  
-  const pendingAppointmentsQuery = useMemo(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'appointments'), where('status', '==', 'pending'));
-  }, [firestore]);
-  
-  const unreadVisitsQuery = useMemo(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'visits'), where('read', '==', false));
-  }, [firestore]);
-  
-  const { data: unreadChats, isLoading: loadingChats, error: errorChats } = useCollection(unreadChatsQuery);
-  const { data: pendingAppointments, isLoading: loadingAppointments, error: errorAppointments } = useCollection(pendingAppointmentsQuery);
-  const { data: unreadVisits, isLoading: loadingVisits, error: errorVisits } = useCollection(unreadVisitsQuery);
-  
-  const counts = useMemo(() => ({
-    chat: unreadChats?.length || 0,
-    appointments: pendingAppointments?.length || 0,
-    visits: unreadVisits?.length || 0,
-  }), [unreadChats, pendingAppointments, unreadVisits]);
+  const unreadChatsQuery = useMemo(() => firestore ? query(collection(firestore, 'chats'), where('read', '==', false)) : null, [firestore]);
+  const pendingAppointmentsQuery = useMemo(() => firestore ? query(collection(firestore, 'appointments'), where('status', '==', 'pending')) : null, [firestore]);
+  const unreadVisitsQuery = useMemo(() => firestore ? query(collection(firestore, 'visits'), where('read', '==', false)) : null, [firestore]);
+
+  const { data: unreadChats = [], isLoading: loadingChats, error: errorChats } = useCollection(unreadChatsQuery);
+  const { data: pendingAppointments = [], isLoading: loadingAppointments, error: errorAppointments } = useCollection(pendingAppointmentsQuery);
+  const { data: unreadVisits = [], isLoading: loadingVisits, error: errorVisits } = useCollection(unreadVisitsQuery);
 
   return {
-    counts,
+    counts: {
+      chat: unreadChats?.length ?? 0,
+      appointments: pendingAppointments?.length ?? 0,
+      visits: unreadVisits?.length ?? 0,
+    },
     isLoading: loadingChats || loadingAppointments || loadingVisits,
-    error: errorChats || errorAppointments || errorVisits
+    error: errorChats || errorAppointments || errorVisits,
   };
 }
 
-function SidebarContent({ onSignOut, badgeCounts, isLoadingBadges, badgeError, onLinkClick }: SidebarContentProps) {
+// 🔹 Memoized SidebarContent
+const SidebarContent = React.memo(function SidebarContent({
+  onSignOut,
+  badgeCounts,
+  isLoadingBadges,
+  badgeError,
+  onLinkClick,
+}) {
   const pathname = usePathname();
-  
+
   const links = useMemo(() => [
     { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
     { name: "AI Assistant", icon: Bot, page: "chat" },
@@ -116,351 +75,215 @@ function SidebarContent({ onSignOut, badgeCounts, isLoadingBadges, badgeError, o
   ], [badgeCounts]);
 
   const activePage = useMemo(() => {
-    const route = Object.entries(PAGE_ROUTES).find(([, value]) => pathname.startsWith(value) && (value.length > 6 || pathname === value));
-    return route ? route[0] as PageType : 'dashboard';
+    const route = Object.entries(PAGE_ROUTES).find(([, value]) => pathname.startsWith(value));
+    return route ? route[0] : 'dashboard';
   }, [pathname]);
-
-  const totalNotifications = useMemo(() => badgeCounts.chat + badgeCounts.appointments + badgeCounts.visits, [badgeCounts]);
-
 
   return (
     <div className="flex flex-col h-full bg-gray-800 dark:bg-gray-900 text-white">
-      <div className="p-4 flex-shrink-0">
-        <div className="flex items-center space-x-3 px-2">
-            <Church className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl font-bold">Admin Panel</h1>
-        </div>
+      <div className="p-4 flex-shrink-0 flex items-center space-x-3">
+        <Church className="h-8 w-8 text-primary" />
+        <h1 className="text-2xl font-bold">Admin Panel</h1>
       </div>
 
       <ScrollArea className="flex-grow mt-4">
         <nav className="px-4">
           <TooltipProvider delayDuration={0}>
-          {links.map(({ name, icon: Icon, page, badgeCount, hasNotification }) => {
-            const count = badgeCount ? badgeCount() : 0;
-            const showNotification = hasNotification ? hasNotification() : false;
-
-            return (
+            {links.map(({ name, icon: Icon, page, badgeCount }) => {
+              const count = badgeCount ? badgeCount() : 0;
+              return (
                 <Link
                   key={name}
                   href={PAGE_ROUTES[page]}
                   onClick={onLinkClick}
                   className={cn(
-                    "sidebar-link flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
-                    activePage === page 
-                      ? "bg-gray-700 text-white border-l-4 border-primary"
-                      : "hover:bg-gray-700/50"
+                    "flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
+                    activePage === page ? "bg-gray-700 text-white border-l-4 border-primary" : "hover:bg-gray-700/50"
                   )}
-                  aria-current={activePage === page ? 'page' : undefined}
                 >
                   <div className="flex items-center">
-                    <Icon className="h-5 w-5 mr-3 flex-shrink-0" />
-                    <span className="whitespace-nowrap">{name}</span>
+                    <Icon className="h-5 w-5 mr-3" />
+                    <span>{name}</span>
                   </div>
-                  {isLoadingBadges && (badgeCount || hasNotification) && <Skeleton className="h-5 w-5 rounded-full" />}
-                  {!isLoadingBadges && badgeError && (badgeCount || hasNotification) &&(
+                  {isLoadingBadges ? (
+                    <Skeleton className="h-5 w-5 rounded-full" />
+                  ) : badgeError ? (
                     <Tooltip>
                       <TooltipTrigger>
                         <AlertCircle className="h-5 w-5 text-red-500" />
                       </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Error loading count</p>
-                      </TooltipContent>
+                      <TooltipContent>Error loading</TooltipContent>
                     </Tooltip>
-                  )}
-                  {!isLoadingBadges && !badgeError && (
-                    <>
-                      {count > 0 && (
-                        <Badge className="bg-primary text-primary-foreground h-6 w-6 flex items-center justify-center p-0 min-w-6">
-                          {count}
-                        </Badge>
-                      )}
-                      {showNotification && count === 0 && page === 'dashboard' && (
-                        <span className="relative flex h-3 w-3">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                        </span>
-                      )}
-                    </>
+                  ) : count > 0 && (
+                    <Badge className="bg-primary text-white h-6 w-6 flex items-center justify-center">{count}</Badge>
                   )}
                 </Link>
-            );
-          })}
+              );
+            })}
           </TooltipProvider>
         </nav>
       </ScrollArea>
 
-      <div className="p-4 flex-shrink-0">
-        <Separator className="my-2 bg-gray-700" />
-        <Link
-          href="/"
-          onClick={onLinkClick}
-          className="flex items-center w-full py-3 px-4 rounded-lg transition-colors duration-200 text-gray-400 hover:bg-gray-700/50"
-          aria-label="Return to main site"
+      <div className="p-4 border-t border-gray-700">
+        <button
+          onClick={onSignOut}
+          className="flex items-center w-full py-3 px-4 rounded-lg text-gray-400 hover:bg-red-500 hover:text-white"
         >
-          <Home className="h-5 w-5 mr-3 flex-shrink-0" />
-          <span className="whitespace-nowrap">Return to Site</span>
-        </Link>
-        <button 
-          onClick={onSignOut} 
-          className="flex items-center w-full py-3 px-4 rounded-lg transition-colors duration-200 text-gray-400 hover:bg-red-500 hover:text-white"
-          aria-label="Sign out"
-        >
-            <LogOut className="h-5 w-5 mr-3 flex-shrink-0" />
-            <span className="whitespace-nowrap">Logout</span>
+          <LogOut className="h-5 w-5 mr-3" />
+          Logout
         </button>
       </div>
     </div>
   );
-}
+});
 
-// Memoized sidebar content
-const MemoizedSidebarContent = React.memo(SidebarContent);
-
-const UserAvatar = React.memo(({ user }: { user: FirebaseUser }) => (
-  <div className="relative">
-    <img 
-      className="h-10 w-10 rounded-full object-cover" 
-      src={user.photoURL || `https://placehold.co/100x100/f6ad55/4a5568?text=${user.email?.[0]?.toUpperCase() || 'A'}`} 
-      alt="Admin profile photo" 
-    />
-    <span className="absolute right-0 bottom-0 h-3 w-3 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></span>
-  </div>
-));
-UserAvatar.displayName = 'UserAvatar';
-
-// Custom Hook for Sidebar State
+// 🔹 Sidebar state hook
 function useSidebar() {
   const [isOpen, setIsOpen] = useState(false);
-  
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
-  const toggle = useCallback(() => setIsOpen(prev => !prev), []);
-  
-  // Close sidebar on escape key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [close]);
-  
+  const toggle = useCallback(() => setIsOpen((p) => !p), []);
   return { isOpen, open, close, toggle };
 }
 
-function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { isOpen: isSidebarOpen, toggle: toggleSidebar, close: closeSidebar } = useSidebar();
+// 🔹 Main Layout
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { isOpen, toggle, close } = useSidebar();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const pathname = usePathname();
   const auth = useAuth();
   const { toast } = useToast();
-  
-  const { counts: badgeCounts, isLoading: isLoadingBadges, error: badgeError } = useBadgeCounts();
-  const totalNotifications = useMemo(() => badgeCounts.chat + badgeCounts.appointments + badgeCounts.visits, [badgeCounts]);
-
+  const { counts, isLoading, error } = useBadgeCounts();
+  const totalNotifications = counts.chat + counts.appointments + counts.visits;
   const { notification, closeNotification } = useAdminNotifications();
+  const pathname = usePathname();
 
-  const links = useMemo(() => [
-    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
-    { name: "AI Assistant", icon: Bot, page: "chat" },
-    { name: "Home Churches", icon: Home, page: "home-churches" },
-    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
-    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
-    { name: "Members", icon: Users, page: "members" },
-    { name: "Events", icon: CalendarPlus, page: "events" },
-  ], [badgeCounts]);
-
-  const pageTitle = useMemo(() => {
-    const segments = pathname.split('/').filter(Boolean);
-    const pageKey = Object.entries(PAGE_ROUTES).find(([, value]) => pathname === value)?.[0];
-    const link = links.find(l => l.page === pageKey);
-    if(link) return link.name;
-    if (segments.length < 2) return 'Dashboard';
-    const lastSegment = segments[segments.length - 1];
-    return lastSegment.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-  }, [pathname, links]);
-
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/');
-    }
-  }, [user, isUserLoading, router]);
-
-  const handleSignOut = async () => {
+  const handleSignOut = useCallback(async () => {
     if (!auth) return;
     try {
       await signOut(auth);
       router.push('/');
       toast({ title: 'Logged out successfully.' });
-    } catch (error) {
-      toast({
-        title: 'Error signing out',
-        description: 'There was a problem. Please try again.',
-        variant: 'destructive',
-      });
+    } catch {
+      toast({ title: 'Error signing out', variant: 'destructive' });
     }
-  };
+  }, [auth, router, toast]);
 
-  if (isUserLoading || !user) {
+  // ✅ Prevent recreate functions every render
+  const handleLinkClick = useCallback(() => {
+    if (!isDesktop) close();
+  }, [isDesktop, close]);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) router.push('/');
+  }, [isUserLoading, user, router]);
+
+  if (isUserLoading || !user)
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-900">
         <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
-  }
 
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">
-        <PopupNotification
-            show={notification.show}
-            onClose={closeNotification}
-            title={notification.title}
-            description={notification.description}
-            icon={notification.icon}
-        />
+      <PopupNotification
+        show={notification.show}
+        onClose={closeNotification}
+        title={notification.title}
+        description={notification.description}
+        icon={notification.icon}
+      />
 
-       {/* Sidebar for mobile (drawer) */}
       {!isDesktop && (
         <AnimatePresence>
-            {isSidebarOpen && (
+          {isOpen && (
             <>
-                <motion.div
+              <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
                 className="fixed inset-0 bg-black/60 z-30 lg:hidden"
-                onClick={closeSidebar}
-                />
-                <motion.div
-                initial={{ x: "-100%" }}
+                onClick={close}
+              />
+              <motion.div
+                initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
-                exit={{ x: "-100%" }}
-                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                exit={{ x: '-100%' }}
+                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                 className="fixed top-0 left-0 h-full w-64 z-40 lg:hidden"
-                >
-                <MemoizedSidebarContent 
-                    onSignOut={handleSignOut} 
-                    onLinkClick={closeSidebar}
-                    badgeCounts={badgeCounts}
-                    isLoadingBadges={isLoadingBadges}
-                    badgeError={badgeError}
+              >
+                <SidebarContent
+                  onSignOut={handleSignOut}
+                  onLinkClick={handleLinkClick}
+                  badgeCounts={counts}
+                  isLoadingBadges={isLoading}
+                  badgeError={error}
                 />
-                </motion.div>
+              </motion.div>
             </>
-            )}
+          )}
         </AnimatePresence>
       )}
 
-      {/* Sidebar for desktop (permanent) */}
       {isDesktop && (
-          <div className="w-64 h-full flex-shrink-0">
-             <MemoizedSidebarContent 
-                onSignOut={handleSignOut} 
-                badgeCounts={badgeCounts}
-                isLoadingBadges={isLoadingBadges}
-                badgeError={badgeError}
-              />
-          </div>
+        <div className="w-64 h-full flex-shrink-0">
+          <SidebarContent
+            onSignOut={handleSignOut}
+            badgeCounts={counts}
+            isLoadingBadges={isLoading}
+            badgeError={error}
+          />
+        </div>
       )}
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm flex-shrink-0">
-            <div className="flex items-center">
-                {!isDesktop && (
-                    <button 
-                    id="menu-button"
-                    onClick={toggleSidebar} 
-                    className="text-gray-500 dark:text-gray-300 focus:outline-none"
-                    aria-label="Open menu"
-                    >
-                        <Menu className="h-6 w-6" />
-                    </button>
-                )}
-                <h2 className="text-2xl font-semibold text-gray-800 dark:text-white ml-4">{pageTitle}</h2>
-            </div>
-            <div className="flex items-center space-x-4">
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white relative">
-                            <Bell className="h-6 w-6" />
-                            {totalNotifications > 0 && (
-                                <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                                </span>
-                            )}
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-80 mr-4">
-                        <div className="grid gap-4">
-                            <div className="space-y-2">
-                                <h4 className="font-medium leading-none">Notifications</h4>
-                                <p className="text-sm text-muted-foreground">
-                                You have {totalNotifications} new notification{totalNotifications !== 1 ? 's' : ''}.
-                                </p>
-                            </div>
-                             <div className="grid gap-2">
-                                {isLoadingBadges ? <Skeleton className="h-10 w-full" /> : (
-                                    <>
-                                        {badgeCounts.chat > 0 && (
-                                            <Link href={PAGE_ROUTES.chat} className="flex items-center space-x-3 rounded-md p-2 hover:bg-accent">
-                                                <Bot className="h-5 w-5 text-primary" />
-                                                <div className="flex-1">
-                                                    <p className="text-sm font-medium">{badgeCounts.chat} Unread Chat{badgeCounts.chat > 1 ? 's' : ''}</p>
-                                                    <p className="text-xs text-muted-foreground">Review new AI conversations.</p>
-                                                </div>
-                                            </Link>
-                                        )}
-                                        {badgeCounts.appointments > 0 && (
-                                            <Link href={PAGE_ROUTES.appointments} className="flex items-center space-x-3 rounded-md p-2 hover:bg-accent">
-                                                <CalendarClock className="h-5 w-5 text-primary" />
-                                                <div className="flex-1">
-                                                    <p className="text-sm font-medium">{badgeCounts.appointments} Pending Appointment{badgeCounts.appointments > 1 ? 's' : ''}</p>
-                                                    <p className="text-xs text-muted-foreground">Review new appointment requests.</p>
-                                                </div>
-                                            </Link>
-                                        )}
-                                        {badgeCounts.visits > 0 && (
-                                            <Link href={PAGE_ROUTES.visits} className="flex items-center space-x-3 rounded-md p-2 hover:bg-accent">
-                                                <UserCheck className="h-5 w-5 text-primary" />
-                                                <div className="flex-1">
-                                                    <p className="text-sm font-medium">{badgeCounts.visits} New Planned Visit{badgeCounts.visits > 1 ? 's' : ''}</p>
-                                                    <p className="text-xs text-muted-foreground">Check new visitor details.</p>
-                                                </div>
-                                            </Link>
-                                        )}
-                                        {totalNotifications === 0 && (
-                                             <p className="text-sm text-center text-muted-foreground py-4">No new notifications</p>
-                                        )}
-                                    </>
-                                )}
-                             </div>
-                        </div>
-                    </PopoverContent>
-                </Popover>
-                <UserAvatar user={user} />
-            </div>
-        </header>
-        
-        <main className="flex-1 overflow-y-auto px-6 py-6" id="main-content">
-          <div>
-            {children}
+        <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm">
+          <div className="flex items-center">
+            {!isDesktop && (
+              <button onClick={toggle} className="text-gray-500 dark:text-gray-300">
+                <Menu className="h-6 w-6" />
+              </button>
+            )}
+            <h2 className="ml-4 text-xl font-semibold text-gray-800 dark:text-white">
+              {pathname.split('/').pop()?.replace(/-/g, ' ') || 'Dashboard'}
+            </h2>
           </div>
-        </main>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative">
+                <Bell className="h-6 w-6" />
+                {totalNotifications > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                  </span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80 mr-4">
+              {isLoading ? (
+                <Skeleton className="h-10 w-full" />
+              ) : (
+                <>
+                  {totalNotifications === 0 ? (
+                    <p className="text-center text-sm text-muted-foreground py-4">No new notifications</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {counts.chat > 0 && <p>{counts.chat} unread chat(s)</p>}
+                      {counts.appointments > 0 && <p>{counts.appointments} pending appointment(s)</p>}
+                      {counts.visits > 0 && <p>{counts.visits} planned visit(s)</p>}
+                    </div>
+                  )}
+                </>
+              )}
+            </PopoverContent>
+          </Popover>
+        </header>
+
+        <main className="flex-1 overflow-y-auto px-6 py-6">{children}</main>
       </div>
     </div>
   );
 }
-
-export default AdminLayout;
-
-    
