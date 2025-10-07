@@ -269,6 +269,16 @@ function AdminLayout({
 
   const { notification, closeNotification } = useAdminNotifications();
 
+  const links: SidebarLink[] = [
+    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
+    { name: "AI Assistant", icon: Bot, page: "chat" },
+    { name: "Home Churches", icon: Home, page: "home-churches" },
+    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
+    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
+    { name: "Members", icon: Users, page: "members" },
+    { name: "Events", icon: CalendarPlus, page: "events" },
+    { name: "Sermons", icon: Clapperboard, page: "sermons" },
+  ];
 
   const pageTitle = useMemo(() => {
     const segments = pathname.split('/').filter(Boolean);
@@ -278,7 +288,7 @@ function AdminLayout({
     if (segments.length < 2) return 'Dashboard';
     const lastSegment = segments[segments.length - 1];
     return lastSegment.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-  }, [pathname]);
+  }, [pathname, links]);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -314,17 +324,6 @@ function AdminLayout({
       </div>
     );
   }
-
-  const links: SidebarLink[] = [
-    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard", hasNotification: () => totalNotifications > 0 },
-    { name: "AI Assistant", icon: Bot, page: "chat" },
-    { name: "Home Churches", icon: Home, page: "home-churches" },
-    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => badgeCounts.appointments },
-    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
-    { name: "Members", icon: Users, page: "members" },
-    { name: "Events", icon: CalendarPlus, page: "events" },
-    { name: "Sermons", icon: Clapperboard, page: "sermons" },
-  ];
 
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">
