@@ -55,6 +55,7 @@ import { formatDetailedDate, formatMessageDate } from '@/lib/date-utils';
 import { EmptyChatState } from '@/components/empty-chat-state';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface Chat {
   id: string;
@@ -693,8 +694,8 @@ export default function AdminPage() {
         <TabsContent value="chats">
           <Card className="relative overflow-hidden mt-6 border border-white/20" style={bgImageStyle}>
             <div className="absolute inset-0 bg-black/60"/>
-            <div className="relative z-10">
-              <CardHeader>
+            <div className="relative z-10 flex flex-col h-[calc(100vh-18rem)]">
+              <CardHeader className='flex-shrink-0'>
                 <div className="flex justify-between items-center">
                     <div>
                         <CardTitle>Recent Chat Sessions</CardTitle>
@@ -734,68 +735,70 @@ export default function AdminPage() {
                     </AlertDialog>
                 </div>
               </CardHeader>
-              <CardContent className="max-h-[600px] overflow-y-auto">
-                {isLoadingChats && (
-                  <div className="space-y-4">
-                    {[...Array(5)].map((_, i) => (
-                      <Skeleton key={i} className="h-20 w-full" />
-                    ))}
-                  </div>
-                )}
-                {chatsError && (
-                  <Alert variant="destructive">
-                    <AlertDialogTitle>Error</AlertDialogTitle>
-                    <AlertDescription>
-                      Failed to load chats: {chatsError.message}
-                    </AlertDescription>
-                  </Alert>
-                )}
-                {chats && chats.length === 0 && !isLoadingChats && (
-                  <EmptyChatState
-                    title="No Chat Sessions"
-                    description="Conversations will appear here once users start interacting with the chat assistant."
-                    icon="archive"
-                  />
-                )}
-                {chats && chats.length > 0 && (
-                  <div className="space-y-4">
-                    {chats.map(chat => (
-                      <Link
-                        href={`/admin/chats/${chat.id}`}
-                        key={chat.id}
-                        className="block p-4 bg-slate-800/50 border border-white/20 rounded-lg shadow-sm hover:bg-slate-800 transition-colors"
-                      >
-                        <div className="flex justify-between items-start mb-2">
-                          <p className="font-medium line-clamp-2 flex-1 mr-2">
-                            "{chat.firstMessage}"
-                          </p>
-                          <div className="flex items-center space-x-2 flex-shrink-0">
-                            {!chat.read && (
-                              <Badge variant="default" className="bg-blue-600 animate-pulse">
-                                New
-                              </Badge>
-                            )}
-                            <Badge variant={chat.status === 'active' ? 'default' : 'outline'}>
-                              {chat.status}
-                            </Badge>
-                          </div>
-                        </div>
-                        <div className="flex items-center text-sm text-muted-foreground">
-                          <Clock className="h-4 w-4 mr-1.5" />
-                          <span>{formatDetailedDate(chat.startTime)}</span>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                )}
+              <CardContent className="flex-grow overflow-hidden">
+                <ScrollArea className='h-full pr-4 -mr-4'>
+                    {isLoadingChats && (
+                      <div className="space-y-4">
+                        {[...Array(5)].map((_, i) => (
+                          <Skeleton key={i} className="h-20 w-full" />
+                        ))}
+                      </div>
+                    )}
+                    {chatsError && (
+                      <Alert variant="destructive">
+                        <AlertDialogTitle>Error</AlertDialogTitle>
+                        <AlertDescription>
+                          Failed to load chats: {chatsError.message}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                    {chats && chats.length === 0 && !isLoadingChats && (
+                      <EmptyChatState
+                        title="No Chat Sessions"
+                        description="Conversations will appear here once users start interacting with the chat assistant."
+                        icon="archive"
+                      />
+                    )}
+                    {chats && chats.length > 0 && (
+                      <div className="space-y-4">
+                        {chats.map(chat => (
+                          <Link
+                            href={`/admin/chats/${chat.id}`}
+                            key={chat.id}
+                            className="block p-4 bg-slate-800/50 border border-white/20 rounded-lg shadow-sm hover:bg-slate-800 transition-colors"
+                          >
+                            <div className="flex justify-between items-start mb-2">
+                              <p className="font-medium line-clamp-2 flex-1 mr-2">
+                                "{chat.firstMessage}"
+                              </p>
+                              <div className="flex items-center space-x-2 flex-shrink-0">
+                                {!chat.read && (
+                                  <Badge variant="default" className="bg-blue-600 animate-pulse">
+                                    New
+                                  </Badge>
+                                )}
+                                <Badge variant={chat.status === 'active' ? 'default' : 'outline'}>
+                                  {chat.status}
+                                </Badge>
+                              </div>
+                            </div>
+                            <div className="flex items-center text-sm text-muted-foreground">
+                              <Clock className="h-4 w-4 mr-1.5" />
+                              <span>{formatDetailedDate(chat.startTime)}</span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                </ScrollArea>
               </CardContent>
             </div>
           </Card>
         </TabsContent>
         
         <TabsContent value="home-churches">
-          <Card className={`${quickActionCardClassName} mt-6`}>
-            <CardHeader>
+          <Card className={`${quickActionCardClassName} mt-6 flex flex-col h-[calc(100vh-18rem)]`}>
+            <CardHeader className='flex-shrink-0'>
               <CardTitle>Home Church Registrations</CardTitle>
               <CardDescription>A list of all registered home church groups.</CardDescription>
               <div className="relative mt-4">
@@ -809,111 +812,113 @@ export default function AdminPage() {
                 />
               </div>
             </CardHeader>
-            <CardContent>
-              {isLoadingHomeChurches && (
-                <div className="space-y-4">
-                  {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-40 w-full" />)}
-                </div>
-              )}
+            <CardContent className="flex-grow overflow-hidden">
+              <ScrollArea className='h-full pr-4 -mr-4'>
+                {isLoadingHomeChurches && (
+                  <div className="space-y-4">
+                    {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-40 w-full" />)}
+                  </div>
+                )}
 
-              {homeChurchesError && (
-                <Alert variant="destructive">
-                  <AlertDialogTitle>Error</AlertDialogTitle>
-                  <AlertDescription>{homeChurchesError.message}</AlertDescription>
-                </Alert>
-              )}
+                {homeChurchesError && (
+                  <Alert variant="destructive">
+                    <AlertDialogTitle>Error</AlertDialogTitle>
+                    <AlertDescription>{homeChurchesError.message}</AlertDescription>
+                  </Alert>
+                )}
 
-              {filteredHomeChurches && filteredHomeChurches.length === 0 && !isLoadingHomeChurches && (
-                <div className="text-center py-10 border-2 border-dashed rounded-lg">
-                  <Home className="mx-auto h-12 w-12 text-gray-400" />
-                  <h3 className="mt-2 text-sm font-medium text-white">
-                    {homeChurchSearchTerm ? 'No Matching Home Churches' : 'No Home Churches Found'}
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-400">
-                    {homeChurchSearchTerm ? 'Try adjusting your search terms.' : 'New home church registrations will appear here.'}
-                  </p>
-                </div>
-              )}
-              
-              {filteredHomeChurches && (
-                  <Accordion type="single" collapsible className="w-full space-y-4">
-                      {filteredHomeChurches.map((group) => {
-                          const stats = getGroupStats(group.members);
-                          return (
-                          <AccordionItem value={group.id} key={group.id} className="border-none rounded-xl bg-slate-800/50 shadow-lg">
-                              <AccordionTrigger className="p-4 hover:no-underline rounded-t-xl">
-                                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-left w-full">
-                                      <Home className="w-8 h-8 text-primary flex-shrink-0"/>
-                                      <div className="flex-1">
-                                          <p className="text-lg sm:text-xl font-semibold text-white">{group.groupName}</p>
-                                          <div className="text-xs sm:text-sm text-gray-300 flex flex-wrap gap-x-4 gap-y-1">
-                                            <span>Leader: {group.leaderName}</span>
-                                            <span className="flex items-center"><MapPin className="mr-1.5 h-3 w-3" />{group.location}</span>
-                                            <span className="flex items-center"><Users className="mr-1.5 h-3 w-3" />{group.members.length} Members Total</span>
+                {filteredHomeChurches && filteredHomeChurches.length === 0 && !isLoadingHomeChurches && (
+                  <div className="text-center py-10 border-2 border-dashed rounded-lg">
+                    <Home className="mx-auto h-12 w-12 text-gray-400" />
+                    <h3 className="mt-2 text-sm font-medium text-white">
+                      {homeChurchSearchTerm ? 'No Matching Home Churches' : 'No Home Churches Found'}
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-400">
+                      {homeChurchSearchTerm ? 'Try adjusting your search terms.' : 'New home church registrations will appear here.'}
+                    </p>
+                  </div>
+                )}
+                
+                {filteredHomeChurches && (
+                    <Accordion type="single" collapsible className="w-full space-y-4">
+                        {filteredHomeChurches.map((group) => {
+                            const stats = getGroupStats(group.members);
+                            return (
+                            <AccordionItem value={group.id} key={group.id} className="border-none rounded-xl bg-slate-800/50 shadow-lg">
+                                <AccordionTrigger className="p-4 hover:no-underline rounded-t-xl">
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-left w-full">
+                                        <Home className="w-8 h-8 text-primary flex-shrink-0"/>
+                                        <div className="flex-1">
+                                            <p className="text-lg sm:text-xl font-semibold text-white">{group.groupName}</p>
+                                            <div className="text-xs sm:text-sm text-gray-300 flex flex-wrap gap-x-4 gap-y-1">
+                                              <span>Leader: {group.leaderName}</span>
+                                              <span className="flex items-center"><MapPin className="mr-1.5 h-3 w-3" />{group.location}</span>
+                                              <span className="flex items-center"><Users className="mr-1.5 h-3 w-3" />{group.members.length} Members Total</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="px-4 md:px-6 pb-6 space-y-4">
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                      <div className={statCardClassNameInAccordion}>
+                                          <PersonStanding className="h-6 w-6 text-blue-400" />
+                                          <div>
+                                              <div className="text-2xl font-bold">{stats.men}</div>
+                                              <div className="text-xs text-muted-foreground">Men</div>
+                                          </div>
+                                      </div>
+                                      <div className={statCardClassNameInAccordion}>
+                                          <FemaleIcon className="h-6 w-6 text-pink-400" />
+                                          <div>
+                                              <div className="text-2xl font-bold">{stats.women}</div>
+                                              <div className="text-xs text-muted-foreground">Women</div>
+                                          </div>
+                                      </div>
+                                      <div className={statCardClassNameInAccordion}>
+                                          <YouthIcon className="h-6 w-6 text-green-400" />
+                                          <div>
+                                              <div className="text-2xl font-bold">{stats.youth}</div>
+                                              <div className="text-xs text-muted-foreground">Youth</div>
+                                          </div>
+                                      </div>
+                                      <div className={statCardClassNameInAccordion}>
+                                          <Baby className="h-6 w-6 text-yellow-400" />
+                                          <div>
+                                              <div className="text-2xl font-bold">{stats.kids}</div>
+                                              <div className="text-xs text-muted-foreground">Kids</div>
                                           </div>
                                       </div>
                                   </div>
-                              </AccordionTrigger>
-                              <AccordionContent className="px-4 md:px-6 pb-6 space-y-4">
-                                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                     <div className={statCardClassNameInAccordion}>
-                                        <PersonStanding className="h-6 w-6 text-blue-400" />
-                                        <div>
-                                            <div className="text-2xl font-bold">{stats.men}</div>
-                                            <div className="text-xs text-muted-foreground">Men</div>
-                                        </div>
+                                  <div className="w-full overflow-x-auto">
+                                        <h4 className="font-semibold mb-2">Member List</h4>
+                                        <ul className="space-y-2">
+                                            {group.members.map((member, index) => (
+                                                <li key={index} className="grid grid-cols-1 sm:grid-cols-3 items-start gap-2 sm:gap-3 p-3 bg-black/20 rounded-md">
+                                                    <div className="flex items-center gap-3">
+                                                        <User className="w-4 h-4 text-primary/80 flex-shrink-0" />
+                                                        <span className="font-medium">{member.name}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-3 pl-7 sm:pl-0">
+                                                        <Phone className="w-4 h-4 text-primary/80 flex-shrink-0" />
+                                                        <span className="text-gray-300">{member.phone}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2 pl-7 sm:pl-0">
+                                                        <Badge variant="outline" className="capitalize">{member.gender}</Badge>
+                                                        <Badge variant="secondary" className="capitalize">{member.category}</Badge>
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        <p className="text-xs text-muted-foreground pt-4 mt-4 border-t border-white/10 flex items-center">
+                                            <Clock className="mr-1.5 h-3 w-3" /> Registered on: {formatDetailedDate(group.createdAt)}
+                                        </p>
                                     </div>
-                                    <div className={statCardClassNameInAccordion}>
-                                        <FemaleIcon className="h-6 w-6 text-pink-400" />
-                                        <div>
-                                            <div className="text-2xl font-bold">{stats.women}</div>
-                                            <div className="text-xs text-muted-foreground">Women</div>
-                                        </div>
-                                    </div>
-                                     <div className={statCardClassNameInAccordion}>
-                                        <YouthIcon className="h-6 w-6 text-green-400" />
-                                        <div>
-                                            <div className="text-2xl font-bold">{stats.youth}</div>
-                                            <div className="text-xs text-muted-foreground">Youth</div>
-                                        </div>
-                                    </div>
-                                     <div className={statCardClassNameInAccordion}>
-                                        <Baby className="h-6 w-6 text-yellow-400" />
-                                        <div>
-                                            <div className="text-2xl font-bold">{stats.kids}</div>
-                                            <div className="text-xs text-muted-foreground">Kids</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="w-full overflow-x-auto">
-                                      <h4 className="font-semibold mb-2">Member List</h4>
-                                      <ul className="space-y-2">
-                                          {group.members.map((member, index) => (
-                                              <li key={index} className="grid grid-cols-1 sm:grid-cols-3 items-start gap-2 sm:gap-3 p-3 bg-black/20 rounded-md">
-                                                  <div className="flex items-center gap-3">
-                                                      <User className="w-4 h-4 text-primary/80 flex-shrink-0" />
-                                                      <span className="font-medium">{member.name}</span>
-                                                  </div>
-                                                  <div className="flex items-center gap-3 pl-7 sm:pl-0">
-                                                      <Phone className="w-4 h-4 text-primary/80 flex-shrink-0" />
-                                                      <span className="text-gray-300">{member.phone}</span>
-                                                  </div>
-                                                  <div className="flex items-center gap-2 pl-7 sm:pl-0">
-                                                      <Badge variant="outline" className="capitalize">{member.gender}</Badge>
-                                                      <Badge variant="secondary" className="capitalize">{member.category}</Badge>
-                                                  </div>
-                                              </li>
-                                          ))}
-                                      </ul>
-                                      <p className="text-xs text-muted-foreground pt-4 mt-4 border-t border-white/10 flex items-center">
-                                          <Clock className="mr-1.5 h-3 w-3" /> Registered on: {formatDetailedDate(group.createdAt)}
-                                      </p>
-                                  </div>
-                              </AccordionContent>
-                          </AccordionItem>
-                      )})}
-                  </Accordion>
-              )}
+                                </AccordionContent>
+                            </AccordionItem>
+                        )})}
+                    </Accordion>
+                )}
+              </ScrollArea>
             </CardContent>
           </Card>
         </TabsContent>
@@ -1002,5 +1007,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-

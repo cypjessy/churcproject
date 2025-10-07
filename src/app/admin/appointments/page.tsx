@@ -141,17 +141,19 @@ export default function AppointmentsPage() {
                     <TabsTrigger value="confirmed">Confirmed</TabsTrigger>
                     <TabsTrigger value="cancelled">Cancelled</TabsTrigger>
                 </TabsList>
-                <ScrollArea className="flex-grow pr-4 -mr-4">
-                    <TabsContent value="pending">
-                        {renderAppointmentList(pendingAppointments, "Pending")}
-                    </TabsContent>
-                    <TabsContent value="confirmed">
-                        {renderAppointmentList(confirmedAppointments, "Confirmed")}
-                    </TabsContent>
-                    <TabsContent value="cancelled">
-                        {renderAppointmentList(cancelledAppointments, "Cancelled")}
-                    </TabsContent>
-                </ScrollArea>
+                <div className="flex-grow overflow-hidden relative">
+                  <ScrollArea className="absolute inset-0 pr-4 -mr-4">
+                      <TabsContent value="pending">
+                          {renderAppointmentList(pendingAppointments, "Pending")}
+                      </TabsContent>
+                      <TabsContent value="confirmed">
+                          {renderAppointmentList(confirmedAppointments, "Confirmed")}
+                      </TabsContent>
+                      <TabsContent value="cancelled">
+                          {renderAppointmentList(cancelledAppointments, "Cancelled")}
+                      </TabsContent>
+                  </ScrollArea>
+                </div>
             </Tabs>
         )}
       </CardContent>

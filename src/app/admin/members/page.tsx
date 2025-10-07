@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDetailedDate } from '@/lib/date-utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface Member {
   id: string;
@@ -274,12 +275,12 @@ export default function MembersPage() {
     )
   }
 
-  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl";
+  const cardClassName = "bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl flex flex-col h-[calc(100vh-10rem)]";
 
   return (
     <>
     <Card className={cardClassName}>
-      <CardHeader>
+      <CardHeader className='flex-shrink-0'>
         <CardTitle>Church Members</CardTitle>
         <CardDescription>A list of all users who have registered through the website, organized by category.</CardDescription>
         <div className="relative mt-4">
@@ -293,46 +294,52 @@ export default function MembersPage() {
             />
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-grow flex flex-col overflow-hidden">
          {error && (
-          <Alert variant="destructive">
+          <Alert variant="destructive" className="flex-shrink-0">
             <AlertTitle>Error</AlertTitle>
             <AlertDescription>{error.message}</AlertDescription>
           </Alert>
         )}
         
         {(!members && isLoading) && (
-             <div className="space-y-2">
+             <div className="space-y-2 flex-shrink-0">
                 <Skeleton className="h-10 w-full max-w-sm" />
                 <Skeleton className="h-48 w-full" />
             </div>
         )}
         
         {members && (
-          <>
+          <div className="flex-grow flex flex-col overflow-hidden">
             {searchTerm ? (
-                renderMembersTable(filteredMembers, "Search Results")
+              <ScrollArea className='pr-4 -mr-4'>
+                {renderMembersTable(filteredMembers, "Search Results")}
+              </ScrollArea>
             ) : (
-                <Tabs defaultValue="men" onValueChange={() => setCurrentPage(1)}>
-                    <TabsList className="h-auto w-full justify-start flex-wrap bg-transparent border-b border-white/20 rounded-none p-0">
+                <Tabs defaultValue="men" onValueChange={() => setCurrentPage(1)} className="flex-grow flex flex-col overflow-hidden">
+                    <TabsList className="h-auto w-full justify-start flex-wrap bg-transparent border-b border-white/20 rounded-none p-0 flex-shrink-0">
                         <TabsTrigger value="men" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Men ({men.length})</TabsTrigger>
                         <TabsTrigger value="women" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Women ({women.length})</TabsTrigger>
                         <TabsTrigger value="youth" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Youth ({youth.length})</TabsTrigger>
                         <TabsTrigger value="kids" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Kids ({kids.length})</TabsTrigger>
                         <TabsTrigger value="families" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Families ({families.length})</TabsTrigger>
                     </TabsList>
-                    <TabsContent value="men">{renderMembersTable(men, "Men")}</TabsContent>
-                    <TabsContent value="women">{renderMembersTable(women, "Women")}</TabsContent>
-                    <TabsContent value="youth">{renderMembersTable(youth, "Youth")}</TabsContent>
-                    <TabsContent value="kids">{renderMembersTable(kids, "Kids")}</TabsContent>
-                    <TabsContent value="families">{renderFamilyTable(families)}</TabsContent>
+                    <div className="flex-grow overflow-hidden relative">
+                      <ScrollArea className='absolute inset-0 pr-4 -mr-4'>
+                        <TabsContent value="men">{renderMembersTable(men, "Men")}</TabsContent>
+                        <TabsContent value="women">{renderMembersTable(women, "Women")}</TabsContent>
+                        <TabsContent value="youth">{renderMembersTable(youth, "Youth")}</TabsContent>
+                        <TabsContent value="kids">{renderMembersTable(kids, "Kids")}</TabsContent>
+                        <TabsContent value="families">{renderFamilyTable(families)}</TabsContent>
+                      </ScrollArea>
+                    </div>
                 </Tabs>
             )}
-          </>
+          </div>
         )}
 
         {(members && members.length === 0 && !isLoading) && (
-          <div className="text-center py-10 border-2 border-dashed rounded-lg">
+          <div className="text-center py-10 border-2 border-dashed rounded-lg flex-shrink-0">
             <Users className="mx-auto h-12 w-12 text-gray-400" />
             <h3 className="mt-2 text-sm font-medium text-white">No Members Found</h3>
             <p className="mt-1 text-sm text-gray-400">New member registrations will appear here.</p>
