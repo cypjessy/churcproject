@@ -23,11 +23,12 @@ export interface UseCollectionResult<T> {
   refetch: () => void;
 }
 
-export interface InternalQuery extends Query<DocumentData> {
+// This is an internal type and not part of the public API.
+// It's used to get a stable key from a Firestore query.
+interface InternalQuery extends Query<DocumentData> {
   _query: {
     path: {
       canonicalString(): string;
-      toString(): string;
     };
   };
 }
@@ -35,49 +36,46 @@ export interface InternalQuery extends Query<DocumentData> {
 /**
  * React hook to subscribe to a Firestore collection or query in real-time.
  * 
- * ⚠️ Make sure your query/collection is memoized using `useMemo`
- * to avoid unnecessary re-renders or loops.
+ * ⚠️ CRITICAL: The query passed to this hook MUST be memoized with `useMemo`
+ * to prevent infinite re-renders and excessive Firestore reads.
+ * 
+ * @example
+ * const membersQuery = useMemo(() => {
+ *   if (!firestore) return null;
+ *   return query(collection(firestore, 'members'));
+ * }, [firestore]);
+ * const { data, isLoading, error } = useCollection(membersQuery);
  */
 export function useCollection<T = any>(
-  memoizedTargetRefOrQuery:
-    | ((CollectionReference<DocumentData> | Query<DocumentData>) & { __memo?: boolean })
-    | null
-    | undefined,
+  query: Query<DocumentData> | CollectionReference<DocumentData> | null | undefined
 ): UseCollectionResult<T> {
   type ResultItemType = WithId<T>;
-  type StateDataType = ResultItemType[] | null;
 
-  const [data, setData] = useState<StateDataType>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(!!memoizedTargetRefOrQuery);
+  const [data, setData] = useState<ResultItemType[] | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true); // Start as true
   const [error, setError] = useState<FirestoreError | Error | null>(null);
   const [nonce, setNonce] = useState(0);
-  const prevKeyRef = useRef<string | null>(null);
 
-  const refetch = useCallback(() => setNonce((n) => n + 1), []);
+  const refetch = useCallback(() => {
+    // By incrementing nonce, we can re-trigger the useEffect to re-fetch data.
+    setNonce(n => n + 1);
+  }, []);
 
   useEffect(() => {
-    if (!memoizedTargetRefOrQuery) {
-      setData(null);
+    // If the query is null or undefined, there's nothing to fetch.
+    if (!query) {
       setIsLoading(false);
+      setData(null);
       setError(null);
       return;
     }
 
-    // Get a stable key for this query/collection
-    const currentKey =
-      memoizedTargetRefOrQuery.type === 'collection'
-        ? (memoizedTargetRefOrQuery as CollectionReference).path
-        : (memoizedTargetRefOrQuery as unknown as InternalQuery)._query.path.canonicalString();
-
-    // Prevent redundant re-subscribing if same query
-    if (prevKeyRef.current === currentKey && nonce === 0) return;
-    prevKeyRef.current = currentKey;
-
+    // Start loading and clear previous errors/data.
     setIsLoading(true);
     setError(null);
 
     const unsubscribe = onSnapshot(
-      memoizedTargetRefOrQuery,
+      query,
       (snapshot: QuerySnapshot<DocumentData>) => {
         const results: ResultItemType[] = snapshot.docs.map((doc) => ({
           ...(doc.data() as T),
@@ -87,28 +85,28 @@ export function useCollection<T = any>(
         setError(null);
         setIsLoading(false);
       },
-      (error: FirestoreError) => {
+      (err: FirestoreError) => {
+        const currentKey =
+          query.type === 'collection'
+            ? (query as CollectionReference).path
+            : (query as unknown as InternalQuery)._query.path.canonicalString();
+
         const contextualError = new FirestorePermissionError({
           operation: 'list',
           path: currentKey,
         });
+
         setError(contextualError);
         setData(null);
         setIsLoading(false);
         errorEmitter.emit('permission-error', contextualError);
+        console.error("useCollection error:", contextualError); // Also log for easier debugging
       },
     );
 
+    // Cleanup function to unsubscribe from the listener on component unmount.
     return () => unsubscribe();
-  }, [memoizedTargetRefOrQuery, nonce]);
-
-  // Warn if query was not memoized
-  if (memoizedTargetRefOrQuery && !memoizedTargetRefOrQuery.__memo) {
-    console.warn(
-      '⚠️ useCollection query was not memoized with useMemo. This may cause re-subscribing loops.',
-      memoizedTargetRefOrQuery,
-    );
-  }
+  }, [query, nonce]); // Re-run effect if the query or nonce changes.
 
   return { data, isLoading, error, refetch };
 }
