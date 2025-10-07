@@ -1,27 +1,39 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Home, Users, Calendar, MessageSquare, LogOut, PersonStanding, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
+import { collection, query, where } from 'firebase/firestore';
 
-function SidebarContent({ onSignOut, onLinkClick }: { onSignOut: () => void; onLinkClick: () => void; }) {
+function SidebarContent({
+  onSignOut,
+  onLinkClick,
+  appointmentsCount,
+  visitsCount,
+}: {
+  onSignOut: () => void;
+  onLinkClick: () => void;
+  appointmentsCount: number;
+  visitsCount: number;
+}) {
   const links = [
-    { name: "Dashboard", icon: Home, href: "/admin" },
-    { name: "Appointments", icon: Briefcase, href: "/admin/appointments" },
-    { name: "Visits", icon: PersonStanding, href: "/admin/visits" },
-    { name: "Events", icon: Calendar, href: "/admin/events" },
-    { name: "Members", icon: Users, href: "/admin/members" },
-    { name: "Home Churches", icon: Home, href: "/admin/home-churches" },
-    { name: "Main Site", icon: Home, href: "/" },
+    { name: "Dashboard", icon: Home, href: "/admin", count: 0 },
+    { name: "Appointments", icon: Briefcase, href: "/admin/appointments", count: appointmentsCount },
+    { name: "Visits", icon: PersonStanding, href: "/admin/visits", count: visitsCount },
+    { name: "Events", icon: Calendar, href: "/admin/events", count: 0 },
+    { name: "Members", icon: Users, href: "/admin/members", count: 0 },
+    { name: "Home Churches", icon: Home, href: "/admin/home-churches", count: 0 },
+    { name: "Main Site", icon: Home, href: "/", count: 0 },
   ];
 
   return (
@@ -33,15 +45,20 @@ function SidebarContent({ onSignOut, onLinkClick }: { onSignOut: () => void; onL
       
       <ScrollArea className="flex-grow">
         <nav className="px-4 space-y-2">
-          {links.map(({ name, icon: Icon, href }) => (
+          {links.map(({ name, icon: Icon, href, count }) => (
             <Link
               key={name}
               href={href}
               onClick={onLinkClick}
-              className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
+              className="flex items-center justify-between space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
             >
-              <Icon className="h-5 w-5" />
-              <span className="font-medium">{name}</span>
+              <div className="flex items-center space-x-3">
+                <Icon className="h-5 w-5" />
+                <span className="font-medium">{name}</span>
+              </div>
+              {count > 0 && (
+                <Badge variant="destructive" className="flex-shrink-0">{count}</Badge>
+              )}
             </Link>
           ))}
         </nav>
@@ -67,7 +84,25 @@ export default function AdminLayout({
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
+
+  const pendingAppointmentsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'appointments'), where('status', '==', 'pending'));
+  }, [firestore]);
+
+  const visitsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'visits'));
+  }, [firestore]);
+
+  const { data: pendingAppointments } = useCollection(pendingAppointmentsQuery);
+  const { data: visits } = useCollection(visitsQuery);
+  
+  const appointmentsCount = pendingAppointments?.length || 0;
+  const visitsCount = visits?.length || 0;
+
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -136,7 +171,12 @@ export default function AdminLayout({
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               className="fixed top-0 left-0 h-full w-72 bg-slate-900/90 backdrop-blur-lg border-r border-white/20 shadow-2xl z-40"
             >
-              <SidebarContent onSignOut={handleSignOut} onLinkClick={() => setIsSidebarOpen(false)} />
+              <SidebarContent 
+                onSignOut={handleSignOut} 
+                onLinkClick={() => setIsSidebarOpen(false)}
+                appointmentsCount={appointmentsCount}
+                visitsCount={visitsCount}
+              />
             </motion.div>
           </>
         )}
