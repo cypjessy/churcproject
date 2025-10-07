@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { usePathname, useRouter } from 'next/navigation';
-import { signOut } from 'firebase/auth';
+import { signOut, User } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -35,7 +35,6 @@ interface SidebarLink {
 interface SidebarContentProps {
   onLinkClick: (page: PageType) => void;
   onSignOut: () => void;
-  isCollapsed: boolean;
 }
 
 // Custom hook for badge counts
@@ -145,6 +144,18 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
 // Memoized sidebar content
 const MemoizedSidebarContent = React.memo(SidebarContent);
 
+const UserAvatar = React.memo(({ user }: { user: User }) => (
+  <div className="relative">
+    <img 
+      className="h-10 w-10 rounded-full object-cover" 
+      src={user.photoURL || `https://placehold.co/100x100/f6ad55/4a5568?text=${user.email?.[0]?.toUpperCase() || 'A'}`} 
+      alt="Admin profile photo" 
+    />
+    <span className="absolute right-0 bottom-0 h-3 w-3 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></span>
+  </div>
+));
+UserAvatar.displayName = 'UserAvatar';
+
 function AdminLayout({
   children,
 }: {
@@ -222,7 +233,6 @@ function AdminLayout({
               <MemoizedSidebarContent 
                 onSignOut={handleSignOut} 
                 onLinkClick={handleLinkClick}
-                isCollapsed={false}
               />
             </motion.div>
           </>
@@ -252,15 +262,12 @@ function AdminLayout({
                         </span>
                     </Badge>
                 </button>
-                <div className="relative">
-                  <img className="h-10 w-10 rounded-full object-cover" src={user.photoURL || `https://placehold.co/100x100/f6ad55/4a5568?text=${user.email?.[0]?.toUpperCase() || 'A'}`} alt="Admin profile photo" />
-                  <span className="absolute right-0 bottom-0 h-3 w-3 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></span>
-                </div>
+                <UserAvatar user={user} />
             </div>
         </header>
         
         <main className="flex-1 overflow-y-auto bg-gray-100 dark:bg-gray-900" id="main-content">
-          <div className="px-6">
+          <div className="px-6 pb-6 pt-0">
             {children}
           </div>
         </main>
