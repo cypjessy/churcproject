@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
 
 
 // Define types for better TypeScript support
@@ -48,7 +49,7 @@ interface SidebarLink {
 }
 
 interface SidebarContentProps {
-  onLinkClick: (page: PageType) => void;
+  onLinkClick: (page: PageType | string) => void;
   onSignOut: () => void;
 }
 
@@ -166,6 +167,16 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
       </ScrollArea>
 
       <div className="p-4 flex-shrink-0">
+        <Separator className="my-2 bg-gray-700" />
+        <Link
+          href="/"
+          onClick={() => onLinkClick('/')}
+          className="flex items-center w-full py-3 px-4 rounded-lg transition-colors duration-200 text-gray-400 hover:bg-gray-700/50"
+          aria-label="Return to main site"
+        >
+          <Home className="h-5 w-5 mr-3 flex-shrink-0" />
+          <span className="whitespace-nowrap">Return to Site</span>
+        </Link>
         <button 
           onClick={onSignOut} 
           className="flex items-center w-full py-3 px-4 rounded-lg transition-colors duration-200 text-gray-400 hover:bg-red-500 hover:text-white"
