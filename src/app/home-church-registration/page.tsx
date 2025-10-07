@@ -94,7 +94,7 @@ export default function HomeChurchRegisterPage() {
 
   if (!firestore) {
     return (
-      <div className="min-h-screen flex items-center justify-center py-24 px-4">
+      <div className="min-h-screen flex items-center justify-center py-24 px-4 bg-gray-900">
         <Card className="w-full max-w-3xl shadow-2xl bg-slate-900/50">
           <CardContent className="p-8">
             <div className="text-center space-y-4">
@@ -109,7 +109,7 @@ export default function HomeChurchRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-24 px-4">
+    <div className="min-h-screen flex items-center justify-center py-24 px-4 bg-gray-900">
       <Card className="w-full max-w-4xl shadow-2xl bg-slate-900/50 border border-white/10 relative">
          <Link href="/" passHref>
             <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-10 text-white">
