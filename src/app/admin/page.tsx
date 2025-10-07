@@ -37,7 +37,9 @@ import {
   MapPin,
   Trash2,
   Loader2,
-  Search
+  Search,
+  UserCheck,
+  Tv
 } from 'lucide-react';
 import {
   Accordion,
@@ -83,6 +85,7 @@ interface Member {
   category: 'kid' | 'youth' | 'parent';
   createdAt: Timestamp;
   registrationType: 'individual' | 'family';
+  attendanceType: 'online' | 'physical';
 }
 
 interface HomeChurchMember {
@@ -119,6 +122,8 @@ interface DashboardStats {
   recentMembers: number;
   familyRegistrations: number;
   totalHomeChurches: number;
+  physicalMembers: number;
+  onlineMembers: number;
 }
 
 interface GroupStats {
@@ -249,6 +254,8 @@ export default function AdminPage() {
       recentMembers: members?.filter(m => m.createdAt.toDate() > oneWeekAgo).length || 0,
       familyRegistrations: members?.filter(m => m.registrationType === 'family').length || 0,
       totalHomeChurches: homeChurches?.length || 0,
+      physicalMembers: members?.filter(m => m.attendanceType === 'physical').length || 0,
+      onlineMembers: members?.filter(m => m.attendanceType === 'online').length || 0,
     };
   }, [members, appointments, events, chats, homeChurches, visits]);
   
@@ -414,6 +421,38 @@ export default function AdminPage() {
                       </p>
                     </>
                   )}
+                </CardContent>
+              </div>
+            </Card>
+
+            <Card className={statCardClassName}>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                  <CardTitle className="text-sm font-medium">Physical Attendance</CardTitle>
+                  <UserCheck className="h-4 w-4 text-gray-300" />
+                </CardHeader>
+                <CardContent className="p-0">
+                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                    <div className="text-2xl font-bold">{stats.physicalMembers}</div>
+                  )}
+                  <p className="text-xs text-gray-300">Members attending in-person</p>
+                </CardContent>
+              </div>
+            </Card>
+            
+            <Card className={statCardClassName}>
+              <div className="absolute inset-0 bg-black/10"/>
+              <div className="relative">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                  <CardTitle className="text-sm font-medium">Online Attendance</CardTitle>
+                  <Tv className="h-4 w-4 text-gray-300" />
+                </CardHeader>
+                <CardContent className="p-0">
+                  {isLoading ? <Skeleton className="h-8 w-1/4 bg-white/20" /> : (
+                    <div className="text-2xl font-bold">{stats.onlineMembers}</div>
+                  )}
+                  <p className="text-xs text-gray-300">Members attending online</p>
                 </CardContent>
               </div>
             </Card>
@@ -947,3 +986,4 @@ export default function AdminPage() {
     </div>
   );
 }
+
