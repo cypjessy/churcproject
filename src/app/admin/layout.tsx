@@ -27,10 +27,20 @@ type PageType =
   | 'events' 
   | 'home-churches';
 
+const PAGE_ROUTES: Record<PageType, string> = {
+  dashboard: '/admin',
+  chat: '/admin/chats',
+  members: '/admin/members',
+  appointments: '/admin/appointments',
+  visits: '/admin/visits',
+  events: '/admin/events',
+  'home-churches': '/admin/home-churches'
+} as const;
+
+
 interface SidebarLink {
   name: string;
   icon: React.ElementType;
-  href: string;
   page: PageType;
   badgeCount?: () => number;
 }
@@ -79,26 +89,20 @@ function useBadgeCounts() {
 function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
   const pathname = usePathname();
   const activePage = useMemo(() => {
-    if (pathname.startsWith('/admin/chats')) return 'chat';
-    if (pathname.startsWith('/admin/members')) return 'members';
-    if (pathname.startsWith('/admin/appointments')) return 'appointments';
-    if (pathname.startsWith('/admin/visits')) return 'visits';
-    if (pathname.startsWith('/admin/events')) return 'events';
-    if (pathname.startsWith('/admin/home-churches')) return 'home-churches';
-    if (pathname === '/admin') return 'dashboard';
-    return '';
-  }, [pathname]) as PageType;
+    const route = Object.entries(PAGE_ROUTES).find(([, value]) => pathname.startsWith(value) && (value.length > 6 || pathname === value));
+    return route ? route[0] as PageType : 'dashboard';
+  }, [pathname]);
 
   const { counts, isLoading, error } = useBadgeCounts();
 
   const links: SidebarLink[] = [
-    { name: "Dashboard", icon: LayoutDashboard, href: "/admin", page: "dashboard" },
-    { name: "AI Assistant", icon: Bot, href: "/admin/chats", page: "chat", badgeCount: () => counts.chat },
-    { name: "Home Churches", icon: Home, href: "/admin/home-churches", page: "home-churches" },
-    { name: "Appointments", icon: CalendarClock, href: "/admin/appointments", page: "appointments", badgeCount: () => counts.appointments },
-    { name: "Planned Visits", icon: UserCheck, href: "/admin/visits", page: "visits", badgeCount: () => counts.visits },
-    { name: "Members", icon: Users, href: "/admin/members", page: "members" },
-    { name: "Events", icon: CalendarPlus, href: "/admin/events", page: "events" },
+    { name: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
+    { name: "AI Assistant", icon: Bot, page: "chat", badgeCount: () => counts.chat },
+    { name: "Home Churches", icon: Home, page: "home-churches" },
+    { name: "Appointments", icon: CalendarClock, page: "appointments", badgeCount: () => counts.appointments },
+    { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => counts.visits },
+    { name: "Members", icon: Users, page: "members" },
+    { name: "Events", icon: CalendarPlus, page: "events" },
   ];
 
   return (
@@ -109,12 +113,12 @@ function SidebarContent({ onLinkClick, onSignOut }: SidebarContentProps) {
        </div>
        <nav className="mt-8">
         <TooltipProvider delayDuration={0}>
-        {links.map(({ name, icon: Icon, href, page, badgeCount }) => {
+        {links.map(({ name, icon: Icon, page, badgeCount }) => {
            const count = badgeCount ? badgeCount() : 0;
            return (
               <Link
                 key={name}
-                href={href}
+                href={PAGE_ROUTES[page]}
                 onClick={() => onLinkClick(page)}
                 className={cn(
                   "sidebar-link flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
