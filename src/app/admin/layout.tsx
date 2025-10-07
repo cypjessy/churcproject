@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { useMediaQuery } from '@/hooks/use-media-query';
 
 
 // Define types for better TypeScript support
@@ -213,7 +214,8 @@ function AdminLayout({
   children: React.ReactNode;
 }) {
   const { isOpen: isSidebarOpen, toggle: toggleSidebar, close: closeSidebar } = useSidebar();
-  
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const pathname = usePathname();
@@ -249,8 +251,10 @@ function AdminLayout({
   };
   
   const handleLinkClick = useCallback(() => {
-    closeSidebar();
-  }, [closeSidebar]);
+    if (!isDesktop) {
+        closeSidebar();
+    }
+  }, [isDesktop, closeSidebar]);
 
   if (isUserLoading || !user) {
     return (
@@ -263,44 +267,58 @@ function AdminLayout({
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-800 overflow-hidden">
        {/* Sidebar for mobile (drawer) */}
-      <AnimatePresence>
-        {isSidebarOpen && (
-           <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="fixed inset-0 bg-black/60 z-30"
-              onClick={closeSidebar}
-            />
-            <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed top-0 left-0 h-full w-64 z-40"
-            >
-              <MemoizedSidebarContent 
+      {!isDesktop && (
+        <AnimatePresence>
+            {isSidebarOpen && (
+            <>
+                <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="fixed inset-0 bg-black/60 z-30 lg:hidden"
+                onClick={closeSidebar}
+                />
+                <motion.div
+                initial={{ x: "-100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "-100%" }}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                className="fixed top-0 left-0 h-full w-64 z-40 lg:hidden"
+                >
+                <MemoizedSidebarContent 
+                    onSignOut={handleSignOut} 
+                    onLinkClick={handleLinkClick}
+                />
+                </motion.div>
+            </>
+            )}
+        </AnimatePresence>
+      )}
+
+      {/* Sidebar for desktop (permanent) */}
+      {isDesktop && (
+          <div className="w-64 h-full flex-shrink-0">
+             <MemoizedSidebarContent 
                 onSignOut={handleSignOut} 
                 onLinkClick={handleLinkClick}
               />
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <header className="flex justify-between items-center p-4 bg-white dark:bg-gray-800 border-b dark:border-gray-700 shadow-sm flex-shrink-0">
             <div className="flex items-center">
-                <button 
-                  id="menu-button"
-                  onClick={toggleSidebar} 
-                  className="text-gray-500 dark:text-gray-300 focus:outline-none"
-                  aria-label="Open menu"
-                >
-                    <Menu className="h-6 w-6" />
-                </button>
+                {!isDesktop && (
+                    <button 
+                    id="menu-button"
+                    onClick={toggleSidebar} 
+                    className="text-gray-500 dark:text-gray-300 focus:outline-none"
+                    aria-label="Open menu"
+                    >
+                        <Menu className="h-6 w-6" />
+                    </button>
+                )}
                 <h2 className="text-2xl font-semibold text-gray-800 dark:text-white ml-4">{pageTitle}</h2>
             </div>
             <div className="flex items-center space-x-4">
