@@ -265,7 +265,7 @@ function AdminLayout({
   }
 
   return (
-    <div className="flex h-screen bg-gray-100 dark:bg-gray-800 overflow-hidden">
+    <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">
        {/* Sidebar for mobile (drawer) */}
       {!isDesktop && (
         <AnimatePresence>
@@ -335,8 +335,8 @@ function AdminLayout({
             </div>
         </header>
         
-        <main className="flex-1 overflow-y-auto bg-gray-100 dark:bg-gray-900" id="main-content">
-          <div className="px-6 pb-6 pt-0">
+        <main className="flex-1 overflow-y-auto p-6" id="main-content">
+          <div>
             {children}
           </div>
         </main>

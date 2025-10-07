@@ -47,7 +47,7 @@ export default function RootLayout({
           <ErrorBoundary>
             {!isAdminPage && <Header />}
              <main>
-              <div className={cn(isAdminPage && 'relative z-10 pt-16')}>{children}</div>
+              <div>{children}</div>
             </main>
             {!isAdminPage && <Footer />}
             <ChatBubble />
