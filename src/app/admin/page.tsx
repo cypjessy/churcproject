@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Users, UserCheck, Calendar, Home, UserPlus, CalendarPlus, Bot, Clock, User, Briefcase, Baby, PersonStanding } from 'lucide-react';
+import { Users, UserCheck, Calendar, Home, UserPlus, CalendarPlus, Bot, Clock, User, Briefcase, Baby, PersonStanding, Tv, Church } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where, Timestamp } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -79,6 +79,8 @@ export default function AdminDashboardPage() {
       women: members?.filter(m => m.gender === 'female' && m.category === 'parent').length || 0,
       youth: members?.filter(m => m.category === 'youth').length || 0,
       kids: members?.filter(m => m.category === 'kid').length || 0,
+      onlineMembers: members?.filter(m => m.attendanceType === 'online').length || 0,
+      physicalMembers: members?.filter(m => m.attendanceType === 'physical').length || 0,
       pendingAppointments: appointments?.filter(a => a.status === 'pending').length || 0,
       newVisits: visits?.length || 0,
       upcomingEvents: events?.filter(e => {
@@ -115,9 +117,11 @@ export default function AdminDashboardPage() {
         <StatCard title="Women" value={stats.women} icon={User} color="pink" isLoading={loadingMembers} />
         <StatCard title="Youth" value={stats.youth} icon={PersonStanding} color="teal" isLoading={loadingMembers} />
         <StatCard title="Kids" value={stats.kids} icon={Baby} color="yellow" isLoading={loadingMembers} />
+        <StatCard title="Physical Members" value={stats.physicalMembers} icon={UserCheck} color="green" isLoading={loadingMembers} />
+        <StatCard title="Online Members" value={stats.onlineMembers} icon={Tv} color="blue" isLoading={loadingMembers} />
         <StatCard title="Pending Appointments" value={stats.pendingAppointments} icon={Clock} color="red" isLoading={loadingAppointments} />
         <StatCard title="Unread Chats" value={stats.unreadChats} icon={Bot} color="purple" isLoading={loadingUnreadChats} />
-        <StatCard title="New Visits Planned" value={stats.newVisits} icon={UserCheck} color="blue" isLoading={loadingVisits} />
+        <StatCard title="New Visits Planned" value={stats.newVisits} icon={UserCheck} color="orange" isLoading={loadingVisits} />
         <StatCard title="Upcoming Events" value={stats.upcomingEvents} icon={Calendar} color="green" isLoading={loadingEvents} />
         <StatCard title="Home Churches" value={stats.homeChurches} icon={Home} color="purple" isLoading={loadingHomeChurches} />
       </div>
@@ -168,3 +172,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    
