@@ -170,16 +170,39 @@ export default function AdminDashboardPage() {
       unreadChats: unreadChats?.length || 0,
     };
   }, [members, appointments, visits, events, homeChurches, unreadChats]);
+  
+  const membershipData = useMemo(() => {
+    if (!members) return [];
 
-  const membershipData = [
-    { name: 'April', 'New Members': 12 },
-    { name: 'May', 'New Members': 19 },
-    { name: 'June', 'New Members': 15 },
-    { name: 'July', 'New Members': 25 },
-    { name: 'August', 'New Members': 22 },
-    { name: 'September', 'New Members': 30 },
-    { name: 'October', 'New Members': 28 },
-  ];
+    const memberCountsByMonth: { [key: string]: number } = {};
+    const monthLabels: string[] = [];
+    const today = new Date();
+
+    // Initialize the last 7 months
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+        const monthKey = d.toLocaleString('default', { month: 'short', year: '2-digit' });
+        memberCountsByMonth[monthKey] = 0;
+        monthLabels.push(monthKey);
+    }
+
+    members.forEach(member => {
+        if (member.createdAt && member.createdAt.toDate) {
+            const registrationDate = member.createdAt.toDate();
+            const monthKey = registrationDate.toLocaleString('default', { month: 'short', year: '2-digit' });
+            
+            if (memberCountsByMonth.hasOwnProperty(monthKey)) {
+                memberCountsByMonth[monthKey]++;
+            }
+        }
+    });
+
+    return monthLabels.map(label => ({
+        name: label,
+        "New Members": memberCountsByMonth[label] || 0,
+    }));
+  }, [members]);
+
 
   const isLoading = loadingMembers || loadingAppointments || loadingVisits || loadingEvents || loadingHomeChurches || loadingUnreadChats;
 
@@ -204,22 +227,28 @@ export default function AdminDashboardPage() {
         <div className="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
           <h3 className="text-lg font-semibold text-gray-700 dark:text-white">Membership Growth</h3>
           <div className="h-72 mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={membershipData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(200, 200, 200, 0.2)" />
-                <XAxis dataKey="name" tick={{ fill: '#a0aec0' }} />
-                <YAxis tick={{ fill: '#a0aec0' }} />
-                <Tooltip 
-                    contentStyle={{ 
-                        backgroundColor: '#2d3748', 
-                        borderColor: '#4a5568',
-                        color: '#ffffff'
-                    }}
-                    itemStyle={{ color: '#f6ad55' }}
-                />
-                <Line type="monotone" dataKey="New Members" stroke="#f6ad55" strokeWidth={2} fill="rgba(246, 173, 85, 0.2)" dot={{ r: 4 }} activeDot={{ r: 8 }} />
-              </LineChart>
-            </ResponsiveContainer>
+            {loadingMembers ? (
+                <div className="flex items-center justify-center h-full">
+                    <Skeleton className="h-full w-full" />
+                </div>
+            ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={membershipData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(200, 200, 200, 0.2)" />
+                        <XAxis dataKey="name" tick={{ fill: '#a0aec0' }} />
+                        <YAxis tick={{ fill: '#a0aec0' }} />
+                        <Tooltip 
+                            contentStyle={{ 
+                                backgroundColor: '#2d3748', 
+                                borderColor: '#4a5568',
+                                color: '#ffffff'
+                            }}
+                            itemStyle={{ color: '#f6ad55' }}
+                        />
+                        <Line type="monotone" dataKey="New Members" stroke="#f6ad55" strokeWidth={2} fill="rgba(246, 173, 85, 0.2)" dot={{ r: 4 }} activeDot={{ r: 8 }} />
+                    </LineChart>
+                </ResponsiveContainer>
+            )}
           </div>
         </div>
 
