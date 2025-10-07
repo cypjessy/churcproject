@@ -1,63 +1,125 @@
 
 'use client';
 
+import { useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Users, UserCheck, Calendar, Home, UserPlus, CalendarPlus } from 'lucide-react';
-
-// Mock Data - replace with your actual data fetching
-const totalMembers = 1250;
-const newVisits = 28;
-const upcomingEvents = 5;
-const homeChurches = 15;
-
-const membershipData = [
-  { name: 'April', 'New Members': 12 },
-  { name: 'May', 'New Members': 19 },
-  { name: 'June', 'New Members': 15 },
-  { name: 'July', 'New Members': 25 },
-  { name: 'August', 'New Members': 22 },
-  { name: 'September', 'New Members': 30 },
-  { name: 'October', 'New Members': 28 },
-];
-
-const recentActivity = [
-  { icon: UserPlus, text: "New member signup: John Doe", time: "2 hours ago", color: "blue" },
-  { icon: CalendarPlus, text: '"Youth Conference" event created', time: "5 hours ago", color: "green" },
-  { icon: UserCheck, text: "Jane Smith planned a visit for Sunday", time: "1 day ago", color: "orange" },
-];
+import { Users, UserCheck, Calendar, Home, UserPlus, CalendarPlus, Bot, Clock, User, Briefcase, Baby, PersonStanding } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where, Timestamp } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const iconColorClasses = {
     orange: 'bg-orange-100 dark:bg-orange-500/20 text-orange-500 dark:text-orange-400',
     blue: 'bg-blue-100 dark:bg-blue-500/20 text-blue-500 dark:text-blue-400',
     green: 'bg-green-100 dark:bg-green-500/20 text-green-500 dark:text-green-400',
-    purple: 'bg-purple-100 dark:bg-purple-500/20 text-purple-500 dark:text-purple-400'
+    purple: 'bg-purple-100 dark:bg-purple-500/20 text-purple-500 dark:text-purple-400',
+    pink: 'bg-pink-100 dark:bg-pink-500/20 text-pink-500 dark:text-pink-400',
+    teal: 'bg-teal-100 dark:bg-teal-500/20 text-teal-500 dark:text-teal-400',
+    red: 'bg-red-100 dark:bg-red-500/20 text-red-500 dark:text-red-400',
+    yellow: 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-500 dark:text-yellow-400',
 }
 
-function StatCard({ title, value, icon: Icon, color = 'orange' }: { title: string, value: string | number, icon: React.ElementType, color?: keyof typeof iconColorClasses }) {
+function StatCard({ title, value, icon: Icon, color = 'orange', isLoading }: { title: string, value: string | number, icon: React.ElementType, color?: keyof typeof iconColorClasses, isLoading?: boolean }) {
   return (
     <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-          <p className="text-3xl font-bold text-gray-800 dark:text-white">{value}</p>
+      {isLoading ? (
+        <div className="flex items-center justify-between">
+          <div>
+            <Skeleton className="h-4 w-24 mb-2" />
+            <Skeleton className="h-8 w-16" />
+          </div>
+          <Skeleton className="h-12 w-12 rounded-full" />
         </div>
-        <div className={`${iconColorClasses[color]} p-3 rounded-full`}>
-          <Icon className="h-6 w-6" />
+      ) : (
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
+            <p className="text-3xl font-bold text-gray-800 dark:text-white">{value}</p>
+          </div>
+          <div className={`${iconColorClasses[color]} p-3 rounded-full`}>
+            <Icon className="h-6 w-6" />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
 export default function AdminDashboardPage() {
+  const firestore = useFirestore();
+
+  // --- Data Fetching ---
+  const membersQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'members')), [firestore]);
+  const { data: members, isLoading: loadingMembers } = useCollection(membersQuery);
+
+  const appointmentsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'appointments')), [firestore]);
+  const { data: appointments, isLoading: loadingAppointments } = useCollection(appointmentsQuery);
+
+  const visitsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'visits')), [firestore]);
+  const { data: visits, isLoading: loadingVisits } = useCollection(visitsQuery);
+  
+  const eventsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'events')), [firestore]);
+  const { data: events, isLoading: loadingEvents } = useCollection(eventsQuery);
+
+  const homeChurchesQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'homeChurches')), [firestore]);
+  const { data: homeChurches, isLoading: loadingHomeChurches } = useCollection(homeChurchesQuery);
+
+  const unreadChatsQuery = useMemoFirebase(() => !firestore ? null : query(collection(firestore, 'chats'), where('read', '==', false)), [firestore]);
+  const { data: unreadChats, isLoading: loadingUnreadChats } = useCollection(unreadChatsQuery);
+
+  // --- Memoized Statistics ---
+  const stats = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return {
+      totalMembers: members?.length || 0,
+      men: members?.filter(m => m.gender === 'male' && m.category === 'parent').length || 0,
+      women: members?.filter(m => m.gender === 'female' && m.category === 'parent').length || 0,
+      youth: members?.filter(m => m.category === 'youth').length || 0,
+      kids: members?.filter(m => m.category === 'kid').length || 0,
+      pendingAppointments: appointments?.filter(a => a.status === 'pending').length || 0,
+      newVisits: visits?.length || 0,
+      upcomingEvents: events?.filter(e => {
+        try { return new Date(e.date) >= today; } catch { return false; }
+      }).length || 0,
+      homeChurches: homeChurches?.length || 0,
+      unreadChats: unreadChats?.length || 0,
+    };
+  }, [members, appointments, visits, events, homeChurches, unreadChats]);
+
+  const membershipData = [
+    { name: 'April', 'New Members': 12 },
+    { name: 'May', 'New Members': 19 },
+    { name: 'June', 'New Members': 15 },
+    { name: 'July', 'New Members': 25 },
+    { name: 'August', 'New Members': 22 },
+    { name: 'September', 'New Members': 30 },
+    { name: 'October', 'New Members': 28 },
+  ];
+
+  const recentActivity = [
+    { icon: UserPlus, text: "New member signup: John Doe", time: "2 hours ago", color: "blue" },
+    { icon: CalendarPlus, text: '"Youth Conference" event created', time: "5 hours ago", color: "green" },
+    { icon: UserCheck, text: "Jane Smith planned a visit for Sunday", time: "1 day ago", color: "orange" },
+  ];
+
+  const isLoading = loadingMembers || loadingAppointments || loadingVisits || loadingEvents || loadingHomeChurches || loadingUnreadChats;
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Total Members" value={totalMembers} icon={Users} color="orange" />
-        <StatCard title="New Visits Planned" value={newVisits} icon={UserCheck} color="blue" />
-        <StatCard title="Upcoming Events" value={upcomingEvents} icon={Calendar} color="green" />
-        <StatCard title="Home Churches" value={homeChurches} icon={Home} color="purple" />
+       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard title="Total Members" value={stats.totalMembers} icon={Users} color="orange" isLoading={loadingMembers} />
+        <StatCard title="Men" value={stats.men} icon={User} color="blue" isLoading={loadingMembers} />
+        <StatCard title="Women" value={stats.women} icon={User} color="pink" isLoading={loadingMembers} />
+        <StatCard title="Youth" value={stats.youth} icon={PersonStanding} color="teal" isLoading={loadingMembers} />
+        <StatCard title="Kids" value={stats.kids} icon={Baby} color="yellow" isLoading={loadingMembers} />
+        <StatCard title="Pending Appointments" value={stats.pendingAppointments} icon={Clock} color="red" isLoading={loadingAppointments} />
+        <StatCard title="Unread Chats" value={stats.unreadChats} icon={Bot} color="purple" isLoading={loadingUnreadChats} />
+        <StatCard title="New Visits Planned" value={stats.newVisits} icon={UserCheck} color="blue" isLoading={loadingVisits} />
+        <StatCard title="Upcoming Events" value={stats.upcomingEvents} icon={Calendar} color="green" isLoading={loadingEvents} />
+        <StatCard title="Home Churches" value={stats.homeChurches} icon={Home} color="purple" isLoading={loadingHomeChurches} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
