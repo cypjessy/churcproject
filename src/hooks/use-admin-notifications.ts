@@ -86,10 +86,6 @@ export function useAdminNotifications() {
     triggerNotification('New Home Church Registered', `Group: ${item.groupName}`, Home);
   });
 
-  useCollectionWatcher<{ id: string; title: string }>('sermons', item => {
-    triggerNotification('New Sermon Added', `Title: ${item.title}`, Clapperboard);
-  });
-  
   useEffect(() => {
       return () => {
           if (timerRef.current) {
@@ -100,3 +96,5 @@ export function useAdminNotifications() {
 
   return { notification, closeNotification };
 }
+
+    

@@ -31,7 +31,6 @@ type PageType =
   | 'appointments' 
   | 'visits' 
   | 'events'
-  | 'sermons'
   | 'home-churches';
 
 const PAGE_ROUTES: Record<PageType, string> = {
@@ -41,7 +40,6 @@ const PAGE_ROUTES: Record<PageType, string> = {
   appointments: '/admin/appointments',
   visits: '/admin/visits',
   events: '/admin/events',
-  sermons: '/admin/sermons',
   'home-churches': '/admin/home-churches'
 } as const;
 
@@ -121,7 +119,6 @@ function SidebarContent({ onLinkClick, onSignOut, badgeCounts, isLoadingBadges, 
     { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
     { name: "Members", icon: Users, page: "members" },
     { name: "Events", icon: CalendarPlus, page: "events" },
-    { name: "Sermons", icon: Clapperboard, page: "sermons" },
   ], [totalNotifications, badgeCounts]);
 
   return (
@@ -277,13 +274,12 @@ function AdminLayout({
     { name: "Planned Visits", icon: UserCheck, page: "visits", badgeCount: () => badgeCounts.visits },
     { name: "Members", icon: Users, page: "members" },
     { name: "Events", icon: CalendarPlus, page: "events" },
-    { name: "Sermons", icon: Clapperboard, page: "sermons" },
   ], [totalNotifications, badgeCounts]);
 
   const pageTitle = useMemo(() => {
     const segments = pathname.split('/').filter(Boolean);
     const pageKey = Object.entries(PAGE_ROUTES).find(([, value]) => pathname === value)?.[0];
-    const link = Object.values(links).flat().find(l => l.page === pageKey);
+    const link = links.find(l => l.page === pageKey);
     if(link) return link.name;
     if (segments.length < 2) return 'Dashboard';
     const lastSegment = segments[segments.length - 1];
@@ -471,5 +467,7 @@ function AdminLayout({
 }
 
 export default AdminLayout;
+
+    
 
     
