@@ -19,6 +19,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { PopupNotification } from '@/components/PopupNotification';
+import { useAdminNotifications } from '@/hooks/use-admin-notifications';
 
 
 // Define types for better TypeScript support
@@ -262,6 +264,8 @@ function AdminLayout({
   const { counts: badgeCounts, isLoading: isLoadingBadges, error: badgeError } = useBadgeCounts();
   const totalNotifications = useMemo(() => badgeCounts.chat + badgeCounts.appointments + badgeCounts.visits, [badgeCounts]);
 
+  const { notification, closeNotification } = useAdminNotifications();
+
 
   const pageTitle = useMemo(() => {
     const segments = pathname.split('/').filter(Boolean);
@@ -307,6 +311,14 @@ function AdminLayout({
 
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">
+        <PopupNotification
+            show={notification.show}
+            onClose={closeNotification}
+            title={notification.title}
+            description={notification.description}
+            icon={notification.icon}
+        />
+
        {/* Sidebar for mobile (drawer) */}
       {!isDesktop && (
         <AnimatePresence>
@@ -392,6 +404,15 @@ function AdminLayout({
                              <div className="grid gap-2">
                                 {isLoadingBadges ? <Skeleton className="h-10 w-full" /> : (
                                     <>
+                                        {badgeCounts.chat > 0 && (
+                                            <Link href={PAGE_ROUTES.chat} className="flex items-center space-x-3 rounded-md p-2 hover:bg-accent">
+                                                <Bot className="h-5 w-5 text-primary" />
+                                                <div className="flex-1">
+                                                    <p className="text-sm font-medium">{badgeCounts.chat} Unread Chat{badgeCounts.chat > 1 ? 's' : ''}</p>
+                                                    <p className="text-xs text-muted-foreground">Review new AI conversations.</p>
+                                                </div>
+                                            </Link>
+                                        )}
                                         {badgeCounts.appointments > 0 && (
                                             <Link href={PAGE_ROUTES.appointments} className="flex items-center space-x-3 rounded-md p-2 hover:bg-accent">
                                                 <CalendarClock className="h-5 w-5 text-primary" />
