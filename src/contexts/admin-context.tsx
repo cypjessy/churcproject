@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useAuth, useFirestore, useUser } from '@/firebase';
 import { signOut as firebaseSignOut, User } from 'firebase/auth';
 import { collection, query, where, onSnapshot, DocumentData } from 'firebase/firestore';
@@ -60,8 +60,9 @@ const defaultStats: AdminStats = {
 export function AdminProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading: isAuthLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
   
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [isSidebarOpen, setSidebarOpen] = useState(true);
@@ -76,6 +77,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [visits, setVisits] = useState<DocumentData[]>([]);
   const [events, setEvents] = useState<DocumentData[]>([]);
   const [sermons, setSermons] = useState<DocumentData[]>([]);
+  
+  // Auth state listener for redirection
+  useEffect(() => {
+    if (!isAuthLoading && !user && pathname !== '/admin/login') {
+      router.push('/admin/login');
+    }
+  }, [user, isAuthLoading, pathname, router]);
 
   useEffect(() => {
     setSidebarOpen(isDesktop);
@@ -88,7 +96,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   // Real-time stats listener
   useEffect(() => {
     if (!firestore || !user) {
-        if(!isUserLoading) setIsDataLoading(false);
+        if(!isAuthLoading) setIsDataLoading(false);
         return;
     };
 
@@ -180,40 +188,49 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       unsubHomeChurches();
       unsubSermons();
     };
-  }, [firestore, user, isUserLoading]);
+  }, [firestore, user, isAuthLoading]);
 
   const handleSignOut = async () => {
     if (!auth) return;
     try {
       await firebaseSignOut(auth);
-      router.push('/');
+      router.push('/admin/login');
     } catch (error) {
       console.error('Error signing out:', error);
     }
   };
 
-  const isLoading = isUserLoading || isDataLoading;
+  const isLoading = isAuthLoading || (!!user && isDataLoading);
+  const isUserLoading = isAuthLoading;
+
+  const value = {
+    user,
+    isLoading,
+    isUserLoading,
+    stats,
+    members,
+    chats,
+    homeChurches,
+    appointments,
+    visits,
+    events,
+    sermons,
+    signOut: handleSignOut,
+    isSidebarOpen,
+    setSidebarOpen,
+    toggleSidebar,
+  };
+  
+  if (!user && pathname.startsWith('/admin') && pathname !== '/admin/login') {
+    return (
+         <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+    )
+  }
 
   return (
-    <AdminContext.Provider
-      value={{
-        user,
-        isLoading,
-        isUserLoading,
-        stats,
-        members,
-        chats,
-        homeChurches,
-        appointments,
-        visits,
-        events,
-        sermons,
-        signOut: handleSignOut,
-        isSidebarOpen,
-        setSidebarOpen,
-        toggleSidebar,
-      }}
-    >
+    <AdminContext.Provider value={value}>
       {children}
     </AdminContext.Provider>
   );
