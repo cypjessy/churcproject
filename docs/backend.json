@@ -196,15 +196,14 @@
         "phone": { "type": "string", "description": "The member's contact phone number." },
         "email": { "type": "string", "format": "email", "description": "The member's email address." },
         "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "The gender of the member." },
-        "age": { "type": "number", "description": "The age of the member." },
+        "category": { "type": "string", "enum": ["kid", "youth", "parent"], "description": "The age category of the member." },
         "familyId": { "type": "string", "description": "An identifier linking all members of a family to a document in the 'families' collection." },
         "familyRole": { "type": "string", "enum": ["head", "spouse", "child", "other"], "description": "The role within the family." },
         "attendanceType": { "type": "string", "enum": ["online", "physical"], "description": "The member's primary mode of attendance." },
-        "isActive": { "type": "boolean", "description": "Indicates if the member is currently active.", "default": true },
         "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of registration." },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last profile update." }
       },
-      "required": ["name", "phone", "email", "gender", "attendanceType", "isActive", "createdAt", "updatedAt"]
+      "required": ["name", "phone", "email", "gender", "category", "attendanceType", "createdAt", "updatedAt"]
     },
     "Family": {
       "title": "Family",

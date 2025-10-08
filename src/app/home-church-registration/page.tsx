@@ -297,9 +297,9 @@ export default function HomeChurchRegisterPage() {
                                       </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                      <SelectItem value="kid">Kid (Under 13)</SelectItem>
-                                      <SelectItem value="youth">Youth (13-18)</SelectItem>
-                                      <SelectItem value="parent">Adult / Parent</SelectItem>
+                                      <SelectItem value="kid">Kid</SelectItem>
+                                      <SelectItem value="youth">Youth</SelectItem>
+                                      <SelectItem value="parent">Parent/Adult</SelectItem>
                                     </SelectContent>
                                   </Select>
                                   <FormMessage />

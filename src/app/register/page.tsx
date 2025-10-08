@@ -14,7 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2, CheckCircle, ArrowLeft, Cake } from 'lucide-react';
+import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2, CheckCircle, ArrowLeft, Users } from 'lucide-react';
 import Link from 'next/link';
 
 // Enhanced validation schemas
@@ -33,7 +33,7 @@ const familyMemberSchema = z.object({
   name: nameSchema,
   relationship: z.string().min(1, 'Relationship is required').max(50, 'Relationship is too long'),
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
-  age: z.coerce.number().min(0, 'Age must be positive').max(120, 'Age seems unlikely').optional(),
+  category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required' }),
 });
 
 const memberSchema = z.object({
@@ -41,7 +41,7 @@ const memberSchema = z.object({
   phone: phoneSchema,
   email: z.string().email('Please enter a valid email address').max(100, 'Email is too long'),
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
-  age: z.coerce.number().min(0, 'Age must be positive').max(120, 'Age seems unlikely').optional(),
+  category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required' }),
   attendanceType: z.enum(['online', 'physical'], { required_error: 'Please select attendance type' }),
   registrationType: z.enum(['individual', 'family'], { required_error: 'Please select registration type' }),
   familyMembers: z.array(familyMemberSchema).optional(),
@@ -72,7 +72,7 @@ export default function RegisterPage() {
       phone: '',
       email: '',
       gender: undefined,
-      age: '' as any, // Initialize as empty string to make it a controlled component
+      category: undefined,
       attendanceType: 'physical',
       registrationType: 'individual',
       familyMembers: [],
@@ -100,7 +100,6 @@ export default function RegisterPage() {
       const membersColRef = collection(firestore, 'members');
       const now = serverTimestamp();
       
-      // Add the primary registrant
       const primaryMemberRef = doc(membersColRef);
       
       const familyId = values.registrationType === 'family' ? doc(collection(firestore, 'families')).id : null;
@@ -120,7 +119,7 @@ export default function RegisterPage() {
         phone: values.phone.trim(),
         email: values.email.trim().toLowerCase(),
         gender: values.gender,
-        age: values.age ? Number(values.age) : null,
+        category: values.category,
         attendanceType: values.attendanceType,
         familyId: familyId,
         familyRole: values.registrationType === 'family' ? 'head' : null,
@@ -128,16 +127,15 @@ export default function RegisterPage() {
         updatedAt: now,
       });
       
-      // Add family members if registration type is 'family'
       if (values.registrationType === 'family' && values.familyMembers) {
         values.familyMembers.forEach(member => {
           const familyMemberRef = doc(membersColRef);
           batch.set(familyMemberRef, {
             name: member.name.trim(),
-            phone: values.phone.trim(), // Family members share primary contact
-            email: values.email.trim().toLowerCase(), // and email
+            phone: values.phone.trim(), 
+            email: values.email.trim().toLowerCase(), 
             gender: member.gender,
-            age: member.age ? Number(member.age) : null,
+            category: member.category,
             attendanceType: values.attendanceType,
             familyId: familyId,
             familyRole: member.relationship.trim().toLowerCase() === 'spouse' ? 'spouse' : 'child',
@@ -253,12 +251,19 @@ export default function RegisterPage() {
                         <FormMessage />
                       </FormItem>
                     )} />
-                    <FormField control={form.control} name="age" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Age</FormLabel>
-                          <FormControl><Input type="number" placeholder="Your Age" {...field} value={field.value ?? ''} /></FormControl>
-                          <FormMessage />
-                        </FormItem>
+                     <FormField control={form.control} name="category" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                <SelectItem value="parent">Parent/Adult</SelectItem>
+                                <SelectItem value="youth">Youth</SelectItem>
+                                <SelectItem value="kid">Kid</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
                     )} />
                   </div>
                 </div>
@@ -309,13 +314,24 @@ export default function RegisterPage() {
                           <FormField control={form.control} name={`familyMembers.${index}.gender`} render={({ field }) => (
                             <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem>
                           )} />
-                          <FormField control={form.control} name={`familyMembers.${index}.age`} render={({ field }) => (
-                            <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" placeholder="Member's Age" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                          <FormField control={form.control} name={`familyMembers.${index}.category`} render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Category</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    <SelectItem value="parent">Parent/Adult</SelectItem>
+                                    <SelectItem value="youth">Youth</SelectItem>
+                                    <SelectItem value="kid">Kid</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
                           )} />
                         </div>
                       </div>
                     ))}
-                    <Button type="button" variant="outline" onClick={() => append({ name: '', relationship: '', gender: 'male', age: '' as any })} disabled={fields.length >= MAX_FAMILY_MEMBERS} className="w-full">
+                    <Button type="button" variant="outline" onClick={() => append({ name: '', relationship: '', gender: 'male', category: 'parent' })} disabled={fields.length >= MAX_FAMILY_MEMBERS} className="w-full">
                       <PlusCircle className="mr-2 h-4 w-4" /> Add Family Member
                     </Button>
                   </div>

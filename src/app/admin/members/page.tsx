@@ -28,6 +28,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MembersTable } from '@/components/admin/members/members-table';
+import { Badge } from '@/components/ui/badge';
 
 // --- PAGE SPECIFIC COMPONENTS ---
 
@@ -66,6 +67,15 @@ const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, valu
 const FamilyCard = ({ family, members, isExpanded, onToggle }: { family: any, members: any[], isExpanded: boolean, onToggle: () => void }) => {
   const head = members.find(m => m.id === family.headOfHouseholdId) || members[0];
   const familyName = family.familyName || (head ? `${head.name.split(' ').pop()} Household` : 'Unknown Family');
+
+  const getCategoryVariant = (category: string) => {
+    switch (category) {
+      case 'parent': return 'default';
+      case 'youth': return 'secondary';
+      case 'kid': return 'outline';
+      default: return 'secondary';
+    }
+  };
 
   return (
     <Card className="mb-4 !p-0 overflow-hidden">
@@ -106,7 +116,9 @@ const FamilyCard = ({ family, members, isExpanded, onToggle }: { family: any, me
                     </div>
                 </div>
                 <div className="flex items-center gap-4">
-                    <span className="text-sm">Age: {member.age || 'N/A'}</span>
+                    <Badge variant={getCategoryVariant(member.category)} className="capitalize">
+                      {member.category}
+                    </Badge>
                 </div>
               </li>
             ))}
@@ -135,9 +147,9 @@ export default function ChurchMembersPage() {
       case 'women':
         return members.filter(m => m.gender === 'female');
       case 'youth':
-        return members.filter(m => m.age && m.age >= 13 && m.age <= 18);
+        return members.filter(m => m.category === 'youth');
       case 'kids':
-        return members.filter(m => m.age && m.age < 13);
+        return members.filter(m => m.category === 'kid');
       case 'all':
       default:
         return members;
