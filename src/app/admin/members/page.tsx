@@ -63,32 +63,52 @@ export default function MembersPage() {
     
     const familyMap = new Map<string, Family>();
     
+    // First, create families for members who have a familyId
     members.forEach(member => {
-      const familyId = member.familyId || `single-${member.id}`;
-      if (!familyMap.has(familyId)) {
-        familyMap.set(familyId, {
-          id: familyId,
-          name: member.familyId ? `The ${member.name.split(' ')[1]} Family` : `${member.name}'s Household`,
-          headOfHousehold: member.familyRole === 'head' ? member.name : '',
-          members: [],
-          phone: member.phone,
-        });
-      }
-      const family = familyMap.get(familyId)!;
-      family.members.push(member);
-      if (member.familyRole === 'head') {
-        family.headOfHousehold = member.name;
-        family.name = `The ${member.name.split(' ')[1]} Family`
+      if (member.familyId) {
+        if (!familyMap.has(member.familyId)) {
+          familyMap.set(member.familyId, {
+            id: member.familyId,
+            name: `The ${member.name.split(' ').pop()} Family`, // Placeholder name
+            headOfHousehold: 'Unknown',
+            members: [],
+          });
+        }
+        familyMap.get(member.familyId)!.members.push(member);
       }
     });
 
-    // Ensure headOfHousehold is set for families where the head wasn't first
-    familyMap.forEach(family => {
-        if (!family.headOfHousehold) {
-            const head = family.members.find(m => m.familyRole === 'head');
-            family.headOfHousehold = head ? head.name : family.members[0]?.name || 'Unknown';
-            if (head) family.name = `The ${head.name.split(' ')[1]} Family`;
+    // Now, create families for single members (no familyId)
+    members.forEach(member => {
+        if (!member.familyId) {
+            const individualFamilyId = `individual_${member.id}`;
+            familyMap.set(individualFamilyId, {
+                id: individualFamilyId,
+                name: `${member.name}'s Household`,
+                headOfHousehold: member.name,
+                members: [member],
+                phone: member.phone,
+            });
         }
+    });
+
+
+    // Finalize head of household and family name
+    familyMap.forEach(family => {
+      const head = family.members.find(m => m.familyRole === 'head');
+      if (head) {
+        family.headOfHousehold = head.name;
+        family.name = `The ${head.name.split(' ').pop()} Family`;
+        family.phone = head.phone;
+      } else if (family.members.length > 0) {
+        // If no official head, assign the first member
+        family.headOfHousehold = family.members[0].name;
+        family.phone = family.members[0].phone;
+        // Keep placeholder name if it's a multi-person family without a designated head
+        if(family.members.length > 1) {
+            family.name = `The ${family.members[0].name.split(' ').pop()} Household`;
+        }
+      }
     });
     
     const families = Array.from(familyMap.values());
