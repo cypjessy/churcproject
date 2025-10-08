@@ -126,24 +126,37 @@ export default function ChurchMembersPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
 
-  const { filteredMembers, families } = useMemo(() => {
-    let dataSet;
+  const categoryFilteredMembers = useMemo(() => {
+    if (isLoading || !members) return [];
+    
     switch (activeTab) {
-      case 'men': dataSet = members.filter(m => m.gender === 'male'); break;
-      case 'women': dataSet = members.filter(m => m.gender === 'female'); break;
-      case 'youth': dataSet = members.filter(m => m.category === 'youth'); break;
-      case 'kids': dataSet = members.filter(m => m.category === 'kid'); break;
-      default: dataSet = members;
+      case 'men':
+        return members.filter(m => m.gender === 'male');
+      case 'women':
+        return members.filter(m => m.gender === 'female');
+      case 'youth':
+        return members.filter(m => m.age && m.age >= 13 && m.age <= 18);
+      case 'kids':
+        return members.filter(m => m.age && m.age < 13);
+      case 'all':
+      default:
+        return members;
     }
+  }, [members, activeTab, isLoading]);
 
-    const filteredDataSet = searchTerm
-      ? dataSet.filter(member =>
-          (member.name && member.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-          (member.email && member.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
-          (member.phone && member.phone.toLowerCase().includes(searchTerm.toLowerCase()))
-        )
-      : dataSet;
-      
+  const searchedMembers = useMemo(() => {
+    if (!searchTerm) return categoryFilteredMembers;
+    const lowercasedFilter = searchTerm.toLowerCase();
+    return categoryFilteredMembers.filter(member =>
+      (member.name && member.name.toLowerCase().includes(lowercasedFilter)) ||
+      (member.email && member.email.toLowerCase().includes(lowercasedFilter)) ||
+      (member.phone && member.phone.toLowerCase().includes(lowercasedFilter))
+    );
+  }, [categoryFilteredMembers, searchTerm]);
+
+  const families = useMemo(() => {
+    if (isLoading || !allFamilies || !members) return [];
+
     let familyData = allFamilies.map(family => ({
       ...family,
       members: members.filter(m => m.familyId === family.id)
@@ -151,14 +164,14 @@ export default function ChurchMembersPage() {
 
     if (familySearchTerm) {
       const lowercasedFilter = familySearchTerm.toLowerCase();
-      familyData = familyData.filter(family => 
+      familyData = familyData.filter(family =>
         (family.familyName && family.familyName.toLowerCase().includes(lowercasedFilter)) ||
         family.members.some(m => m.name && m.name.toLowerCase().includes(lowercasedFilter))
       );
     }
-      
-    return { filteredMembers: filteredDataSet, families: familyData };
-  }, [members, allFamilies, activeTab, searchTerm, familySearchTerm]);
+
+    return familyData;
+  }, [allFamilies, members, familySearchTerm, isLoading]);
   
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -244,14 +257,14 @@ export default function ChurchMembersPage() {
                             <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} /> Refresh
                         </Button>
                         <div className="text-sm text-slate-400 whitespace-nowrap">
-                            Showing {filteredMembers.length} results
+                            Showing {searchedMembers.length} results
                         </div>
                     </div>
                 </div>
             </CardContent>
         </Card>
         <Card className="!p-0">
-          <MembersTable data={filteredMembers} onRefresh={handleRefresh} />
+          <MembersTable data={searchedMembers} onRefresh={handleRefresh} />
         </Card>
       </div>
     );
