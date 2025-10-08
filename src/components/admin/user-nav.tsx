@@ -1,72 +1,76 @@
 'use client';
 
-import { useAuth, useUser } from '@/firebase';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { signOut } from 'firebase/auth';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Skeleton } from '@/components/ui/skeleton';
+import { signOut as firebaseSignOut, User } from 'firebase/auth';
+import { useAuth, useUser } from '@/firebase';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { useRealTimeData } from '@/contexts/realtime-context';
 
-export function UserNav() {
-  const { user, isUserLoading } = useUser();
+interface AdminStats {
+  unreadChats: number;
+  pendingAppointments: number;
+  unreadVisits: number;
+}
+
+interface AdminContextType {
+  isSidebarOpen: boolean;
+  setSidebarOpen: (isOpen: boolean) => void;
+  toggleSidebar: () => void;
+  stats: AdminStats;
+  signOut: () => void;
+  user: User | null;
+  isUserLoading: boolean;
+}
+
+const AdminContext = createContext<AdminContextType | undefined>(undefined);
+
+export function AdminProvider({ children }: { children: ReactNode }) {
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const [isSidebarOpen, setSidebarOpen] = useState(true);
   const auth = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const realTimeData = useRealTimeData();
 
-  const handleSignOut = async () => {
-    if (!auth) return;
-    await signOut(auth);
-    router.push('/');
+  useEffect(() => {
+    setSidebarOpen(isDesktop);
+  }, [isDesktop]);
+
+  const toggleSidebar = () => {
+    setSidebarOpen(prev => !prev);
+  };
+  
+  const signOut = useCallback(async () => {
+    if (auth) {
+      await firebaseSignOut(auth);
+      router.push('/');
+    }
+  }, [auth, router]);
+
+  const stats = useMemo<AdminStats>(() => ({
+    unreadChats: realTimeData.chats?.filter(chat => !chat.read).length || 0,
+    pendingAppointments: realTimeData.appointments?.filter(appt => appt.status === 'pending').length || 0,
+    unreadVisits: realTimeData.visits?.filter(visit => !visit.read).length || 0,
+  }), [realTimeData]);
+
+  const value = {
+    isSidebarOpen,
+    setSidebarOpen,
+    toggleSidebar,
+    stats,
+    signOut,
+    user,
+    isUserLoading,
   };
 
-  if (isUserLoading) {
-    return <Skeleton className="h-8 w-8 rounded-full" />;
-  }
+  return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
+}
 
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-          <Avatar className="h-8 w-8">
-            <AvatarImage
-              src={user?.photoURL ?? ''}
-              alt={user?.displayName ?? 'User'}
-            />
-            <AvatarFallback>
-              {user?.email?.[0].toUpperCase() ?? 'A'}
-            </AvatarFallback>
-          </Avatar>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56" align="end" forceMount>
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">
-              {user?.displayName ?? 'Admin User'}
-            </p>
-            <p className="text-xs leading-none text-muted-foreground">
-              {user?.email ?? ''}
-            </p>
-          </div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem>Profile</DropdownMenuItem>
-          <DropdownMenuItem>Settings</DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleSignOut}>
-          Log out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+export function useAdmin() {
+  const context = useContext(AdminContext);
+  if (context === undefined) {
+    throw new Error('useAdmin must be used within an AdminProvider');
+  }
+  return context;
 }

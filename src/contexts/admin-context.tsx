@@ -1,10 +1,9 @@
-
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { signOut as firebaseSignOut } from 'firebase/auth';
-import { useAuth } from '@/firebase';
+import { signOut as firebaseSignOut, User } from 'firebase/auth';
+import { useAuth, useUser } from '@/firebase';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useRealTimeData } from '@/contexts/realtime-context';
 
@@ -20,6 +19,8 @@ interface AdminContextType {
   toggleSidebar: () => void;
   stats: AdminStats;
   signOut: () => void;
+  user: User | null;
+  isUserLoading: boolean;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -28,6 +29,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const auth = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const realTimeData = useRealTimeData();
 
@@ -58,6 +60,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     toggleSidebar,
     stats,
     signOut,
+    user,
+    isUserLoading,
   };
 
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
