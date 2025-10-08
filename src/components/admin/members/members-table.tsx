@@ -15,7 +15,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, Edit, MoreVertical } from 'lucide-react';
+import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +23,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { EditMemberSheet } from './edit-member-sheet';
-
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { cn } from '@/lib/utils';
 
 interface MembersTableProps {
   data: DocumentData[];
@@ -32,12 +33,72 @@ interface MembersTableProps {
 
 type SortKey = 'createdAt' | 'name' | 'category' | 'attendanceType';
 
+const MemberCard = ({ member, onEditClick }: { member: DocumentData, onEditClick: (member: DocumentData) => void }) => {
+  const getCategoryVariant = (category: string) => {
+    switch (category) {
+      case 'parent': return 'default';
+      case 'youth': return 'secondary';
+      case 'kid': return 'outline';
+      default: return 'secondary';
+    }
+  };
+
+  const memberDetails = [
+      { icon: Mail, label: "Email", value: member.email },
+      { icon: Phone, label: "Phone", value: member.phone },
+      { icon: User, label: "Gender", value: member.gender, isCapitalized: true },
+      { icon: Users, label: "Category", value: member.category, isBadge: true },
+      { icon: Users, label: "Attendance", value: member.attendanceType, isCapitalized: true },
+      { icon: Calendar, label: "Registered On", value: formatDetailedDate(member.createdAt) },
+  ];
+
+  return (
+    <Card className="mb-4">
+      <CardContent className="p-4">
+        <div className="flex justify-between items-start mb-4">
+          <div className="font-bold text-lg text-white">{member.name}</div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2">
+                <MoreVertical className="h-4 w-4" />
+                <span className="sr-only">Member Actions</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => onEditClick(member)}>
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Member
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <div className="space-y-3">
+          {memberDetails.map(detail => (
+            <div key={detail.label} className="flex items-center text-sm">
+                <detail.icon className="h-4 w-4 mr-3 text-slate-400" />
+                <span className="w-24 text-slate-400">{detail.label}</span>
+                {detail.isBadge ? (
+                     <Badge variant={getCategoryVariant(detail.value)} className="capitalize">
+                        {detail.value}
+                    </Badge>
+                ) : (
+                    <span className={cn("text-slate-200", detail.isCapitalized && 'capitalize')}>{detail.value}</span>
+                )}
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 
 export function MembersTable({ data, onRefresh }: MembersTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<DocumentData | null>(null);
+  const isMobile = useMediaQuery("(max-width: 768px)");
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -85,10 +146,17 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
       return 0;
     });
   }, [data, sortKey, sortDirection]);
+  
+  const renderMobileView = () => (
+    <div>
+        {sortedData.map((member) => (
+            <MemberCard key={member.id} member={member} onEditClick={handleEditClick} />
+        ))}
+    </div>
+  );
 
-  return (
-    <>
-      <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
+  const renderDesktopView = () => (
+     <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
@@ -121,7 +189,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sortedData.map((member) => (
+                {sortedData.length > 0 ? sortedData.map((member) => (
                   <TableRow key={member.id}>
                     <TableCell className="font-medium">
                       <div className="text-white">{member.name}</div>
@@ -154,12 +222,23 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
                       </DropdownMenu>
                     </TableCell>
                   </TableRow>
-                ))}
+                )) : (
+                     <TableRow>
+                        <TableCell colSpan={8} className="h-24 text-center">
+                            No members found for this filter.
+                        </TableCell>
+                    </TableRow>
+                )}
               </TableBody>
             </Table>
           </div>
         </CardContent>
       </Card>
+  )
+
+  return (
+    <>
+      {isMobile ? renderMobileView() : renderDesktopView()}
       <EditMemberSheet 
         isOpen={isEditSheetOpen}
         onOpenChange={setIsEditSheetOpen}
@@ -169,3 +248,4 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
     </>
   );
 }
+
