@@ -1,8 +1,9 @@
+
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { 
   LayoutDashboard, 
@@ -13,10 +14,9 @@ import {
   Users, 
   Calendar,
   Clapperboard,
-  LogOut,
+  ArrowLeft,
   Settings,
   Home,
-  ArrowLeft,
   Star
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
@@ -81,8 +81,14 @@ const secondaryNavigation = [
 export function AdminSidebar() {
   const pathname = usePathname();
   const { stats, signOut } = useAdmin();
+  const router = useRouter();
 
   const totalPriorityItems = stats.importantAppointments + stats.importantChats;
+
+  const handleBackToSite = async () => {
+    await signOut();
+    router.push('/');
+  };
 
   return (
     <div className="flex flex-col h-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-r border-slate-200 dark:border-slate-700">
@@ -194,20 +200,14 @@ export function AdminSidebar() {
 
       {/* Footer */}
       <div className="p-4 border-t border-slate-200 dark:border-slate-700 space-y-2">
-        <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 dark:text-slate-300 transition-transform hover:scale-105" asChild>
-          <Link href="/">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Main Site
-          </Link>
-        </Button>
         <Button 
           variant="ghost" 
           size="sm" 
-          className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 transition-transform hover:scale-105"
-          onClick={signOut}
+          className="w-full justify-start text-slate-600 dark:text-slate-300 transition-transform hover:scale-105"
+          onClick={handleBackToSite}
         >
-          <LogOut className="h-4 w-4 mr-2" />
-          Sign Out
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back to Site & Sign Out
         </Button>
       </div>
     </div>
