@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -8,6 +7,7 @@ import { VolumeX, Volume2, Play, Calendar } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import Image from 'next/image';
 import { getImage } from '@/lib/placeholder-images';
+import { cn } from '@/lib/utils';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
@@ -53,28 +53,34 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
         aria-label="Church introduction and welcome"
       >
         <div className="absolute inset-0">
-          {hasMounted && !isDesktop ? (
-             <div className="absolute top-1/2 left-1/2 w-[177.77vh] min-w-full min-h-[56.25vw] h-full -translate-x-1/2 -translate-y-1/2">
-                <iframe
-                    ref={videoRef}
-                    className="absolute top-0 left-0 w-full h-full"
-                    src={videoSrc}
-                    allow="autoplay; fullscreen; encrypted-media"
-                    title={`Church worship background video - mobile`}
-                    style={{ pointerEvents: 'none' }}
-                    onLoad={() => setIframeLoaded(true)}
-                  />
-              </div>
-          ) : (
-             <Image
+            <Image
               src={desktopImage.imageUrl}
               alt={desktopImage.description}
               fill
-              className="object-cover"
+              className={cn(
+                "object-cover transition-opacity duration-500",
+                hasMounted && !isDesktop ? 'opacity-0' : 'opacity-100'
+              )}
               priority
               data-ai-hint={desktopImage.imageHint}
             />
-          )}
+            
+            <div className={cn(
+              "absolute inset-0 transition-opacity duration-500",
+              hasMounted && !isDesktop ? 'opacity-100' : 'opacity-0'
+            )}>
+              <div className="absolute top-1/2 left-1/2 h-full w-[177.77vh] min-w-full min-h-[56.25vw] -translate-x-1/2 -translate-y-1/2">
+                  <iframe
+                      ref={videoRef}
+                      className="absolute top-0 left-0 w-full h-full"
+                      src={videoSrc}
+                      allow="autoplay; fullscreen; encrypted-media"
+                      title={`Church worship background video - mobile`}
+                      style={{ pointerEvents: 'none' }}
+                      onLoad={() => setIframeLoaded(true)}
+                    />
+                </div>
+            </div>
           
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-purple-900/20" />
