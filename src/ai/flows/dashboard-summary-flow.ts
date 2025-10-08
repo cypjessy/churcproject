@@ -14,19 +14,6 @@ import { z } from 'genkit';
 import { firestore } from '@/ai/firebase';
 
 
-const getAppSettings = async () => {
-    if (!firestore) return {};
-    try {
-        const settingsDoc = await firestore.collection('settings').doc('appDetails').get();
-        if (settingsDoc.exists) {
-            return settingsDoc.data();
-        }
-    } catch (error) {
-        console.error("Error fetching app settings:", error);
-    }
-    return {};
-}
-
 const DashboardSummaryInputSchema = z.object({
   stats: z.object({
     pendingAppointments: z.number(),
@@ -82,13 +69,7 @@ const dashboardSummaryFlow = ai.defineFlow(
     outputSchema: DashboardSummaryOutputSchema,
   },
   async (input) => {
-    const settings = await getAppSettings();
-    const pastorName = input.pastorName || settings.leadPastorName || 'Pastor';
-    
-    const { output } = await prompt({
-        ...input,
-        pastorName,
-    });
+    const { output } = await prompt(input);
     
     return output || {
         recommendations: ["Could not generate recommendations at this time. Please try refreshing."]

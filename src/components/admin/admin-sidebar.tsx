@@ -76,7 +76,6 @@ const navigation = [
 ];
 
 const secondaryNavigation = [
-    { name: 'Settings', href: '/admin/settings', icon: Settings },
 ]
 
 export function AdminSidebar() {
@@ -162,7 +161,7 @@ export function AdminSidebar() {
             );
           })}
 
-          <div className="pt-4">
+          {secondaryNavigation.length > 0 && <div className="pt-4">
               <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3 py-2">
                 Configuration
               </div>
@@ -189,7 +188,7 @@ export function AdminSidebar() {
                     </Link>
                 )
               })}
-          </div>
+          </div>}
         </nav>
       </ScrollArea>
 

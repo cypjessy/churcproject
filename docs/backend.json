@@ -409,51 +409,6 @@
         "members",
         "createdAt"
       ]
-    },
-    "AppSettings": {
-      "title": "Application Settings",
-      "type": "object",
-      "description": "Stores global configuration for the application.",
-      "properties": {
-        "churchName": {
-          "type": "string",
-          "description": "The official name of the church."
-        },
-        "leadPastorName": {
-          "type": "string",
-          "description": "The name of the lead pastor."
-        },
-        "location": {
-          "type": "string",
-          "description": "The physical address of the church."
-        },
-        "phoneNumber": {
-          "type": "string",
-          "description": "The primary contact phone number for the church."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "The primary contact email for the church."
-        },
-        "paybill": {
-          "type": "string",
-          "description": "The M-Pesa paybill number for general giving."
-        },
-        "oracleTvPaybill": {
-          "type": "string",
-          "description": "The M-Pesa paybill number for Oracle TV giving."
-        }
-      },
-      "required": [
-        "churchName",
-        "leadPastorName",
-        "location",
-        "phoneNumber",
-        "email",
-        "paybill",
-        "oracleTvPaybill"
-      ]
     }
   },
   "auth": {
@@ -516,12 +471,6 @@
         "$ref": "#/entities/HomeChurch"
       },
       "description": "Stores registered home church groups."
-    },
-    "/settings/appDetails": {
-      "schema": {
-        "$ref": "#/entities/AppSettings"
-      },
-      "description": "A single document containing global application settings."
     }
   }
 }
