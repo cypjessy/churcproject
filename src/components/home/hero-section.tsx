@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2, Play, Calendar } from 'lucide-react';
@@ -41,7 +41,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             {/* Desktop Image Background */}
             <div className="hidden md:block w-full h-full">
               <Image
-                src={desktopImage.imageUrl}
+                src="https://i.postimg.cc/D0gWGgk1/Screenshot-796.png"
                 alt={desktopImage.description}
                 fill
                 className="object-cover"
@@ -51,8 +51,8 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             </div>
             
             {/* Mobile Video Background */}
-            <div className="block md:hidden absolute inset-0">
-               <div className="relative w-full h-full overflow-hidden">
+            <div className="block md:hidden">
+              <div className="absolute inset-0 overflow-hidden">
                 <iframe
                     className="absolute top-1/2 left-1/2 w-full h-full min-w-[177.77vh] min-h-[100vw] transform -translate-x-1/2 -translate-y-1/2"
                     src={videoSrc}
@@ -68,7 +68,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
         </div>
 
         {/* Text Overlay */}
-        <div className="absolute inset-0 z-10 flex flex-col justify-center items-center text-center text-white p-6">
+        <div className="absolute inset-0 flex flex-col justify-end md:justify-center items-center text-white p-4 md:p-16 text-center md:text-left bg-black/20 pb-20 md:pb-0">
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-tight tracking-tight">
             YOUR LIFE
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
