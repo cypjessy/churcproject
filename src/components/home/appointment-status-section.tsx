@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Search, AlertCircle, CheckCircle, XCircle, Clock, Repeat } from 'lucide-react';
+import { Loader2, Search, AlertCircle, CheckCircle, XCircle, Clock, Repeat, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDetailedDate } from '@/lib/date-utils';
 
@@ -18,6 +18,7 @@ interface Appointment {
   reason: string;
   requestedDate: string;
   rescheduledDate?: string;
+  rescheduleMessage?: string;
   status: 'pending' | 'confirmed' | 'cancelled' | 'rescheduled';
   createdAt: Timestamp;
 }
@@ -163,7 +164,17 @@ export function AppointmentStatusSection() {
                 <strong>Originally Requested:</strong> {appointment.requestedDate}
             </p>
             {appointment.status === 'rescheduled' && appointment.rescheduledDate && (
+              <>
                 <p className="p-2 bg-blue-500/20 rounded-md"><strong>New Proposed Time:</strong> {appointment.rescheduledDate}</p>
+                {appointment.rescheduleMessage && (
+                   <div className="p-2 bg-slate-700/50 rounded-md flex items-start gap-2">
+                     <MessageSquare className="h-4 w-4 mt-0.5 text-slate-400 flex-shrink-0" />
+                     <p>
+                       <strong>Note from Pastor:</strong> {appointment.rescheduleMessage}
+                     </p>
+                   </div>
+                )}
+              </>
             )}
             <p><strong>Request Sent:</strong> {formatDetailedDate(appointment.createdAt)}</p>
           </div>
