@@ -129,7 +129,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'events', setState: setEvents, calculateStats: (docs: DocumentData[]) => {
           const today = new Date();
           today.setHours(0,0,0,0);
-          setStats(prev => ({...prev, upcomingEvents: docs.filter(d => d.date?.toDate() >= today).length }));
+          const upcoming = docs.filter(d => {
+            if (!d.date) return false;
+            // Handle both Firestore Timestamp and JS Date objects
+            const eventDate = d.date.toDate ? d.date.toDate() : new Date(d.date);
+            return eventDate >= today;
+          }).length;
+          setStats(prev => ({...prev, upcomingEvents: upcoming }));
       }},
       { name: 'homeChurches', setState: setHomeChurches, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, homeChurches: docs.length})) },
       { name: 'sermons', setState: setSermons, calculateStats: () => {} },
