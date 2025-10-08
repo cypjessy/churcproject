@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -23,14 +22,11 @@ const getCategoryVariant = (category: string) => {
     }
 };
 
-const HomeChurchCard = ({ homeChurch, isOpen, onOpenChange }: { homeChurch: DocumentData, isOpen: boolean, onOpenChange: () => void }) => {
+const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOpen: boolean }) => {
     return (
         <Card className="mb-4 bg-slate-800/50 border-white/10 overflow-hidden">
              <CollapsibleTrigger asChild>
-                <div 
-                    className="flex justify-between items-center p-4 cursor-pointer hover:bg-white/10"
-                    onClick={onOpenChange}
-                >
+                <div className="flex justify-between items-center p-4 cursor-pointer hover:bg-white/10">
                     <div className="flex items-center gap-4">
                          <div className="p-3 bg-slate-700/50 rounded-full">
                             <Home className="h-5 w-5 text-slate-300" />
@@ -120,7 +116,6 @@ export function HomeChurchesTable({ data }: HomeChurchesListProps) {
                     <HomeChurchCard
                         homeChurch={homeChurch}
                         isOpen={openId === homeChurch.id}
-                        onOpenChange={() => handleToggle(homeChurch.id)}
                     />
                 </Collapsible>
             ))
