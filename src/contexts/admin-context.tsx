@@ -5,7 +5,7 @@ import React, { createContext, useContext, useEffect, useState, ReactNode, useCa
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth, useFirestore, useUser } from '@/firebase';
 import { signOut as firebaseSignOut, User } from 'firebase/auth';
-import { collection, query, onSnapshot, DocumentData, FirestoreError } from 'firebase/firestore';
+import { collection, query, onSnapshot, DocumentData, FirestoreError, orderBy } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { Loader2 } from 'lucide-react';
 
@@ -129,7 +129,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     const collections = [
-      { name: 'members', setState: setMembers, calculateStats: (docs: DocumentData[]) => {
+      { name: 'members', setState: setMembers, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({
             ...prev,
             totalMembers: docs.length,
@@ -141,7 +141,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             onlineAttendance: docs.filter(m => m.attendanceType === 'online').length,
           }));
       }},
-      { name: 'appointments', setState: setAppointments, calculateStats: (docs: DocumentData[]) => {
+      { name: 'appointments', setState: setAppointments, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({
               ...prev, 
               totalAppointments: docs.length,
@@ -151,8 +151,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               rescheduledAppointments: docs.filter(d => d.status === 'rescheduled').length,
           }));
       }},
-      { name: 'chats', setState: setChats, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, unreadChats: docs.filter(d => !d.read).length})) },
-      { name: 'visits', setState: setVisits, calculateStats: (docs: DocumentData[]) => {
+      { name: 'chats', setState: setChats, queryBuilder: (ref: any) => query(ref, orderBy('startTime', 'desc')), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, unreadChats: docs.filter(d => !d.read).length})) },
+      { name: 'visits', setState: setVisits, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           const totalVisitors = docs.reduce((sum, visit) => sum + (visit.visitorCount || 0), 0);
           setStats(prev => ({
               ...prev,
@@ -161,7 +161,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               totalVisitors: totalVisitors,
           }));
       }},
-      { name: 'events', setState: setEvents, calculateStats: (docs: DocumentData[]) => {
+      { name: 'events', setState: setEvents, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           const today = new Date();
           today.setHours(0,0,0,0);
           const upcoming = docs.filter(d => {
@@ -171,7 +171,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           }).length;
           setStats(prev => ({...prev, upcomingEvents: upcoming }));
       }},
-      { name: 'homeChurches', setState: setHomeChurches, calculateStats: (docs: DocumentData[]) => {
+      { name: 'homeChurches', setState: setHomeChurches, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           const totalMembers = docs.reduce((sum, group) => sum + (group.members?.length || 0), 0);
           setStats(prev => ({
             ...prev, 
@@ -179,12 +179,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             totalHomeChurchMembers: totalMembers,
           }));
       }},
-      { name: 'sermons', setState: setSermons, calculateStats: () => {} },
-      { name: 'families', setState: setFamilies, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
+      { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
+      { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
     ];
 
-    const unsubs = collections.map(({ name, setState, calculateStats }) => {
-      const q = query(collection(firestore, name));
+    const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
+      const collectionRef = collection(firestore, name);
+      const q = queryBuilder(collectionRef);
       return onSnapshot(q, 
         (snapshot) => {
           const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
