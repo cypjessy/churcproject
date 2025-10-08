@@ -11,9 +11,6 @@ const nextConfig: NextConfig = {
                   ignoreDuringBuilds: true,
                     },
                     pageExtensions: ['ts', 'tsx', 'js', 'jsx'],
-                    experimental: {
-                        missingSuspenseWithCSRBailout: false,
-                    },
                       images: {
                           unoptimized: true,
                               remotePatterns: [
