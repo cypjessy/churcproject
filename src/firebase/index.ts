@@ -7,6 +7,11 @@ import { getFirestore } from 'firebase/firestore'
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
+  // Ensure this code only runs in the browser
+  if (typeof window === 'undefined') {
+    throw new Error("Firebase should only be initialized on the client side.");
+  }
+  
   if (!getApps().length) {
     // Important! initializeApp() is called without any arguments because Firebase App Hosting
     // integrates with the initializeApp() function to provide the environment variables needed to

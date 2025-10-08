@@ -40,6 +40,7 @@ import {
 import { useFirestore } from '@/firebase';
 import { doc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { useAdmin } from '@/contexts/admin-context';
 
 interface MembersTableProps {
   data: DocumentData[];
@@ -139,6 +140,7 @@ export function MembersTable({ data }: MembersTableProps) {
   const isMobile = useMediaQuery("(max-width: 768px)");
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { refetchMembers } = useAdmin();
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -161,6 +163,7 @@ export function MembersTable({ data }: MembersTableProps) {
     try {
       await deleteDoc(memberRef);
       toast({ title: "Member Deleted", description: "The member has been removed successfully." });
+      refetchMembers();
     } catch (error: any) {
       toast({ title: "Error Deleting Member", description: error.message, variant: "destructive" });
     }
@@ -361,7 +364,6 @@ export function MembersTable({ data }: MembersTableProps) {
         isOpen={isEditSheetOpen}
         onOpenChange={setIsEditSheetOpen}
         member={selectedMember}
-        onMemberUpdate={() => { /* Handled by realtime listener */ }}
       />
     </>
   );

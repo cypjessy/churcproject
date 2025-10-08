@@ -23,6 +23,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Edit, User, Mail, Phone } from 'lucide-react';
 import type { DocumentData } from 'firebase/firestore';
+import { useAdmin } from '@/contexts/admin-context';
 
 const memberEditSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
@@ -44,6 +45,7 @@ interface EditMemberSheetProps {
 export function EditMemberSheet({ isOpen, onOpenChange, member }: EditMemberSheetProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const { refetchMembers } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<MemberEditFormValues>({
@@ -87,7 +89,8 @@ export function EditMemberSheet({ isOpen, onOpenChange, member }: EditMemberShee
         title: 'Member Updated!',
         description: `${values.name}'s details have been successfully updated.`,
       });
-
+      
+      refetchMembers();
       handleClose();
     } catch (error: any) {
       toast({
