@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -11,6 +10,35 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import * as admin from 'firebase-admin';
+
+// This function ensures Firebase is initialized, but only once.
+const initializeFirebaseAdmin = () => {
+  if (!admin.apps.length) {
+    try {
+      admin.initializeApp({
+        credential: admin.credential.applicationDefault(),
+      });
+    } catch (e) {
+      console.error("Firebase admin initialization failed:", e);
+    }
+  }
+  return admin.firestore();
+};
+
+const getAppSettings = async () => {
+    const db = initializeFirebaseAdmin();
+    if (!db) return {};
+    try {
+        const settingsDoc = await db.collection('settings').doc('appDetails').get();
+        if (settingsDoc.exists) {
+            return settingsDoc.data();
+        }
+    } catch (error) {
+        console.error("Error fetching app settings:", error);
+    }
+    return {};
+}
 
 const DashboardSummaryInputSchema = z.object({
   stats: z.object({
@@ -67,7 +95,14 @@ const dashboardSummaryFlow = ai.defineFlow(
     outputSchema: DashboardSummaryOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
+    const settings = await getAppSettings();
+    const pastorName = input.pastorName || settings.leadPastorName || 'Pastor';
+    
+    const { output } = await prompt({
+        ...input,
+        pastorName,
+    });
+    
     return output || {
         recommendations: ["Could not generate recommendations at this time. Please try refreshing."]
     };

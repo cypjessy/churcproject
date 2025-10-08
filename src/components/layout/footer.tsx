@@ -1,12 +1,22 @@
-
 'use client';
 import Link from 'next/link';
 import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInstagramSquare, FaYoutubeSquare, FaTwitterSquare } from 'react-icons/fa';
 import { NAV_LINKS } from '@/lib/placeholder-data';
 import { useEffect, useState } from 'react';
+import { useFirestore, useDoc } from '@/firebase';
+import { doc } from 'firebase/firestore';
+
+interface AppSettings {
+  location?: string;
+  phoneNumber?: string;
+  email?: string;
+}
 
 export function Footer() {
   const [year, setYear] = useState(new Date().getFullYear());
+  const firestore = useFirestore();
+  const settingsRef = firestore ? doc(firestore, 'settings', 'appDetails') : null;
+  const { data: settings } = useDoc<AppSettings>(settingsRef);
 
   useEffect(() => {
     setYear(new Date().getFullYear());
@@ -21,15 +31,15 @@ export function Footer() {
             <h3 className="text-2xl font-bold text-white mb-4">Mountain of Deliverance Church</h3>
             <p className="mb-2 flex items-center">
               <FaMapMarkerAlt className="fa-fw mr-2 text-yellow-500" />
-              Nakuru Nairobi Highway opposite Blankets Free Area
+              {settings?.location || 'Nakuru Nairobi Highway opposite Blankets Free Area'}
             </p>
             <p className="mb-2 flex items-center">
               <FaPhone className="fa-fw mr-2 text-yellow-500" />
-              +254 700 123 456
+              {settings?.phoneNumber || '+254 700 123 456'}
             </p>
             <p className="flex items-center">
               <FaEnvelope className="fa-fw mr-2 text-yellow-500" />
-              hello@modchurch.org
+              {settings?.email || 'hello@modchurch.org'}
             </p>
           </div>
 

@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "Chat": {
@@ -146,22 +145,27 @@
           "description": "The reason for the appointment."
         },
         "requestedDate": {
-            "type": "string",
-            "description": "The user's preferred date and time for the appointment."
+          "type": "string",
+          "description": "The user's preferred date and time for the appointment."
         },
         "rescheduledDate": {
-            "type": "string",
-            "description": "The new date and time proposed by the admin."
+          "type": "string",
+          "description": "The new date and time proposed by the admin."
         },
         "status": {
           "type": "string",
-          "enum": ["pending", "confirmed", "cancelled", "rescheduled"],
+          "enum": [
+            "pending",
+            "confirmed",
+            "cancelled",
+            "rescheduled"
+          ],
           "description": "The current status of the appointment."
         },
         "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp indicating when the appointment was created."
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the appointment was created."
         },
         "isImportant": {
           "type": "boolean",
@@ -169,7 +173,14 @@
           "default": false
         }
       },
-      "required": ["name", "phone", "reason", "requestedDate", "status", "createdAt"]
+      "required": [
+        "name",
+        "phone",
+        "reason",
+        "requestedDate",
+        "status",
+        "createdAt"
+      ]
     },
     "Visit": {
       "title": "Visit",
@@ -185,9 +196,9 @@
           "description": "The contact phone number for the visitor."
         },
         "visitDate": {
-            "type": "string",
-            "format": "date",
-            "description": "The intended date of the visit."
+          "type": "string",
+          "format": "date",
+          "description": "The intended date of the visit."
         },
         "visitorCount": {
           "type": "number",
@@ -200,34 +211,107 @@
         },
         "status": {
           "type": "string",
-          "enum": ["planned", "completed", "cancelled"],
+          "enum": [
+            "planned",
+            "completed",
+            "cancelled"
+          ],
           "description": "The current status of the planned visit."
         },
         "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp indicating when the visit was planned."
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the visit was planned."
         }
       },
-      "required": ["name", "phone", "visitDate", "visitorCount", "status", "createdAt"]
+      "required": [
+        "name",
+        "phone",
+        "visitDate",
+        "visitorCount",
+        "status",
+        "createdAt"
+      ]
     },
     "Member": {
       "title": "Member",
       "type": "object",
       "description": "Represents a registered church member for data collection.",
       "properties": {
-        "name": { "type": "string", "description": "The full name of the member." },
-        "phone": { "type": "string", "description": "The member's contact phone number." },
-        "email": { "type": "string", "format": "email", "description": "The member's email address." },
-        "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "The gender of the member." },
-        "category": { "type": "string", "enum": ["kid", "youth", "parent"], "description": "The age category of the member." },
-        "familyId": { "type": "string", "description": "An identifier linking all members of a family to a document in the 'families' collection." },
-        "familyRole": { "type": "string", "enum": ["head", "spouse", "child", "other"], "description": "The role within the family." },
-        "attendanceType": { "type": "string", "enum": ["online", "physical"], "description": "The member's primary mode of attendance." },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of registration." },
-        "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last profile update." }
+        "name": {
+          "type": "string",
+          "description": "The full name of the member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The member's contact phone number."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The member's email address."
+        },
+        "gender": {
+          "type": "string",
+          "enum": [
+            "male",
+            "female",
+            "other"
+          ],
+          "description": "The gender of the member."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "kid",
+            "youth",
+            "parent"
+          ],
+          "description": "The age category of the member."
+        },
+        "familyId": {
+          "type": "string",
+          "description": "An identifier linking all members of a family to a document in the 'families' collection."
+        },
+        "familyRole": {
+          "type": "string",
+          "enum": [
+            "head",
+            "spouse",
+            "child",
+            "other"
+          ],
+          "description": "The role within the family."
+        },
+        "attendanceType": {
+          "type": "string",
+          "enum": [
+            "online",
+            "physical"
+          ],
+          "description": "The member's primary mode of attendance."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of registration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of the last profile update."
+        }
       },
-      "required": ["name", "phone", "email", "gender", "category", "attendanceType", "createdAt", "updatedAt"]
+      "required": [
+        "name",
+        "phone",
+        "email",
+        "gender",
+        "category",
+        "attendanceType",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "Family": {
       "title": "Family",
@@ -243,8 +327,8 @@
           "description": "The ID of the member document designated as the head of this household."
         },
         "primaryPhoneNumber": {
-            "type": "string",
-            "description": "The main contact phone number for the family."
+          "type": "string",
+          "description": "The main contact phone number for the family."
         },
         "createdAt": {
           "type": "string",
@@ -252,46 +336,124 @@
           "description": "Timestamp indicating when the family unit was created."
         }
       },
-      "required": ["familyName", "headOfHouseholdId", "createdAt"]
+      "required": [
+        "familyName",
+        "headOfHouseholdId",
+        "createdAt"
+      ]
     },
     "HomeChurch": {
-        "title": "Home Church",
-        "type": "object",
-        "description": "Represents a registered home church group.",
-        "properties": {
-            "groupName": {
-                "type": "string",
-                "description": "The name of the home church group."
-            },
-            "leaderName": {
-                "type": "string",
-                "description": "The name of the group leader."
-            },
-            "location": {
-                "type": "string",
-                "description": "The physical location or area of the home church."
-            },
-            "members": {
-                "type": "array",
-                "description": "A list of members in the home church.",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "name": { "type": "string" },
-                        "phone": { "type": "string" },
-                        "gender": { "type": "string", "enum": ["male", "female", "other"] },
-                        "category": { "type": "string", "enum": ["kid", "youth", "parent"] }
-                    },
-                    "required": ["name", "phone", "gender", "category"]
-                }
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time",
-              "description": "Timestamp indicating when the home church was registered."
-            }
+      "title": "Home Church",
+      "type": "object",
+      "description": "Represents a registered home church group.",
+      "properties": {
+        "groupName": {
+          "type": "string",
+          "description": "The name of the home church group."
         },
-        "required": ["groupName", "leaderName", "location", "members", "createdAt"]
+        "leaderName": {
+          "type": "string",
+          "description": "The name of the group leader."
+        },
+        "location": {
+          "type": "string",
+          "description": "The physical location or area of the home church."
+        },
+        "members": {
+          "type": "array",
+          "description": "A list of members in the home church.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "gender": {
+                "type": "string",
+                "enum": [
+                  "male",
+                  "female",
+                  "other"
+                ]
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "kid",
+                  "youth",
+                  "parent"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "phone",
+              "gender",
+              "category"
+            ]
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the home church was registered."
+        }
+      },
+      "required": [
+        "groupName",
+        "leaderName",
+        "location",
+        "members",
+        "createdAt"
+      ]
+    },
+    "AppSettings": {
+      "title": "Application Settings",
+      "type": "object",
+      "description": "Stores global configuration for the application.",
+      "properties": {
+        "churchName": {
+          "type": "string",
+          "description": "The official name of the church."
+        },
+        "leadPastorName": {
+          "type": "string",
+          "description": "The name of the lead pastor."
+        },
+        "location": {
+          "type": "string",
+          "description": "The physical address of the church."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The primary contact phone number for the church."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The primary contact email for the church."
+        },
+        "paybill": {
+          "type": "string",
+          "description": "The M-Pesa paybill number for general giving."
+        },
+        "oracleTvPaybill": {
+          "type": "string",
+          "description": "The M-Pesa paybill number for Oracle TV giving."
+        }
+      },
+      "required": [
+        "churchName",
+        "leadPastorName",
+        "location",
+        "phoneNumber",
+        "email",
+        "paybill",
+        "oracleTvPaybill"
+      ]
     }
   },
   "auth": {
@@ -326,10 +488,10 @@
       "description": "Stores all sermon records for the archive."
     },
     "/appointments/{appointmentId}": {
-        "schema": {
-            "$ref": "#/entities/Appointment"
-        },
-        "description": "Stores all appointment requests made by users."
+      "schema": {
+        "$ref": "#/entities/Appointment"
+      },
+      "description": "Stores all appointment requests made by users."
     },
     "/visits/{visitId}": {
       "schema": {
@@ -338,10 +500,10 @@
       "description": "Stores all planned visits from new visitors."
     },
     "/members/{memberId}": {
-        "schema": {
-            "$ref": "#/entities/Member"
-        },
-        "description": "Stores registered church member information."
+      "schema": {
+        "$ref": "#/entities/Member"
+      },
+      "description": "Stores registered church member information."
     },
     "/families/{familyId}": {
       "schema": {
@@ -350,10 +512,16 @@
       "description": "Stores documents representing family units."
     },
     "/homeChurches/{homeChurchId}": {
-        "schema": {
-            "$ref": "#/entities/HomeChurch"
-        },
-        "description": "Stores registered home church groups."
+      "schema": {
+        "$ref": "#/entities/HomeChurch"
+      },
+      "description": "Stores registered home church groups."
+    },
+    "/settings/appDetails": {
+      "schema": {
+        "$ref": "#/entities/AppSettings"
+      },
+      "description": "A single document containing global application settings."
     }
   }
 }

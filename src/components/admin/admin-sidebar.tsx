@@ -75,6 +75,10 @@ const navigation = [
   },
 ];
 
+const secondaryNavigation = [
+    { name: 'Settings', href: '/admin/settings', icon: Settings },
+]
+
 export function AdminSidebar() {
   const pathname = usePathname();
   const { stats, signOut } = useAdmin();
@@ -157,6 +161,35 @@ export function AdminSidebar() {
               </Link>
             );
           })}
+
+          <div className="pt-4">
+              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3 py-2">
+                Configuration
+              </div>
+              {secondaryNavigation.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                     <Link
+                        key={item.name}
+                        href={item.href}
+                        className={cn(
+                        'group flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200 hover:scale-105',
+                        isActive
+                            ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm'
+                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white'
+                        )}
+                    >
+                        <div className="flex items-center space-x-3">
+                        <item.icon className={cn(
+                            'h-5 w-5 transition-colors',
+                            isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
+                        )} />
+                        <span>{item.name}</span>
+                        </div>
+                    </Link>
+                )
+              })}
+          </div>
         </nav>
       </ScrollArea>
 
@@ -167,10 +200,6 @@ export function AdminSidebar() {
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Main Site
           </Link>
-        </Button>
-        <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 dark:text-slate-300 transition-transform hover:scale-105">
-          <Settings className="h-4 w-4 mr-2" />
-          Settings
         </Button>
         <Button 
           variant="ghost" 

@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -11,6 +10,35 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import * as admin from 'firebase-admin';
+
+// This function ensures Firebase is initialized, but only once.
+const initializeFirebaseAdmin = () => {
+  if (!admin.apps.length) {
+    try {
+      admin.initializeApp({
+        credential: admin.credential.applicationDefault(),
+      });
+    } catch (e) {
+      console.error("Firebase admin initialization failed:", e);
+    }
+  }
+  return admin.firestore();
+};
+
+const getAppSettings = async () => {
+    const db = initializeFirebaseAdmin();
+    if (!db) return {};
+    try {
+        const settingsDoc = await db.collection('settings').doc('appDetails').get();
+        if (settingsDoc.exists) {
+            return settingsDoc.data();
+        }
+    } catch (error) {
+        console.error("Error fetching app settings:", error);
+    }
+    return {};
+}
 
 const ConversationalAiInputSchema = z.object({
   question: z.string().describe('The user\'s question.'),
@@ -33,15 +61,15 @@ const prompt = ai.definePrompt({
   name: 'conversationalAiPrompt',
   input: {schema: ConversationalAiInputSchema},
   output: {schema: ConversationalAiOutputSchema},
-  prompt: `You are a helpful and friendly assistant for Dr. Mark Keitany, lead pastor of the Mountain of Deliverance Church. Your goal is to answer user questions in a compassionate and informative way.
+  prompt: `You are a helpful and friendly assistant for the lead pastor of a church. Your goal is to answer user questions in a compassionate and informative way.
 
-  Here is some context about the church and its ministries:
-  - Lead Pastor: Dr. Mark Keitany
-  - Location: Nakuru Nairobi Highway opposite Blankets Free Area.
+  Here is some context about the church and its ministries based on the settings provided by the admin:
+  - Lead Pastor: {{{leadPastorName}}}
+  - Location: {{{location}}}
   - Service Times: First Service on Sundays at 7:00 AM - 9:00 AM, and Second Service on Sundays at 9:00 AM - 1:00 PM.
   - Core Mission: To share the transformative love of Jesus Christ, cultivate a space for life-changing encounters with God, and build a community rooted in sound biblical teaching and heartfelt worship.
   - Key Ministries: MOD Kids (children), Ignite Youth (teens), The Collective (young adults), City Reach (community outreach), and Oracle TV (media ministry).
-  - Giving: Users can give via M-Pesa. The general paybill is 843586 (Account: MOD), and for Oracle TV it is 171133 (Account: ORACLE TV).
+  - Giving: Users can give via M-Pesa. The general paybill is {{{paybill}}} (Account: MOD), and for Oracle TV it is {{{oracleTvPaybill}}} (Account: ORACLE TV).
   - Website Topics: The website has content on anxiety, dating, depression, marriage, and parenting.
   
   {{#if userName}}
@@ -69,7 +97,15 @@ const conversationalAiFlow = ai.defineFlow(
     outputSchema: ConversationalAiOutputSchema,
   },
   async input => {
-    const response = await prompt(input);
+    const settings = await getAppSettings();
+    const response = await prompt({
+        ...input,
+        ...settings,
+        leadPastorName: settings.leadPastorName || 'Dr. Mark Keitany',
+        location: settings.location || 'Nakuru Nairobi Highway opposite Blankets Free Area',
+        paybill: settings.paybill || '843586',
+        oracleTvPaybill: settings.oracleTvPaybill || '171133'
+    });
     return response.output || { answer: "I'm sorry, I couldn't process that. Could you try rephrasing?" };
   }
 );
