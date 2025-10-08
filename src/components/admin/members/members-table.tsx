@@ -22,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { EditMemberSheet } from './edit-member-sheet';
 
 
 interface MembersTableProps {
@@ -35,6 +36,8 @@ type SortKey = 'createdAt' | 'name' | 'category' | 'attendanceType';
 export function MembersTable({ data, onRefresh }: MembersTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<DocumentData | null>(null);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -43,6 +46,11 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
       setSortKey(key);
       setSortDirection('desc');
     }
+  };
+
+  const handleEditClick = (member: DocumentData) => {
+    setSelectedMember(member);
+    setIsEditSheetOpen(true);
   };
 
   const getCategoryVariant = (category: string) => {
@@ -79,76 +87,85 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
   }, [data, sortKey, sortDirection]);
 
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
-      <CardContent className="p-0">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>
-                  <Button variant="ghost" onClick={() => handleSort('name')}>
-                    Name <ArrowUpDown className="ml-2 h-4 w-4" />
-                  </Button>
-                </TableHead>
-                <TableHead className="hidden md:table-cell">Email</TableHead>
-                <TableHead className="hidden lg:table-cell">Phone</TableHead>
-                <TableHead className="hidden lg:table-cell">Gender</TableHead>
-                <TableHead>
-                  <Button variant="ghost" onClick={() => handleSort('category')}>
-                    Category <ArrowUpDown className="ml-2 h-4 w-4" />
-                  </Button>
-                </TableHead>
-                <TableHead className="hidden md:table-cell">
-                  <Button variant="ghost" onClick={() => handleSort('attendanceType')}>
-                    Attendance <ArrowUpDown className="ml-2 h-4 w-4" />
-                  </Button>
-                </TableHead>
-                <TableHead className="hidden lg:table-cell">
-                  <Button variant="ghost" onClick={() => handleSort('createdAt')}>
-                    Registered On <ArrowUpDown className="ml-2 h-4 w-4" />
-                  </Button>
-                </TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sortedData.map((member) => (
-                <TableRow key={member.id}>
-                  <TableCell className="font-medium">
-                    <div className="text-white">{member.name}</div>
-                    <div className="text-xs text-slate-400 md:hidden">{member.email || member.phone}</div>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">{member.email}</TableCell>
-                  <TableCell className="hidden lg:table-cell">{member.phone}</TableCell>
-                  <TableCell className="hidden lg:table-cell capitalize">{member.gender}</TableCell>
-                  <TableCell>
-                    <Badge variant={getCategoryVariant(member.category)} className="capitalize">
-                      {member.category}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell capitalize">{member.attendanceType}</TableCell>
-                  <TableCell className="hidden lg:table-cell">{formatDetailedDate(member.createdAt)}</TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        <DropdownMenuItem>
-                          <Edit className="mr-2 h-4 w-4" />
-                          Edit Member
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+    <>
+      <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>
+                    <Button variant="ghost" onClick={() => handleSort('name')}>
+                      Name <ArrowUpDown className="ml-2 h-4 w-4" />
+                    </Button>
+                  </TableHead>
+                  <TableHead className="hidden md:table-cell">Email</TableHead>
+                  <TableHead className="hidden lg:table-cell">Phone</TableHead>
+                  <TableHead className="hidden xl:table-cell">Gender</TableHead>
+                  <TableHead>
+                    <Button variant="ghost" onClick={() => handleSort('category')}>
+                      Category <ArrowUpDown className="ml-2 h-4 w-4" />
+                    </Button>
+                  </TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    <Button variant="ghost" onClick={() => handleSort('attendanceType')}>
+                      Attendance <ArrowUpDown className="ml-2 h-4 w-4" />
+                    </Button>
+                  </TableHead>
+                  <TableHead className="hidden xl:table-cell">
+                    <Button variant="ghost" onClick={() => handleSort('createdAt')}>
+                      Registered On <ArrowUpDown className="ml-2 h-4 w-4" />
+                    </Button>
+                  </TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
+              </TableHeader>
+              <TableBody>
+                {sortedData.map((member) => (
+                  <TableRow key={member.id}>
+                    <TableCell className="font-medium">
+                      <div className="text-white">{member.name}</div>
+                      <div className="text-xs text-slate-400 md:hidden">{member.email || member.phone}</div>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">{member.email}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{member.phone}</TableCell>
+                    <TableCell className="hidden xl:table-cell capitalize">{member.gender}</TableCell>
+                    <TableCell>
+                      <Badge variant={getCategoryVariant(member.category)} className="capitalize">
+                        {member.category}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell capitalize">{member.attendanceType}</TableCell>
+                    <TableCell className="hidden xl:table-cell">{formatDetailedDate(member.createdAt)}</TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="h-4 w-4" />
+                            <span className="sr-only">Member Actions</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          <DropdownMenuItem onClick={() => handleEditClick(member)}>
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit Member
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+      <EditMemberSheet 
+        isOpen={isEditSheetOpen}
+        onOpenChange={setIsEditSheetOpen}
+        member={selectedMember}
+        onMemberUpdate={onRefresh}
+      />
+    </>
   );
 }
