@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -51,7 +52,7 @@ const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOp
                     </div>
                 </div>
             </CollapsibleTrigger>
-            <CollapsibleContent>
+            <CollapsibleContent className="overflow-hidden transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
                  <div className="border-t border-white/10 bg-black/20 p-4">
                     <h4 className="font-medium text-white mb-3 text-md">Members</h4>
                     <div className="space-y-2">
