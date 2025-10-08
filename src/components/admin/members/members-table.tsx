@@ -10,6 +10,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+import {
   Tabs,
   TabsContent,
   TabsList,
@@ -21,7 +26,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronRight, Users } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface MembersTableProps {
   data: DocumentData[];
@@ -36,6 +42,11 @@ export function MembersTable({ data }: MembersTableProps) {
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [filter, setFilter] = useState('');
   const [activeTab, setActiveTab] = useState<MemberCategory>('all');
+  const [openCollapsibles, setOpenCollapsibles] = useState<Record<string, boolean>>({});
+
+  const toggleCollapsible = (memberId: string) => {
+    setOpenCollapsibles(prev => ({ ...prev, [memberId]: !prev[memberId] }));
+  };
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -60,37 +71,41 @@ export function MembersTable({ data }: MembersTableProps) {
   };
   
   const categoryCounts = useMemo(() => {
+    const allMembers = data.filter(m => m.isPrimary !== false);
     return {
-      all: data.length,
-      men: data.filter(m => m.gender === 'male').length,
-      women: data.filter(m => m.gender === 'female').length,
-      youth: data.filter(m => m.category === 'youth').length,
-      kids: data.filter(m => m.category === 'kid').length,
-      families: data.filter(m => m.registrationType === 'family' && m.isPrimary).length,
+      all: allMembers.length,
+      men: allMembers.filter(m => m.gender === 'male').length,
+      women: allMembers.filter(m => m.gender === 'female').length,
+      youth: allMembers.filter(m => m.category === 'youth').length,
+      kids: allMembers.filter(m => m.category === 'kid').length,
+      families: allMembers.filter(m => m.registrationType === 'family' && m.isPrimary).length,
     };
   }, [data]);
+  
 
   const filteredAndSortedData = useMemo(() => {
-    let categoryFilteredData = data;
+    const primaryMembers = data.filter(m => m.isPrimary !== false);
+    
+    let categoryFilteredData = primaryMembers;
     
     switch(activeTab) {
       case 'men':
-        categoryFilteredData = data.filter(m => m.gender === 'male');
+        categoryFilteredData = primaryMembers.filter(m => m.gender === 'male');
         break;
       case 'women':
-        categoryFilteredData = data.filter(m => m.gender === 'female');
+        categoryFilteredData = primaryMembers.filter(m => m.gender === 'female');
         break;
       case 'youth':
-        categoryFilteredData = data.filter(m => m.category === 'youth');
+        categoryFilteredData = primaryMembers.filter(m => m.category === 'youth');
         break;
       case 'kids':
-        categoryFilteredData = data.filter(m => m.category === 'kid');
+        categoryFilteredData = primaryMembers.filter(m => m.category === 'kid');
         break;
       case 'families':
-        categoryFilteredData = data.filter(m => m.registrationType === 'family' && m.isPrimary);
+        categoryFilteredData = primaryMembers.filter(m => m.registrationType === 'family' && m.isPrimary);
         break;
       default: // 'all'
-        categoryFilteredData = data;
+        categoryFilteredData = primaryMembers;
     }
     
     const searchFiltered = categoryFilteredData.filter(member =>
@@ -125,7 +140,7 @@ export function MembersTable({ data }: MembersTableProps) {
         { value: 'families', label: 'Families' },
     ];
     return (
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
             {tabs.map(tab => (
                  <TabsTrigger key={tab.value} value={tab.value}>
                     {tab.label}
@@ -136,12 +151,76 @@ export function MembersTable({ data }: MembersTableProps) {
     )
   }
 
+  const getFamilyMembers = (primaryMemberName: string) => {
+    return data.filter(m => m.familyHead === primaryMemberName && m.isPrimary === false);
+  };
+
+  const renderMemberRow = (member: DocumentData) => {
+    const isFamily = activeTab === 'families' && member.registrationType === 'family' && member.isPrimary;
+    const familyMembers = isFamily ? getFamilyMembers(member.name) : [];
+    const isOpen = !!openCollapsibles[member.id];
+
+    return (
+        <Collapsible asChild key={member.id} open={isOpen} onOpenChange={() => toggleCollapsible(member.id)}>
+        <>
+            <TableRow className={cn("cursor-pointer", isOpen && "bg-muted/50")}>
+                <TableCell className="font-medium">
+                    <div className="flex items-center">
+                    {isFamily ? (
+                        <CollapsibleTrigger asChild>
+                            <Button variant="ghost" size="sm" className="-ml-3">
+                                {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                <span className="sr-only">Toggle family members</span>
+                            </Button>
+                        </CollapsibleTrigger>
+                    ) : (
+                        <div className="w-8"></div>
+                    )}
+                    <span>{member.name}</span>
+                    {isFamily && <Badge variant="outline" className="ml-2">{familyMembers.length + 1} members</Badge>}
+                    </div>
+                </TableCell>
+                <TableCell>{member.email}</TableCell>
+                <TableCell>{member.phone}</TableCell>
+                <TableCell className="capitalize">{member.gender}</TableCell>
+                <TableCell>
+                    <Badge variant={getCategoryVariant(member.category)} className="capitalize">
+                    {member.category}
+                    </Badge>
+                </TableCell>
+                <TableCell className="capitalize">{member.attendanceType}</TableCell>
+                <TableCell>{formatDetailedDate(member.createdAt)}</TableCell>
+            </TableRow>
+            {isFamily && (
+                <CollapsibleContent asChild>
+                    <tr className="bg-slate-50 dark:bg-slate-800/50">
+                        <td colSpan={7} className="p-0">
+                            <div className="p-4 pl-16">
+                                <h4 className="font-semibold mb-2 flex items-center gap-2"><Users className="h-4 w-4" /> Family Members</h4>
+                                <ul className="space-y-2 list-disc list-inside">
+                                {familyMembers.map(fm => (
+                                    <li key={fm.id} className="text-sm text-muted-foreground">
+                                        <span className="font-medium text-foreground">{fm.name}</span>
+                                        {' '}({fm.relationshipToHead || 'member'}) - <span className="capitalize">{fm.category}</span>
+                                    </li>
+                                ))}
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                </CollapsibleContent>
+            )}
+        </>
+        </Collapsible>
+    )
+  }
+
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <CardTitle>All Members</CardTitle>
-          <div className="w-full max-w-sm">
+          <div className="w-full sm:max-w-sm">
             <Input
               placeholder="Filter by name, email, or phone..."
               value={filter}
@@ -156,58 +235,44 @@ export function MembersTable({ data }: MembersTableProps) {
             {renderTabs()}
             <TabsContent value={activeTab} className="mt-4">
                 <Table>
-                <TableHeader>
-                    <TableRow>
-                    <TableHead>
-                        <Button variant="ghost" onClick={() => handleSort('name')}>
-                        Name <ArrowUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                    </TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Gender</TableHead>
-                    <TableHead>
-                        <Button variant="ghost" onClick={() => handleSort('category')}>
-                        Category <ArrowUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                    </TableHead>
-                    <TableHead>
-                        <Button variant="ghost" onClick={() => handleSort('attendanceType')}>
-                        Attendance <ArrowUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                    </TableHead>
-                    <TableHead>
-                        <Button variant="ghost" onClick={() => handleSort('createdAt')}>
-                        Registered On <ArrowUpDown className="ml-2 h-4 w-4" />
-                        </Button>
-                    </TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {filteredAndSortedData.length === 0 ? (
-                    <TableRow>
-                        <TableCell colSpan={7} className="h-24 text-center">
-                        No members found matching your criteria.
-                        </TableCell>
-                    </TableRow>
-                    ) : (
-                    filteredAndSortedData.map((member) => (
-                        <TableRow key={member.id}>
-                        <TableCell className="font-medium">{member.name}</TableCell>
-                        <TableCell>{member.email}</TableCell>
-                        <TableCell>{member.phone}</TableCell>
-                        <TableCell className="capitalize">{member.gender}</TableCell>
-                        <TableCell>
-                            <Badge variant={getCategoryVariant(member.category)} className="capitalize">
-                            {member.category}
-                            </Badge>
-                        </TableCell>
-                        <TableCell className="capitalize">{member.attendanceType}</TableCell>
-                        <TableCell>{formatDetailedDate(member.createdAt)}</TableCell>
+                    <TableHeader>
+                        <TableRow>
+                        <TableHead>
+                            <Button variant="ghost" onClick={() => handleSort('name')}>
+                            Name <ArrowUpDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Phone</TableHead>
+                        <TableHead>Gender</TableHead>
+                        <TableHead>
+                            <Button variant="ghost" onClick={() => handleSort('category')}>
+                            Category <ArrowUpDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </TableHead>
+                        <TableHead>
+                            <Button variant="ghost" onClick={() => handleSort('attendanceType')}>
+                            Attendance <ArrowUpDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </TableHead>
+                        <TableHead>
+                            <Button variant="ghost" onClick={() => handleSort('createdAt')}>
+                            Registered On <ArrowUpDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </TableHead>
                         </TableRow>
-                    ))
-                    )}
-                </TableBody>
+                    </TableHeader>
+                    <TableBody>
+                        {filteredAndSortedData.length === 0 ? (
+                        <TableRow>
+                            <TableCell colSpan={7} className="h-24 text-center">
+                            No members found matching your criteria.
+                            </TableCell>
+                        </TableRow>
+                        ) : (
+                            filteredAndSortedData.map((member) => renderMemberRow(member))
+                        )}
+                    </TableBody>
                 </Table>
             </TabsContent>
         </Tabs>

@@ -71,8 +71,8 @@ export default function RegisterPage() {
       name: '',
       phone: '',
       email: '',
-      gender: 'male',
-      category: 'parent',
+      gender: undefined,
+      category: undefined,
       attendanceType: 'physical',
       registrationType: 'individual',
       familyMembers: [],
@@ -165,15 +165,15 @@ export default function RegisterPage() {
           const familyMemberRef = doc(membersColRef);
           batch.set(familyMemberRef, {
             name: member.name.trim(),
-            phone: values.phone.trim(),
+            phone: values.phone.trim(), // Family members share phone and email
             email: values.email.trim().toLowerCase(),
             gender: member.gender,
             category: member.category,
             attendanceType: values.attendanceType,
-            registrationType: 'individual',
+            registrationType: 'individual', // Treat sub-members as individuals linked to a family
             relationshipToHead: member.relationship.trim(),
             familyHead: values.name.trim(),
-            isPrimary: false,
+            isPrimary: false, // Mark as not the primary contact
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
@@ -333,7 +333,7 @@ export default function RegisterPage() {
                             </div>
                           </FormControl>
                           <div id="phone-help" className="text-xs text-muted-foreground mt-1">
-                            Include country code
+                            Include country code. Family members will share this contact.
                           </div>
                           <FormMessage />
                         </FormItem>
@@ -346,32 +346,18 @@ export default function RegisterPage() {
                     render={({ field }) => (
                       <FormItem className="space-y-3">
                         <FormLabel>Gender</FormLabel>
-                        <FormControl>
-                          <RadioGroup
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                            className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4"
-                          >
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                              <FormControl>
-                                <RadioGroupItem value="male" />
-                              </FormControl>
-                              <FormLabel className="font-normal">Male</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                              <FormControl>
-                                <RadioGroupItem value="female" />
-                              </FormControl>
-                              <FormLabel className="font-normal">Female</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                              <FormControl>
-                                <RadioGroupItem value="other" />
-                              </FormControl>
-                              <FormLabel className="font-normal">Other</FormLabel>
-                            </FormItem>
-                          </RadioGroup>
-                        </FormControl>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select gender" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="male">Male</SelectItem>
+                            <SelectItem value="female">Female</SelectItem>
+                            <SelectItem value="other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -387,32 +373,18 @@ export default function RegisterPage() {
                     render={({ field }) => (
                       <FormItem className="space-y-3">
                         <FormLabel>Which category best describes you?</FormLabel>
-                        <FormControl>
-                          <RadioGroup 
-                            onValueChange={field.onChange} 
-                            defaultValue={field.value} 
-                            className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4"
-                          >
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                              <FormControl>
-                                <RadioGroupItem value="kid" />
-                              </FormControl>
-                              <FormLabel className="font-normal">Kid (Under 13)</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                              <FormControl>
-                                <RadioGroupItem value="youth" />
-                              </FormControl>
-                              <FormLabel className="font-normal">Youth (13-18)</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                              <FormControl>
-                                <RadioGroupItem value="parent" />
-                              </FormControl>
-                              <FormLabel className="font-normal">Adult / Parent</FormLabel>
-                            </FormItem>
-                          </RadioGroup>
-                        </FormControl>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="kid">Kid (Under 13)</SelectItem>
+                            <SelectItem value="youth">Youth (13-18)</SelectItem>
+                            <SelectItem value="parent">Adult / Parent</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )} 
