@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -9,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { FiClock } from 'react-icons/fi';
 import { FaMapMarkerAlt } from 'react-icons/fa';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 
 interface Event {
     id: string;
@@ -21,6 +22,11 @@ interface Event {
 
 export function EventsSection() {
     const firestore = useFirestore();
+    const [hasMounted, setHasMounted] = useState(false);
+
+    useEffect(() => {
+        setHasMounted(true);
+    }, []);
 
     const eventsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -53,36 +59,27 @@ export function EventsSection() {
         const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
         return date.getDate();
     }
-
-    return (
-        <section 
-            id="events" 
-            className="py-20 md:py-28 bg-inherit text-white"
-        >
-            <div className="container mx-auto px-6 relative z-10">
-            <div
-                className="text-center mb-12"
-            >
-                <h2 className="text-4xl font-extrabold text-white">Upcoming Events</h2>
-                <p className="text-lg text-gray-300 max-w-3xl mx-auto">
-                There&apos;s always something happening at Mountain of Deliverance. Check out our upcoming events and get involved.
-                </p>
-            </div>
-            <div
-                className="max-w-4xl mx-auto"
-            >
-                {isLoadingEvents && (
+    
+    const renderContent = () => {
+        if (!hasMounted || isLoadingEvents) {
+            return (
                 <div className="space-y-6">
                     <Skeleton className="h-32 w-full bg-slate-800" />
                     <Skeleton className="h-32 w-full bg-slate-800" />
                 </div>
-                )}
-                {eventsError && (
+            );
+        }
+        
+        if (eventsError) {
+             return (
                 <Alert variant="destructive">
                     <AlertDescription>{eventsError.message}</AlertDescription>
                 </Alert>
-                )}
-                {!isLoadingEvents && upcomingEvents.length > 0 && upcomingEvents.map((event) => (
+             );
+        }
+
+        if (upcomingEvents.length > 0) {
+            return upcomingEvents.map((event) => (
                 <div key={event.id}>
                     <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-slate-900/50 border-white/10 shadow-lg rounded-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                     <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
@@ -109,12 +106,34 @@ export function EventsSection() {
                     </CardContent>
                     </Card>
                 </div>
-                ))}
-                {!isLoadingEvents && upcomingEvents.length === 0 && (
-                    <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
-                        <p className="text-gray-400">No upcoming events at this time. Please check back soon!</p>
-                    </div>
-                )}
+            ));
+        }
+
+        return (
+            <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
+                <p className="text-gray-400">No upcoming events at this time. Please check back soon!</p>
+            </div>
+        );
+    }
+
+    return (
+        <section 
+            id="events" 
+            className="py-20 md:py-28 bg-inherit text-white"
+        >
+            <div className="container mx-auto px-6 relative z-10">
+            <div
+                className="text-center mb-12"
+            >
+                <h2 className="text-4xl font-extrabold text-white">Upcoming Events</h2>
+                <p className="text-lg text-gray-300 max-w-3xl mx-auto">
+                There&apos;s always something happening at Mountain of Deliverance. Check out our upcoming events and get involved.
+                </p>
+            </div>
+            <div
+                className="max-w-4xl mx-auto"
+            >
+               {renderContent()}
             </div>
             </div>
         </section>
