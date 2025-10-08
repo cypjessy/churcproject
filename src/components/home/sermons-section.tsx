@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -9,6 +10,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { DocumentData } from 'firebase/firestore';
+import { useState, useEffect } from 'react';
 
 interface Sermon extends DocumentData {
     id: string;
@@ -20,6 +22,11 @@ interface Sermon extends DocumentData {
 
 export function SermonsSection() {
     const firestore = useFirestore();
+    const [hasMounted, setHasMounted] = useState(false);
+
+    useEffect(() => {
+        setHasMounted(true);
+    }, []);
 
     const sermonsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -32,6 +39,50 @@ export function SermonsSection() {
         if (!date) return 'Date not available';
         const d = date.toDate ? date.toDate() : new Date(date);
         return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    };
+
+    const renderContent = () => {
+        if (!hasMounted || isLoading) {
+            return (
+                [...Array(3)].map((_, i) => (
+                    <Card key={i} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10">
+                        <Skeleton className="aspect-video w-full" />
+                        <div className="p-6">
+                            <Skeleton className="h-6 w-3/4 mb-2" />
+                            <Skeleton className="h-4 w-1/2" />
+                        </div>
+                    </Card>
+                ))
+            );
+        }
+
+        if (error) {
+            return (
+                <div className="lg:col-span-3">
+                    <Alert variant="destructive">
+                        <AlertDescription>{error.message}</AlertDescription>
+                    </Alert>
+                </div>
+            );
+        }
+
+        if (sermons && sermons.length > 0) {
+            return sermons.map((sermon) => (
+                <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
+                    <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
+                    <div className="p-6">
+                    <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
+                    <p className="text-gray-400">{sermon.speaker} | {getFormattedDate(sermon.date)}</p>
+                    </div>
+                </Card>
+            ));
+        }
+
+        return (
+            <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg lg:col-span-3">
+                <p className="text-gray-400">No sermons have been uploaded yet. Please check back soon!</p>
+            </div>
+        );
     };
 
     return (
@@ -51,39 +102,8 @@ export function SermonsSection() {
             <div
                 className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
-                {isLoading && (
-                    [...Array(3)].map((_, i) => (
-                        <Card key={i} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10">
-                            <Skeleton className="aspect-video w-full" />
-                            <div className="p-6">
-                                <Skeleton className="h-6 w-3/4 mb-2" />
-                                <Skeleton className="h-4 w-1/2" />
-                            </div>
-                        </Card>
-                    ))
-                )}
-                {error && (
-                    <div className="lg:col-span-3">
-                        <Alert variant="destructive">
-                            <AlertDescription>{error.message}</AlertDescription>
-                        </Alert>
-                    </div>
-                )}
-                {sermons && sermons.map((sermon) => (
-                <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
-                    <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
-                    <div className="p-6">
-                    <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
-                    <p className="text-gray-400">{sermon.speaker} | {getFormattedDate(sermon.date)}</p>
-                    </div>
-                </Card>
-                ))}
+                {renderContent()}
             </div>
-            {!isLoading && sermons && sermons.length === 0 && (
-                <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg lg:col-span-3">
-                    <p className="text-gray-400">No sermons have been uploaded yet. Please check back soon!</p>
-                </div>
-            )}
             <div
                 className="text-center mt-12"
             >
