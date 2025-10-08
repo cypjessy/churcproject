@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import {
   Users,
   User,
@@ -14,6 +14,7 @@ import {
   PlusCircle,
   Search,
   RefreshCw,
+  Loader2
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -29,6 +30,12 @@ import { Input } from '@/components/ui/input';
 import { MembersTable } from '@/components/admin/members/members-table';
 import { Badge } from '@/components/ui/badge';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { useFirestore } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { writeBatch, collection, serverTimestamp, doc } from 'firebase/firestore';
+import Papa from 'papaparse';
+import * as z from 'zod';
+
 
 // --- PAGE SPECIFIC COMPONENTS ---
 
@@ -172,14 +179,29 @@ const filterCategories = [
     { value: 'families', label: 'Families', icon: Home, color: 'bg-purple-600' },
 ];
 
+// Zod schema for validating imported member data
+const importMemberSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  phone: z.string().min(1, 'Phone is required'),
+  email: z.string().email('Invalid email'),
+  gender: z.enum(['male', 'female', 'other']),
+  category: z.enum(['kid', 'youth', 'parent']),
+  attendanceType: z.enum(['online', 'physical']),
+});
+
 export default function ChurchMembersPage() {
   const { members, families: allFamilies, isLoading, refetchMembers, stats } = useAdmin();
+  const firestore = useFirestore();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [familySearchTerm, setFamilySearchTerm] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
   const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
 
   const categoryFilteredMembers = useMemo(() => {
     if (isLoading || !members) return [];
@@ -243,6 +265,84 @@ export default function ChurchMembersPage() {
         newSet.add(familyId);
       }
       return newSet;
+    });
+  };
+
+  const handleExportCSV = () => {
+    if (!members || members.length === 0) {
+        toast({ title: "No data to export", variant: "destructive" });
+        return;
+    }
+    const csv = Papa.unparse(members);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'members.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsImporting(true);
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: async (results) => {
+        if (!firestore) {
+          toast({ title: "Database not available", variant: "destructive" });
+          setIsImporting(false);
+          return;
+        }
+
+        const batch = writeBatch(firestore);
+        const membersCollection = collection(firestore, 'members');
+        let validRecords = 0;
+
+        for (const record of results.data) {
+          try {
+            const validatedData = importMemberSchema.parse(record);
+            const memberDocRef = doc(membersCollection);
+            batch.set(memberDocRef, {
+              ...validatedData,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+            validRecords++;
+          } catch (e) {
+            console.warn("Skipping invalid record:", record, e);
+          }
+        }
+
+        if (validRecords > 0) {
+          try {
+            await batch.commit();
+            toast({ title: "Import Successful", description: `${validRecords} members were successfully imported.` });
+            await refetchMembers();
+          } catch (e: any) {
+            toast({ title: "Import Failed", description: e.message, variant: "destructive" });
+          }
+        } else {
+          toast({ title: "Import Failed", description: "No valid member records found in the file.", variant: "destructive" });
+        }
+        
+        setIsImporting(false);
+        // Reset file input
+        if(fileInputRef.current) fileInputRef.current.value = "";
+      },
+      error: (error) => {
+        toast({ title: "Parsing Error", description: error.message, variant: "destructive" });
+        setIsImporting(false);
+      }
     });
   };
 
@@ -318,9 +418,7 @@ export default function ChurchMembersPage() {
                 </div>
             </CardContent>
         </Card>
-        <Card className="!p-0">
-          <MembersTable data={searchedMembers} onRefresh={handleRefresh} />
-        </Card>
+        <MembersTable data={searchedMembers} onRefresh={handleRefresh} />
       </div>
     );
   };
@@ -387,11 +485,26 @@ export default function ChurchMembersPage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => alert('Exporting as CSV...')}>Export as CSV</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => alert('Exporting as Excel...')}>Export as Excel</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportCSV}>Export as CSV</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="outline"><Upload className="mr-2 h-4 w-4" /> Import</Button>
+
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileImport}
+            className="hidden"
+            accept=".csv"
+          />
+          <Button variant="outline" onClick={handleImportClick} disabled={isImporting}>
+            {isImporting ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="mr-2 h-4 w-4" />
+            )}
+            Import
+          </Button>
+
           <Button><PlusCircle className="mr-2 h-4 w-4" /> Add Member</Button>
         </div>
       </header>
