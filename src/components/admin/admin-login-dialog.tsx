@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -67,7 +67,10 @@ export function AdminLoginDialog({ open, onOpenChange }: AdminLoginDialogProps) 
 
     setIsSubmitting(true);
     try {
+      // Set persistence to SESSION to ensure user is logged out on browser close
+      await setPersistence(auth, browserSessionPersistence);
       await signInWithEmailAndPassword(auth, values.email, values.password);
+      
       toast({
         title: 'Login Successful',
         description: 'Welcome back! Redirecting to your dashboard...',
@@ -121,6 +124,7 @@ export function AdminLoginDialog({ open, onOpenChange }: AdminLoginDialogProps) 
                   placeholder="admin@example.com"
                   {...form.register('email')}
                   className="pl-9"
+                  autoComplete="off"
                 />
               </div>
               {form.formState.errors.email && (
@@ -137,6 +141,7 @@ export function AdminLoginDialog({ open, onOpenChange }: AdminLoginDialogProps) 
                   placeholder="••••••••"
                   {...form.register('password')}
                   className="pl-9"
+                  autoComplete="off"
                 />
               </div>
               {form.formState.errors.password && (
