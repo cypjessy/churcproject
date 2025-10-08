@@ -1,14 +1,43 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { UploadCloud, Clapperboard } from 'lucide-react';
 import { SermonCard } from '@/components/admin/sermons/sermon-card';
+import { useFirestore } from '@/firebase';
+import { doc, deleteDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import type { Sermon } from '@/contexts/admin-context';
 
 export default function SermonsPage() {
-  const { sermons, isLoading, setUploadSermonSheetOpen } = useAdmin();
+  const { 
+    sermons, 
+    isLoading, 
+    setUploadSermonSheetOpen,
+    setSelectedSermon,
+    setEditSermonSheetOpen,
+  } = useAdmin();
+
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const handleEditSermon = (sermon: Sermon) => {
+    setSelectedSermon(sermon);
+    setEditSermonSheetOpen(true);
+  };
+
+  const handleDeleteSermon = async (sermonId: string) => {
+    if (!firestore) return;
+    try {
+      await deleteDoc(doc(firestore, 'sermons', sermonId));
+      toast({ title: "Sermon Deleted", description: "The sermon has been successfully removed." });
+    } catch (e: any) {
+      toast({ title: "Error deleting sermon", description: e.message, variant: "destructive" });
+    }
+  };
+
 
   return (
     <div className="space-y-6">
@@ -21,7 +50,7 @@ export default function SermonsPage() {
             View, upload, and manage all sermon recordings.
           </p>
         </div>
-        <Button onClick={() => setUploadSermonSheetOpen(true)}>
+        <Button onClick={() => setUploadSermonSheetOpen(true)} className="transition-transform hover:scale-105">
           <UploadCloud className="mr-2 h-4 w-4" />
           Upload Sermon
         </Button>
@@ -43,7 +72,12 @@ export default function SermonsPage() {
       ) : sermons.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {sermons.map((sermon) => (
-              <SermonCard key={sermon.id} sermon={sermon} />
+              <SermonCard 
+                key={sermon.id} 
+                sermon={sermon} 
+                onEdit={handleEditSermon}
+                onDelete={handleDeleteSermon}
+              />
           ))}
         </div>
       ) : (

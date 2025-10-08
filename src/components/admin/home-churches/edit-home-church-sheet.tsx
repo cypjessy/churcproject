@@ -64,7 +64,7 @@ export function EditHomeChurchSheet({ isOpen, onOpenChange, homeChurch }: EditHo
   });
 
   useEffect(() => {
-    if (homeChurch) {
+    if (homeChurch && isOpen) {
       form.reset({
         groupName: homeChurch.groupName,
         leaderName: homeChurch.leaderName,

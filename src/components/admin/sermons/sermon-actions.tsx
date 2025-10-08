@@ -35,7 +35,7 @@ export function SermonActions({ sermon, onEdit, onDelete }: SermonActionsProps) 
     <AlertDialog>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0 rounded-full bg-black/30 hover:bg-black/50 text-white">
+          <Button variant="ghost" className="h-8 w-8 p-0 rounded-full bg-black/30 hover:bg-black/50 text-white transition-transform hover:scale-105">
             <span className="sr-only">Open menu</span>
             <MoreVertical className="h-4 w-4" />
           </Button>

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -6,7 +5,12 @@ import { HomeChurchesTable } from '@/components/admin/home-churches/home-churche
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
-import { Home, Users } from 'lucide-react';
+import { Home, Users, PlusCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useFirestore } from '@/firebase';
+import { doc, deleteDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import type { HomeChurch } from '@/contexts/admin-context';
 
 const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
     if (isLoading) {
@@ -41,7 +45,32 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
 };
 
 export default function HomeChurchesPage() {
-  const { homeChurches, stats, isLoading } = useAdmin();
+  const { 
+    homeChurches, 
+    stats, 
+    isLoading,
+    setAddHomeChurchSheetOpen,
+    setEditHomeChurchSheetOpen,
+    setSelectedHomeChurch,
+  } = useAdmin();
+  
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const handleEdit = (church: HomeChurch) => {
+    setSelectedHomeChurch(church);
+    setEditHomeChurchSheetOpen(true);
+  };
+
+  const handleDelete = async (churchId: string) => {
+    if (!firestore) return;
+    try {
+      await deleteDoc(doc(firestore, "homeChurches", churchId));
+      toast({ title: "Home Church Deleted", description: "The group has been removed." });
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    }
+  };
   
   const statItems = [
     {
@@ -60,13 +89,19 @@ export default function HomeChurchesPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-          Home Churches
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400 mt-2">
-          Manage and view all registered home church groups.
-        </p>
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+            Home Churches
+          </h1>
+          <p className="text-slate-600 dark:text-slate-400 mt-2">
+            Manage and view all registered home church groups.
+          </p>
+        </div>
+        <Button onClick={() => setAddHomeChurchSheetOpen(true)} className="transition-transform hover:scale-105">
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add Group
+        </Button>
       </div>
       
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -84,11 +119,11 @@ export default function HomeChurchesPage() {
 
       {isLoading && !homeChurches.length ? (
         <div className="space-y-4">
-          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-20 w-full" />
           <Skeleton className="h-48 w-full" />
         </div>
       ) : (
-        <HomeChurchesTable data={homeChurches} />
+        <HomeChurchesTable data={homeChurches} onEdit={handleEdit} onDelete={handleDelete} />
       )}
     </div>
   );

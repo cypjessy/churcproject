@@ -72,7 +72,6 @@ interface AdminContextType {
   sermons: Sermon[];
   families: DocumentData[];
   signOut: () => Promise<void>;
-  refetchMembers: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
   toggleSidebar: () => void;
@@ -138,7 +137,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [stats, setStats] = useState<AdminStats>(defaultStats);
   const [isDataLoading, setIsDataLoading] = useState(true);
   const [error, setError] = useState<FirestoreError | null>(null);
-  const [refetchNonce, setRefetchNonce] = useState(0);
 
   const [members, setMembers] = useState<DocumentData[]>([]);
   const [chats, setChats] = useState<DocumentData[]>([]);
@@ -174,10 +172,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const toggleSidebar = () => {
     setSidebarOpen(prev => !prev);
   };
-
-  const refetchMembers = useCallback(async () => {
-    setRefetchNonce(prev => prev + 1);
-  }, []);
   
   useEffect(() => {
     if (!firestore || !user) {
@@ -282,7 +276,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       unsubs.forEach(unsub => unsub());
       clearTimeout(timer);
     };
-  }, [firestore, user, isAuthLoading, refetchNonce, router, pathname]);
+  }, [firestore, user, isAuthLoading, router, pathname]);
 
   const handleSignOut = async () => {
     if (!auth) return;
@@ -311,7 +305,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     sermons,
     families,
     signOut: handleSignOut,
-    refetchMembers,
     isSidebarOpen,
     setSidebarOpen,
     toggleSidebar,

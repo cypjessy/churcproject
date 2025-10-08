@@ -19,7 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
-import { Calendar as CalendarIcon, Clapperboard, User, Video, Edit, Loader2 } from 'lucide-react';
+import { Calendar as CalendarIcon, Edit, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
@@ -51,7 +51,7 @@ export function EditSermonSheet({ isOpen, onOpenChange, sermon }: EditSermonShee
   });
   
   useEffect(() => {
-    if (sermon) {
+    if (sermon && isOpen) {
       form.reset({
         title: sermon.title,
         speaker: sermon.speaker,

@@ -1,6 +1,5 @@
 'use client';
 
-import type { DocumentData } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { SermonActions } from './sermon-actions';
 import { SermonPlayer } from '@/components/sermon-player';

@@ -1,6 +1,5 @@
 'use client';
 
-import type { DocumentData, Timestamp } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { EventActions } from './event-actions';
 import { Badge } from '@/components/ui/badge';

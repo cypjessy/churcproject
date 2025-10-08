@@ -45,6 +45,8 @@ interface MembersTableProps {
   onRefresh: () => void;
 }
 
+type SortKey = 'name' | 'category' | 'attendanceType' | 'createdAt';
+
 const ROWS_PER_PAGE = 10;
 
 const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentData, onEditClick: (member: DocumentData) => void, onDeleteClick: (memberId: string) => void }) => {
@@ -67,14 +69,14 @@ const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentDa
   ];
 
   return (
-    <Card className="mb-4 transition-transform hover:scale-[1.02]">
+    <Card className="mb-4 transition-transform hover:scale-[1.02] bg-slate-800/50 border-white/10">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
           <div className="font-bold text-lg text-white">{member.name}</div>
           <AlertDialog>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2">
+                <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2 transition-transform hover:scale-105">
                   <MoreVertical className="h-4 w-4" />
                   <span className="sr-only">Member Actions</span>
                 </Button>
@@ -304,7 +306,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
                        <AlertDialog>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
+                              <Button variant="ghost" size="icon" className="transition-transform hover:scale-105">
                                 <MoreVertical className="h-4 w-4" />
                                 <span className="sr-only">Member Actions</span>
                               </Button>

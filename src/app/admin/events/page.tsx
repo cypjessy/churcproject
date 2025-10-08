@@ -6,9 +6,38 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, CalendarOff } from 'lucide-react';
 import { EventCard } from '@/components/admin/events/event-card';
+import { useFirestore } from '@/firebase';
+import { doc, deleteDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import type { Event } from '@/contexts/admin-context';
 
 export default function EventsPage() {
-  const { events, isLoading, setCreateEventSheetOpen } = useAdmin();
+  const { 
+    events, 
+    isLoading, 
+    setCreateEventSheetOpen,
+    setSelectedEvent,
+    setEditEventSheetOpen,
+  } = useAdmin();
+
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const handleEditEvent = (event: Event) => {
+    setSelectedEvent(event);
+    setEditEventSheetOpen(true);
+  };
+
+  const handleDeleteEvent = async (eventId: string) => {
+    if (!firestore) return;
+    try {
+      await deleteDoc(doc(firestore, 'events', eventId));
+      toast({ title: "Event Deleted", description: "The event has been successfully removed." });
+      // The context will auto-update
+    } catch (e: any) {
+      toast({ title: "Error deleting event", description: e.message, variant: "destructive" });
+    }
+  };
 
   const sortedEvents = useMemo(() => {
     if (!events) return [];
@@ -52,7 +81,7 @@ export default function EventsPage() {
             View, create, and manage all church events.
           </p>
         </div>
-        <Button onClick={() => setCreateEventSheetOpen(true)}>
+        <Button onClick={() => setCreateEventSheetOpen(true)} className="transition-transform hover:scale-105">
           <PlusCircle className="mr-2 h-4 w-4" />
           Create New Event
         </Button>
@@ -72,7 +101,12 @@ export default function EventsPage() {
       ) : sortedEvents.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {sortedEvents.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard 
+                key={event.id} 
+                event={event}
+                onEdit={handleEditEvent}
+                onDelete={handleDeleteEvent}
+            />
           ))}
         </div>
       ) : (

@@ -50,7 +50,7 @@ export function EditEventSheet({ isOpen, onOpenChange, event }: EditEventSheetPr
   });
 
   useEffect(() => {
-    if (event) {
+    if (event && isOpen) {
       form.reset({
         title: event.title,
         time: event.time,

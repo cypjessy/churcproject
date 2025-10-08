@@ -5,7 +5,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ChevronDown, Home, User, MapPin, Phone, Users, MoreVertical, Edit, Trash2 } from 'lucide-react';
-import type { DocumentData } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import {
@@ -66,7 +65,7 @@ const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: 
     }, [homeChurch.members]);
 
     return (
-        <Card className="mb-4 bg-slate-800/50 border-white/10 overflow-hidden">
+        <Card className="mb-4 bg-slate-800/50 border-white/10 overflow-hidden transition-transform hover:scale-105">
              <div className="flex justify-between items-center p-4">
                 <CollapsibleTrigger asChild>
                     <div className="flex items-center gap-4 cursor-pointer flex-grow">
