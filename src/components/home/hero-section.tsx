@@ -93,8 +93,9 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
       </div>
        <button 
           onClick={handleMuteToggle} 
-          className="absolute bottom-6 right-6 z-20 bg-black/30 text-white rounded-full p-2 hover:bg-black/50 transition-all duration-200 hover:scale-110"
-          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+          className="absolute bottom-6 right-6 z-20 bg-black/30 text-white rounded-full p-2 hover:bg-black/50 transition-all duration-200 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
+          aria-label={isMuted ? 'Unmute background video' : 'Mute background video'}
+          aria-pressed={!isMuted}
       >
           {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
       </button>
