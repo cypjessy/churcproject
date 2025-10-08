@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -61,7 +62,7 @@ export function AiAssistantBriefing() {
           unreadChats: stats.unreadChats,
           unreadVisits: stats.unreadVisits,
           importantAppointments: stats.importantAppointments,
-          importantChats: stats.unreadChats,
+          importantChats: stats.importantChats,
           newMembersToday,
           sermonCount: sermons.length
         },
@@ -80,7 +81,7 @@ export function AiAssistantBriefing() {
     fetchBriefing();
     const interval = setInterval(fetchBriefing, 60000); // Refresh every 60 seconds
     return () => clearInterval(interval);
-  }, [stats]); 
+  }, [stats, members, sermons, user]); 
   
   const typedGreeting = useTypingAnimation(briefing?.greeting || '');
   const typedRecommendation = useTypingAnimation(briefing?.recommendation || '');
