@@ -11,6 +11,7 @@ import { motion } from 'framer-motion';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
+  onFindServiceClick: () => void;
 };
 
 // Constants extracted for better maintainability
@@ -20,7 +21,8 @@ const HERO_CONTENT = {
   description: "No matter where you are in your faith journey, you have a place here. Join us this weekend and experience life-changing community.",
   cta: {
     primary: "Find a Service",
-    secondary: "Watch Online"
+    secondary: "Watch Online",
+    tertiary: "Plan Your Visit"
   }
 } as const;
 
@@ -50,7 +52,7 @@ const DESKTOP_IMAGE = {
   blurDataURL: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
 };
 
-export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
+export function HeroSection({ onPlanVisitClick, onFindServiceClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -95,6 +97,11 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
 
   const handlePrimaryCTAClick = () => {
     trackInteraction('primary_cta_click');
+    onFindServiceClick();
+  };
+  
+  const handlePlanVisitClick = () => {
+    trackInteraction('tertiary_cta_click');
     onPlanVisitClick();
   };
 
@@ -228,13 +235,13 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"
             variants={itemVariants}
           >
-            <Button 
-              onClick={handlePrimaryCTAClick}
+             <Button 
+              onClick={handlePlanVisitClick}
               size="lg"
-              className="bg-white text-black hover:bg-white/90 px-12 py-6 text-lg rounded-full font-bold transition-all duration-200 hover:scale-105 shadow-2xl focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
+              className="bg-white text-black hover:bg-white/90 px-8 py-6 text-lg rounded-full font-bold transition-all duration-200 hover:scale-105 shadow-2xl focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
             >
               <Calendar className="mr-3 h-5 w-5" />
-              {HERO_CONTENT.cta.primary}
+              {HERO_CONTENT.cta.tertiary}
             </Button>
             
             <Button 
@@ -242,7 +249,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
               size="lg"
               variant="outline"
               onClick={handleSecondaryCTAClick}
-              className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-black px-12 py-6 text-lg rounded-full font-bold transition-all duration-200 hover:scale-105 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
+              className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-black px-8 py-6 text-lg rounded-full font-bold transition-all duration-200 hover:scale-105 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
             >
               <Link href="https://youtube.com/@rev.markkeitany?si=rmNeYasVnd-sklcp" target="_blank" rel="noopener noreferrer">
                 <Play className="mr-3 h-5 w-5" />

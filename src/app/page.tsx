@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useCallback } from 'react';
@@ -78,7 +77,7 @@ export default function Home() {
       />
       
       <main className="min-h-screen">
-        <HeroSection onPlanVisitClick={openSocialsModal} />
+        <HeroSection onPlanVisitClick={openVisitSheet} onFindServiceClick={openSocialsModal} />
         <AboutSection />
         <ServicesSection />
         <AppointmentStatusSection />
