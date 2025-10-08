@@ -6,6 +6,7 @@ import { DashboardStats } from '@/components/admin/dashboard/dashboard-stats';
 import { GrowthChart } from '@/components/admin/dashboard/growth-chart';
 import { RecentActivity } from '@/components/admin/dashboard/recent-activity';
 import { QuickActions } from '@/components/admin/dashboard/quick-actions';
+import { AiAssistantBriefing } from '@/components/admin/dashboard/ai-assistant-briefing';
 
 export default function DashboardPage() {
   return (
@@ -21,6 +22,9 @@ export default function DashboardPage() {
           </p>
         </div>
       </div>
+      
+      {/* AI Assistant Briefing */}
+      <AiAssistantBriefing />
 
       {/* Stats Grid */}
       <DashboardStats />

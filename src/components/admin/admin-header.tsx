@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Menu, Bell, Search } from 'lucide-react';
+import { Menu, Bell, Search, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +21,7 @@ import { Skeleton } from '../ui/skeleton';
 export function AdminHeader() {
   const { toggleSidebar, user, stats, signOut, isUserLoading } = useAdmin();
   const totalNotifications = stats.unreadChats + stats.pendingAppointments + stats.unreadVisits;
+  const totalPriorityItems = stats.importantAppointments + stats.importantChats;
 
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center gap-x-6 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg px-4 sm:px-6 lg:px-8">
@@ -63,6 +64,14 @@ export function AdminHeader() {
             <DropdownMenuContent align="end" className="w-80">
                 <DropdownMenuLabel>Notifications</DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                {totalPriorityItems > 0 && (
+                  <DropdownMenuItem>
+                    <div className="flex items-center space-x-3 w-full text-yellow-400">
+                    <Star className="h-4 w-4 text-yellow-400" />
+                    <span>{totalPriorityItems} priority item(s) need review</span>
+                    </div>
+                  </DropdownMenuItem>
+                )}
                 {stats.unreadChats > 0 && (
                 <DropdownMenuItem>
                     <div className="flex items-center space-x-3 w-full">

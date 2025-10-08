@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -7,7 +6,7 @@ import { useAuth, useFirestore, useUser } from '@/firebase';
 import { signOut as firebaseSignOut, User } from 'firebase/auth';
 import { collection, query, onSnapshot, DocumentData, FirestoreError, orderBy } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { Loader2 } from 'lucide-react';
+import ChurchLoader from '@/components/ChurchLoader';
 
 interface AdminStats {
   totalMembers: number;
@@ -24,6 +23,7 @@ interface AdminStats {
   rescheduledAppointments: number;
   importantAppointments: number;
   unreadChats: number;
+  importantChats: number;
   unreadVisits: number;
   upcomingEvents: number;
   homeChurches: number;
@@ -77,6 +77,7 @@ const defaultStats: AdminStats = {
   rescheduledAppointments: 0,
   importantAppointments: 0,
   unreadChats: 0,
+  importantChats: 0,
   unreadVisits: 0,
   upcomingEvents: 0,
   homeChurches: 0,
@@ -168,7 +169,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'chats', setState: setChats, queryBuilder: (ref: any) => query(ref, orderBy('startTime', 'desc')), calculateStats: (docs: DocumentData[]) => {
           const activeChats = docs.filter(d => !d.archived);
           setChats(activeChats);
-          setStats(prev => ({...prev, unreadChats: activeChats.filter(d => !d.read).length}));
+          setStats(prev => ({
+              ...prev, 
+              unreadChats: activeChats.filter(d => !d.read).length,
+              importantChats: activeChats.filter(d => d.isImportant).length
+          }));
       }},
       { name: 'visits', setState: setVisits, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           const totalVisitors = docs.reduce((sum, visit) => sum + (visit.visitorCount || 0), 0);
@@ -197,7 +202,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             totalHomeChurchMembers: totalMembers,
           }));
       }},
-      { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
+      { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
     ];
 
@@ -221,7 +226,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       );
     });
 
-    const timer = setTimeout(() => setIsDataLoading(false), 2000);
+    const timer = setTimeout(() => setIsDataLoading(false), 1500); // Simulate loading time
 
     return () => {
       unsubs.forEach(unsub => unsub());
@@ -268,12 +273,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setUploadSermonSheetOpen,
   };
   
+  if (isAuthLoading) {
+    return <ChurchLoader message="Authenticating..." />;
+  }
+
   if (!user && pathname.startsWith('/admin')) {
-    return (
-         <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-    )
+     return <ChurchLoader message="Redirecting..." />;
   }
 
   return (
