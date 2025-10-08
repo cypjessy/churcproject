@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -9,7 +10,7 @@ import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
 import { Toaster as SonnerToaster } from 'sonner';
 import { ChatBubble } from '@/components/chat-bubble';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { usePerformanceMonitoring } from '@/hooks/use-performance';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { useEffect } from 'react';
