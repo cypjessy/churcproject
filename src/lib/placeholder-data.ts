@@ -18,8 +18,15 @@ export const ABOUT_US = {
 };
 
 export const SERVICE_TIMES = [
-    { name: 'First Service', time: 'Sundays at 7:00 AM - 9:00 AM' },
-    { name: 'Second Service', time: 'Sundays at 9:00 AM - 1:00 PM' },
+    { name: 'Sunday Face to Face', time: '5:00 AM - 6:30 AM' },
+    { name: 'Sunday First Service', time: '6:30 AM - 9:30 AM' },
+    { name: 'Sunday Membership Class', time: '9:30 AM - 10:30 AM' },
+    { name: 'Sunday Second Service', time: '10:30 AM - 1:00 PM' },
+    { name: 'Monday Empowerment & Holy Communion', time: '5:00 PM - 6:30 PM' },
+    { name: 'Tuesday Deliverance Service', time: '9:00 AM - 1:00 PM' },
+    { name: 'Wednesday Travail to Prevail Service', time: '10:00 PM - 4:00 AM' },
+    { name: 'Show: The Morning Inspiration', time: 'Wednesday 6:00 AM - 7:00 AM' },
+    { name: 'Show: I Am a Sign and Wonder', time: 'Thursday 7:00 PM - 9:00 PM' },
 ];
 
 export const MINISTRIES = [
@@ -249,7 +256,7 @@ export const TOPICS = [
         },
         {
           "title": "Modeling Grace and Forgiveness",
-          "content": "More is caught than taught. Our children are watching how we live. One of the most powerful things we can model is grace and forgiveness. This means admitting when we are wrong and asking for their forgiveness. It means extending grace to them when they make mistakes. Creating a home environment where it's safe to fail and where forgiveness is freely given teaches them about the heart of God and the gospel more than any lesson could."
+          "content": "More is caught than taught. Our children are watching how we live. One of the most powerful things we can model is grace and forgiveness. This means admitting when we are wrong and asking for their forgiveness. It means extending grace to them when they make a mistake. Creating a home environment where it's safe to fail and where forgiveness is freely given teaches them about the heart of God and the gospel more than any lesson could."
         }
       ],
       "suggestions": [
