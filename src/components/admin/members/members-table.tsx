@@ -11,11 +11,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users } from 'lucide-react';
+import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,7 +31,7 @@ interface MembersTableProps {
   onRefresh: () => void;
 }
 
-type SortKey = 'createdAt' | 'name' | 'category' | 'attendanceType';
+const ROWS_PER_PAGE = 10;
 
 const MemberCard = ({ member, onEditClick }: { member: DocumentData, onEditClick: (member: DocumentData) => void }) => {
   const getCategoryVariant = (category: string) => {
@@ -98,6 +98,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<DocumentData | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
   const isMobile = useMediaQuery("(max-width: 768px)");
 
   const handleSort = (key: SortKey) => {
@@ -107,6 +108,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
       setSortKey(key);
       setSortDirection('desc');
     }
+    setCurrentPage(1);
   };
 
   const handleEditClick = (member: DocumentData) => {
@@ -146,13 +148,56 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
       return 0;
     });
   }, [data, sortKey, sortDirection]);
+
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
+    const endIndex = startIndex + ROWS_PER_PAGE;
+    return sortedData.slice(startIndex, endIndex);
+  }, [sortedData, currentPage]);
   
+  const totalPages = Math.ceil(sortedData.length / ROWS_PER_PAGE);
+
+  const renderPagination = () => (
+    <CardFooter className="flex items-center justify-between border-t border-white/10 pt-4">
+        <span className="text-sm text-slate-400">
+            Page {currentPage} of {totalPages}
+        </span>
+        <div className="flex items-center gap-2">
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+            >
+                <ChevronLeft className="h-4 w-4" />
+                Previous
+            </Button>
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+            >
+                Next
+                <ChevronRight className="h-4 w-4" />
+            </Button>
+        </div>
+    </CardFooter>
+  );
+
   const renderMobileView = () => (
-    <div>
-        {sortedData.map((member) => (
-            <MemberCard key={member.id} member={member} onEditClick={handleEditClick} />
-        ))}
-    </div>
+    <Card className="bg-transparent border-0 shadow-none">
+        <CardContent className="p-0">
+            {paginatedData.length > 0 ? paginatedData.map((member) => (
+                <MemberCard key={member.id} member={member} onEditClick={handleEditClick} />
+            )) : (
+                 <div className="text-center py-10 text-slate-400">
+                    No members found.
+                </div>
+            )}
+        </CardContent>
+        {totalPages > 1 && renderPagination()}
+    </Card>
   );
 
   const renderDesktopView = () => (
@@ -189,7 +234,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sortedData.length > 0 ? sortedData.map((member) => (
+                {paginatedData.length > 0 ? paginatedData.map((member) => (
                   <TableRow key={member.id}>
                     <TableCell className="font-medium">
                       <div className="text-white">{member.name}</div>
@@ -233,6 +278,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
             </Table>
           </div>
         </CardContent>
+        {totalPages > 1 && renderPagination()}
       </Card>
   )
 
@@ -249,3 +295,4 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
   );
 }
 
+    
