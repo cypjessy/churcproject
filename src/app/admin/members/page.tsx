@@ -125,16 +125,16 @@ export default function MembersPage() {
             Church Members
           </h1>
         </div>
-        <Card className="border-red-200 dark:border-red-800">
+        <Card className="border-red-200 dark:border-red-800 bg-red-500/10 backdrop-blur-lg">
           <CardContent className="pt-6">
             <div className="text-center">
               <div className="mx-auto h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/20 flex items-center justify-center mb-4">
                 <Users className="h-6 w-6 text-red-600 dark:text-red-400" />
               </div>
-              <h3 className="text-lg font-medium text-red-900 dark:text-red-100 mb-2">
+              <h3 className="text-lg font-medium text-red-100 dark:text-red-100 mb-2">
                 Failed to Load Members
               </h3>
-              <p className="text-red-600 dark:text-red-300 mb-4">
+              <p className="text-red-300 dark:text-red-300 mb-4">
                 {error.message || 'An error occurred while loading members data.'}
               </p>
               <Button onClick={handleRefresh} variant="outline">
@@ -206,7 +206,7 @@ export default function MembersPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabValue)}>
-        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 bg-slate-800/80 backdrop-blur-sm border border-slate-700">
            {tabs.map(tab => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label} ({tabCounts[tab.value]})
@@ -217,7 +217,7 @@ export default function MembersPage() {
         <div className="mt-6">
             {/* Search and Filters */}
             {!isLoading && (
-              <Card>
+              <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
                 <CardContent className="pt-6">
                   <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                     <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -305,14 +305,14 @@ export default function MembersPage() {
             ) : (
                 <div className="mt-6">
                 {filteredMembers.length === 0 && members.length > 0 ? (
-                    <Card>
+                    <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
                     <CardContent className="pt-6">
                         <div className="text-center py-12">
                         <Search className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">
+                        <h3 className="text-lg font-medium text-slate-100 dark:text-white mb-2">
                             No members match your search
                         </h3>
-                        <p className="text-slate-600 dark:text-slate-400 mb-4">
+                        <p className="text-slate-400 dark:text-slate-400 mb-4">
                             Try adjusting your search terms or filters.
                         </p>
                         <Button onClick={handleClearFilters}>
@@ -322,14 +322,14 @@ export default function MembersPage() {
                     </CardContent>
                     </Card>
                 ) : filteredMembers.length === 0 && members.length === 0 ? (
-                     <Card>
+                     <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
                         <CardContent className="pt-6">
                             <div className="text-center py-12">
                             <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">
+                            <h3 className="text-lg font-medium text-slate-100 dark:text-white mb-2">
                                 No members found
                             </h3>
-                            <p className="text-slate-600 dark:text-slate-400 mb-4">
+                            <p className="text-slate-400 dark:text-slate-400 mb-4">
                                 Get started by adding your first church member.
                             </p>
                             <Button onClick={handleAddMember}>
@@ -349,4 +349,3 @@ export default function MembersPage() {
     </div>
   );
 }
-

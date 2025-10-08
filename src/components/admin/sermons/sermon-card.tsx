@@ -4,6 +4,7 @@ import type { DocumentData } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { SermonActions } from './sermon-actions';
 import { SermonPlayer } from '@/components/sermon-player';
+import { cn } from '@/lib/utils';
 
 interface SermonCardProps {
   sermon: DocumentData;
@@ -21,7 +22,9 @@ export function SermonCard({ sermon }: SermonCardProps) {
   });
 
   return (
-    <Card className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl flex flex-col">
+    <Card className={cn(
+      "rounded-2xl shadow-lg overflow-hidden bg-white/10 backdrop-blur-lg border border-white/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl flex flex-col"
+    )}>
       <div className="relative">
         <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
         <div className="absolute top-2 right-2 z-10">

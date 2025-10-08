@@ -28,7 +28,7 @@ const actions = [
 // It can be enhanced later to trigger the sheets directly from the dashboard.
 export function QuickActions() {
   return (
-    <Card className="bg-white dark:bg-slate-900 shadow-md">
+    <Card className="bg-white/10 backdrop-blur-lg border border-white/20 shadow-md">
       <CardHeader>
         <CardTitle>Quick Actions</CardTitle>
       </CardHeader>
@@ -38,7 +38,7 @@ export function QuickActions() {
             key={action.title}
             asChild
             variant="outline"
-            className="h-20 text-lg justify-start p-6 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/50 dark:hover:bg-slate-800"
+            className="h-20 text-lg justify-start p-6 bg-slate-50/10 hover:bg-slate-100/20 dark:bg-slate-800/50 dark:hover:bg-slate-800/80 border-white/20"
           >
             <Link href={action.href}>
               <action.icon className="h-6 w-6 mr-4 text-primary" />

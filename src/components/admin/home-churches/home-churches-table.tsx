@@ -33,7 +33,7 @@ export function HomeChurchesTable({ data }: HomeChurchesTableProps) {
 
   return (
     <>
-      <Card>
+      <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
         <CardContent>
           <Table>
             <TableHeader>

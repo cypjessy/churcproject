@@ -61,7 +61,7 @@ export function VisitsTable({ data }: VisitsTableProps) {
   }, [data, sortKey, sortDirection]);
 
   return (
-    <Card>
+    <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
       <CardContent>
         <Table>
           <TableHeader>
@@ -94,7 +94,7 @@ export function VisitsTable({ data }: VisitsTableProps) {
               </TableRow>
             ) : (
               sortedData.map((visit) => (
-                <TableRow key={visit.id} className={!visit.read ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''}>
+                <TableRow key={visit.id} className={!visit.read ? 'bg-blue-50/5 dark:bg-blue-900/10' : ''}>
                   <TableCell className="font-medium">{visit.name}</TableCell>
                   <TableCell>{visit.phone}</TableCell>
                   <TableCell>{visit.visitDate}</TableCell>

@@ -73,7 +73,7 @@ export function ChatMessageArea({ chat, isLoading: isChatLoading }: ChatMessageA
   const isLoading = isChatLoading || areMessagesLoading;
 
   return (
-    <Card className="h-full flex flex-col shadow-md">
+    <Card className="h-full flex flex-col shadow-md bg-white/10 backdrop-blur-lg border border-white/20">
       <CardHeader className="flex-row items-center justify-between">
         <h2 className="text-lg font-semibold">Chat Details</h2>
         {chat && !chat.read && (
@@ -108,7 +108,7 @@ export function ChatMessageArea({ chat, isLoading: isChatLoading }: ChatMessageA
                     'max-w-lg rounded-xl p-3 text-sm',
                     message.sender === 'user'
                       ? 'bg-blue-100 dark:bg-blue-900/60'
-                      : 'bg-slate-100 dark:bg-slate-800'
+                      : 'bg-slate-100/10 dark:bg-slate-800/80'
                   )}>
                     <p className="whitespace-pre-wrap">{message.text}</p>
                   </div>

@@ -18,7 +18,7 @@ export function ChatList({ selectedChatId, onSelectChat }: ChatListProps) {
   const { chats, isLoading } = useAdmin();
 
   return (
-    <Card className="h-full flex flex-col shadow-md">
+    <Card className="h-full flex flex-col shadow-md bg-white/10 backdrop-blur-lg border border-white/20">
       <CardHeader>
         <h2 className="text-lg font-semibold">Conversations</h2>
       </CardHeader>
@@ -47,7 +47,7 @@ export function ChatList({ selectedChatId, onSelectChat }: ChatListProps) {
                   'w-full text-left p-3 rounded-lg flex items-start space-x-3 transition-colors',
                   selectedChatId === chat.id
                     ? 'bg-blue-100 dark:bg-blue-900/40'
-                    : 'hover:bg-slate-100 dark:hover:bg-slate-800/50'
+                    : 'hover:bg-slate-100/10 dark:hover:bg-slate-800/50'
                 )}
               >
                 <div className="relative flex-shrink-0">

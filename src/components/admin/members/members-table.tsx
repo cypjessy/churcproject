@@ -100,19 +100,21 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
     const isOpen = !!openCollapsibles[member.id];
 
     return (
-      <Collapsible asChild key={member.id} open={isOpen} onOpenChange={() => isFamily && toggleCollapsible(member.id)}>
-        <tbody className="border-b">
-          <TableRow className={cn(isOpen && "bg-muted/50", "cursor-pointer")} onClick={() => isFamily && toggleCollapsible(member.id)}>
+      <tbody className="border-b" key={member.id}>
+        <Collapsible asChild open={isOpen} onOpenChange={() => isFamily && toggleCollapsible(member.id)}>
+          <TableRow className={cn(isOpen && "bg-muted/50")}>
              <TableCell className="font-medium">
-               <div className="flex items-center gap-2">
-                {isFamily ? (
-                  isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />
-                ) : (
-                  <div className="w-4"></div> /* Spacer for alignment */
-                )}
-                <span>{member.name}</span>
-                {isFamily && <Badge variant="outline" className="ml-2">{familyMembers.length + 1} members</Badge>}
-               </div>
+                <CollapsibleTrigger asChild disabled={!isFamily}>
+                   <div className={cn("flex items-center gap-2 w-full text-left", isFamily && "cursor-pointer")}>
+                     {isFamily ? (
+                       isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />
+                     ) : (
+                       <div className="w-4"></div> /* Spacer for alignment */
+                     )}
+                     <span>{member.name}</span>
+                     {isFamily && <Badge variant="outline" className="ml-2">{familyMembers.length + 1} members</Badge>}
+                   </div>
+                </CollapsibleTrigger>
             </TableCell>
             <TableCell>{member.email}</TableCell>
             <TableCell>{member.phone}</TableCell>
@@ -145,32 +147,32 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
                 </DropdownMenu>
             </TableCell>
           </TableRow>
-          {isFamily && familyMembers.length > 0 && (
-            <CollapsibleContent asChild>
-              <TableRow className="bg-slate-50 dark:bg-slate-800/50">
-                <TableCell colSpan={9} className="p-0">
-                  <div className="p-4 pl-16">
-                    <h4 className="font-semibold mb-2 flex items-center gap-2"><Users className="h-4 w-4" /> Family Members</h4>
-                    <ul className="space-y-2 list-disc list-inside">
-                      {familyMembers.map(fm => (
-                        <li key={fm.id} className="text-sm text-muted-foreground">
-                          <span className="font-medium text-foreground">{fm.name}</span>
-                          {' '}({fm.relationshipToHead || 'member'}) - <span className="capitalize">{fm.category}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </TableCell>
-              </TableRow>
-            </CollapsibleContent>
-          )}
-        </tbody>
-      </Collapsible>
+        </Collapsible>
+        {isFamily && familyMembers.length > 0 && (
+          <CollapsibleContent asChild>
+            <TableRow className="bg-slate-50/5 dark:bg-slate-800/30">
+              <TableCell colSpan={9} className="p-0">
+                <div className="p-4 pl-16">
+                  <h4 className="font-semibold mb-2 flex items-center gap-2"><Users className="h-4 w-4" /> Family Members</h4>
+                  <ul className="space-y-2 list-disc list-inside">
+                    {familyMembers.map(fm => (
+                      <li key={fm.id} className="text-sm text-muted-foreground">
+                        <span className="font-medium text-foreground">{fm.name}</span>
+                        {' '}({fm.relationshipToHead || 'member'}) - <span className="capitalize">{fm.category}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </TableCell>
+            </TableRow>
+          </CollapsibleContent>
+        )}
+      </tbody>
     )
   }
 
   return (
-    <Card>
+    <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
       <CardContent>
           <Table>
               <TableHeader>

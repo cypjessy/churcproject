@@ -44,7 +44,7 @@ export function GrowthChart() {
   }, [members]);
 
   return (
-    <Card className="bg-white dark:bg-slate-900 shadow-md">
+    <Card className="bg-white/10 backdrop-blur-lg border border-white/20 shadow-md">
       <CardHeader>
         <CardTitle>Member Growth</CardTitle>
         <CardDescription>New member registrations over the last 6 months.</CardDescription>
@@ -62,9 +62,11 @@ export function GrowthChart() {
                 <Tooltip 
                     cursor={{ fill: 'rgba(128,128,128,0.1)' }}
                     contentStyle={{ 
-                        background: 'rgba(255,255,255,0.8)', 
-                        border: '1px solid #ccc',
-                        color: '#333'
+                        background: 'rgba(50,50,50,0.8)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(255,255,255,0.2)',
+                        color: '#fff',
+                        borderRadius: '0.5rem'
                     }} 
                 />
                 <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />

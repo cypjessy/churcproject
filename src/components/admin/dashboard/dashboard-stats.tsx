@@ -98,7 +98,7 @@ export function DashboardStats() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[...Array(8)].map((_, i) => (
-          <Card key={i} className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-700">
+          <Card key={i} className="bg-white/10 backdrop-blur-lg border-white/20">
             <CardContent className="p-6">
               <Skeleton className="h-4 w-20 mb-2" />
               <Skeleton className="h-8 w-12 mb-2" />
@@ -131,18 +131,18 @@ export function DashboardStats() {
         return (
           <Card 
             key={statKey}
-            className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-700 hover:shadow-lg transition-all duration-200 hover:scale-105"
+            className="bg-white/10 backdrop-blur-lg border border-white/20 hover:shadow-lg transition-all duration-200 hover:scale-105"
           >
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                  <p className="text-sm font-medium text-slate-300 dark:text-slate-400">
                     {config.label}
                   </p>
-                  <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
+                  <p className="text-2xl font-bold text-white dark:text-white mt-1">
                     {value}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-xs text-slate-400 dark:text-slate-400 mt-1">
                     Updated just now
                   </p>
                 </div>
