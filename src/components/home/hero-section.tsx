@@ -1,10 +1,10 @@
-
 'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2 } from 'lucide-react';
+import { useMediaQuery } from '@/hooks/use-media-query';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
@@ -12,6 +12,7 @@ type HeroSectionProps = {
 
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
+  const isDesktop = useMediaQuery('(min-width: 768px)');
 
   const desktopVideoId = 'YCGV4FiF1CA';
   const mobileVideoId = 'ZrQ-Blqloac';
@@ -27,20 +28,21 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   return (
     <section id="home" className="hero">
       <div className="video-background">
-        {/* Desktop Video */}
-        <iframe
-          className="hidden md:block absolute top-0 left-0 w-full h-full object-cover"
-          src={desktopVideoSrc}
-          allow="autoplay; fullscreen"
-          title="background-video-desktop"
-        ></iframe>
-        {/* Mobile Video */}
-        <iframe
-          className="block md:hidden absolute top-0 left-0 w-full h-full object-cover"
-          src={mobileVideoSrc}
-          allow="autoplay; fullscreen"
-          title="background-video-mobile"
-        ></iframe>
+        {isDesktop ? (
+          <iframe
+            className="absolute top-0 left-0 w-full h-full object-cover"
+            src={desktopVideoSrc}
+            allow="autoplay; fullscreen"
+            title="background-video-desktop"
+          ></iframe>
+        ) : (
+          <iframe
+            className="absolute top-0 left-0 w-full h-full object-cover"
+            src={mobileVideoSrc}
+            allow="autoplay; fullscreen"
+            title="background-video-mobile"
+          ></iframe>
+        )}
       </div>
       <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
         <div className="absolute inset-0 bg-black/60 md:hidden" />
