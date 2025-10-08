@@ -36,21 +36,21 @@ export function EventsSection() {
         today.setHours(0, 0, 0, 0); // Set to start of today
         return allEvents.filter(event => {
             if (!event.date) return false;
-            // Convert Firestore Timestamp to JS Date for comparison
-            const eventDate = event.date.toDate();
+            // Handle both Timestamp and JS Date objects
+            const eventDate = event.date.toDate ? event.date.toDate() : new Date(event.date);
             return eventDate >= today;
         });
     }, [allEvents]);
 
     const getMonthAbbreviation = (timestamp: Timestamp) => {
         if (!timestamp) return 'N/A';
-        const date = timestamp.toDate();
+        const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
         return date.toLocaleString('default', { month: 'short' }).toUpperCase();
     };
     
     const getDay = (timestamp: Timestamp) => {
         if (!timestamp) return 'N/A';
-        const date = timestamp.toDate();
+        const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
         return date.getDate();
     }
 
