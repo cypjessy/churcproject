@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -80,11 +81,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
         </div>
 
         <div className="relative z-10 text-center text-white px-6 max-w-6xl mx-auto">
-          <div className="mb-8">
-            <span className="inline-block bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm font-semibold mb-6 border border-white/30">
-              You&apos;re Welcome Here
-            </span>
-          </div>
           
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-tight tracking-tight">
             YOUR LIFE
