@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -15,14 +16,8 @@ import { AppointmentActions } from './appointment-actions';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, User, ChevronLeft, ChevronRight, MoreVertical, Phone, Calendar, MessageSquare, Clock } from 'lucide-react';
+import { ArrowUpDown, User, ChevronLeft, ChevronRight, Phone, Calendar, MessageSquare, Clock } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 interface AppointmentsTableProps {
@@ -34,7 +29,7 @@ type SortKey = 'createdAt' | 'status';
 
 const ROWS_PER_PAGE = 10;
 
-const AppointmentCard = ({ appointment, onEditClick }: { appointment: DocumentData, onEditClick: (appointment: DocumentData) => void }) => {
+const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
   const getStatusVariant = (status: string) => {
     switch (status) {
       case 'confirmed': return 'default';
@@ -171,10 +166,10 @@ export function AppointmentsTable({ data, onRefresh }: AppointmentsTableProps) {
      <Card className="bg-transparent border-0 shadow-none">
         <CardContent className="p-0">
             {paginatedData.length > 0 ? paginatedData.map((appointment) => (
-                <AppointmentCard key={appointment.id} appointment={appointment} onEditClick={() => {}} />
+                <AppointmentCard key={appointment.id} appointment={appointment} />
             )) : (
                  <div className="text-center py-10 text-slate-400">
-                    No appointments found.
+                    No appointments found for this filter.
                 </div>
             )}
         </CardContent>
@@ -212,7 +207,7 @@ export function AppointmentsTable({ data, onRefresh }: AppointmentsTableProps) {
               {paginatedData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={7} className="h-24 text-center">
-                    No appointment requests found.
+                    No appointment requests found for this filter.
                   </TableCell>
                 </TableRow>
               ) : (

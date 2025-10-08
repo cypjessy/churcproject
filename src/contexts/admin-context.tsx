@@ -17,7 +17,10 @@ interface AdminStats {
   kids: number;
   physicalAttendance: number;
   onlineAttendance: number;
+  totalAppointments: number;
   pendingAppointments: number;
+  confirmedAppointments: number;
+  cancelledAppointments: number;
   unreadChats: number;
   unreadVisits: number;
   upcomingEvents: number;
@@ -58,7 +61,10 @@ const defaultStats: AdminStats = {
   kids: 0,
   physicalAttendance: 0,
   onlineAttendance: 0,
+  totalAppointments: 0,
   pendingAppointments: 0,
+  confirmedAppointments: 0,
+  cancelledAppointments: 0,
   unreadChats: 0,
   unreadVisits: 0,
   upcomingEvents: 0,
@@ -131,7 +137,15 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             onlineAttendance: docs.filter(m => m.attendanceType === 'online').length,
           }));
       }},
-      { name: 'appointments', setState: setAppointments, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, pendingAppointments: docs.filter(d => d.status === 'pending').length})) },
+      { name: 'appointments', setState: setAppointments, calculateStats: (docs: DocumentData[]) => {
+          setStats(prev => ({
+              ...prev, 
+              totalAppointments: docs.length,
+              pendingAppointments: docs.filter(d => d.status === 'pending').length,
+              confirmedAppointments: docs.filter(d => d.status === 'confirmed').length,
+              cancelledAppointments: docs.filter(d => d.status === 'cancelled').length,
+          }));
+      }},
       { name: 'chats', setState: setChats, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, unreadChats: docs.filter(d => !d.read).length})) },
       { name: 'visits', setState: setVisits, calculateStats: (docs: DocumentData[]) => {
           const totalVisitors = docs.reduce((sum, visit) => sum + (visit.visitorCount || 0), 0);

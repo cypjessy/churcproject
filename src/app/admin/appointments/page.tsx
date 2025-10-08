@@ -1,12 +1,143 @@
+
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { AppointmentsTable } from '@/components/admin/appointments/appointments-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  CalendarClock,
+  Clock,
+  CheckCircle,
+  XCircle,
+  ChevronDown
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+
+const statConfigs = {
+  totalAppointments: { 
+    label: 'Total Requests', 
+    icon: CalendarClock, 
+    gradient: 'from-blue-500 to-cyan-500'
+  },
+  pendingAppointments: { 
+    label: 'Pending', 
+    icon: Clock, 
+    gradient: 'from-amber-500 to-yellow-500'
+  },
+  confirmedAppointments: { 
+    label: 'Confirmed', 
+    icon: CheckCircle, 
+    gradient: 'from-green-500 to-emerald-500'
+  },
+  cancelledAppointments: { 
+    label: 'Cancelled', 
+    icon: XCircle, 
+    gradient: 'from-red-500 to-rose-500'
+  },
+};
+
+const filterCategories = [
+    { value: 'all', label: 'All Requests', icon: CalendarClock, color: 'bg-slate-700' },
+    { value: 'pending', label: 'Pending', icon: Clock, color: 'bg-amber-600' },
+    { value: 'confirmed', label: 'Confirmed', icon: CheckCircle, color: 'bg-green-600' },
+    { value: 'cancelled', label: 'Cancelled', icon: XCircle, color: 'bg-red-600' },
+];
+
+const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
+    if (isLoading) {
+        return (
+            <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
+                <CardContent className="pt-6">
+                    <Skeleton className="h-24" />
+                </CardContent>
+            </Card>
+        )
+    }
+
+    return (
+      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 hover:shadow-lg transition-all duration-200 hover:scale-105">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-slate-300 dark:text-slate-400">
+                {title}
+              </p>
+              <p className="text-2xl font-bold text-white dark:text-white mt-1">
+                {value}
+              </p>
+            </div>
+            <div className={`p-3 rounded-xl bg-gradient-to-br ${gradient}`}>
+              <Icon className="h-6 w-6 text-white" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+};
+
 
 export default function AppointmentsPage() {
-  const { appointments, isLoading, refetchMembers } = useAdmin();
+  const { appointments, isLoading, stats, refetchMembers } = useAdmin();
+  const [activeTab, setActiveTab] = useState('all');
+  const isMobile = useMediaQuery("(max-width: 768px)");
+
+  const filteredAppointments = useMemo(() => {
+    if (activeTab === 'all') {
+      return appointments;
+    }
+    return appointments.filter(appt => appt.status === activeTab);
+  }, [appointments, activeTab]);
+
+  const statItems = ['totalAppointments', 'pendingAppointments', 'confirmedAppointments', 'cancelledAppointments'];
+
+  const renderCategoryFilters = () => {
+    if (isMobile) {
+        const activeCategory = filterCategories.find(c => c.value === activeTab);
+        return (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" className="w-full justify-between">
+                       <div className="flex items-center gap-2">
+                           {activeCategory && <activeCategory.icon className="h-4 w-4" />}
+                           {activeCategory?.label || 'Select Status'}
+                       </div>
+                       <ChevronDown className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
+                    {filterCategories.map(({ value, label, icon: Icon }) => (
+                         <DropdownMenuItem key={value} onSelect={() => setActiveTab(value)}>
+                            <Icon className="mr-2 h-4 w-4" />
+                            {label}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        )
+    }
+
+    return (
+         <div className="flex flex-wrap gap-3">
+            {filterCategories.map(({ value, label, icon: Icon, color }) => (
+                <Button 
+                    key={value}
+                    onClick={() => setActiveTab(value)}
+                    variant={activeTab === value ? 'default' : 'secondary'}
+                    className={`rounded-full px-4 py-2 text-sm transition-all duration-200 ${
+                        activeTab === value ? `${color} text-white shadow-md scale-105` : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
+                    }`}
+                >
+                    <Icon className="mr-2 h-4 w-4" />
+                    {label}
+                </Button>
+            ))}
+        </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -18,14 +149,35 @@ export default function AppointmentsPage() {
           View and manage all user-submitted appointment requests.
         </p>
       </div>
+
+      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {statItems.map(statKey => {
+            const config = statConfigs[statKey as keyof typeof statConfigs];
+            const value = stats[statKey as keyof typeof stats];
+            return (
+                <StatCard 
+                    key={statKey}
+                    title={config.label}
+                    value={value}
+                    icon={config.icon}
+                    gradient={config.gradient}
+                    isLoading={isLoading}
+                />
+            )
+        })}
+      </section>
+
+      <div className="mb-6">
+          {renderCategoryFilters()}
+      </div>
       
-      {isLoading ? (
+      {isLoading && !appointments.length ? (
         <div className="space-y-4">
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-64 w-full" />
         </div>
       ) : (
-        <AppointmentsTable data={appointments} onRefresh={refetchMembers} />
+        <AppointmentsTable data={filteredAppointments} onRefresh={refetchMembers} />
       )}
     </div>
   );
