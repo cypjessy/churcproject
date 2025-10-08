@@ -1,12 +1,11 @@
-
 'use client';
 
 import React from 'react';
 import { useAdmin } from '@/contexts/admin-context';
-import { cn } from '@/lib/utils';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { AdminHeader } from '@/components/admin/admin-header';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { useMediaQuery } from '@/hooks/use-media-query';
 
 export default function AdminLayoutClient({
   children,
@@ -14,6 +13,7 @@ export default function AdminLayoutClient({
   children: React.ReactNode;
 }) {
   const { isSidebarOpen, setSidebarOpen } = useAdmin();
+  const isMobile = useMediaQuery('(max-width: 1023px)');
 
   return (
     <div className="min-h-screen w-full bg-slate-100 dark:bg-slate-950">
@@ -23,7 +23,7 @@ export default function AdminLayoutClient({
       </div>
 
       {/* Mobile Sidebar */}
-      <Sheet open={isSidebarOpen && window.innerWidth < 1024} onOpenChange={setSidebarOpen}>
+      <Sheet open={isSidebarOpen && isMobile} onOpenChange={setSidebarOpen}>
         <SheetContent side="left" className="p-0 w-72 border-r-0">
           <AdminSidebar />
         </SheetContent>
