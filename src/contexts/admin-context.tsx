@@ -26,6 +26,7 @@ interface AdminStats {
   unreadVisits: number;
   upcomingEvents: number;
   homeChurches: number;
+  totalHomeChurchMembers: number;
   totalFamilies: number;
   totalVisits: number;
   totalVisitors: number;
@@ -71,6 +72,7 @@ const defaultStats: AdminStats = {
   unreadVisits: 0,
   upcomingEvents: 0,
   homeChurches: 0,
+  totalHomeChurchMembers: 0,
   totalFamilies: 0,
   totalVisits: 0,
   totalVisitors: 0,
@@ -169,7 +171,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           }).length;
           setStats(prev => ({...prev, upcomingEvents: upcoming }));
       }},
-      { name: 'homeChurches', setState: setHomeChurches, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, homeChurches: docs.length})) },
+      { name: 'homeChurches', setState: setHomeChurches, calculateStats: (docs: DocumentData[]) => {
+          const totalMembers = docs.reduce((sum, group) => sum + (group.members?.length || 0), 0);
+          setStats(prev => ({
+            ...prev, 
+            homeChurches: docs.length,
+            totalHomeChurchMembers: totalMembers,
+          }));
+      }},
       { name: 'sermons', setState: setSermons, calculateStats: () => {} },
       { name: 'families', setState: setFamilies, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
     ];
@@ -252,5 +261,3 @@ export function useAdmin() {
   }
   return context;
 }
-
-    
