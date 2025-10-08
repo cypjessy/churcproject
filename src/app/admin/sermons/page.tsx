@@ -1,13 +1,12 @@
-
 'use client';
 
 import React, { useState } from 'react';
-import { SermonsTable } from '@/components/admin/sermons/sermons-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { UploadCloud } from 'lucide-react';
+import { UploadCloud, Clapperboard } from 'lucide-react';
 import { UploadSermonSheet } from '@/components/admin/sermons/upload-sermon-sheet';
+import { SermonCard } from '@/components/admin/sermons/sermon-card';
 
 export default function SermonsPage() {
   const { sermons, isLoading } = useAdmin();
@@ -33,12 +32,36 @@ export default function SermonsPage() {
         </div>
         
         {isLoading ? (
-          <div className="space-y-4">
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-64 w-full" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10">
+                <Skeleton className="aspect-video w-full" />
+                <div className="p-6">
+                    <Skeleton className="h-4 w-1/2 mb-2" />
+                    <Skeleton className="h-6 w-3/4 mb-2" />
+                    <Skeleton className="h-4 w-1/2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : sermons.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {sermons.map((sermon) => (
+                <SermonCard key={sermon.id} sermon={sermon} />
+            ))}
           </div>
         ) : (
-          <SermonsTable data={sermons} />
+          <div className="flex flex-col items-center justify-center text-center py-20 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
+            <Clapperboard className="h-16 w-16 text-slate-400 dark:text-slate-500 mb-4" />
+            <h3 className="text-xl font-semibold text-slate-900 dark:text-white">No Sermons Yet</h3>
+            <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-2 mb-6">
+                Your sermon archive is empty. Upload your first sermon to get started.
+            </p>
+            <Button onClick={() => setIsSheetOpen(true)}>
+                <UploadCloud className="mr-2 h-4 w-4" />
+                Upload First Sermon
+            </Button>
+          </div>
         )}
       </div>
     </>
