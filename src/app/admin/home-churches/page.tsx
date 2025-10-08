@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -24,7 +25,7 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     }
 
     return (
-      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 hover:shadow-lg transition-all duration-200 hover:scale-105">
+      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 transition-all duration-200 hover:scale-105">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>

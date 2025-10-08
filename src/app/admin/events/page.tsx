@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo } from 'react';
@@ -33,7 +34,6 @@ export default function EventsPage() {
     try {
       await deleteDoc(doc(firestore, 'events', eventId));
       toast({ title: "Event Deleted", description: "The event has been successfully removed." });
-      // The context will auto-update
     } catch (e: any) {
       toast({ title: "Error deleting event", description: e.message, variant: "destructive" });
     }

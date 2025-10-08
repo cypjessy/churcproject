@@ -85,7 +85,7 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     }
 
     return (
-      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 hover:shadow-lg transition-all duration-200 hover:scale-105">
+      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 transition-all duration-200 hover:scale-105">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
@@ -190,13 +190,12 @@ const importMemberSchema = z.object({
 });
 
 export default function ChurchMembersPage() {
-  const { members, families: allFamilies, isLoading, refetchMembers, stats, setAddMemberSheetOpen } = useAdmin();
+  const { members, families: allFamilies, isLoading, stats, setAddMemberSheetOpen } = useAdmin();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [familySearchTerm, setFamilySearchTerm] = useState('');
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
   const isMobile = useMediaQuery("(max-width: 768px)");
@@ -249,12 +248,6 @@ export default function ChurchMembersPage() {
 
     return familyData;
   }, [allFamilies, members, familySearchTerm, isLoading]);
-  
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await refetchMembers();
-    setTimeout(() => setIsRefreshing(false), 500);
-  };
   
   const toggleFamilyExpansion = (familyId: string) => {
     setExpandedFamilies(prev => {
@@ -327,7 +320,6 @@ export default function ChurchMembersPage() {
           try {
             await batch.commit();
             toast({ title: "Import Successful", description: `${validRecords} members were successfully imported.` });
-            await refetchMembers();
           } catch (e: any) {
             toast({ title: "Import Failed", description: e.message, variant: "destructive" });
           }
@@ -407,18 +399,13 @@ export default function ChurchMembersPage() {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
-                    <div className="flex items-center gap-4 w-full sm:w-auto">
-                        <Button variant="outline" onClick={handleRefresh} disabled={isRefreshing} className="w-full sm:w-auto">
-                            <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} /> Refresh
-                        </Button>
-                        <div className="text-sm text-slate-400 whitespace-nowrap">
-                            Showing {searchedMembers.length} results
-                        </div>
+                    <div className="text-sm text-slate-400 whitespace-nowrap">
+                        Showing {searchedMembers.length} results
                     </div>
                 </div>
             </CardContent>
         </Card>
-        <MembersTable data={searchedMembers} onRefresh={handleRefresh} />
+        <MembersTable data={searchedMembers} />
       </div>
     );
   };
@@ -480,7 +467,7 @@ export default function ChurchMembersPage() {
         <div className="flex flex-wrap items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline">
+              <Button variant="outline" className="transition-transform hover:scale-105">
                 <FileDown className="mr-2 h-4 w-4" /> Export
               </Button>
             </DropdownMenuTrigger>
@@ -496,7 +483,7 @@ export default function ChurchMembersPage() {
             className="hidden"
             accept=".csv"
           />
-          <Button variant="outline" onClick={handleImportClick} disabled={isImporting}>
+          <Button variant="outline" onClick={handleImportClick} disabled={isImporting} className="transition-transform hover:scale-105">
             {isImporting ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
@@ -505,7 +492,7 @@ export default function ChurchMembersPage() {
             Import
           </Button>
 
-          <Button onClick={() => setAddMemberSheetOpen(true)}><PlusCircle className="mr-2 h-4 w-4" /> Add Member</Button>
+          <Button onClick={() => setAddMemberSheetOpen(true)} className="transition-transform hover:scale-105"><PlusCircle className="mr-2 h-4 w-4" /> Add Member</Button>
         </div>
       </header>
 

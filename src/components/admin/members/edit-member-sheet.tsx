@@ -39,10 +39,9 @@ interface EditMemberSheetProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   member: DocumentData | null;
-  onMemberUpdate: () => void;
 }
 
-export function EditMemberSheet({ isOpen, onOpenChange, member, onMemberUpdate }: EditMemberSheetProps) {
+export function EditMemberSheet({ isOpen, onOpenChange, member }: EditMemberSheetProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,7 +88,6 @@ export function EditMemberSheet({ isOpen, onOpenChange, member, onMemberUpdate }
         description: `${values.name}'s details have been successfully updated.`,
       });
 
-      onMemberUpdate(); // Trigger refetch
       handleClose();
     } catch (error: any) {
       toast({

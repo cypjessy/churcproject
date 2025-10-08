@@ -22,7 +22,6 @@ import { cn } from '@/lib/utils';
 
 interface AppointmentsTableProps {
   data: DocumentData[];
-  onRefresh: () => void;
 }
 
 type SortKey = 'createdAt' | 'status';
@@ -48,7 +47,7 @@ const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
   ];
 
   return (
-    <Card className="mb-4 bg-slate-800/50 border-white/10">
+    <Card className="mb-4 bg-slate-800/50 border-white/10 transition-transform hover:scale-[1.02]">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
           <div className="font-bold text-lg text-white flex items-center gap-3">
@@ -81,7 +80,7 @@ const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
 };
 
 
-export function AppointmentsTable({ data, onRefresh }: AppointmentsTableProps) {
+export function AppointmentsTable({ data }: AppointmentsTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [currentPage, setCurrentPage] = useState(1);

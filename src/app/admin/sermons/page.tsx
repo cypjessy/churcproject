@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -87,7 +88,7 @@ export default function SermonsPage() {
           <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-2 mb-6">
               Your sermon archive is empty. Upload your first sermon to get started.
           </p>
-          <Button onClick={() => setUploadSermonSheetOpen(true)}>
+          <Button onClick={() => setUploadSermonSheetOpen(true)} className="transition-transform hover:scale-105">
               <UploadCloud className="mr-2 h-4 w-4" />
               Upload First Sermon
           </Button>

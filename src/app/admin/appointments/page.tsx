@@ -75,7 +75,7 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     }
 
     return (
-      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 hover:shadow-lg transition-all duration-200 hover:scale-105">
+      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 transition-all duration-200 hover:scale-105">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
@@ -97,7 +97,7 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
 
 
 export default function AppointmentsPage() {
-  const { appointments, isLoading, stats, refetchMembers } = useAdmin();
+  const { appointments, isLoading, stats } = useAdmin();
   const [activeTab, setActiveTab] = useState('all');
   const isMobile = useMediaQuery("(max-width: 768px)");
 
@@ -220,7 +220,7 @@ export default function AppointmentsPage() {
           <Skeleton className="h-64 w-full" />
         </div>
       ) : (
-        <AppointmentsTable data={filteredAppointments} onRefresh={refetchMembers} />
+        <AppointmentsTable data={filteredAppointments} />
       )}
     </div>
   );

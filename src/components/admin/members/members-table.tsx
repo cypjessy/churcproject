@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -42,7 +43,6 @@ import { useToast } from '@/hooks/use-toast';
 
 interface MembersTableProps {
   data: DocumentData[];
-  onRefresh: () => void;
 }
 
 type SortKey = 'name' | 'category' | 'attendanceType' | 'createdAt';
@@ -130,7 +130,7 @@ const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentDa
 };
 
 
-export function MembersTable({ data, onRefresh }: MembersTableProps) {
+export function MembersTable({ data }: MembersTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
@@ -161,7 +161,6 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
     try {
       await deleteDoc(memberRef);
       toast({ title: "Member Deleted", description: "The member has been removed successfully." });
-      onRefresh();
     } catch (error: any) {
       toast({ title: "Error Deleting Member", description: error.message, variant: "destructive" });
     }
@@ -362,7 +361,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
         isOpen={isEditSheetOpen}
         onOpenChange={setIsEditSheetOpen}
         member={selectedMember}
-        onMemberUpdate={onRefresh}
+        onMemberUpdate={() => { /* Handled by realtime listener */ }}
       />
     </>
   );
