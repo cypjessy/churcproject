@@ -19,6 +19,11 @@
           "type": "boolean",
           "description": "Indicates if the chat has been read by an admin.",
           "default": false
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Indicates if the chat has been archived.",
+          "default": false
         }
       },
       "required": [
@@ -139,9 +144,13 @@
             "type": "string",
             "description": "The user's preferred date and time for the appointment."
         },
+        "rescheduledDate": {
+            "type": "string",
+            "description": "The new date and time proposed by the admin."
+        },
         "status": {
           "type": "string",
-          "enum": ["pending", "confirmed", "cancelled"],
+          "enum": ["pending", "confirmed", "cancelled", "rescheduled"],
           "description": "The current status of the appointment."
         },
         "createdAt": {
@@ -179,13 +188,18 @@
           "description": "Indicates if the visit has been viewed by an admin.",
           "default": false
         },
+        "status": {
+          "type": "string",
+          "enum": ["planned", "completed", "cancelled"],
+          "description": "The current status of the planned visit."
+        },
         "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "Timestamp indicating when the visit was planned."
         }
       },
-      "required": ["name", "phone", "visitDate", "visitorCount", "createdAt"]
+      "required": ["name", "phone", "visitDate", "visitorCount", "status", "createdAt"]
     },
     "Member": {
       "title": "Member",
@@ -196,14 +210,14 @@
         "phone": { "type": "string", "description": "The member's contact phone number." },
         "email": { "type": "string", "format": "email", "description": "The member's email address." },
         "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "The gender of the member." },
-        "age": { "type": "number", "description": "The age of the member." },
+        "category": { "type": "string", "enum": ["kid", "youth", "parent"], "description": "The age category of the member." },
         "familyId": { "type": "string", "description": "An identifier linking all members of a family to a document in the 'families' collection." },
         "familyRole": { "type": "string", "enum": ["head", "spouse", "child", "other"], "description": "The role within the family." },
         "attendanceType": { "type": "string", "enum": ["online", "physical"], "description": "The member's primary mode of attendance." },
         "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of registration." },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last profile update." }
       },
-      "required": ["name", "phone", "email", "gender", "attendanceType", "createdAt", "updatedAt"]
+      "required": ["name", "phone", "email", "gender", "category", "attendanceType", "createdAt", "updatedAt"]
     },
     "Family": {
       "title": "Family",

@@ -151,7 +151,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               rescheduledAppointments: docs.filter(d => d.status === 'rescheduled').length,
           }));
       }},
-      { name: 'chats', setState: setChats, queryBuilder: (ref: any) => query(ref, orderBy('startTime', 'desc')), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, unreadChats: docs.filter(d => !d.read).length})) },
+      { name: 'chats', setState: setChats, queryBuilder: (ref: any) => query(ref, orderBy('startTime', 'desc')), calculateStats: (docs: DocumentData[]) => {
+          const activeChats = docs.filter(d => !d.archived);
+          setChats(activeChats);
+          setStats(prev => ({...prev, unreadChats: activeChats.filter(d => !d.read).length}));
+      }},
       { name: 'visits', setState: setVisits, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           const totalVisitors = docs.reduce((sum, visit) => sum + (visit.visitorCount || 0), 0);
           setStats(prev => ({
@@ -189,8 +193,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       return onSnapshot(q, 
         (snapshot) => {
           const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-          setState(docs);
-          calculateStats(docs);
+          if (name === 'chats') {
+            calculateStats(docs); // For chats, we filter *then* set state
+          } else {
+            setState(docs);
+            calculateStats(docs);
+          }
         },
         (err) => {
           console.error(`Error fetching ${name}:`, err);
