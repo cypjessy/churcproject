@@ -8,10 +8,6 @@ import { useAdmin } from '@/contexts/admin-context';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 
-export async function generateStaticParams() {
-  return [];
-}
-
 export default function ChatDetailPage() {
   const params = useParams();
   const { chats, isLoading } = useAdmin();
