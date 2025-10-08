@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2, Play, Calendar } from 'lucide-react';
@@ -14,10 +15,8 @@ type HeroSectionProps = {
 
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
-  const videoRef = useRef<HTMLIFrameElement>(null);
   
   const VIDEO_CONFIG = {
-    desktop: 'YCGV4FiF1CA',
     mobile: 'ZrQ-Blqloac',
     params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1'
   } as const;
@@ -34,10 +33,11 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   return (
       <section 
         id="home" 
-        className="relative min-h-screen flex items-center pb-20 md:items-center md:pb-0 justify-center overflow-hidden"
+        className="relative min-h-screen flex items-center justify-center overflow-hidden"
         aria-label="Church introduction and welcome"
       >
-        <div className="absolute inset-0">
+        {/* Background container */}
+        <div className="absolute inset-0 z-0">
             {/* Desktop Image Background */}
             <div className="hidden md:block w-full h-full">
               <Image
@@ -54,7 +54,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             <div className="block md:hidden absolute inset-0">
                <div className="relative w-full h-full overflow-hidden">
                 <iframe
-                    ref={videoRef}
                     className="absolute top-1/2 left-1/2 w-full h-full min-w-[177.77vh] min-h-[100vw] transform -translate-x-1/2 -translate-y-1/2"
                     src={videoSrc}
                     allow="autoplay; fullscreen; encrypted-media"
@@ -68,8 +67,8 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
           <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-purple-900/20" />
         </div>
 
-        <div className="relative z-10 text-center text-white px-6 max-w-6xl mx-auto">
-          
+        {/* Text Overlay */}
+        <div className="absolute inset-0 z-10 flex flex-col justify-center items-center text-center text-white p-6">
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-tight tracking-tight">
             YOUR LIFE
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
@@ -82,7 +81,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             Join us this weekend and experience life-changing community.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Button 
               onClick={onPlanVisitClick}
               size="lg"
@@ -104,7 +103,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
               </Link>
             </Button>
           </div>
-
         </div>
 
         <button 
