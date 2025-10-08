@@ -59,12 +59,11 @@ const prompt = ai.definePrompt({
       - ALWAYS mention priority chats or appointments first if they exist.
       - Mention new members as a point of celebration.
       - Mention planned visits as something to prepare for.
-  3.  **Recommendation**: Provide ONE clear, actionable recommendation in English. 
-      - If there are priority items (importantAppointments > 0 or importantChats > 0), your top recommendation must be to attend to those first (e.g., "I recommend reviewing the priority items in the 'AI Assistant' and 'Appointments' tabs.").
-      - If there are no priority items but other tasks are pending (e.g., unread chats or visits), recommend attending to those.
-      - If all inboxes are clear AND the sermon count is 0, your recommendation MUST be to "upload the first sermon to build the archive."
-      - If all inboxes are clear AND the sermon count is greater than 0, you can suggest another relevant task, like preparing the next sermon or reviewing community engagement.
-      - Do not suggest reviewing sermons if the sermon count is 0.
+  3.  **Recommendation**: Provide ONE clear, actionable recommendation in English based on a strict priority order.
+      - **Rule 1 (Highest Priority):** If \`importantAppointments\` > 0 or \`importantChats\` > 0, your recommendation MUST be to "I recommend reviewing the priority items in the 'AI Assistant' and 'Appointments' tabs first to address urgent communications."
+      - **Rule 2 (Second Priority):** If Rule 1 is not met, but \`unreadChats\` > 0 or \`unreadVisits\` > 0, your recommendation should be to attend to those (e.g., "I recommend clearing the unread items in your inboxes.").
+      - **Rule 3 (Third Priority):** If Rules 1 and 2 are not met AND \`sermonCount\` is 0, your recommendation MUST be to "I recommend uploading the first sermon to build the digital archive."
+      - **Rule 4 (Default):** If all other conditions are not met, suggest a relevant task like preparing for the next sermon or reviewing community engagement.
 
   Example Output Structure:
   {
