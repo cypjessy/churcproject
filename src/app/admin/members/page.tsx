@@ -33,17 +33,10 @@ import type { DocumentData } from 'firebase/firestore';
 
 // --- PAGE SPECIFIC COMPONENTS ---
 
-const StatCard = ({ title, value, icon: Icon, iconClassName, colorClassName = 'purple' }: { title: string, value: number, icon: React.ElementType, iconClassName?: string, colorClassName?: string }) => {
-    const colorVariants: Record<string, { bg: string; text: string }> = {
-        purple: { bg: 'bg-purple-100 dark:bg-purple-900/20', text: 'text-purple-600 dark:text-purple-400' },
-        blue: { bg: 'bg-blue-100 dark:bg-blue-900/20', text: 'text-blue-600 dark:text-blue-400' },
-        pink: { bg: 'bg-pink-100 dark:bg-pink-900/20', text: 'text-pink-600 dark:text-pink-400' },
-        green: { bg: 'bg-green-100 dark:bg-green-900/20', text: 'text-green-600 dark:text-green-400' },
-        amber: { bg: 'bg-amber-100 dark:bg-amber-900/20', text: 'text-amber-600 dark:text-amber-400' },
-        indigo: { bg: 'bg-indigo-100 dark:bg-indigo-900/20', text: 'text-indigo-600 dark:text-indigo-400' },
-    };
-
-    const colors = colorVariants[colorClassName] || colorVariants.purple;
+const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, value: number, icon: React.ElementType, isLoading: boolean }) => {
+    if (isLoading) {
+        return <Skeleton className="h-24" />;
+    }
 
     return (
         <Card>
@@ -53,19 +46,18 @@ const StatCard = ({ title, value, icon: Icon, iconClassName, colorClassName = 'p
                         <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                             {title}
                         </p>
-                        <p className={`text-2xl font-bold text-slate-900 dark:text-white`}>
+                        <p className="text-2xl font-bold text-slate-900 dark:text-white">
                             {value}
                         </p>
                     </div>
-                    <div className={`h-10 w-10 rounded-full flex items-center justify-center ${colors.bg}`}>
-                        <Icon className={`h-5 w-5 ${colors.text}`} />
+                    <div className="h-10 w-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800">
+                        <Icon className="h-5 w-5 text-slate-500 dark:text-slate-400" />
                     </div>
                 </div>
             </CardContent>
         </Card>
-    )
+    );
 };
-
 
 const FamilyCard = ({ family, members, isExpanded, onToggle }: { family: any, members: any[], isExpanded: boolean, onToggle: () => void }) => {
   const head = members.find(m => m.familyRole === 'head') || members[0];
@@ -128,83 +120,58 @@ const FamilyCard = ({ family, members, isExpanded, onToggle }: { family: any, me
 
 
 export default function ChurchMembersPage() {
-  const { members, isLoading, refetchMembers } = useAdmin();
+  const { members, isLoading, refetchMembers, stats } = useAdmin();
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [familySearchTerm, setFamilySearchTerm] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
 
-  const { men, women, youth, kids, families } = useMemo(() => {
-    const men = members.filter(m => m.gender === 'male');
-    const women = members.filter(m => m.gender === 'female');
-    const youth = members.filter(m => m.category === 'youth');
-    const kids = members.filter(m => m.category === 'kid');
-
+  const { filteredData, families } = useMemo(() => {
     const familyMap = new Map<string, DocumentData[]>();
+    const individuals: DocumentData[] = [];
+
     members.forEach(member => {
-        if (member.familyId) {
-            if (!familyMap.has(member.familyId)) {
-                familyMap.set(member.familyId, []);
-            }
-            familyMap.get(member.familyId)?.push(member);
-        } else {
-            // Treat members without a familyId as a single-person family
-            const singleFamilyId = `single_${member.id}`;
-            if (!familyMap.has(singleFamilyId)) {
-                familyMap.set(singleFamilyId, [member]);
-            }
+      if (member.familyId) {
+        if (!familyMap.has(member.familyId)) {
+          familyMap.set(member.familyId, []);
         }
+        familyMap.get(member.familyId)!.push(member);
+      } else {
+        individuals.push(member);
+      }
     });
 
-    const families = Array.from(familyMap.values());
-    
-    return { men, women, youth, kids, families };
-  }, [members]);
-  
-  const stats = useMemo(() => ({
-    total: members.length,
-    men: men.length,
-    women: women.length,
-    youth: youth.length,
-    kids: kids.length,
-    families: families.filter(f => f.length > 1).length, // Count multi-person families
-  }), [members, men, women, youth, kids, families]);
-
-  const filteredData = useMemo(() => {
-    if (activeTab === 'families') {
-        if (!familySearchTerm) return families;
-        const lowercasedFilter = familySearchTerm.toLowerCase();
-        return families.filter(familyMembers => {
-            const head = familyMembers.find(m => m.familyRole === 'head') || familyMembers[0];
-            if (!head) return false;
-
-            const familyName = `${head.name.split(' ').pop()} Household`.toLowerCase();
-            
-            return familyName.includes(lowercasedFilter) ||
-                   familyMembers.some(member => member.name && member.name.toLowerCase().includes(lowercasedFilter));
-        });
-    }
+    const allFamilies = Array.from(familyMap.values());
+    // Each individual is also treated as a "family" of one for unified processing if needed
+    individuals.forEach(ind => allFamilies.push([ind]));
 
     let dataSet;
     switch (activeTab) {
-        case 'men': dataSet = men; break;
-        case 'women': dataSet = women; break;
-        case 'youth': dataSet = youth; break;
-        case 'kids': dataSet = kids; break;
-        default: dataSet = members;
+      case 'men': dataSet = members.filter(m => m.gender === 'male'); break;
+      case 'women': dataSet = members.filter(m => m.gender === 'female'); break;
+      case 'youth': dataSet = members.filter(m => m.category === 'youth'); break;
+      case 'kids': dataSet = members.filter(m => m.category === 'kid'); break;
+      default: dataSet = members;
     }
 
-    if (!searchTerm) return dataSet;
-    const lowercasedFilter = searchTerm.toLowerCase();
-    return dataSet.filter(member =>
-        (member.name && member.name.toLowerCase().includes(lowercasedFilter)) ||
-        (member.email && member.email.toLowerCase().includes(lowercasedFilter)) ||
-        (member.phone && member.phone.toLowerCase().includes(lowercasedFilter))
-    );
-  }, [activeTab, members, men, women, youth, kids, families, searchTerm, familySearchTerm]);
-  
+    const filteredDataSet = searchTerm
+      ? dataSet.filter(member =>
+          (member.name && member.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (member.email && member.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (member.phone && member.phone.toLowerCase().includes(searchTerm.toLowerCase()))
+        )
+      : dataSet;
+      
+    const filteredFamilies = familySearchTerm
+      ? allFamilies.filter(familyMembers =>
+          familyMembers.some(member => member.name && member.name.toLowerCase().includes(familySearchTerm.toLowerCase()))
+        )
+      : allFamilies;
 
+    return { filteredData: filteredDataSet, families: filteredFamilies };
+  }, [members, activeTab, searchTerm, familySearchTerm]);
+  
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await refetchMembers();
@@ -230,7 +197,7 @@ export default function ChurchMembersPage() {
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-96 w-full" />
         </div>
-      )
+      );
     }
 
     if (activeTab === 'families') {
@@ -241,7 +208,7 @@ export default function ChurchMembersPage() {
                   <div className="relative w-full sm:w-auto flex-grow">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                       <Input
-                          placeholder="Search by family name, head of household..."
+                          placeholder="Search by family name, member name..."
                           className="pl-10 w-full"
                           value={familySearchTerm}
                           onChange={(e) => setFamilySearchTerm(e.target.value)}
@@ -249,18 +216,18 @@ export default function ChurchMembersPage() {
                   </div>
               </CardContent>
           </Card>
-          {(filteredData as DocumentData[][]).length > 0 ? (
-            (filteredData as DocumentData[][]).map(familyMembers => {
+          {families.length > 0 ? (
+            families.map((familyMembers, index) => {
                 const familyId = familyMembers[0].familyId || `single_${familyMembers[0].id}`;
                 return (
                     <FamilyCard
-                        key={familyId}
+                        key={familyId || index}
                         family={{ id: familyId }}
                         members={familyMembers}
                         isExpanded={expandedFamilies.has(familyId)}
                         onToggle={() => toggleFamilyExpansion(familyId)}
                     />
-                )
+                );
             })
           ) : (
             <Card>
@@ -288,13 +255,13 @@ export default function ChurchMembersPage() {
                         />
                     </div>
                     <div className="text-sm text-slate-400 whitespace-nowrap">
-                        Showing {(filteredData as DocumentData[]).length} results
+                        Showing {filteredData.length} results
                     </div>
                 </div>
             </CardContent>
         </Card>
         <Card className="!p-0">
-          <MembersTable data={filteredData as DocumentData[]} onRefresh={handleRefresh} />
+          <MembersTable data={filteredData} onRefresh={handleRefresh} />
         </Card>
       </div>
     );
@@ -325,18 +292,12 @@ export default function ChurchMembersPage() {
       </header>
 
       <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
-        { isLoading ? (
-          Array.from({length: 6}).map((_, i) => <Skeleton key={i} className="h-24" />)
-        ) : (
-          <>
-            <StatCard title="Total Members" value={stats.total} icon={Users} colorClassName="purple" />
-            <StatCard title="Men" value={stats.men} icon={User} colorClassName="blue" />
-            <StatCard title="Women" value={stats.women} icon={User} colorClassName="pink" />
-            <StatCard title="Youth" value={stats.youth} icon={Users} colorClassName="green" />
-            <StatCard title="Kids" value={stats.kids} icon={Baby} colorClassName="amber" />
-            <StatCard title="Families" value={stats.families} icon={Home} colorClassName="indigo" />
-          </>
-        )}
+        <StatCard title="Total Members" value={stats.totalMembers} icon={Users} isLoading={isLoading} />
+        <StatCard title="Men" value={stats.men} icon={User} isLoading={isLoading} />
+        <StatCard title="Women" value={stats.women} icon={User} isLoading={isLoading} />
+        <StatCard title="Youth" value={stats.youth} icon={Users} isLoading={isLoading} />
+        <StatCard title="Kids" value={stats.kids} icon={Baby} isLoading={isLoading} />
+        <StatCard title="Families" value={stats.homeChurches} icon={Home} isLoading={isLoading} />
       </section>
 
       <main>
