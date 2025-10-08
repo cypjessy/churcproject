@@ -4,7 +4,7 @@ import React from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { AdminHeader } from '@/components/admin/admin-header';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
 
 export default function AdminLayoutClient({
@@ -25,6 +25,9 @@ export default function AdminLayoutClient({
       {/* Mobile Sidebar */}
       <Sheet open={isSidebarOpen && isMobile} onOpenChange={setSidebarOpen}>
         <SheetContent side="left" className="p-0 w-72 border-r-0">
+          <SheetHeader className="sr-only">
+            <SheetTitle>Admin Menu</SheetTitle>
+          </SheetHeader>
           <AdminSidebar />
         </SheetContent>
       </Sheet>
