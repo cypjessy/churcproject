@@ -16,7 +16,7 @@ import { VisitActions } from './visit-actions';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, User } from 'lucide-react';
 
 interface VisitsTableProps {
   data: DocumentData[];
@@ -63,59 +63,68 @@ export function VisitsTable({ data }: VisitsTableProps) {
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
       <CardContent className="p-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead className="hidden sm:table-cell">Phone</TableHead>
-              <TableHead>
-                <Button variant="ghost" onClick={() => handleSort('visitDate')}>
-                  Visit Date
-                  <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-              </TableHead>
-              <TableHead className="hidden md:table-cell text-center">Visitor Count</TableHead>
-              <TableHead className="hidden lg:table-cell">
-                <Button variant="ghost" onClick={() => handleSort('createdAt')}>
-                  Submitted
-                  <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-              </TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sortedData.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center">
-                  No planned visits found.
-                </TableCell>
-              </TableRow>
-            ) : (
-              sortedData.map((visit) => (
-                <TableRow key={visit.id} className={!visit.read ? 'bg-blue-50/5 dark:bg-blue-900/10' : ''}>
-                  <TableCell className="font-medium">
-                    <div className="font-bold">{visit.name}</div>
-                    <div className="text-xs text-muted-foreground sm:hidden">{visit.phone}</div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">{visit.phone}</TableCell>
-                  <TableCell>{visit.visitDate}</TableCell>
-                  <TableCell className="hidden md:table-cell text-center">{visit.visitorCount}</TableCell>
-                  <TableCell className="hidden lg:table-cell">{formatDetailedDate(visit.createdAt)}</TableCell>
-                  <TableCell>
-                    <Badge variant={getStatusVariant(visit.read)} className="capitalize">
-                      {visit.read ? 'Read' : 'Unread'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <VisitActions visitId={visit.id} isRead={visit.read} />
-                  </TableCell>
+        <div className="overflow-x-auto">
+            <Table>
+            <TableHeader>
+                <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead className="hidden sm:table-cell">Phone</TableHead>
+                <TableHead>
+                    <Button variant="ghost" onClick={() => handleSort('visitDate')}>
+                    Visit Date
+                    <ArrowUpDown className="ml-2 h-4 w-4" />
+                    </Button>
+                </TableHead>
+                <TableHead className="hidden md:table-cell text-center">Visitor Count</TableHead>
+                <TableHead className="hidden lg:table-cell">
+                    <Button variant="ghost" onClick={() => handleSort('createdAt')}>
+                    Submitted
+                    <ArrowUpDown className="ml-2 h-4 w-4" />
+                    </Button>
+                </TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+                {sortedData.length === 0 ? (
+                <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center">
+                    No planned visits found.
+                    </TableCell>
+                </TableRow>
+                ) : (
+                sortedData.map((visit) => (
+                    <TableRow key={visit.id} className={!visit.read ? 'bg-blue-900/20' : ''}>
+                    <TableCell className="font-medium">
+                        <div className="flex items-center gap-3">
+                           <div className="p-2 bg-slate-700/50 rounded-full">
+                             <User className="h-4 w-4 text-slate-300" />
+                           </div>
+                           <div>
+                            <div className="font-bold">{visit.name}</div>
+                            <div className="text-xs text-muted-foreground sm:hidden">{visit.phone}</div>
+                           </div>
+                        </div>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">{visit.phone}</TableCell>
+                    <TableCell>{visit.visitDate}</TableCell>
+                    <TableCell className="hidden md:table-cell text-center">{visit.visitorCount}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{formatDetailedDate(visit.createdAt)}</TableCell>
+                    <TableCell>
+                        <Badge variant={getStatusVariant(visit.read)} className="capitalize">
+                        {visit.read ? 'Read' : 'Unread'}
+                        </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                        <VisitActions visitId={visit.id} isRead={visit.read} />
+                    </TableCell>
+                    </TableRow>
+                ))
+                )}
+            </TableBody>
+            </Table>
+        </div>
       </CardContent>
     </Card>
   );
