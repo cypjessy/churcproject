@@ -53,8 +53,8 @@ export const MINISTRIES = [
                 }
             ],
             contact: {
-                name: "Sarah Johnson",
-                title: "Children's Ministry Director",
+                name: "Dr Mark Keitany",
+                title: "Lead Pastor",
                 email: "kids@modchurch.org"
             }
         }
@@ -82,8 +82,8 @@ export const MINISTRIES = [
                 }
             ],
             contact: {
-                name: "David Lee",
-                title: "Youth Pastor",
+                name: "Dr Mark Keitany",
+                title: "Lead Pastor",
                 email: "youth@modchurch.org"
             }
         }
@@ -111,8 +111,8 @@ export const MINISTRIES = [
                 }
             ],
             contact: {
-                name: "Emily Clark",
-                title: "Young Adults Leader",
+                name: "Dr Mark Keitany",
+                title: "Lead Pastor",
                 email: "collective@modchurch.org"
             }
         }
@@ -140,8 +140,8 @@ export const MINISTRIES = [
                 }
             ],
             contact: {
-                name: "James Mwangi",
-                title: "Outreach Coordinator",
+                name: "Dr Mark Keitany",
+                title: "Lead Pastor",
                 email: "outreach@modchurch.org"
             }
         }
@@ -367,3 +367,4 @@ export const TOPICS = [
       ]
     }
   };
+
