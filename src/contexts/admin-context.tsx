@@ -33,6 +33,7 @@ interface AdminContextType {
   appointments: DocumentData[];
   visits: DocumentData[];
   events: DocumentData[];
+  sermons: DocumentData[];
   signOut: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
@@ -74,6 +75,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
   const [visits, setVisits] = useState<DocumentData[]>([]);
   const [events, setEvents] = useState<DocumentData[]>([]);
+  const [sermons, setSermons] = useState<DocumentData[]>([]);
 
   useEffect(() => {
     setSidebarOpen(isDesktop);
@@ -98,6 +100,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const visitsQuery = query(collection(firestore, 'visits'));
     const eventsQuery = query(collection(firestore, 'events'));
     const homeChurchesQuery = query(collection(firestore, 'homeChurches'));
+    const sermonsQuery = query(collection(firestore, 'sermons'));
+
 
     const unsubMembers = onSnapshot(membersQuery, snapshot => {
       const memberDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -150,6 +154,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         setStats(prev => ({...prev, homeChurches: snapshot.size}));
     });
 
+    const unsubSermons = onSnapshot(sermonsQuery, snapshot => {
+        const sermonDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setSermons(sermonDocs);
+    });
+
     // Mark data as loaded once all initial snapshots are likely processed
     Promise.all([
         new Promise(res => onSnapshot(membersQuery, res)),
@@ -158,6 +167,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         new Promise(res => onSnapshot(visitsQuery, res)),
         new Promise(res => onSnapshot(eventsQuery, res)),
         new Promise(res => onSnapshot(homeChurchesQuery, res)),
+        new Promise(res => onSnapshot(sermonsQuery, res)),
     ]).then(() => setIsDataLoading(false));
 
 
@@ -166,8 +176,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       unsubAppointments();
       unsubChats();
       unsubVisits();
-unsubEvents();
+      unsubEvents();
       unsubHomeChurches();
+      unsubSermons();
     };
   }, [firestore, user, isUserLoading]);
 
@@ -196,6 +207,7 @@ unsubEvents();
         appointments,
         visits,
         events,
+        sermons,
         signOut: handleSignOut,
         isSidebarOpen,
         setSidebarOpen,
