@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -15,6 +16,8 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const [hasMounted, setHasMounted] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
@@ -51,7 +54,16 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             allow="autoplay; fullscreen"
             title="background-video"
             key={videoId} // Re-renders iframe when videoId changes
+            onLoad={() => setIsLoading(false)}
+            onError={() => setHasError(true)}
           ></iframe>
+        )}
+
+        {/* Loading Spinner */}
+        {isLoading && !hasError && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
+          </div>
         )}
       </div>
       <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
