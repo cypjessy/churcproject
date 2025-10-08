@@ -102,7 +102,7 @@ export function EventsSection() {
                         </p>
                         </div>
                         <div>
-                        <Button asChild className="rounded-full font-semibold bg-primary text-primary-foreground hover:bg-primary/90">
+                        <Button asChild className="rounded-full font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105">
                             <Link href="#">Details</Link>
                         </Button>
                         </div>

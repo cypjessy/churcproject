@@ -229,7 +229,7 @@ export function ChatBubble() {
                 <button
                   key={index}
                   onClick={() => handleSuggestionClick(suggestion.message)}
-                  className="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground shadow-lg hover:bg-muted"
+                  className="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground shadow-lg transition-all duration-200 hover:bg-muted hover:scale-105"
                 >
                   <suggestion.icon className="h-4 w-4 text-primary" />
                   {suggestion.text}
@@ -239,7 +239,7 @@ export function ChatBubble() {
           )}
 
         {!isOpen && (
-          <Button onClick={handleOpenChat} className="rounded-full w-16 h-16 bg-primary hover:bg-primary/90 shadow-lg" aria-label="Open chat">
+          <Button onClick={handleOpenChat} className="rounded-full w-16 h-16 bg-primary hover:bg-primary/90 shadow-lg transition-all duration-200 hover:scale-110" aria-label="Open chat">
             <MessageSquare className="h-8 w-8 text-primary-foreground" />
           </Button>
         )}
@@ -288,7 +288,7 @@ export function ChatBubble() {
                 </div>
               </div>
 
-              <Button onClick={() => handleStartChat()} className="w-full" disabled={!userName.trim() || !userLocation.trim()}>
+              <Button onClick={() => handleStartChat()} className="w-full transition-transform hover:scale-105" disabled={!userName.trim() || !userLocation.trim()}>
                 Start Chat
               </Button>
             </div>
@@ -351,7 +351,7 @@ export function ChatBubble() {
                     className="flex-1"
                     disabled={isLoading}
                   />
-                  <Button onClick={() => handleSend()} disabled={isLoading} className="rounded-full w-10 h-10 p-0">
+                  <Button onClick={() => handleSend()} disabled={isLoading} className="rounded-full w-10 h-10 p-0 transition-transform hover:scale-110">
                     <Send className="h-5 w-5" />
                   </Button>
                 </div>
@@ -363,5 +363,3 @@ export function ChatBubble() {
     </>
   );
 }
-
-    

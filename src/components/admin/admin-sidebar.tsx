@@ -104,7 +104,7 @@ export function AdminSidebar() {
           {totalPriorityItems > 0 && (
               <Link
                 href="/admin"
-                className="group flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-200 bg-yellow-400/20 text-yellow-300 border border-yellow-500/50 shadow-sm mb-4"
+                className="group flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-200 bg-yellow-400/20 text-yellow-300 border border-yellow-500/50 shadow-sm mb-4 hover:scale-105"
               >
                 <div className="flex items-center space-x-3">
                   <Star className='h-5 w-5 text-yellow-400' />
@@ -129,7 +129,7 @@ export function AdminSidebar() {
                 key={item.name}
                 href={item.href}
                 className={cn(
-                  'group flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200',
+                  'group flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200 hover:scale-105',
                   isActive
                     ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white'
@@ -162,20 +162,20 @@ export function AdminSidebar() {
 
       {/* Footer */}
       <div className="p-4 border-t border-slate-200 dark:border-slate-700 space-y-2">
-        <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 dark:text-slate-300" asChild>
+        <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 dark:text-slate-300 transition-transform hover:scale-105" asChild>
           <Link href="/">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Main Site
           </Link>
         </Button>
-        <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 dark:text-slate-300">
+        <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 dark:text-slate-300 transition-transform hover:scale-105">
           <Settings className="h-4 w-4 mr-2" />
           Settings
         </Button>
         <Button 
           variant="ghost" 
           size="sm" 
-          className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+          className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 transition-transform hover:scale-105"
           onClick={signOut}
         >
           <LogOut className="h-4 w-4 mr-2" />

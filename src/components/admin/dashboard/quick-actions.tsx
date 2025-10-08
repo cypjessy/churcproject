@@ -41,7 +41,7 @@ export function QuickActions() {
           <Button
             key={action.title}
             variant="outline"
-            className="h-20 text-lg justify-start p-6 bg-slate-50/10 hover:bg-slate-100/20 dark:bg-slate-800/50 dark:hover:bg-slate-800/80 border-white/20"
+            className="h-20 text-lg justify-start p-6 bg-slate-50/10 hover:bg-slate-100/20 dark:bg-slate-800/50 dark:hover:bg-slate-800/80 border-white/20 transition-all duration-200 hover:scale-105"
             onClick={action.onClick}
           >
             <action.icon className="h-6 w-6 mr-4 text-primary" />

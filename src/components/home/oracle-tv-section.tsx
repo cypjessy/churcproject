@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -40,7 +39,7 @@ export function OracleTvSection({ onSupportClick }: OracleTvSectionProps) {
                 <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                     Your support can help us continue this vital work. By giving to Oracle TV, you partner with us to produce high-quality content, cover airtime costs, and expand our reach to touch even more lives with the love of Christ.
                 </p>
-                <Button size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105" onClick={onSupportClick}>
+                <Button size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105" onClick={onSupportClick}>
                     Support Oracle TV
                 </Button>
                 </div>

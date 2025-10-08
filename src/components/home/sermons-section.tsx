@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -88,7 +87,7 @@ export function SermonsSection() {
             <div
                 className="text-center mt-12"
             >
-                <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
+                <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105">
                     <Link href="https://www.youtube.com/channel/UClJC1T28ehRu4iEOfspIIvQ" target="_blank">View All Sermons</Link>
                 </Button>
             </div>

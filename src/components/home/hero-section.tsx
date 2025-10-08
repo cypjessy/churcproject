@@ -57,10 +57,10 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             Experience God&apos;s love, find your purpose, and connect with a vibrant community of believers.
           </p>
           <div className="space-y-4 sm:space-y-0 sm:space-x-6">
-            <Button size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105" onClick={onPlanVisitClick}>
+            <Button size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105" onClick={onPlanVisitClick}>
               Plan Your Visit
             </Button>
-            <Button asChild size="lg" variant="outline" className="px-10 py-4 h-auto text-lg rounded-full border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-transform hover:scale-105">
+            <Button asChild size="lg" variant="outline" className="px-10 py-4 h-auto text-lg rounded-full border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-all duration-200 hover:scale-105">
               <Link href="https://www.youtube.com/channel/UClJC1T28ehRu4iEOfspIIvQ" target="_blank">Watch Online</Link>
             </Button>
           </div>
@@ -68,7 +68,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
       </div>
        <button 
           onClick={handleMuteToggle} 
-          className="absolute bottom-6 right-6 z-20 bg-black/30 text-white rounded-full p-2 hover:bg-black/50 transition-colors"
+          className="absolute bottom-6 right-6 z-20 bg-black/30 text-white rounded-full p-2 hover:bg-black/50 transition-all duration-200 hover:scale-110"
           aria-label={isMuted ? 'Unmute video' : 'Mute video'}
       >
           {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
