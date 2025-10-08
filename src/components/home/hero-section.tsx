@@ -244,7 +244,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
               onClick={handleSecondaryCTAClick}
               className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-black px-12 py-6 text-lg rounded-full font-bold transition-all duration-200 hover:scale-105 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
             >
-              <Link href="/watch-online">
+              <Link href="https://youtube.com/@rev.markkeitany?si=rmNeYasVnd-sklcp" target="_blank" rel="noopener noreferrer">
                 <Play className="mr-3 h-5 w-5" />
                 {HERO_CONTENT.cta.secondary}
               </Link>
