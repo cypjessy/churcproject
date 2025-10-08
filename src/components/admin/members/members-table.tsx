@@ -162,7 +162,7 @@ export function MembersTable({ data }: MembersTableProps) {
 
     return (
       <Collapsible asChild key={member.id} open={isOpen} onOpenChange={() => isFamily && toggleCollapsible(member.id)}>
-        <>
+        <TableBody>
           <TableRow className={cn(isOpen && "bg-muted/50")}>
             <TableCell className="font-medium">
               <CollapsibleTrigger disabled={!isFamily} className={cn("flex items-center gap-2 w-full text-left", isFamily && "cursor-pointer")}>
@@ -188,8 +188,8 @@ export function MembersTable({ data }: MembersTableProps) {
           </TableRow>
           {isFamily && familyMembers.length > 0 && (
             <CollapsibleContent asChild>
-              <tr className="bg-slate-50 dark:bg-slate-800/50">
-                <td colSpan={7} className="p-0">
+              <TableRow className="bg-slate-50 dark:bg-slate-800/50">
+                <TableCell colSpan={7} className="p-0">
                   <div className="p-4 pl-16">
                     <h4 className="font-semibold mb-2 flex items-center gap-2"><Users className="h-4 w-4" /> Family Members</h4>
                     <ul className="space-y-2 list-disc list-inside">
@@ -201,11 +201,11 @@ export function MembersTable({ data }: MembersTableProps) {
                       ))}
                     </ul>
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             </CollapsibleContent>
           )}
-        </>
+        </TableBody>
       </Collapsible>
     )
   }
@@ -257,17 +257,19 @@ export function MembersTable({ data }: MembersTableProps) {
                         </TableHead>
                         </TableRow>
                     </TableHeader>
-                    <TableBody>
-                        {filteredAndSortedData.length === 0 ? (
+                    
+                    {filteredAndSortedData.length === 0 ? (
+                      <TableBody>
                         <TableRow>
                             <TableCell colSpan={7} className="h-24 text-center">
                             No members found matching your criteria.
                             </TableCell>
                         </TableRow>
-                        ) : (
-                            filteredAndSortedData.map((member) => renderMemberRow(member))
-                        )}
-                    </TableBody>
+                      </TableBody>
+                    ) : (
+                        filteredAndSortedData.map((member) => renderMemberRow(member))
+                    )}
+                    
                 </Table>
             </TabsContent>
         </Tabs>
