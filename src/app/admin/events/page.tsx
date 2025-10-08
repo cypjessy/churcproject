@@ -1,15 +1,17 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, CalendarOff } from 'lucide-react';
 import { EventCard } from '@/components/admin/events/event-card';
+import { CreateEventSheet } from '@/components/admin/events/create-event-sheet';
 
 export default function EventsPage() {
   const { events, isLoading } = useAdmin();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const sortedEvents = useMemo(() => {
     if (!events) return [];
@@ -25,71 +27,67 @@ export default function EventsPage() {
         const dateA = new Date(a.date).getTime();
         const dateB = new Date(b.date).getTime();
         
-        // Sort upcoming events first, then past events
         if (a.isUpcoming && !b.isUpcoming) return -1;
         if (!a.isUpcoming && b.isUpcoming) return 1;
 
-        // For two upcoming events, sort by closest date first
         if (a.isUpcoming && b.isUpcoming) {
           return dateA - dateB;
         }
 
-        // For two past events, sort by most recent first
         return dateB - dateA;
       });
   }, [events]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-800 to-cyan-600 dark:from-cyan-400 dark:to-cyan-300 bg-clip-text text-transparent">
-            Church Events
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 mt-2">
-            View, create, and manage all church events.
-          </p>
-        </div>
-        <Button asChild>
-          <Link href="/admin/events/new">
+    <>
+      <CreateEventSheet isOpen={isSheetOpen} onOpenChange={setIsSheetOpen} />
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-800 to-cyan-600 dark:from-cyan-400 dark:to-cyan-300 bg-clip-text text-transparent">
+              Church Events
+            </h1>
+            <p className="text-slate-600 dark:text-slate-400 mt-2">
+              View, create, and manage all church events.
+            </p>
+          </div>
+          <Button onClick={() => setIsSheetOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Create New Event
-          </Link>
-        </Button>
-      </div>
-      
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(3)].map((_, i) => (
-             <div key={i} className="rounded-2xl shadow-lg bg-slate-900/50 border-white/10 p-6 space-y-4">
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-4 w-1/2" />
-             </div>
-          ))}
+          </Button>
         </div>
-      ) : sortedEvents.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {sortedEvents.map((event) => (
-            <EventCard key={event.id} event={event} />
-          ))}
-        </div>
-      ) : (
-         <div className="flex flex-col items-center justify-center text-center py-20 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
-            <CalendarOff className="h-16 w-16 text-slate-400 dark:text-slate-500 mb-4" />
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-white">No Events Found</h3>
-            <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-2 mb-6">
-                There are no scheduled events yet. Create one to get started.
-            </p>
-             <Button asChild>
-                <Link href="/admin/events/new">
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Create First Event
-                </Link>
-            </Button>
+        
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, i) => (
+               <div key={i} className="rounded-2xl shadow-lg bg-slate-900/50 border-white/10 p-6 space-y-4">
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-4 w-1/2" />
+               </div>
+            ))}
           </div>
-      )}
-    </div>
+        ) : sortedEvents.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {sortedEvents.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
+        ) : (
+           <div className="flex flex-col items-center justify-center text-center py-20 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
+              <CalendarOff className="h-16 w-16 text-slate-400 dark:text-slate-500 mb-4" />
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-white">No Events Found</h3>
+              <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-2 mb-6">
+                  There are no scheduled events yet. Create one to get started.
+              </p>
+              <Button onClick={() => setIsSheetOpen(true)}>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Create First Event
+              </Button>
+            </div>
+        )}
+      </div>
+    </>
   );
 }

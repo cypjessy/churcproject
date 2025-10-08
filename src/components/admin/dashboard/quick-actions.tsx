@@ -9,21 +9,23 @@ import { PlusCircle, CalendarPlus, UserPlus } from 'lucide-react';
 const actions = [
   {
     title: 'Add New Member',
-    href: '/admin/members/new',
+    href: '/admin/members', // Changed to members list, no dedicated new page
     icon: UserPlus,
   },
   {
     title: 'Create New Event',
-    href: '/admin/events/new',
+    href: '/admin/events', // Changed to events list
     icon: CalendarPlus,
   },
   {
     title: 'Upload Sermon',
-    href: '/admin/sermons/new',
+    href: '/admin/sermons', // Changed to sermons list
     icon: PlusCircle,
   },
 ];
 
+// Note: This component is simplified as the primary actions are now on the respective pages.
+// It can be enhanced later to trigger the sheets directly from the dashboard.
 export function QuickActions() {
   return (
     <Card className="bg-white dark:bg-slate-900 shadow-md">
