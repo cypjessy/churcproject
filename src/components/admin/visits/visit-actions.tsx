@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, CheckCircle } from 'lucide-react';
+import { MoreHorizontal, CheckCircle, XCircle } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -18,21 +18,33 @@ import { useToast } from '@/hooks/use-toast';
 interface VisitActionsProps {
   visitId: string;
   isRead: boolean;
+  currentStatus: 'planned' | 'completed' | 'cancelled';
 }
 
-export function VisitActions({ visitId, isRead }: VisitActionsProps) {
+export function VisitActions({ visitId, isRead, currentStatus }: VisitActionsProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  const handleMarkAsRead = async () => {
+  const handleUpdateStatus = async (newStatus: 'completed' | 'cancelled' | 'read') => {
     if (!firestore) return;
 
     const visitRef = doc(firestore, 'visits', visitId);
     try {
-      await updateDoc(visitRef, { read: true });
+      let updateData: { status?: string; read?: boolean } = {};
+      let successMessage = '';
+
+      if (newStatus === 'read') {
+        updateData.read = true;
+        successMessage = 'Visit has been marked as read.';
+      } else {
+        updateData.status = newStatus;
+        successMessage = `Visit has been marked as ${newStatus}.`;
+      }
+      
+      await updateDoc(visitRef, updateData);
       toast({
         title: 'Visit Updated',
-        description: `Visit has been marked as read.`,
+        description: successMessage,
       });
     } catch (error: any) {
       toast({
@@ -55,11 +67,26 @@ export function VisitActions({ visitId, isRead }: VisitActionsProps) {
         <DropdownMenuLabel>Actions</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onClick={handleMarkAsRead}
+          onClick={() => handleUpdateStatus('read')}
           disabled={isRead}
         >
-          <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+          <CheckCircle className="mr-2 h-4 w-4 text-blue-500" />
           Mark as Read
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onClick={() => handleUpdateStatus('completed')}
+          disabled={currentStatus === 'completed'}
+        >
+          <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+          Mark as Completed
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => handleUpdateStatus('cancelled')}
+          disabled={currentStatus === 'cancelled'}
+        >
+          <XCircle className="mr-2 h-4 w-4 text-red-500" />
+          Cancel Visit
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

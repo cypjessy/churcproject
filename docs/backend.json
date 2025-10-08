@@ -179,13 +179,18 @@
           "description": "Indicates if the visit has been viewed by an admin.",
           "default": false
         },
+        "status": {
+          "type": "string",
+          "enum": ["planned", "completed", "cancelled"],
+          "description": "The current status of the planned visit."
+        },
         "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "Timestamp indicating when the visit was planned."
         }
       },
-      "required": ["name", "phone", "visitDate", "visitorCount", "createdAt"]
+      "required": ["name", "phone", "visitDate", "visitorCount", "status", "createdAt"]
     },
     "Member": {
       "title": "Member",
