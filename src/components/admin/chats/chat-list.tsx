@@ -8,14 +8,13 @@ import { formatMessageDate } from '@/lib/date-utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Bot } from 'lucide-react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
-interface ChatListProps {
-  selectedChatId: string | null;
-  onSelectChat: (chatId: string) => void;
-}
-
-export function ChatList({ selectedChatId, onSelectChat }: ChatListProps) {
+export function ChatList() {
   const { chats, isLoading } = useAdmin();
+  const params = useParams();
+  const selectedChatId = params.chatId;
 
   return (
     <Card className="h-full flex flex-col shadow-md bg-white/10 backdrop-blur-lg border border-white/20">
@@ -40,9 +39,9 @@ export function ChatList({ selectedChatId, onSelectChat }: ChatListProps) {
             )}
             
             {!isLoading && chats && chats.map((chat) => (
-              <button
+              <Link
                 key={chat.id}
-                onClick={() => onSelectChat(chat.id)}
+                href={`/admin/chats/${chat.id}`}
                 className={cn(
                   'w-full text-left p-3 rounded-lg flex items-start space-x-3 transition-colors',
                   selectedChatId === chat.id
@@ -70,7 +69,7 @@ export function ChatList({ selectedChatId, onSelectChat }: ChatListProps) {
                       {formatMessageDate(chat.startTime)}
                   </p>
                 </div>
-              </button>
+              </Link>
             ))}
              {!isLoading && (!chats || chats.length === 0) && (
                 <div className="p-4">

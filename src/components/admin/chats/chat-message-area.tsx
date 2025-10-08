@@ -1,10 +1,9 @@
-
 'use client';
 
 import React, { useEffect, useRef, useMemo } from 'react';
 import { useFirestore, useCollection } from '@/firebase';
 import { collection, doc, updateDoc, orderBy, query } from 'firebase/firestore';
-import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Check, Bot, User } from 'lucide-react';
@@ -55,6 +54,12 @@ export function ChatMessageArea({ chat, isLoading: isChatLoading }: ChatMessageA
     }
   }, [messages, isChatLoading]);
 
+  useEffect(() => {
+    if (chat && !chat.read) {
+        handleMarkAsRead();
+    }
+  }, [chat])
+
   if(messagesError) {
     trackChatError(chat?.id || 'unknown', messagesError.message);
   }
@@ -75,16 +80,14 @@ export function ChatMessageArea({ chat, isLoading: isChatLoading }: ChatMessageA
 
   return (
     <Card className="h-full flex flex-col shadow-md bg-white/10 backdrop-blur-lg border border-white/20">
-      <CardHeader className="flex-row items-center justify-between">
-        <h2 className="text-lg font-semibold">Chat Details</h2>
-        {chat && !chat.read && (
-          <Button size="sm" onClick={handleMarkAsRead}>
-            <Check className="mr-2 h-4 w-4" />
-            Mark as Read
-          </Button>
+      {chat && !chat.read && (
+          <div className="p-4 border-b border-white/10 flex justify-end">
+            <Button size="sm" onClick={handleMarkAsRead}>
+                <Check className="mr-2 h-4 w-4" />
+                Mark as Read
+            </Button>
+          </div>
         )}
-      </CardHeader>
-
       <CardContent className="flex-grow overflow-hidden p-0">
         <ScrollArea className="h-full" viewportRef={scrollAreaRef}>
           <div className="p-6 space-y-6">

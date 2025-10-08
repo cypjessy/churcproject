@@ -1,37 +1,9 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React from 'react';
 import { ChatList } from '@/components/admin/chats/chat-list';
-import { ChatMessageArea } from '@/components/admin/chats/chat-message-area';
-import { useAdmin } from '@/contexts/admin-context';
-import { useChatAnalytics } from '@/hooks/use-chat-analytics';
 
 export default function ChatsPage() {
-  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
-  const { chats, isLoading } = useAdmin();
-  const { trackChatView } = useChatAnalytics();
-
-  const selectedChat = useMemo(() => {
-    if (!selectedChatId || !chats) return null;
-    return chats.find(c => c.id === selectedChatId) || null;
-  }, [selectedChatId, chats]);
-  
-  // Effect to select the first chat in the list when the page loads
-  useEffect(() => {
-    if (!selectedChatId && chats && chats.length > 0) {
-      const firstChatId = chats[0].id;
-      setSelectedChatId(firstChatId);
-    }
-  }, [chats, selectedChatId]);
-
-
-  const handleSelectChat = (chatId: string) => {
-    const chat = chats?.find(c => c.id === chatId);
-    if(chat) {
-        setSelectedChatId(chatId);
-        trackChatView(chatId, chat.messages?.length || 0);
-    }
-  };
 
   return (
     <div className="h-[calc(100vh-10rem)] flex flex-col">
@@ -40,26 +12,12 @@ export default function ChatsPage() {
           AI Assistant Inbox
         </h1>
         <p className="text-slate-600 dark:text-slate-400 mt-2">
-          Review and manage user conversations with the AI chat assistant.
+          Review and manage user conversations with the AI chat assistant. Select a conversation to view its details.
         </p>
       </div>
 
-      <div className="flex-grow grid grid-cols-1 lg:grid-cols-4 gap-6 h-full overflow-hidden">
-        {/* Chat List */}
-        <div className="lg:col-span-1 h-full">
-            <ChatList
-                selectedChatId={selectedChatId}
-                onSelectChat={handleSelectChat}
-            />
-        </div>
-        
-        {/* Message Area */}
-        <div className="lg:col-span-3 h-full">
-            <ChatMessageArea
-                chat={selectedChat}
-                isLoading={isLoading && !selectedChat}
-            />
-        </div>
+      <div className="flex-grow h-full overflow-hidden">
+        <ChatList />
       </div>
     </div>
   );
