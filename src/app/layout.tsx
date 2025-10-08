@@ -12,6 +12,7 @@ import { ChatBubble } from '@/components/chat-bubble';
 import { FirebaseClientProvider } from '@/firebase';
 import { usePerformanceMonitoring } from '@/hooks/use-performance';
 import { ErrorBoundary } from '@/components/error-boundary';
+import { useEffect } from 'react';
 
 // Add type declaration for gtag
 declare const gtag: Function;
@@ -40,8 +41,28 @@ export default function RootLayout({
   // Call the performance monitoring hook
   usePerformanceMonitoring();
 
+  // Effect to register the service worker
+  useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(
+          (registration) => {
+            console.log('Service Worker registration successful with scope: ', registration.scope);
+          },
+          (err) => {
+            console.log('Service Worker registration failed: ', err);
+          }
+        );
+      });
+    }
+  }, []);
+
   return (
     <html lang="en" className={cn('scroll-smooth', inter.variable)}>
+       <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#f6ad55" />
+      </head>
       <body className={cn('text-white font-sans', inter.variable)}>
         <FirebaseClientProvider>
           <ErrorBoundary>
