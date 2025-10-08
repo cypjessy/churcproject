@@ -1,6 +1,4 @@
 
-'use server';
-
 /**
  * @fileOverview A conversational AI agent for the church website.
  *

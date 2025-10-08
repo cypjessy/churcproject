@@ -1,6 +1,4 @@
 
-'use server';
-
 /**
  * @fileOverview An AI agent for generating a dashboard summary for the admin.
  *
