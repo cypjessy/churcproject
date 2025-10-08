@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -12,7 +13,7 @@ type HeroSectionProps = {
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
 
-  const desktopVideoId = '3WPj7iaoJjE';
+  const desktopVideoId = 'YCGV4FiF1CA';
   const mobileVideoId = 'ZrQ-Blqloac';
   
   const desktopVideoSrc = `https://www.youtube.com/embed/${desktopVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${desktopVideoId}&controls=0&modestbranding=1&rel=0&vq=hd1080`;
