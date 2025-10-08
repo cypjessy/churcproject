@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Eye, Users } from 'lucide-react';
+import { Eye, Users, Home, User } from 'lucide-react';
 import { MemberDetailsSheet } from './member-details-sheet';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
@@ -58,10 +59,24 @@ export function HomeChurchesTable({ data }: HomeChurchesTableProps) {
                         data.map((homeChurch) => (
                         <TableRow key={homeChurch.id}>
                             <TableCell className="font-medium">
-                            <div className="font-bold">{homeChurch.groupName}</div>
-                            <div className="text-xs text-muted-foreground sm:hidden">{homeChurch.leaderName}</div>
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 bg-slate-700/50 rounded-full">
+                                        <Home className="h-4 w-4 text-slate-300" />
+                                    </div>
+                                    <div>
+                                        <div className="font-bold">{homeChurch.groupName}</div>
+                                        <div className="text-xs text-muted-foreground sm:hidden">{homeChurch.leaderName}</div>
+                                    </div>
+                                </div>
                             </TableCell>
-                            <TableCell className="hidden sm:table-cell">{homeChurch.leaderName}</TableCell>
+                            <TableCell className="hidden sm:table-cell">
+                                <div className="flex items-center gap-3">
+                                     <div className="p-2 bg-slate-700/50 rounded-full">
+                                        <User className="h-4 w-4 text-slate-300" />
+                                     </div>
+                                     {homeChurch.leaderName}
+                                </div>
+                            </TableCell>
                             <TableCell className="hidden md:table-cell">{homeChurch.location}</TableCell>
                             <TableCell className="text-center">
                             <div className="flex items-center justify-center gap-2">
