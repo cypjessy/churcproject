@@ -2,19 +2,36 @@
 
 import { useAdmin } from '@/contexts/admin-context';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Card, CardHeader, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { formatMessageDate } from '@/lib/date-utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Bot } from 'lucide-react';
+import { Bot, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useState, useMemo } from 'react';
+import { Button } from '@/components/ui/button';
+
+const ROWS_PER_PAGE = 15;
 
 export function ChatList() {
   const { chats, isLoading } = useAdmin();
   const params = useParams();
   const selectedChatId = params.chatId;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const paginatedChats = useMemo(() => {
+    if (!chats) return [];
+    const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
+    const endIndex = startIndex + ROWS_PER_PAGE;
+    return chats.slice(startIndex, endIndex);
+  }, [chats, currentPage]);
+
+  const totalPages = useMemo(() => {
+    if (!chats) return 1;
+    return Math.ceil(chats.length / ROWS_PER_PAGE);
+  }, [chats]);
 
   return (
     <Card className="h-full flex flex-col shadow-md bg-white/10 backdrop-blur-lg border border-white/20">
@@ -38,7 +55,7 @@ export function ChatList() {
               </div>
             )}
             
-            {!isLoading && chats && chats.map((chat) => (
+            {!isLoading && paginatedChats && paginatedChats.map((chat) => (
               <Link
                 key={chat.id}
                 href={`/admin/chats/${chat.id}`}
@@ -71,7 +88,7 @@ export function ChatList() {
                 </div>
               </Link>
             ))}
-             {!isLoading && (!chats || chats.length === 0) && (
+             {!isLoading && (!paginatedChats || paginatedChats.length === 0) && (
                 <div className="p-4">
                     <Alert>
                         <AlertDescription>No chat sessions found.</AlertDescription>
@@ -81,6 +98,33 @@ export function ChatList() {
           </div>
         </ScrollArea>
       </CardContent>
+       {totalPages > 1 && (
+        <CardFooter className="flex items-center justify-between border-t border-white/10 pt-4 bg-transparent px-2 sm:px-4">
+            <span className="text-sm text-slate-400">
+                Page {currentPage} of {totalPages}
+            </span>
+            <div className="flex items-center gap-2">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                >
+                    <ChevronLeft className="h-4 w-4" />
+                    <span className="hidden sm:inline">Previous</span>
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                >
+                    <span className="hidden sm:inline">Next</span>
+                    <ChevronRight className="h-4 w-4" />
+                </Button>
+            </div>
+        </CardFooter>
+      )}
     </Card>
   );
 }
