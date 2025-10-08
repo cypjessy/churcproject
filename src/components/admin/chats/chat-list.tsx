@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useAdmin } from '@/contexts/admin-context';
@@ -24,8 +23,8 @@ const ChatListItem = ({ chat, selectedChatId }: { chat: any, selectedChatId: str
       className={cn(
         'w-full text-left p-3 rounded-lg flex items-start space-x-3 transition-colors group',
         selectedChatId === chat.id
-          ? 'bg-blue-100 dark:bg-blue-900/40'
-          : 'hover:bg-slate-100/10 dark:hover:bg-slate-800/50'
+          ? 'bg-blue-900/60'
+          : 'hover:bg-slate/10 dark:hover:bg-white/10'
       )}
     >
       <Link href={`/admin/chats/${chat.id}`} className="flex-grow flex items-start space-x-3">
@@ -47,11 +46,11 @@ const ChatListItem = ({ chat, selectedChatId }: { chat: any, selectedChatId: str
 
           <div className="flex-1 min-w-0">
           <div className="flex justify-between items-center">
-              <p className="text-sm font-semibold truncate">
+              <p className="text-sm font-semibold truncate text-white">
               {chat.firstMessage || 'Chat Session'}
               </p>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 flex-shrink-0 mt-1">
+          <p className="text-xs text-slate-400 flex-shrink-0 mt-1">
               {formatMessageDate(chat.startTime)}
           </p>
           </div>
@@ -135,14 +134,19 @@ export function ChatList({ chats, isLoading }: ChatListProps) {
 
   return (
     <Tabs defaultValue="all" className="h-full flex flex-col">
-        <Card className="shadow-md bg-white/10 backdrop-blur-lg border-white/20 h-full">
+        <Card 
+          className="shadow-md bg-cover bg-center border-white/20 h-full relative"
+          style={{ backgroundImage: "url('https://i.postimg.cc/k46zSKcC/Screenshot-710.png')" }}
+        >
+          <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" />
+          <div className="relative h-full flex flex-col">
             <CardHeader className="flex flex-row items-center justify-between p-4">
-                <TabsList className="rounded-full">
-                    <TabsTrigger value="all" className="rounded-full">
+                <TabsList className="rounded-full bg-white/10 text-white">
+                    <TabsTrigger value="all" className="rounded-full data-[state=active]:bg-blue-600">
                         <Inbox className="mr-2 h-4 w-4" />
                         All Chats
                     </TabsTrigger>
-                    <TabsTrigger value="priority" className="rounded-full">
+                    <TabsTrigger value="priority" className="rounded-full data-[state=active]:bg-yellow-500">
                         <Star className="mr-2 h-4 w-4" />
                         Priority
                         {importantChats.length > 0 && <span className="ml-2 bg-yellow-400 text-black text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">{importantChats.length}</span>}
@@ -179,6 +183,7 @@ export function ChatList({ chats, isLoading }: ChatListProps) {
                     )}
                 </TabsContent>
             </CardContent>
+          </div>
         </Card>
     </Tabs>
   );
