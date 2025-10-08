@@ -10,18 +10,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, ChevronDown, ChevronRight, Users, Edit, MoreVertical } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { ArrowUpDown, Edit, MoreVertical } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,11 +35,6 @@ type SortKey = 'createdAt' | 'name' | 'category' | 'attendanceType' | 'isActive'
 export function MembersTable({ data, onRefresh }: MembersTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-  const [openCollapsibles, setOpenCollapsibles] = useState<Record<string, boolean>>({});
-
-  const toggleCollapsible = (memberId: string) => {
-    setOpenCollapsibles(prev => ({ ...prev, [memberId]: !prev[memberId] }));
-  };
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -70,9 +59,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
   };
   
   const sortedData = useMemo(() => {
-    const primaryMembers = data.filter(m => m.isPrimary !== false);
-
-    return primaryMembers.sort((a, b) => {
+    return [...data].sort((a, b) => {
       const aValue = a[sortKey];
       const bValue = b[sortKey];
 
@@ -90,89 +77,6 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
       return 0;
     });
   }, [data, sortKey, sortDirection]);
-
-
-  const getFamilyMembers = (primaryMemberName: string) => {
-    return data.filter(m => m.familyHead === primaryMemberName && m.isPrimary === false);
-  };
-
-  const renderMemberRow = (member: DocumentData) => {
-    const isFamily = member.registrationType === 'family' && member.isPrimary;
-    const familyMembers = isFamily ? getFamilyMembers(member.name) : [];
-    const isOpen = !!openCollapsibles[member.id];
-
-    return (
-      <Collapsible asChild key={member.id} open={isOpen} onOpenChange={() => isFamily && toggleCollapsible(member.id)}>
-        <tbody className="border-b">
-          <TableRow className={cn(isOpen && "bg-muted/50")}>
-            <TableCell className="font-medium">
-              <CollapsibleTrigger asChild disabled={!isFamily}>
-                <div className={cn("flex items-center gap-2 w-full text-left", isFamily && "cursor-pointer")}>
-                  {isFamily ? (
-                    isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />
-                  ) : (
-                    <div className="w-4"></div> /* Spacer for alignment */
-                  )}
-                  <span>{member.name}</span>
-                  {isFamily && <Badge variant="outline" className="ml-2">{familyMembers.length + 1} members</Badge>}
-                </div>
-              </CollapsibleTrigger>
-            </TableCell>
-            <TableCell>{member.email}</TableCell>
-            <TableCell>{member.phone}</TableCell>
-            <TableCell className="capitalize">{member.gender}</TableCell>
-            <TableCell>
-              <Badge variant={getCategoryVariant(member.category)} className="capitalize">
-                {member.category}
-              </Badge>
-            </TableCell>
-            <TableCell className="capitalize">{member.attendanceType}</TableCell>
-            <TableCell>
-              <Badge variant={member.isActive ? 'default' : 'destructive'} className="capitalize">
-                {member.isActive ? 'Active' : 'Inactive'}
-              </Badge>
-            </TableCell>
-            <TableCell>{formatDetailedDate(member.createdAt)}</TableCell>
-            <TableCell>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon">
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem>
-                    <Edit className="mr-2 h-4 w-4" />
-                    Edit Member
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </TableCell>
-          </TableRow>
-          
-          {isFamily && familyMembers.length > 0 && (
-            <CollapsibleContent asChild>
-              <TableRow className="bg-slate-50/5 dark:bg-slate-800/30">
-                <TableCell colSpan={9} className="p-0">
-                  <div className="p-4 pl-16">
-                    <h4 className="font-semibold mb-2 flex items-center gap-2"><Users className="h-4 w-4" /> Family Members</h4>
-                    <ul className="space-y-2 list-disc list-inside">
-                      {familyMembers.map(fm => (
-                        <li key={fm.id} className="text-sm text-muted-foreground">
-                          <span className="font-medium text-foreground">{fm.name}</span>
-                          {' '}({fm.relationshipToHead || 'member'}) - <span className="capitalize">{fm.category}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </TableCell>
-              </TableRow>
-            </CollapsibleContent>
-          )}
-        </tbody>
-      </Collapsible>
-    )
-  }
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
@@ -211,9 +115,43 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
-          
-          {sortedData.map((member) => renderMemberRow(member))}
-              
+          <TableBody>
+             {sortedData.map((member) => (
+              <TableRow key={member.id}>
+                <TableCell className="font-medium">{member.name}</TableCell>
+                <TableCell>{member.email}</TableCell>
+                <TableCell>{member.phone}</TableCell>
+                <TableCell className="capitalize">{member.gender}</TableCell>
+                <TableCell>
+                  <Badge variant={getCategoryVariant(member.category)} className="capitalize">
+                    {member.category}
+                  </Badge>
+                </TableCell>
+                <TableCell className="capitalize">{member.attendanceType}</TableCell>
+                <TableCell>
+                  <Badge variant={member.isActive ? 'default' : 'destructive'} className="capitalize">
+                    {member.isActive ? 'Active' : 'Inactive'}
+                  </Badge>
+                </TableCell>
+                <TableCell>{formatDetailedDate(member.createdAt)}</TableCell>
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem>
+                        <Edit className="mr-2 h-4 w-4" />
+                        Edit Member
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
         </Table>
       </CardContent>
     </Card>
