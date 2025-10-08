@@ -31,6 +31,7 @@ interface AdminContextType {
   chats: DocumentData[];
   homeChurches: DocumentData[];
   appointments: DocumentData[];
+  visits: DocumentData[];
   signOut: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
@@ -70,6 +71,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [chats, setChats] = useState<DocumentData[]>([]);
   const [homeChurches, setHomeChurches] = useState<DocumentData[]>([]);
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
+  const [visits, setVisits] = useState<DocumentData[]>([]);
 
   useEffect(() => {
     setSidebarOpen(isDesktop);
@@ -125,7 +127,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     });
 
     const unsubVisits = onSnapshot(visitsQuery, snapshot => {
-        const unread = snapshot.docs.filter(doc => !doc.data().read).length;
+        const visitDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setVisits(visitDocs);
+        const unread = visitDocs.filter(doc => !doc.read).length;
         setStats(prev => ({ ...prev, unreadVisits: unread }));
     });
 
@@ -186,6 +190,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         chats,
         homeChurches,
         appointments,
+        visits,
         signOut: handleSignOut,
         isSidebarOpen,
         setSidebarOpen,
