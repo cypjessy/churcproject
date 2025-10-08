@@ -189,20 +189,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             </Button>
           </div>
 
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 max-w-2xl mx-auto border border-white/20">
-            <div className="flex items-center justify-center gap-2 text-white/80 mb-4">
-              <Clock className="h-5 w-5" />
-              <span className="font-semibold">Service Times This Weekend</span>
-            </div>
-            <div className="flex flex-wrap justify-center gap-6 text-sm">
-              {serviceTimes.slice(0, 2).map((campus, index) => (
-                <div key={index} className="text-center">
-                  <div className="font-bold text-white">{campus.campus}</div>
-                  <div className="text-white/70">{campus.times.join(' & ')}</div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
 
         <button 
