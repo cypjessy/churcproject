@@ -24,7 +24,7 @@ export function Footer() {
             </p>
             <p className="mb-2 flex items-center">
               <FaPhone className="fa-fw mr-2 text-yellow-500" />
-              +254 700 123 456
+              +254 722 656906
             </p>
             <p className="flex items-center">
               <FaEnvelope className="fa-fw mr-2 text-yellow-500" />
