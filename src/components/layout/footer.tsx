@@ -51,7 +51,7 @@ export function Footer() {
           <div>
             <h3 className="text-xl font-semibold text-white mb-4">Connect With Us</h3>
             <div className="flex space-x-4">
-              <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaFacebookSquare /></a>
+              <a href="https://www.facebook.com/profile.php?id=61558612450956" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaFacebookSquare /></a>
               <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaInstagramSquare /></a>
               <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaYoutubeSquare /></a>
               <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaTwitterSquare /></a>
