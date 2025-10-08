@@ -161,52 +161,52 @@ export function MembersTable({ data }: MembersTableProps) {
     const isOpen = !!openCollapsibles[member.id];
 
     return (
-        <Collapsible asChild key={member.id} open={isOpen} onOpenChange={() => isFamily && toggleCollapsible(member.id)}>
+      <Collapsible asChild key={member.id} open={isOpen} onOpenChange={() => isFamily && toggleCollapsible(member.id)}>
         <>
-            <TableRow className={cn(isFamily ? "cursor-pointer" : "", isOpen && "bg-muted/50")}>
-                <TableCell className="font-medium">
-                    <div className="flex items-center gap-2">
-                    {isFamily ? (
-                        isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />
-                    ) : (
-                        <div className="w-4"></div> /* Spacer for alignment */
-                    )}
-                    <span>{member.name}</span>
-                    {isFamily && <Badge variant="outline" className="ml-2">{familyMembers.length + 1} members</Badge>}
-                    </div>
-                </TableCell>
-                <TableCell>{member.email}</TableCell>
-                <TableCell>{member.phone}</TableCell>
-                <TableCell className="capitalize">{member.gender}</TableCell>
-                <TableCell>
-                    <Badge variant={getCategoryVariant(member.category)} className="capitalize">
-                    {member.category}
-                    </Badge>
-                </TableCell>
-                <TableCell className="capitalize">{member.attendanceType}</TableCell>
-                <TableCell>{formatDetailedDate(member.createdAt)}</TableCell>
-            </TableRow>
-            {isFamily && familyMembers.length > 0 && (
-                <CollapsibleContent asChild>
-                    <tr className="bg-slate-50 dark:bg-slate-800/50">
-                        <td colSpan={7} className="p-0">
-                            <div className="p-4 pl-16">
-                                <h4 className="font-semibold mb-2 flex items-center gap-2"><Users className="h-4 w-4" /> Family Members</h4>
-                                <ul className="space-y-2 list-disc list-inside">
-                                {familyMembers.map(fm => (
-                                    <li key={fm.id} className="text-sm text-muted-foreground">
-                                        <span className="font-medium text-foreground">{fm.name}</span>
-                                        {' '}({fm.relationshipToHead || 'member'}) - <span className="capitalize">{fm.category}</span>
-                                    </li>
-                                ))}
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                </CollapsibleContent>
-            )}
+          <TableRow className={cn(isOpen && "bg-muted/50")}>
+            <TableCell className="font-medium">
+              <CollapsibleTrigger disabled={!isFamily} className={cn("flex items-center gap-2 w-full text-left", isFamily && "cursor-pointer")}>
+                {isFamily ? (
+                  isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />
+                ) : (
+                  <div className="w-4"></div> /* Spacer for alignment */
+                )}
+                <span>{member.name}</span>
+                {isFamily && <Badge variant="outline" className="ml-2">{familyMembers.length + 1} members</Badge>}
+              </CollapsibleTrigger>
+            </TableCell>
+            <TableCell>{member.email}</TableCell>
+            <TableCell>{member.phone}</TableCell>
+            <TableCell className="capitalize">{member.gender}</TableCell>
+            <TableCell>
+              <Badge variant={getCategoryVariant(member.category)} className="capitalize">
+                {member.category}
+              </Badge>
+            </TableCell>
+            <TableCell className="capitalize">{member.attendanceType}</TableCell>
+            <TableCell>{formatDetailedDate(member.createdAt)}</TableCell>
+          </TableRow>
+          {isFamily && familyMembers.length > 0 && (
+            <CollapsibleContent asChild>
+              <tr className="bg-slate-50 dark:bg-slate-800/50">
+                <td colSpan={7} className="p-0">
+                  <div className="p-4 pl-16">
+                    <h4 className="font-semibold mb-2 flex items-center gap-2"><Users className="h-4 w-4" /> Family Members</h4>
+                    <ul className="space-y-2 list-disc list-inside">
+                      {familyMembers.map(fm => (
+                        <li key={fm.id} className="text-sm text-muted-foreground">
+                          <span className="font-medium text-foreground">{fm.name}</span>
+                          {' '}({fm.relationshipToHead || 'member'}) - <span className="capitalize">{fm.category}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </td>
+              </tr>
+            </CollapsibleContent>
+          )}
         </>
-        </Collapsible>
+      </Collapsible>
     )
   }
 
