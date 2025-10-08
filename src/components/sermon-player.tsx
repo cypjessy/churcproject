@@ -11,9 +11,10 @@ interface SermonPlayerProps {
 
 function getYouTubeVideoId(url: string) {
   if (!url) return null;
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  // This regex handles various YouTube URL formats, including youtu.be, watch, embed, and live.
+  const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/live\/)([^"&?\/\s]{11})/;
   const match = url.match(regExp);
-  return (match && match[2].length === 11) ? match[2] : null;
+  return match ? match[1] : null;
 }
 
 export function SermonPlayer({ videoUrl, title }: SermonPlayerProps) {
