@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -30,13 +29,13 @@ const VIDEO_CONFIG = {
   params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1'
 } as const;
 
-// Structured data for SEO
-const structuredData = {
+// Base structured data object
+const baseStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Church',
   name: 'Your Church Name',
   description: HERO_CONTENT.description,
-  url: typeof window !== 'undefined' ? window.location.origin : '',
+  url: '',
   sameAs: [],
   address: {
     '@type': 'PostalAddress',
@@ -56,14 +55,21 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const isMobile = useMediaQuery('(max-width: 767px)');
+  const [structuredData, setStructuredData] = useState(baseStructuredData);
   
   const videoId = VIDEO_CONFIG.mobile;
   const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   
   const desktopImage = getImage('ministries-bg-desktop');
 
-  // Performance monitoring
+  // Performance monitoring & client-side setup
   useEffect(() => {
+    // Set the URL for structured data only on the client to avoid hydration mismatch
+    setStructuredData(prevData => ({
+      ...prevData,
+      url: window.location.origin
+    }));
+
     if (typeof window !== 'undefined' && window.performance) {
       performance.mark('hero-section-mounted');
     }
