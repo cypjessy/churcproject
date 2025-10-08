@@ -52,6 +52,11 @@ export function ChatBubble() {
   const [userName, setUserName] = useState('');
   const [userLocation, setUserLocation] = useState('');
   const [isAppointmentFormOpen, setAppointmentFormOpen] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
+  
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
 
   const resetState = () => {
@@ -202,6 +207,10 @@ export function ChatBubble() {
       });
     }
   }, [messages, isOpen, chatStep]);
+
+  if (!hasMounted) {
+    return null;
+  }
 
   return (
     <>
@@ -354,3 +363,5 @@ export function ChatBubble() {
     </>
   );
 }
+
+    
