@@ -6,13 +6,26 @@ import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { AdminHeader } from '@/components/admin/admin-header';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { AddMemberSheet } from '@/components/admin/members/add-member-sheet';
+import { CreateEventSheet } from '@/components/admin/events/create-event-sheet';
+import { UploadSermonSheet } from '@/components/admin/sermons/upload-sermon-sheet';
 
 export default function AdminLayoutClient({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { isSidebarOpen, setSidebarOpen } = useAdmin();
+  const { 
+    isSidebarOpen, 
+    setSidebarOpen, 
+    isAddMemberSheetOpen,
+    setAddMemberSheetOpen,
+    isCreateEventSheetOpen,
+    setCreateEventSheetOpen,
+    isUploadSermonSheetOpen,
+    setUploadSermonSheetOpen,
+    refetchMembers
+  } = useAdmin();
   const isMobile = useMediaQuery('(max-width: 1023px)');
 
   return (
@@ -40,6 +53,21 @@ export default function AdminLayoutClient({
           </div>
         </main>
       </div>
+
+      {/* Global Sheets */}
+      <AddMemberSheet 
+        isOpen={isAddMemberSheetOpen}
+        onOpenChange={setAddMemberSheetOpen}
+        onMemberAdded={refetchMembers}
+      />
+      <CreateEventSheet 
+        isOpen={isCreateEventSheetOpen}
+        onOpenChange={setCreateEventSheetOpen}
+      />
+      <UploadSermonSheet 
+        isOpen={isUploadSermonSheetOpen}
+        onOpenChange={setUploadSermonSheetOpen}
+      />
     </div>
   );
 }

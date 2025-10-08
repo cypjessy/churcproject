@@ -52,6 +52,12 @@ interface AdminContextType {
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
   toggleSidebar: () => void;
+  isAddMemberSheetOpen: boolean;
+  setAddMemberSheetOpen: (isOpen: boolean) => void;
+  isCreateEventSheetOpen: boolean;
+  setCreateEventSheetOpen: (isOpen: boolean) => void;
+  isUploadSermonSheetOpen: boolean;
+  setUploadSermonSheetOpen: (isOpen: boolean) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -102,6 +108,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<DocumentData[]>([]);
   const [sermons, setSermons] = useState<DocumentData[]>([]);
   const [families, setFamilies] = useState<DocumentData[]>([]);
+
+  // State for sheets
+  const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
+  const [isCreateEventSheetOpen, setCreateEventSheetOpen] = useState(false);
+  const [isUploadSermonSheetOpen, setUploadSermonSheetOpen] = useState(false);
   
   useEffect(() => {
     if (!isAuthLoading && !user && pathname.startsWith('/admin') && pathname !== '/admin/login') {
@@ -249,6 +260,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     isSidebarOpen,
     setSidebarOpen,
     toggleSidebar,
+    isAddMemberSheetOpen,
+    setAddMemberSheetOpen,
+    isCreateEventSheetOpen,
+    setCreateEventSheetOpen,
+    isUploadSermonSheetOpen,
+    setUploadSermonSheetOpen,
   };
   
   if (!user && pathname.startsWith('/admin')) {

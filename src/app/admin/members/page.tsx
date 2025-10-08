@@ -190,7 +190,7 @@ const importMemberSchema = z.object({
 });
 
 export default function ChurchMembersPage() {
-  const { members, families: allFamilies, isLoading, refetchMembers, stats } = useAdmin();
+  const { members, families: allFamilies, isLoading, refetchMembers, stats, setAddMemberSheetOpen } = useAdmin();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('all');
@@ -505,7 +505,7 @@ export default function ChurchMembersPage() {
             Import
           </Button>
 
-          <Button><PlusCircle className="mr-2 h-4 w-4" /> Add Member</Button>
+          <Button onClick={() => setAddMemberSheetOpen(true)}><PlusCircle className="mr-2 h-4 w-4" /> Add Member</Button>
         </div>
       </header>
 
