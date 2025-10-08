@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useAdmin } from '@/contexts/admin-context';
 import { Card, CardContent } from '@/components/ui/card';
@@ -52,7 +52,7 @@ export function AiAssistantBriefing() {
     }).length;
   }, [members]);
 
-  const fetchBriefing = async () => {
+  const fetchBriefing = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
@@ -75,13 +75,13 @@ export function AiAssistantBriefing() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [stats, newMembersToday, sermons, user]);
 
   useEffect(() => {
     fetchBriefing();
     const interval = setInterval(fetchBriefing, 60000); // Refresh every 60 seconds
     return () => clearInterval(interval);
-  }, [stats, members, sermons, user]); 
+  }, [fetchBriefing]); 
   
   const typedGreeting = useTypingAnimation(briefing?.greeting || '');
   const typedRecommendation = useTypingAnimation(briefing?.recommendation || '');
