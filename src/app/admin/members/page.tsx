@@ -8,12 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { 
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Plus, 
   Download, 
@@ -21,7 +16,13 @@ import {
   Users, 
   Search,
   Filter,
-  RefreshCw
+  RefreshCw,
+  ChevronDown,
+  ChevronRight,
+  User,
+  Users as UsersIcon,
+  Child,
+  Home
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -29,82 +30,126 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { DocumentData } from 'firebase/firestore';
 
-type TabValue = 'all' | 'men' | 'women' | 'youth' | 'kids' | 'families';
+type Member = DocumentData;
+
+type Family = {
+  id: string;
+  name: string;
+  headOfHousehold: string;
+  members: Member[];
+  address?: string;
+  phone?: string;
+};
+
+type TabType = 'all' | 'men' | 'women' | 'youth' | 'kids' | 'families';
 
 export default function MembersPage() {
   const { members, isLoading, error, refetchMembers } = useAdmin();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
-  const [activeTab, setActiveTab] = useState<TabValue>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabType>('all');
+  const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
 
-  // Filter and search members
-  const filteredMembers = useMemo(() => {
-    if (!members) return [];
-    return members.filter(member => {
-      // Tab filter
-      let matchesTab = false;
-      switch (activeTab) {
-        case 'men':
-          matchesTab = member.gender === 'male';
-          break;
-        case 'women':
-          matchesTab = member.gender === 'female';
-          break;
-        case 'youth':
-          matchesTab = member.category === 'youth';
-          break;
-        case 'kids':
-          matchesTab = member.category === 'kid';
-          break;
-        case 'families':
-          matchesTab = member.registrationType === 'family' && member.isPrimary;
-          break;
-        case 'all':
-        default:
-          matchesTab = true;
-          break;
+  // Categorize members
+  const { men, women, youth, kids, families } = useMemo(() => {
+    if (!members) return { men: [], women: [], youth: [], kids: [], families: [] };
+    
+    const men = members.filter(member => member.gender === 'male' && (!member.age || (member.age >= 18 && member.age <= 59)));
+    const women = members.filter(member => member.gender === 'female' && (!member.age || (member.age >= 18 && member.age <= 59)));
+    const youth = members.filter(member => member.age >= 13 && member.age <= 17);
+    const kids = members.filter(member => member.age <= 12);
+    
+    const familyMap = new Map<string, Family>();
+    
+    members.forEach(member => {
+      const familyId = member.familyId || `single-${member.id}`;
+      if (!familyMap.has(familyId)) {
+        familyMap.set(familyId, {
+          id: familyId,
+          name: member.familyId ? `The ${member.name.split(' ')[1]} Family` : `${member.name}'s Household`,
+          headOfHousehold: member.familyRole === 'head' ? member.name : '',
+          members: [],
+          phone: member.phone,
+        });
       }
-      
+      const family = familyMap.get(familyId)!;
+      family.members.push(member);
+      if (member.familyRole === 'head') {
+        family.headOfHousehold = member.name;
+        family.name = `The ${member.name.split(' ')[1]} Family`
+      }
+    });
+
+    // Ensure headOfHousehold is set for families where the head wasn't first
+    familyMap.forEach(family => {
+        if (!family.headOfHousehold) {
+            const head = family.members.find(m => m.familyRole === 'head');
+            family.headOfHousehold = head ? head.name : family.members[0]?.name || 'Unknown';
+            if (head) family.name = `The ${head.name.split(' ')[1]} Family`;
+        }
+    });
+    
+    const families = Array.from(familyMap.values());
+    
+    return { men, women, youth, kids, families };
+  }, [members]);
+
+  // Get members for active tab
+  const getTabMembers = (tab: TabType): Member[] => {
+    switch (tab) {
+      case 'men': return men;
+      case 'women': return women;
+      case 'youth': return youth;
+      case 'kids': return kids;
+      case 'all': return members;
+      default: return [];
+    }
+  };
+
+  const filteredMembers = useMemo(() => {
+    if (activeTab === 'families') return []; // Families have a separate filter logic
+    
+    const tabMembers = getTabMembers(activeTab);
+    return tabMembers.filter(member => {
       const matchesSearch = 
         member.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         member.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         member.phone?.includes(searchTerm);
-      
       const matchesStatus = 
         statusFilter === 'all' || 
         (statusFilter === 'active' && member.isActive) ||
         (statusFilter === 'inactive' && !member.isActive);
-      
-      return matchesTab && matchesSearch && matchesStatus;
+      return matchesSearch && matchesStatus;
     });
-  }, [members, searchTerm, statusFilter, activeTab]);
+  }, [members, activeTab, searchTerm, statusFilter]);
 
-  // Calculate statistics for tabs
-  const tabCounts = useMemo(() => {
-    if (!members) return { all: 0, men: 0, women: 0, youth: 0, kids: 0, families: 0 };
-    return {
-      all: members.length,
-      men: members.filter(m => m.gender === 'male').length,
-      women: members.filter(m => m.gender === 'female').length,
-      youth: members.filter(m => m.category === 'youth').length,
-      kids: members.filter(m => m.category === 'kid').length,
-      families: members.filter(m => m.registrationType === 'family' && m.isPrimary).length,
-    };
-  }, [members]);
+  const filteredFamilies = useMemo(() => {
+    if (activeTab !== 'families') return [];
+    return families.filter(family => 
+      family.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      family.headOfHousehold.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      family.members.some(m => m.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+  }, [families, searchTerm, activeTab]);
 
-  const handleExportMembers = () => {
-    console.log('Exporting members...');
-  };
+  const stats = useMemo(() => ({
+    total: members?.length || 0,
+    active: members?.filter(m => m.isActive).length || 0,
+    inactive: members?.filter(m => !m.isActive).length || 0,
+    newThisMonth: members?.filter(m => m.createdAt && new Date(m.createdAt.toDate()).getMonth() === new Date().getMonth()).length || 0,
+    men: men.length,
+    women: women.length,
+    youth: youth.length,
+    kids: kids.length,
+    families: families.length
+  }), [members, men, women, youth, kids, families]);
 
-  const handleImportMembers = () => {
-    console.log('Importing members...');
-  };
-
-  const handleAddMember = () => {
-    console.log('Adding new member...');
-  };
+  const handleExportMembers = () => console.log('Exporting members...');
+  const handleImportMembers = () => console.log('Importing members...');
+  const handleAddMember = () => console.log('Adding new member...');
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -117,234 +162,171 @@ export default function MembersPage() {
     setStatusFilter('all');
   };
 
+  const toggleFamilyExpansion = (familyId: string) => {
+    setExpandedFamilies(prev => {
+      const newSet = new Set(prev);
+      newSet.has(familyId) ? newSet.delete(familyId) : newSet.add(familyId);
+      return newSet;
+    });
+  };
+
   if (error) {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-800 to-purple-600 dark:from-purple-400 dark:to-purple-300 bg-clip-text text-transparent">
-            Church Members
-          </h1>
-        </div>
+        <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-800 to-purple-600 dark:from-purple-400 dark:to-purple-300 bg-clip-text text-transparent">Church Members</h1>
         <Card className="border-red-200 dark:border-red-800 bg-red-500/10 backdrop-blur-lg">
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <div className="mx-auto h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/20 flex items-center justify-center mb-4">
-                <Users className="h-6 w-6 text-red-600 dark:text-red-400" />
-              </div>
-              <h3 className="text-lg font-medium text-red-100 dark:text-red-100 mb-2">
-                Failed to Load Members
-              </h3>
-              <p className="text-red-300 dark:text-red-300 mb-4">
-                {error.message || 'An error occurred while loading members data.'}
-              </p>
-              <Button onClick={handleRefresh} variant="outline">
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Try Again
-              </Button>
-            </div>
+          <CardContent className="pt-6 text-center">
+            <Users className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-red-200">Failed to Load Members</h3>
+            <p className="text-red-300 mb-4">{error.message || 'An error occurred'}</p>
+            <Button onClick={handleRefresh} variant="outline"><RefreshCw className="h-4 w-4 mr-2" />Try Again</Button>
           </CardContent>
         </Card>
       </div>
     );
   }
-  
-  const tabs: { value: TabValue; label: string }[] = [
-    { value: 'all', label: 'All' },
-    { value: 'men', label: 'Men' },
-    { value: 'women', label: 'Women' },
-    { value: 'youth', label: 'Youth' },
-    { value: 'kids', label: 'Kids' },
-    { value: 'families', label: 'Families' },
+
+  const statCards = [
+    { label: 'Total', value: stats.total, icon: Users, color: 'purple' },
+    { label: 'Men', value: stats.men, icon: User, color: 'blue' },
+    { label: 'Women', value: stats.women, icon: User, color: 'pink' },
+    { label: 'Youth', value: stats.youth, icon: UsersIcon, color: 'green' },
+    { label: 'Kids', value: stats.kids, icon: Child, color: 'amber' },
+    { label: 'Families', value: stats.families, icon: Home, color: 'indigo' },
   ];
 
+  const tabConfig: { value: TabType, label: string, icon: React.ElementType }[] = [
+    { value: 'all', label: 'All', icon: Users },
+    { value: 'men', label: 'Men', icon: User },
+    { value: 'women', label: 'Women', icon: User },
+    { value: 'youth', label: 'Youth', icon: UsersIcon },
+    { value: 'kids', label: 'Kids', icon: Child },
+    { value: 'families', label: 'Families', icon: Home },
+  ];
 
   return (
     <div className="space-y-6">
-      {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-800 to-purple-600 dark:from-purple-400 dark:to-purple-300 bg-clip-text text-transparent">
-            Church Members
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 mt-2">
-            View, search, and manage all registered members.
-          </p>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-800 to-purple-600 dark:from-purple-400 dark:to-purple-300 bg-clip-text text-transparent">Church Members</h1>
+          <p className="text-slate-600 dark:text-slate-400 mt-2">View, search, and manage all registered members by categories.</p>
         </div>
-        
-        {/* Action Buttons */}
         <div className="flex flex-wrap gap-2 mt-4 sm:mt-0">
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                <Download className="h-4 w-4 mr-2" />
-                Export
-              </Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><Button variant="outline" size="sm"><Download className="h-4 w-4 mr-2" />Export</Button></DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={handleExportMembers}>
-                Export as CSV
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleExportMembers}>
-                Export as Excel
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleExportMembers}>
-                Export as PDF
-              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportMembers}>Export as CSV</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportMembers}>Export as Excel</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          <Button variant="outline" size="sm" onClick={handleImportMembers}>
-            <Upload className="h-4 w-4 mr-2" />
-            Import
-          </Button>
-          
-          <Button size="sm" onClick={handleAddMember}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add Member
-          </Button>
+          <Button variant="outline" size="sm" onClick={handleImportMembers}><Upload className="h-4 w-4 mr-2" />Import</Button>
+          <Button size="sm" onClick={handleAddMember}><Plus className="h-4 w-4 mr-2" />Add Member</Button>
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabValue)}>
-        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 bg-slate-800/80 backdrop-blur-sm border border-slate-700">
-           {tabs.map(tab => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label} ({tabCounts[tab.value]})
+      {!isLoading && (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {statCards.map(stat => (
+            <Card key={stat.label} className="bg-white/10 backdrop-blur-lg border border-white/20">
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-slate-400">{stat.label}</p>
+                    <p className="text-2xl font-bold text-white">{stat.value}</p>
+                  </div>
+                  <div className={`h-10 w-10 rounded-full bg-${stat.color}-900/20 flex items-center justify-center`}><stat.icon className={`h-5 w-5 text-${stat.color}-400`} /></div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabType)}>
+        <TabsList className="grid grid-cols-3 md:grid-cols-6 h-auto p-1 bg-slate-800/80 backdrop-blur-sm border border-slate-700">
+          {tabConfig.map(tab => (
+            <TabsTrigger key={tab.value} value={tab.value} className="flex items-center gap-2 py-2">
+              <tab.icon className="h-4 w-4" /><span className="hidden sm:inline">{tab.label}</span>
             </TabsTrigger>
           ))}
         </TabsList>
 
         <div className="mt-6">
-            {/* Search and Filters */}
-            {!isLoading && (
-              <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
-                <CardContent className="pt-6">
-                  <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                    <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                      <div className="relative w-full sm:w-64">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
-                        <Input
-                          placeholder="Search members..."
-                          value={searchTerm}
-                          onChange={(e) => setSearchTerm(e.target.value)}
-                          className="pl-9"
-                        />
+          <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
+            <CardContent className="pt-6">
+              <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                  <div className="relative w-full sm:w-64">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
+                    <Input placeholder={`Search ${activeTab}...`} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-9" />
+                  </div>
+                  {activeTab !== 'families' && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild><Button variant="outline" className="w-full sm:w-auto capitalize"><Filter className="h-4 w-4 mr-2" />Status: {statusFilter}</Button></DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => setStatusFilter('all')}>All Members</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter('active')}>Active Only</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setStatusFilter('inactive')}>Inactive Only</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                  {(searchTerm || statusFilter !== 'all' && activeTab !== 'families') && <Button variant="ghost" onClick={handleClearFilters}>Clear Filters</Button>}
+                </div>
+                <Button variant="outline" size="sm" onClick={handleRefresh} disabled={isRefreshing}><RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />Refresh</Button>
+              </div>
+              <div className="mt-4"><p className="text-sm text-slate-400">
+                Showing {activeTab === 'families' ? filteredFamilies.length : filteredMembers.length} results
+              </p></div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <TabsContent value={activeTab} className="mt-6">
+          {isLoading ? (
+            <Skeleton className="h-96 w-full" />
+          ) : (
+            activeTab === 'families' ? (
+              <div className="space-y-4">
+                {filteredFamilies.map(family => (
+                  <Card key={family.id} className="overflow-hidden bg-white/10 backdrop-blur-lg border border-white/20">
+                    <CardContent className="p-0">
+                      <div className="flex items-center justify-between p-4 hover:bg-slate-800/50 cursor-pointer" onClick={() => toggleFamilyExpansion(family.id)}>
+                        <div className="flex items-center gap-3">
+                          {expandedFamilies.has(family.id) ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                          <div className="h-10 w-10 rounded-full bg-indigo-900/20 flex items-center justify-center"><Home className="h-5 w-5 text-indigo-400" /></div>
+                          <div>
+                            <h3 className="font-semibold text-white">{family.name}</h3>
+                            <p className="text-sm text-slate-400">Head: {family.headOfHousehold} • {family.members.length} members</p>
+                          </div>
+                        </div>
+                        <p className="text-sm text-slate-400">{family.phone || 'No contact'}</p>
                       </div>
-                      
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" className="w-full sm:w-auto capitalize">
-                            <Filter className="h-4 w-4 mr-2" />
-                            Status: {statusFilter}
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuItem onClick={() => setStatusFilter('all')}>
-                            All Members
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setStatusFilter('active')}>
-                            Active Only
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setStatusFilter('inactive')}>
-                            Inactive Only
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-
-                      {(searchTerm || statusFilter !== 'all') && (
-                        <Button 
-                          variant="ghost" 
-                          onClick={handleClearFilters}
-                          className="w-full sm:w-auto"
-                        >
-                          Clear Filters
-                        </Button>
+                      {expandedFamilies.has(family.id) && (
+                        <div className="border-t border-slate-700 bg-slate-800/50 p-4 space-y-2">
+                          {family.members.map(member => (
+                            <div key={member.id} className="flex items-center justify-between p-3 bg-slate-800 rounded-lg">
+                              <div className="flex items-center gap-3">
+                                <div className={`h-8 w-8 rounded-full flex items-center justify-center ${member.gender === 'male' ? 'bg-blue-900/20 text-blue-400' : 'bg-pink-900/20 text-pink-400'}`}><User className="h-4 w-4" /></div>
+                                <div>
+                                  <p className="font-medium text-white">{member.name}</p>
+                                  <p className="text-sm text-slate-400">{member.familyRole || 'Member'} • {member.age || 'N/A'} yrs</p>
+                                </div>
+                              </div>
+                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${member.isActive ? 'bg-green-900/20 text-green-300' : 'bg-red-900/20 text-red-300'}`}>{member.isActive ? 'Active' : 'Inactive'}</span>
+                            </div>
+                          ))}
+                        </div>
                       )}
-                    </div>
-
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={handleRefresh}
-                      disabled={isRefreshing}
-                    >
-                      <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
-                      Refresh
-                    </Button>
-                  </div>
-
-                  {/* Results count */}
-                  <div className="mt-4 flex items-center justify-between">
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Showing {filteredMembers.length} of {tabCounts[activeTab]} members
-                      {searchTerm && (
-                        <span> for "<strong>{searchTerm}</strong>"</span>
-                      )}
-                    </p>
-                    
-                    {filteredMembers.length === 0 && members.length > 0 && (
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={handleClearFilters}
-                      >
-                        Clear search and filters
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Content */}
-            {isLoading ? (
-              <div className="space-y-4 mt-6">
-                <Skeleton className="h-12 w-full" />
-                <Skeleton className="h-96 w-full" />
+                    </CardContent>
+                  </Card>
+                ))}
+                {filteredFamilies.length === 0 && <Card className="bg-white/10 backdrop-blur-lg border border-white/20"><CardContent className="pt-6 text-center py-12"><Home className="h-12 w-12 text-slate-400 mx-auto mb-4" /><h3 className="text-lg font-medium text-white">No Families Found</h3></CardContent></Card>}
               </div>
             ) : (
-                <div className="mt-6">
-                {filteredMembers.length === 0 && members.length > 0 ? (
-                    <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
-                    <CardContent className="pt-6">
-                        <div className="text-center py-12">
-                        <Search className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-slate-100 dark:text-white mb-2">
-                            No members match your search
-                        </h3>
-                        <p className="text-slate-400 dark:text-slate-400 mb-4">
-                            Try adjusting your search terms or filters.
-                        </p>
-                        <Button onClick={handleClearFilters}>
-                            Clear Filters
-                        </Button>
-                        </div>
-                    </CardContent>
-                    </Card>
-                ) : filteredMembers.length === 0 && members.length === 0 ? (
-                     <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
-                        <CardContent className="pt-6">
-                            <div className="text-center py-12">
-                            <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-slate-100 dark:text-white mb-2">
-                                No members found
-                            </h3>
-                            <p className="text-slate-400 dark:text-slate-400 mb-4">
-                                Get started by adding your first church member.
-                            </p>
-                            <Button onClick={handleAddMember}>
-                                <Plus className="h-4 w-4 mr-2" />
-                                Add Member
-                            </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                ) : (
-                    <MembersTable data={filteredMembers} onRefresh={handleRefresh} />
-                )}
-                </div>
-            )}
-        </div>
+              filteredMembers.length > 0 ? <MembersTable data={filteredMembers} onRefresh={handleRefresh} /> : <Card className="bg-white/10 backdrop-blur-lg border border-white/20"><CardContent className="pt-6 text-center py-12"><Users className="h-12 w-12 text-slate-400 mx-auto mb-4" /><h3 className="text-lg font-medium text-white">No Members Found</h3><p className="text-slate-400">No members match the current filters.</p></CardContent></Card>
+            )
+          )}
+        </TabsContent>
       </Tabs>
     </div>
   );

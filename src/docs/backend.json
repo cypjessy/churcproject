@@ -196,17 +196,15 @@
         "phone": { "type": "string", "description": "The member's contact phone number." },
         "email": { "type": "string", "format": "email", "description": "The member's email address." },
         "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "The gender of the member." },
-        "category": { "type": "string", "enum": ["kid", "youth", "parent"], "description": "The member's category." },
+        "age": { "type": "number", "description": "The age of the member." },
+        "familyId": { "type": "string", "description": "An identifier linking all members of a family." },
+        "familyRole": { "type": "string", "enum": ["head", "spouse", "child", "other"], "description": "The role within the family." },
         "attendanceType": { "type": "string", "enum": ["online", "physical"], "description": "The member's primary mode of attendance." },
-        "registrationType": { "type": "string", "enum": ["individual", "family"], "description": "The type of registration." },
-        "isPrimary": { "type": "boolean", "description": "Indicates if this is the primary contact for a family.", "default": true },
-        "familyHead": { "type": "string", "description": "The name of the primary family contact if this is a family member." },
-        "relationshipToHead": { "type": "string", "description": "The relationship to the family head (e.g., Spouse, Child)." },
         "isActive": { "type": "boolean", "description": "Indicates if the member is currently active.", "default": true },
         "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of registration." },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last profile update." }
       },
-      "required": ["name", "phone", "email", "gender", "category", "attendanceType", "registrationType", "isActive", "createdAt", "updatedAt"]
+      "required": ["name", "phone", "email", "gender", "attendanceType", "isActive", "createdAt", "updatedAt"]
     },
     "HomeChurch": {
         "title": "Home Church",
