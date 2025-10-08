@@ -62,22 +62,22 @@ export function VisitsTable({ data }: VisitsTableProps) {
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
-      <CardContent>
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Phone</TableHead>
+              <TableHead className="hidden sm:table-cell">Phone</TableHead>
               <TableHead>
                 <Button variant="ghost" onClick={() => handleSort('visitDate')}>
                   Visit Date
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
-              <TableHead className="text-center">Visitor Count</TableHead>
-              <TableHead>
+              <TableHead className="hidden md:table-cell text-center">Visitor Count</TableHead>
+              <TableHead className="hidden lg:table-cell">
                 <Button variant="ghost" onClick={() => handleSort('createdAt')}>
-                  Date Submitted
+                  Submitted
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
@@ -95,11 +95,14 @@ export function VisitsTable({ data }: VisitsTableProps) {
             ) : (
               sortedData.map((visit) => (
                 <TableRow key={visit.id} className={!visit.read ? 'bg-blue-50/5 dark:bg-blue-900/10' : ''}>
-                  <TableCell className="font-medium">{visit.name}</TableCell>
-                  <TableCell>{visit.phone}</TableCell>
+                  <TableCell className="font-medium">
+                    <div className="font-bold">{visit.name}</div>
+                    <div className="text-xs text-muted-foreground sm:hidden">{visit.phone}</div>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">{visit.phone}</TableCell>
                   <TableCell>{visit.visitDate}</TableCell>
-                  <TableCell className="text-center">{visit.visitorCount}</TableCell>
-                  <TableCell>{formatDetailedDate(visit.createdAt)}</TableCell>
+                  <TableCell className="hidden md:table-cell text-center">{visit.visitorCount}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{formatDetailedDate(visit.createdAt)}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusVariant(visit.read)} className="capitalize">
                       {visit.read ? 'Read' : 'Unread'}

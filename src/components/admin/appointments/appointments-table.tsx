@@ -69,17 +69,17 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
-      <CardContent>
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Reason</TableHead>
-              <TableHead>Requested Date</TableHead>
+              <TableHead className="hidden sm:table-cell">Phone</TableHead>
+              <TableHead className="hidden md:table-cell">Reason</TableHead>
+              <TableHead className="hidden lg:table-cell">Requested Date</TableHead>
               <TableHead>
                 <Button variant="ghost" onClick={() => handleSort('createdAt')}>
-                  Date Submitted
+                  Submitted
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
@@ -102,10 +102,13 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
             ) : (
               sortedData.map((appointment) => (
                 <TableRow key={appointment.id}>
-                  <TableCell className="font-medium">{appointment.name}</TableCell>
-                  <TableCell>{appointment.phone}</TableCell>
-                  <TableCell className="max-w-xs truncate">{appointment.reason}</TableCell>
-                  <TableCell>{appointment.requestedDate}</TableCell>
+                  <TableCell className="font-medium">
+                    <div className="font-bold">{appointment.name}</div>
+                    <div className="text-xs text-muted-foreground sm:hidden">{appointment.phone}</div>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">{appointment.phone}</TableCell>
+                  <TableCell className="hidden md:table-cell max-w-xs truncate">{appointment.reason}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{appointment.requestedDate}</TableCell>
                   <TableCell>{formatDetailedDate(appointment.createdAt)}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusVariant(appointment.status)} className="capitalize">

@@ -89,15 +89,15 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
                   Name <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Gender</TableHead>
+              <TableHead className="hidden md:table-cell">Email</TableHead>
+              <TableHead className="hidden lg:table-cell">Phone</TableHead>
+              <TableHead className="hidden lg:table-cell">Gender</TableHead>
               <TableHead>
                 <Button variant="ghost" onClick={() => handleSort('category')}>
                   Category <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
-              <TableHead>
+              <TableHead className="hidden md:table-cell">
                 <Button variant="ghost" onClick={() => handleSort('attendanceType')}>
                   Attendance <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
@@ -107,7 +107,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
                   Status <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
-              <TableHead>
+              <TableHead className="hidden lg:table-cell">
                 <Button variant="ghost" onClick={() => handleSort('createdAt')}>
                   Registered On <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
@@ -118,22 +118,25 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
           <TableBody>
              {sortedData.map((member) => (
               <TableRow key={member.id}>
-                <TableCell className="font-medium">{member.name}</TableCell>
-                <TableCell>{member.email}</TableCell>
-                <TableCell>{member.phone}</TableCell>
-                <TableCell className="capitalize">{member.gender}</TableCell>
+                <TableCell className="font-medium">
+                  <div className="text-white">{member.name}</div>
+                  <div className="text-xs text-slate-400 md:hidden">{member.email || member.phone}</div>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">{member.email}</TableCell>
+                <TableCell className="hidden lg:table-cell">{member.phone}</TableCell>
+                <TableCell className="hidden lg:table-cell capitalize">{member.gender}</TableCell>
                 <TableCell>
                   <Badge variant={getCategoryVariant(member.category)} className="capitalize">
                     {member.category}
                   </Badge>
                 </TableCell>
-                <TableCell className="capitalize">{member.attendanceType}</TableCell>
+                <TableCell className="hidden md:table-cell capitalize">{member.attendanceType}</TableCell>
                 <TableCell>
                   <Badge variant={member.isActive ? 'default' : 'destructive'} className="capitalize">
                     {member.isActive ? 'Active' : 'Inactive'}
                   </Badge>
                 </TableCell>
-                <TableCell>{formatDetailedDate(member.createdAt)}</TableCell>
+                <TableCell className="hidden lg:table-cell">{formatDetailedDate(member.createdAt)}</TableCell>
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
