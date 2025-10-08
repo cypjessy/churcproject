@@ -32,7 +32,41 @@ import { Badge } from '@/components/ui/badge';
 
 // --- PAGE SPECIFIC COMPONENTS ---
 
-const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, value: number, icon: React.ElementType, isLoading: boolean }) => {
+const statConfigs = {
+  totalMembers: { 
+    label: 'Total Members', 
+    icon: Users, 
+    gradient: 'from-blue-500 to-cyan-500'
+  },
+  men: { 
+    label: 'Men', 
+    icon: User, 
+    gradient: 'from-blue-500 to-indigo-500'
+  },
+  women: { 
+    label: 'Women', 
+    icon: User, 
+    gradient: 'from-pink-500 to-rose-500'
+  },
+  youth: { 
+    label: 'Youth', 
+    icon: Users, 
+    gradient: 'from-green-500 to-emerald-500'
+  },
+  kids: { 
+    label: 'Kids', 
+    icon: Baby, 
+    gradient: 'from-amber-500 to-orange-500'
+  },
+  totalFamilies: {
+    label: 'Total Families',
+    icon: Home,
+    gradient: 'from-teal-500 to-cyan-500'
+  }
+};
+
+
+const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
     if (isLoading) {
         return (
             <Card>
@@ -44,23 +78,23 @@ const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, valu
     }
 
     return (
-        <Card>
-            <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
-                            {title}
-                        </p>
-                        <p className="text-2xl font-bold text-slate-900 dark:text-white">
-                            {value}
-                        </p>
-                    </div>
-                    <div className="h-10 w-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800">
-                        <Icon className="h-5 w-5 text-slate-500 dark:text-slate-400" />
-                    </div>
-                </div>
-            </CardContent>
-        </Card>
+      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 hover:shadow-lg transition-all duration-200 hover:scale-105">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-slate-300 dark:text-slate-400">
+                {title}
+              </p>
+              <p className="text-2xl font-bold text-white dark:text-white mt-1">
+                {value}
+              </p>
+            </div>
+            <div className={`p-3 rounded-xl bg-gradient-to-br ${gradient}`}>
+              <Icon className="h-6 w-6 text-white" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     );
 };
 
@@ -282,6 +316,9 @@ export default function ChurchMembersPage() {
     );
   };
 
+  const statItems = ['totalMembers', 'men', 'women', 'youth', 'kids', 'totalFamilies'];
+
+
   return (
     <div className="space-y-6">
       <header className="flex flex-col sm:flex-row justify-between sm:items-center mb-8 gap-4">
@@ -307,12 +344,20 @@ export default function ChurchMembersPage() {
       </header>
 
       <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
-        <StatCard title="Total Members" value={stats.totalMembers} icon={Users} isLoading={isLoading} />
-        <StatCard title="Men" value={stats.men} icon={User} isLoading={isLoading} />
-        <StatCard title="Women" value={stats.women} icon={User} isLoading={isLoading} />
-        <StatCard title="Youth" value={stats.youth} icon={Users} isLoading={isLoading} />
-        <StatCard title="Kids" value={stats.kids} icon={Baby} isLoading={isLoading} />
-        <StatCard title="Families" value={stats.totalFamilies} icon={Home} isLoading={isLoading} />
+        {statItems.map(statKey => {
+            const config = statConfigs[statKey as keyof typeof statConfigs];
+            const value = stats[statKey as keyof typeof stats];
+            return (
+                <StatCard 
+                    key={statKey}
+                    title={config.label}
+                    value={value}
+                    icon={config.icon}
+                    gradient={config.gradient}
+                    isLoading={isLoading}
+                />
+            )
+        })}
       </section>
 
       <main>

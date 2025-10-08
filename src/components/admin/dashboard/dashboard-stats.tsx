@@ -118,10 +118,6 @@ export function DashboardStats() {
 
   const displayStats = [
     'totalMembers',
-    'men',
-    'women',
-    'youth',
-    'kids',
     'totalFamilies',
     'pendingAppointments',
     'unreadChats',
