@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,41 +22,48 @@ interface Event {
 
 export function EventsSection() {
     const firestore = useFirestore();
+
     const eventsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        // Firestore queries on date strings need the same format as stored.
+        // Assuming date is stored as `YYYY-MM-DD` or similar sortable format.
+        // For this implementation, we will filter on the client.
         return query(collection(firestore, 'events'), orderBy('date', 'asc'));
     }, [firestore]);
+
     const { data: allEvents, isLoading: isLoadingEvents, error: eventsError } = useCollection<Event>(eventsQuery);
 
     const upcomingEvents = useMemo(() => {
         if (!allEvents) return [];
         const today = new Date();
-        today.setHours(0, 0, 0, 0); // Set time to the beginning of the day for accurate comparison
+        today.setHours(0, 0, 0, 0);
         return allEvents.filter(event => {
             try {
                 const eventDate = new Date(event.date);
                 return eventDate >= today;
             } catch (e) {
-                return false; // Invalid date format will be filtered out
+                return false;
             }
         });
     }, [allEvents]);
 
     const getMonthAbbreviation = (dateString: string) => {
         try {
-        const date = new Date(dateString);
-        return date.toLocaleString('default', { month: 'short' }).toUpperCase();
+            const date = new Date(dateString);
+            return date.toLocaleString('default', { month: 'short' }).toUpperCase();
         } catch (e) {
-        return 'N/A';
+            return 'N/A';
         }
     };
     
     const getDay = (dateString: string) => {
         try {
-        const date = new Date(dateString);
-        return date.getDate();
+            const date = new Date(dateString);
+            return date.getDate();
         } catch (e) {
-        return 'N/A';
+            return 'N/A';
         }
     }
 
@@ -88,7 +95,7 @@ export function EventsSection() {
                     <AlertDescription>{eventsError.message}</AlertDescription>
                 </Alert>
                 )}
-                {upcomingEvents && upcomingEvents.map((event) => (
+                {!isLoadingEvents && upcomingEvents.map((event) => (
                 <div key={event.id}>
                     <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-slate-900/50 border-white/10 shadow-lg rounded-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                     <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
@@ -116,7 +123,7 @@ export function EventsSection() {
                     </Card>
                 </div>
                 ))}
-                {upcomingEvents && upcomingEvents.length === 0 && !isLoadingEvents && (
+                {!isLoadingEvents && upcomingEvents.length === 0 && (
                     <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
                         <p className="text-gray-400">No upcoming events at this time. Please check back soon!</p>
                     </div>

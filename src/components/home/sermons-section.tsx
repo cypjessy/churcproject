@@ -9,12 +9,13 @@ import { SermonPlayer } from '@/components/sermon-player';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import type { DocumentData } from 'firebase/firestore';
 
-interface Sermon {
+interface Sermon extends DocumentData {
     id: string;
     title: string;
     speaker: string;
-    date: string;
+    date: any; // Can be a string or a Timestamp
     videoUrl: string;
 }
 
@@ -27,6 +28,12 @@ export function SermonsSection() {
     }, [firestore]);
 
     const { data: sermons, isLoading, error } = useCollection<Sermon>(sermonsQuery);
+    
+    const getFormattedDate = (date: any) => {
+        if (!date) return 'Date not available';
+        const d = date.toDate ? date.toDate() : new Date(date);
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    };
 
     return (
         <section 
@@ -68,12 +75,12 @@ export function SermonsSection() {
                     <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
                     <div className="p-6">
                     <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
-                    <p className="text-gray-400">{sermon.speaker} | {new Date(sermon.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</p>
+                    <p className="text-gray-400">{sermon.speaker} | {getFormattedDate(sermon.date)}</p>
                     </div>
                 </Card>
                 ))}
             </div>
-            {sermons && sermons.length === 0 && !isLoading && (
+            {!isLoading && sermons && sermons.length === 0 && (
                 <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg lg:col-span-3">
                     <p className="text-gray-400">No sermons have been uploaded yet. Please check back soon!</p>
                 </div>
