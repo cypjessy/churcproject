@@ -33,26 +33,118 @@ export const MINISTRIES = [
     {
         id: '1',
         title: 'MOD Kids',
+        slug: 'mod-kids',
         description: 'In a fun, safe, and engaging environment, we teach children the foundational truths of the Bible and help them build a personal relationship with Jesus Christ.',
-        imageId: 'ministry-kids'
+        imageId: 'ministry-kids',
+        details: {
+            introduction: "Welcome to MOD Kids, where faith comes to life! Our mission is to partner with parents to lead children into a growing relationship with Jesus Christ. We create a fun, safe, and engaging environment where kids can learn about God's love for them.",
+            sections: [
+                {
+                    title: "Our Vision",
+                    content: "Our vision is to see children develop a strong foundation of faith built on the truth of God's Word. We want to see them grow in wisdom, faith, and friendship, and understand what it means to be a follower of Jesus, even from a young age."
+                },
+                {
+                    title: "What to Expect",
+                    content: "Each Sunday, your child will experience age-appropriate lessons, dynamic worship, interactive games, and small group discussions. Our dedicated team of background-checked volunteers is passionate about making church a place your kids love to be."
+                },
+                {
+                    title: "Age Groups",
+                    content: "We have classes tailored for different age groups: Nursery (0-2 years), Preschool (3-5 years), and Elementary (6-11 years). Each group has a curriculum designed to effectively communicate biblical truths in a way they can understand."
+                }
+            ],
+            contact: {
+                name: "Sarah Johnson",
+                title: "Children's Ministry Director",
+                email: "kids@modchurch.org"
+            }
+        }
     },
     {
         id: '2',
         title: 'Ignite Youth',
+        slug: 'ignite-youth',
         description: 'A dynamic community for teens to explore their faith, build strong friendships, and tackle life\'s challenges with biblical wisdom and support.',
-        imageId: 'ministry-youth'
+        imageId: 'ministry-youth',
+        details: {
+            introduction: "Ignite Youth is the vibrant teen ministry at Mountain of Deliverance. We are a community of young people dedicated to pursuing God, building authentic friendships, and making a difference in our world. We tackle real-life issues with the truth of God's Word.",
+            sections: [
+                {
+                    title: "Our Mission",
+                    content: "Our mission is to ignite a passion for Jesus in the hearts of teenagers. We aim to equip them to stand firm in their faith, to be a light in their schools and communities, and to develop a personal relationship with God that lasts a lifetime."
+                },
+                {
+                    title: "Youth Services",
+                    content: "Join us for our weekly youth services filled with powerful worship, relevant teaching, and plenty of fun. It's a place where you can be yourself, ask tough questions, and grow in your faith alongside peers who share your journey."
+                },
+                {
+                    title: "Events & Activities",
+                    content: "Beyond our weekly services, we have exciting events throughout the year, including youth camps, mission trips, community service projects, and social hangouts. There's always something happening at Ignite Youth!"
+                }
+            ],
+            contact: {
+                name: "David Lee",
+                title: "Youth Pastor",
+                email: "youth@modchurch.org"
+            }
+        }
     },
     {
         id: '3',
         title: 'The Collective',
+        slug: 'the-collective',
         description: 'Connecting young adults through vibrant community, deep worship, and meaningful service. A place to grow in faith and navigate adulthood together.',
-        imageId: 'ministry-young-adults'
+        imageId: 'ministry-young-adults',
+        details: {
+            introduction: "The Collective is our ministry for young adults (ages 18-30). Whether you're in college, starting a career, or navigating what's next, The Collective is a place to connect with others, deepen your faith, and find your purpose.",
+            sections: [
+                {
+                    title: "Our Purpose",
+                    content: "We exist to build a community of young adults who are passionate about Jesus and committed to living out their faith in every area of life. We focus on deep worship, authentic relationships, and making a tangible impact through service."
+                },
+                {
+                    title: "Gatherings",
+                    content: "We meet regularly for worship nights, Bible studies, and social events. These gatherings are designed to foster community, encourage spiritual growth, and provide a space for honest conversations about faith and life."
+                },
+                {
+                    title: "Get Involved",
+                    content: "There are many ways to get involved, from joining a small group to serving on one of our ministry teams. We believe that life is better together and that everyone has a part to play in what God is doing."
+                }
+            ],
+            contact: {
+                name: "Emily Clark",
+                title: "Young Adults Leader",
+                email: "collective@modchurch.org"
+            }
+        }
     },
     {
         id: '4',
         title: 'City Reach',
+        slug: 'city-reach',
         description: 'Our outreach ministry is dedicated to serving our local community in Nakuru and sharing God\'s love through practical acts of kindness and service.',
-        imageId: 'ministry-outreach'
+        imageId: 'ministry-outreach',
+        details: {
+            introduction: "City Reach is the hands and feet of our church in the community. We believe that faith is not just something we talk about, but something we live out. Our focus is on demonstrating the love of God through practical acts of service and kindness to our neighbors in Nakuru.",
+            sections: [
+                {
+                    title: "Our Mission",
+                    content: "Our mission is to identify and meet the tangible needs of our community, build relationships, and share the hope of the gospel. We partner with local organizations to maximize our impact and show our city that we care."
+                },
+                {
+                    title: "Serving Opportunities",
+                    content: "We have regular opportunities to serve, including food drives, community clean-up days, visiting hospitals and orphanages, and supporting local schools. There is a place for everyone to use their gifts to make a difference."
+                },
+                {
+                    title: "How You Can Help",
+                    content: "You can get involved by volunteering your time for one of our outreach events, donating resources, or praying for our teams and the people we serve. Together, we can be a powerful force for good in our city."
+                }
+            ],
+            contact: {
+                name: "James Mwangi",
+                title: "Outreach Coordinator",
+                email: "outreach@modchurch.org"
+            }
+        }
     }
 ];
 
