@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useMemo } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import { MINISTRIES } from '@/lib/placeholder-data';
 import { getImage } from '@/lib/placeholder-images';
@@ -14,7 +15,7 @@ export default function MinistryPage() {
   const params = useParams();
   const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
 
-  const ministry = MINISTRIES.find((m) => m.slug === slug);
+  const ministry = useMemo(() => MINISTRIES.find((m) => m.slug === slug), [slug]);
 
   if (!ministry) {
     notFound();
