@@ -3,9 +3,6 @@
 import { config } from 'dotenv';
 config();
 
-import { initialize } from './firebase';
-initialize();
-
 import '@/ai/flows/sermon-summary-generation.ts';
 import '@/ai/flows/topic-discussion-generation.ts';
 import '@/ai/flows/conversational-ai-flow.ts';

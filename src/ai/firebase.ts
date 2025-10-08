@@ -1,13 +1,17 @@
 
 import * as admin from 'firebase-admin';
 
-let firestore: admin.firestore.Firestore | undefined;
+let firestore: admin.firestore.Firestore;
 
+// Initialize Firebase Admin SDK
+if (admin.apps.length === 0) {
+  admin.initializeApp();
+}
+firestore = admin.firestore();
+
+// This function is now just for exporting the initialized instance.
 function initialize() {
-  if (admin.apps.length === 0) {
-    admin.initializeApp();
-  }
-  firestore = admin.firestore();
+  // The logic has been moved outside to ensure it runs on module load.
 }
 
 export { initialize, firestore };
