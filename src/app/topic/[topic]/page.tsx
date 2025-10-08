@@ -1,10 +1,11 @@
-
 'use client';
 
 import { TOPIC_CONTENT } from '@/lib/placeholder-data';
 import { useParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BookOpen, Lightbulb } from 'lucide-react';
+import { BookOpen, Lightbulb, ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 type TopicContent = {
   title: string;
@@ -32,6 +33,12 @@ export default function TopicPage() {
         className="bg-inherit"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+        <Button asChild variant="ghost" className="mb-8 text-white hover:bg-white/10 hover:text-white">
+            <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Home
+            </Link>
+        </Button>
         <header className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-4">{data.title}</h1>
           <p className="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto">{data.introduction}</p>
