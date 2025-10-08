@@ -1,17 +1,14 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { useAuth, useFirestore, useUser } from '@/firebase';
 import { signOut as firebaseSignOut, User } from 'firebase/auth';
-import { useAuth, useUser } from '@/firebase';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { useRealTimeData } from '@/contexts/realtime-context';
 
 interface AdminStats {
-  unreadChats: number;
-  pendingAppointments: number;
-  unreadVisits: number;
   totalMembers: number;
   men: number;
   women: number;
@@ -19,30 +16,50 @@ interface AdminStats {
   kids: number;
   physicalAttendance: number;
   onlineAttendance: number;
+  pendingAppointments: number;
+  unreadChats: number;
+  unreadVisits: number;
   upcomingEvents: number;
   homeChurches: number;
 }
 
 interface AdminContextType {
+  user: User | null;
+  isLoading: boolean;
+  stats: AdminStats;
+  signOut: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
   toggleSidebar: () => void;
-  stats: AdminStats;
-  signOut: () => void;
-  user: User | null;
-  isUserLoading: boolean;
-  isLoading: boolean; // For data loading
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
+const defaultStats: AdminStats = {
+  totalMembers: 0,
+  men: 0,
+  women: 0,
+  youth: 0,
+  kids: 0,
+  physicalAttendance: 0,
+  onlineAttendance: 0,
+  pendingAppointments: 0,
+  unreadChats: 0,
+  unreadVisits: 0,
+  upcomingEvents: 0,
+  homeChurches: 0,
+};
+
 export function AdminProvider({ children }: { children: ReactNode }) {
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { user, isUserLoading: isAuthLoading } = useUser();
+  const router = useRouter();
+  
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [isSidebarOpen, setSidebarOpen] = useState(true);
-  const auth = useAuth();
-  const { user, isUserLoading } = useUser();
-  const router = useRouter();
-  const realTimeData = useRealTimeData();
+  const [stats, setStats] = useState<AdminStats>(defaultStats);
+  const [isDataLoading, setIsDataLoading] = useState(true);
 
   useEffect(() => {
     setSidebarOpen(isDesktop);
@@ -52,46 +69,110 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setSidebarOpen(prev => !prev);
   };
   
-  const signOut = useCallback(async () => {
-    if (auth) {
+  // Real-time stats listener
+  useEffect(() => {
+    if (!firestore || !user) {
+        if(!isAuthLoading) setIsDataLoading(false);
+        return;
+    };
+
+    setIsDataLoading(true);
+
+    const membersQuery = query(collection(firestore, 'members'));
+    const appointmentsQuery = query(collection(firestore, 'appointments'));
+    const chatsQuery = query(collection(firestore, 'chats'));
+    const visitsQuery = query(collection(firestore, 'visits'));
+    const eventsQuery = query(collection(firestore, 'events'));
+    const homeChurchesQuery = query(collection(firestore, 'homeChurches'));
+
+    const unsubMembers = onSnapshot(membersQuery, snapshot => {
+      const members = snapshot.docs.map(doc => doc.data());
+      setStats(prev => ({
+        ...prev,
+        totalMembers: members.length,
+        men: members.filter(m => m.gender === 'male').length,
+        women: members.filter(m => m.gender === 'female').length,
+        youth: members.filter(m => m.category === 'youth').length,
+        kids: members.filter(m => m.category === 'kid').length,
+        physicalAttendance: members.filter(m => m.attendanceType === 'physical').length,
+        onlineAttendance: members.filter(m => m.attendanceType === 'online').length,
+      }));
+    });
+
+    const unsubAppointments = onSnapshot(appointmentsQuery, snapshot => {
+        const pending = snapshot.docs.filter(doc => doc.data().status === 'pending').length;
+        setStats(prev => ({ ...prev, pendingAppointments: pending }));
+    });
+    
+    const unsubChats = onSnapshot(chatsQuery, snapshot => {
+        const unread = snapshot.docs.filter(doc => !doc.data().read).length;
+        setStats(prev => ({ ...prev, unreadChats: unread }));
+    });
+
+    const unsubVisits = onSnapshot(visitsQuery, snapshot => {
+        const unread = snapshot.docs.filter(doc => !doc.data().read).length;
+        setStats(prev => ({ ...prev, unreadVisits: unread }));
+    });
+
+    const unsubEvents = onSnapshot(eventsQuery, snapshot => {
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const upcoming = snapshot.docs.filter(doc => new Date(doc.data().date) >= today).length;
+        setStats(prev => ({ ...prev, upcomingEvents: upcoming }));
+    });
+
+    const unsubHomeChurches = onSnapshot(homeChurchesQuery, snapshot => {
+        setStats(prev => ({...prev, homeChurches: snapshot.size}));
+    });
+
+    // Mark data as loaded once all initial snapshots are likely processed
+    Promise.all([
+        new Promise(res => onSnapshot(membersQuery, res)),
+        new Promise(res => onSnapshot(appointmentsQuery, res)),
+        new Promise(res => onSnapshot(chatsQuery, res)),
+        new Promise(res => onSnapshot(visitsQuery, res)),
+        new Promise(res => onSnapshot(eventsQuery, res)),
+        new Promise(res => onSnapshot(homeChurchesQuery, res)),
+    ]).then(() => setIsDataLoading(false));
+
+
+    return () => {
+      unsubMembers();
+      unsubAppointments();
+      unsubChats();
+      unsubVisits();
+      unsubEvents();
+      unsubHomeChurches();
+    };
+  }, [firestore, user, isAuthLoading]);
+
+  const handleSignOut = async () => {
+    if (!auth) return;
+    try {
       await firebaseSignOut(auth);
       router.push('/');
+    } catch (error) {
+      console.error('Error signing out:', error);
     }
-  }, [auth, router]);
-
-  const stats = useMemo<AdminStats>(() => {
-    const members = realTimeData.members || [];
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    return {
-      unreadChats: realTimeData.chats?.filter(chat => !chat.read).length || 0,
-      pendingAppointments: realTimeData.appointments?.filter(appt => appt.status === 'pending').length || 0,
-      unreadVisits: realTimeData.visits?.filter(visit => !visit.read).length || 0,
-      totalMembers: members.length,
-      men: members.filter(m => m.gender === 'male').length,
-      women: members.filter(m => m.gender === 'female').length,
-      youth: members.filter(m => m.category === 'youth').length,
-      kids: members.filter(m => m.category === 'kid').length,
-      physicalAttendance: members.filter(m => m.attendanceType === 'physical').length,
-      onlineAttendance: members.filter(m => m.attendanceType === 'online').length,
-      upcomingEvents: realTimeData.events?.filter(event => new Date(event.date) >= today).length || 0,
-      homeChurches: realTimeData.homeChurches?.length || 0,
-    };
-  }, [realTimeData]);
-
-  const value = {
-    isSidebarOpen,
-    setSidebarOpen,
-    toggleSidebar,
-    stats,
-    signOut,
-    user,
-    isUserLoading,
-    isLoading: realTimeData.isLoading,
   };
 
-  return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
+  const isLoading = isAuthLoading || isDataLoading;
+
+  return (
+    <AdminContext.Provider
+      value={{
+        user,
+        isLoading,
+        stats,
+        signOut: handleSignOut,
+        isSidebarOpen,
+        setSidebarOpen,
+        toggleSidebar,
+      }}
+    >
+      {children}
+    </AdminContext.Provider>
+  );
 }
 
 export function useAdmin() {
