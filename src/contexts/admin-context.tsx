@@ -22,6 +22,7 @@ interface AdminStats {
   unreadVisits: number;
   upcomingEvents: number;
   homeChurches: number;
+  totalFamilies: number;
 }
 
 interface AdminContextType {
@@ -37,6 +38,7 @@ interface AdminContextType {
   visits: DocumentData[];
   events: DocumentData[];
   sermons: DocumentData[];
+  families: DocumentData[];
   signOut: () => Promise<void>;
   refetchMembers: () => Promise<void>;
   isSidebarOpen: boolean;
@@ -59,6 +61,7 @@ const defaultStats: AdminStats = {
   unreadVisits: 0,
   upcomingEvents: 0,
   homeChurches: 0,
+  totalFamilies: 0,
 };
 
 export function AdminProvider({ children }: { children: ReactNode }) {
@@ -82,6 +85,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [visits, setVisits] = useState<DocumentData[]>([]);
   const [events, setEvents] = useState<DocumentData[]>([]);
   const [sermons, setSermons] = useState<DocumentData[]>([]);
+  const [families, setFamilies] = useState<DocumentData[]>([]);
   
   useEffect(() => {
     if (!isAuthLoading && !user && pathname.startsWith('/admin') && pathname !== '/admin/login') {
@@ -139,6 +143,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       }},
       { name: 'homeChurches', setState: setHomeChurches, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, homeChurches: docs.length})) },
       { name: 'sermons', setState: setSermons, calculateStats: () => {} },
+      { name: 'families', setState: setFamilies, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
     ];
 
     const unsubs = collections.map(({ name, setState, calculateStats }) => {
@@ -190,6 +195,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     visits,
     events,
     sermons,
+    families,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,

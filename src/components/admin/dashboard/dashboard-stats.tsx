@@ -89,6 +89,12 @@ const statConfigs = {
     color: 'red',
     gradient: 'from-red-500 to-pink-500'
   },
+  totalFamilies: {
+    label: 'Total Families',
+    icon: Home,
+    color: 'teal',
+    gradient: 'from-teal-500 to-cyan-500'
+  }
 };
 
 export function DashboardStats() {
@@ -116,15 +122,16 @@ export function DashboardStats() {
     'women',
     'youth',
     'kids',
+    'totalFamilies',
     'pendingAppointments',
     'unreadChats',
-    'unreadVisits'
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {displayStats.map((statKey) => {
         const config = statConfigs[statKey as keyof typeof statConfigs];
+        if (!config) return null;
         const Icon = config.icon;
         const value = stats[statKey as keyof typeof stats];
         
