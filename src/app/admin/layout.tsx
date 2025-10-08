@@ -11,10 +11,10 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AdminProvider>
-      <RealTimeProvider>
+    <RealTimeProvider>
+      <AdminProvider>
         <AdminLayoutClient>{children}</AdminLayoutClient>
-      </RealTimeProvider>
-    </AdminProvider>
+      </AdminProvider>
+    </RealTimeProvider>
   );
 }
