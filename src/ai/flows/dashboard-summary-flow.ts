@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -58,7 +59,12 @@ const prompt = ai.definePrompt({
       - ALWAYS mention priority chats or appointments first if they exist.
       - Mention new members as a point of celebration.
       - Mention planned visits as something to prepare for.
-  3.  **Recommendation**: Provide ONE clear, actionable recommendation in English. For example, if there are priority items, recommend attending to them. If the inbox is clear, suggest another task like uploading a sermon.
+  3.  **Recommendation**: Provide ONE clear, actionable recommendation in English. 
+      - If there are priority items (importantAppointments > 0 or importantChats > 0), your top recommendation must be to attend to those first (e.g., "I recommend reviewing the priority items in the 'AI Assistant' and 'Appointments' tabs.").
+      - If there are no priority items but other tasks are pending (e.g., unread chats or visits), recommend attending to those.
+      - If all inboxes are clear AND the sermon count is 0, your recommendation MUST be to "upload the first sermon to build the archive."
+      - If all inboxes are clear AND the sermon count is greater than 0, you can suggest another relevant task, like preparing the next sermon or reviewing community engagement.
+      - Do not suggest reviewing sermons if the sermon count is 0.
 
   Example Output Structure:
   {
