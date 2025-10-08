@@ -26,9 +26,11 @@ interface AdminStats {
 interface AdminContextType {
   user: User | null;
   isLoading: boolean;
+  isUserLoading: boolean;
   stats: AdminStats;
   members: DocumentData[];
   chats: DocumentData[];
+  homeChurches: DocumentData[];
   signOut: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
@@ -55,7 +57,7 @@ const defaultStats: AdminStats = {
 export function AdminProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const firestore = useFirestore();
-  const { user, isUserLoading: isAuthLoading } = useUser();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -66,6 +68,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   // Add state for raw data
   const [members, setMembers] = useState<DocumentData[]>([]);
   const [chats, setChats] = useState<DocumentData[]>([]);
+  const [homeChurches, setHomeChurches] = useState<DocumentData[]>([]);
 
   useEffect(() => {
     setSidebarOpen(isDesktop);
@@ -78,7 +81,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   // Real-time stats listener
   useEffect(() => {
     if (!firestore || !user) {
-        if(!isAuthLoading) setIsDataLoading(false);
+        if(!isUserLoading) setIsDataLoading(false);
         return;
     };
 
@@ -131,6 +134,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     });
 
     const unsubHomeChurches = onSnapshot(homeChurchesQuery, snapshot => {
+        const homeChurchDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setHomeChurches(homeChurchDocs);
         setStats(prev => ({...prev, homeChurches: snapshot.size}));
     });
 
@@ -153,7 +158,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       unsubEvents();
       unsubHomeChurches();
     };
-  }, [firestore, user, isAuthLoading]);
+  }, [firestore, user, isUserLoading]);
 
   const handleSignOut = async () => {
     if (!auth) return;
@@ -165,16 +170,18 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const isLoading = isAuthLoading || isDataLoading;
+  const isLoading = isUserLoading || isDataLoading;
 
   return (
     <AdminContext.Provider
       value={{
         user,
         isLoading,
+        isUserLoading,
         stats,
         members,
         chats,
+        homeChurches,
         signOut: handleSignOut,
         isSidebarOpen,
         setSidebarOpen,
