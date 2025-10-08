@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ChatMessageArea } from '@/components/admin/chats/chat-message-area';
@@ -8,10 +8,22 @@ import { useAdmin } from '@/contexts/admin-context';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 
+export async function generateStaticParams() {
+  return [];
+}
+
 export default function ChatDetailPage() {
   const params = useParams();
-  const chatId = Array.isArray(params.chatId) ? params.chatId[0] : params.chatId;
   const { chats, isLoading } = useAdmin();
+  
+  const [chatId, setChatId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (params.chatId) {
+      const id = Array.isArray(params.chatId) ? params.chatId[0] : params.chatId;
+      setChatId(id);
+    }
+  }, [params.chatId]);
 
   const selectedChat = useMemo(() => {
     if (!chatId || !chats) return null;
