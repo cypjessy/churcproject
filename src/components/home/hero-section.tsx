@@ -12,13 +12,6 @@ type HeroSectionProps = {
   onPlanVisitClick: () => void;
 };
 
-const VIDEO_CONFIG = {
-  desktop: 'YCGV4FiF1CA',
-  mobile: 'ZrQ-Blqloac',
-  params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1'
-} as const;
-
-
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
   const [hasMounted, setHasMounted] = useState(false);
@@ -39,6 +32,12 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const VIDEO_CONFIG = {
+    desktop: 'YCGV4FiF1CA',
+    mobile: 'ZrQ-Blqloac',
+    params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1'
+  } as const;
+  
   const videoId = isDesktop ? VIDEO_CONFIG.desktop : VIDEO_CONFIG.mobile;
   const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   
@@ -72,7 +71,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
         aria-label="Church introduction and welcome"
       >
         <div className="absolute inset-0">
-          {!isDesktop && hasMounted ? (
+          {hasMounted && !isDesktop ? (
              <div className="absolute top-1/2 left-1/2 w-[177.77vh] min-w-full min-h-[56.25vw] h-full -translate-x-1/2 -translate-y-1/2">
                 <iframe
                     ref={videoRef}
@@ -104,25 +103,8 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
         }`}>
           <div className="container mx-auto px-6 flex justify-between items-center">
             <div className="text-white font-bold text-2xl tracking-wide">
-              NewLife<span className="text-blue-400">Church</span>
+              Dr Mark Keitany
             </div>
-            
-            {isDesktop && (
-              <div className="flex items-center space-x-8">
-                <Link href="#about" className="text-white/90 hover:text-white transition-colors font-medium">
-                  About
-                </Link>
-                <Link href="#services" className="text-white/90 hover:text-white transition-colors font-medium">
-                  Services
-                </Link>
-                <Link href="#locations" className="text-white/90 hover:text-white transition-colors font-medium">
-                  Locations
-                </Link>
-                <Link href="#next-steps" className="text-white/90 hover:text-white transition-colors font-medium">
-                  Next Steps
-                </Link>
-              </div>
-            )}
             
             <Button 
               onClick={onPlanVisitClick}
