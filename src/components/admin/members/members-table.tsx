@@ -53,8 +53,8 @@ export function MembersTable({ data }: MembersTableProps) {
   const filteredAndSortedData = useMemo(() => {
     const filtered = data.filter(member =>
       member.name.toLowerCase().includes(filter.toLowerCase()) ||
-      member.email.toLowerCase().includes(filter.toLowerCase()) ||
-      member.phone.includes(filter)
+      (member.email && member.email.toLowerCase().includes(filter.toLowerCase())) ||
+      (member.phone && member.phone.includes(filter))
     );
 
     return filtered.sort((a, b) => {
