@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2 } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
@@ -17,22 +18,19 @@ const VIDEO_CONFIG = {
   params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080'
 } as const;
 
-
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const [hasMounted, setHasMounted] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
-  
+
   const videoId = isDesktop ? VIDEO_CONFIG.desktop : VIDEO_CONFIG.mobile;
   const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   const thumbnailSrc = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
-
 
   const handleMuteToggle = () => {
     setIsMuted(!isMuted);
@@ -45,32 +43,29 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
       className="hero"
     >
       <div className="video-background">
-        {/* Static thumbnail for instant background */}
+        {/* Thumbnail that hides when iframe loads */}
         <Image
           src={thumbnailSrc}
           alt="Church worship service"
           fill
-          className="object-cover"
+          className={cn(
+            "object-cover transition-opacity duration-1000",
+            iframeLoaded ? 'opacity-0' : 'opacity-100'
+          )}
           priority
         />
-        {/* YouTube Iframe loads on top */}
+        
+        {/* YouTube Iframe */}
         {hasMounted && (
           <iframe
-            className="absolute top-0 left-0 w-full h-full object-cover"
+            className="absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-1000"
             src={videoSrc}
             allow="autoplay; fullscreen"
             title="background-video"
             key={videoId} // Re-renders iframe when videoId changes
-            onLoad={() => setIsLoading(false)}
-            onError={() => setHasError(true)}
-          ></iframe>
-        )}
-
-        {/* Loading Spinner */}
-        {isLoading && !hasError && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
-          </div>
+            onLoad={() => setIframeLoaded(true)}
+            style={{ opacity: iframeLoaded ? 1 : 0 }}
+          />
         )}
       </div>
       <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
