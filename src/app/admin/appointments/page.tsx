@@ -12,11 +12,14 @@ import {
   CheckCircle,
   XCircle,
   ChevronDown,
-  Repeat
+  Repeat,
+  Star
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Inbox } from 'lucide-react';
 
 const statConfigs = {
   totalAppointments: { 
@@ -28,6 +31,11 @@ const statConfigs = {
     label: 'Pending', 
     icon: Clock, 
     gradient: 'from-amber-500 to-yellow-500'
+  },
+  importantAppointments: {
+    label: 'Priority',
+    icon: Star,
+    gradient: 'from-fuchsia-500 to-purple-600'
   },
   confirmedAppointments: { 
     label: 'Confirmed', 
@@ -49,6 +57,7 @@ const statConfigs = {
 const filterCategories = [
     { value: 'all', label: 'All Requests', icon: CalendarClock, color: 'bg-slate-700' },
     { value: 'pending', label: 'Pending', icon: Clock, color: 'bg-amber-600' },
+    { value: 'priority', label: 'Priority', icon: Star, color: 'bg-fuchsia-600' },
     { value: 'confirmed', label: 'Confirmed', icon: CheckCircle, color: 'bg-green-600' },
     { value: 'rescheduled', label: 'Rescheduled', icon: Repeat, color: 'bg-blue-600' },
     { value: 'cancelled', label: 'Cancelled', icon: XCircle, color: 'bg-red-600' },
@@ -92,14 +101,20 @@ export default function AppointmentsPage() {
   const [activeTab, setActiveTab] = useState('all');
   const isMobile = useMediaQuery("(max-width: 768px)");
 
-  const filteredAppointments = useMemo(() => {
+  const { filteredAppointments, importantAppointments } = useMemo(() => {
+    const important = appointments.filter(appt => appt.isImportant);
+    let filtered;
     if (activeTab === 'all') {
-      return appointments;
+      filtered = appointments;
+    } else if (activeTab === 'priority') {
+      filtered = important;
+    } else {
+      filtered = appointments.filter(appt => appt.status === activeTab);
     }
-    return appointments.filter(appt => appt.status === activeTab);
+    return { filteredAppointments: filtered, importantAppointments: important };
   }, [appointments, activeTab]);
 
-  const statItems = ['totalAppointments', 'pendingAppointments', 'confirmedAppointments', 'rescheduledAppointments', 'cancelledAppointments'];
+  const statItems = ['totalAppointments', 'pendingAppointments', 'importantAppointments', 'confirmedAppointments', 'rescheduledAppointments', 'cancelledAppointments'];
 
   const renderCategoryFilters = () => {
     if (isMobile) {
@@ -128,21 +143,35 @@ export default function AppointmentsPage() {
     }
 
     return (
-         <div className="flex flex-wrap gap-3">
-            {filterCategories.map(({ value, label, icon: Icon, color }) => (
-                <Button 
-                    key={value}
-                    onClick={() => setActiveTab(value)}
-                    variant={activeTab === value ? 'default' : 'secondary'}
-                    className={`rounded-full px-4 py-2 text-sm transition-all duration-200 ${
-                        activeTab === value ? `${color} text-white shadow-md scale-105` : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
-                    }`}
-                >
-                    <Icon className="mr-2 h-4 w-4" />
-                    {label}
-                </Button>
-            ))}
-        </div>
+         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList>
+                <TabsTrigger value="all">
+                    <Inbox className="mr-2 h-4 w-4" />
+                    All Requests
+                </TabsTrigger>
+                <TabsTrigger value="priority">
+                    <Star className="mr-2 h-4 w-4" />
+                    Priority
+                    {importantAppointments.length > 0 && <span className="ml-2 bg-yellow-400 text-black text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">{importantAppointments.length}</span>}
+                </TabsTrigger>
+                 <TabsTrigger value="pending">
+                    <Clock className="mr-2 h-4 w-4" />
+                    Pending
+                </TabsTrigger>
+                 <TabsTrigger value="confirmed">
+                    <CheckCircle className="mr-2 h-4 w-4" />
+                    Confirmed
+                </TabsTrigger>
+                <TabsTrigger value="rescheduled">
+                    <Repeat className="mr-2 h-4 w-4" />
+                    Rescheduled
+                </TabsTrigger>
+                <TabsTrigger value="cancelled">
+                    <XCircle className="mr-2 h-4 w-4" />
+                    Cancelled
+                </TabsTrigger>
+            </TabsList>
+        </Tabs>
     )
   }
 
@@ -157,11 +186,17 @@ export default function AppointmentsPage() {
         </p>
       </div>
 
-      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {statItems.map(statKey => {
             const config = statConfigs[statKey as keyof typeof statConfigs];
             if (!config) return null;
-            const value = stats[statKey as keyof typeof stats];
+            let value = 0;
+            if (statKey === 'importantAppointments') {
+              value = stats.importantAppointments;
+            } else {
+              value = stats[statKey as keyof typeof stats];
+            }
+            
             return (
                 <StatCard 
                     key={statKey}
@@ -190,5 +225,3 @@ export default function AppointmentsPage() {
     </div>
   );
 }
-
-    

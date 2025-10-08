@@ -22,6 +22,7 @@ interface AdminStats {
   confirmedAppointments: number;
   cancelledAppointments: number;
   rescheduledAppointments: number;
+  importantAppointments: number;
   unreadChats: number;
   unreadVisits: number;
   upcomingEvents: number;
@@ -68,6 +69,7 @@ const defaultStats: AdminStats = {
   confirmedAppointments: 0,
   cancelledAppointments: 0,
   rescheduledAppointments: 0,
+  importantAppointments: 0,
   unreadChats: 0,
   unreadVisits: 0,
   upcomingEvents: 0,
@@ -149,6 +151,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               confirmedAppointments: docs.filter(d => d.status === 'confirmed').length,
               cancelledAppointments: docs.filter(d => d.status === 'cancelled').length,
               rescheduledAppointments: docs.filter(d => d.status === 'rescheduled').length,
+              importantAppointments: docs.filter(d => d.isImportant).length,
           }));
       }},
       { name: 'chats', setState: setChats, queryBuilder: (ref: any) => query(ref, orderBy('startTime', 'desc')), calculateStats: (docs: DocumentData[]) => {

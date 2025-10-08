@@ -10,6 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import * as admin from 'firebase-admin';
+import { categorizeChat } from '@/ai/flows/chat-categorization-flow';
 
 // This function ensures Firebase is initialized, but only once.
 const initializeFirebaseAdmin = () => {
@@ -52,9 +53,12 @@ export const scheduleAppointmentTool = ai.defineTool(
       return { success: false, message: errorMessage };
     }
     try {
+      const { isImportant } = await categorizeChat({ firstMessage: input.reason });
+
       await db.collection('appointments').add({
         ...input,
         status: 'pending',
+        isImportant: isImportant,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
       return { success: true, message: `I have scheduled an appointment for ${input.name}. Someone from our team will call you at ${input.phone} to confirm the details.` };

@@ -19,6 +19,16 @@
           "type": "boolean",
           "description": "Indicates if the chat has been read by an admin.",
           "default": false
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Indicates if the chat has been archived.",
+          "default": false
+        },
+        "isImportant": {
+          "type": "boolean",
+          "description": "Indicates if the AI has flagged the chat as important.",
+          "default": false
         }
       },
       "required": [
@@ -152,6 +162,11 @@
             "type": "string",
             "format": "date-time",
             "description": "Timestamp indicating when the appointment was created."
+        },
+        "isImportant": {
+          "type": "boolean",
+          "description": "Indicates if the AI has flagged the appointment as important.",
+          "default": false
         }
       },
       "required": ["name", "phone", "reason", "requestedDate", "status", "createdAt"]
@@ -342,5 +357,3 @@
     }
   }
 }
-
-    

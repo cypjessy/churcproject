@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -21,6 +22,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { categorizeChat } from '@/ai/flows/chat-categorization-flow';
 
 const appointmentSchema = z.object({
   name: z.string().min(1, 'Your name is required.'),
@@ -58,10 +60,13 @@ export function AppointmentForm({ open, onOpenChange, userName }: AppointmentFor
     if (!firestore) return;
     setIsSubmitting(true);
     try {
+      const { isImportant } = await categorizeChat({ firstMessage: values.reason });
+
       const appointmentsColRef = collection(firestore, 'appointments');
       await addDocumentNonBlocking(appointmentsColRef, {
         ...values,
         status: 'pending',
+        isImportant,
         createdAt: serverTimestamp(),
       });
       
