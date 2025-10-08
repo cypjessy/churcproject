@@ -24,6 +24,11 @@
           "type": "boolean",
           "description": "Indicates if the chat has been archived.",
           "default": false
+        },
+        "isImportant": {
+          "type": "boolean",
+          "description": "Indicates if the AI has flagged the chat as important.",
+          "default": false
         }
       },
       "required": [

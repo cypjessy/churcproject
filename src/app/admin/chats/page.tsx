@@ -12,7 +12,7 @@ export default function ChatsPage() {
           AI Assistant Inbox
         </h1>
         <p className="text-slate-600 dark:text-slate-400 mt-2">
-          Review and manage user conversations with the AI chat assistant. Select a conversation to view its details.
+          Review and manage user conversations with the AI chat assistant.
         </p>
       </div>
 

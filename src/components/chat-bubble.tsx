@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -6,10 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MessageSquare, Send, X, Bot, User, MapPin, Calendar, Compass } from 'lucide-react';
 import { conversationalAi } from '@/ai/flows/conversational-ai-flow';
+import { categorizeChat } from '@/ai/flows/chat-categorization-flow';
 import { cn } from '@/lib/utils';
 import { useFirestore } from '@/firebase';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, serverTimestamp, doc } from 'firebase/firestore';
 import { Label } from '@/components/ui/label';
 import { AppointmentForm } from '@/components/appointment-form';
 
@@ -119,11 +119,16 @@ export function ChatBubble() {
       if (!firestore) {
         throw new Error("Firestore is not initialized.");
       }
+      
+      const { isImportant } = await categorizeChat({ firstMessage: firstMessageText });
+      
       const chatsColRef = collection(firestore, 'chats');
       const newChatRef = await addDocumentNonBlocking(chatsColRef, {
         startTime: serverTimestamp(),
-        firstMessage: firstQuestion || `Chat started by ${userName} from ${userLocation}.`,
+        firstMessage: firstMessageText,
         read: false,
+        archived: false,
+        isImportant: isImportant,
       });
 
       if (newChatRef) {
