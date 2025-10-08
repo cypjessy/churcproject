@@ -55,12 +55,13 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const isMobile = useMediaQuery('(max-width: 767px)');
-  const [structuredData, setStructuredData] = useState(baseStructuredData);
   
   const videoId = VIDEO_CONFIG.mobile;
   const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   
   const desktopImage = getImage('ministries-bg-desktop');
+  
+  const [structuredData, setStructuredData] = useState(baseStructuredData);
 
   // Performance monitoring & client-side setup
   useEffect(() => {
@@ -153,43 +154,43 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
       >
         {/* Background container */}
         <div className="absolute inset-0 z-0">
-          {/* Desktop Image Background */}
-          <div className="hidden md:block w-full h-full">
-            {imageError ? (
-              <div 
-                className="w-full h-full bg-gradient-to-br from-purple-900 to-blue-800"
-                aria-label="Fallback gradient background"
-              />
-            ) : (
-              <Image
-                src={DESKTOP_IMAGE.src}
-                alt={DESKTOP_IMAGE.alt}
-                fill
-                className="object-cover"
-                priority
-                placeholder="blur"
-                blurDataURL={DESKTOP_IMAGE.blurDataURL}
-                sizes="100vw"
-                onError={handleImageError}
-                data-ai-hint={desktopImage.imageHint}
-              />
-            )}
-          </div>
-          
-          {/* Mobile Video Background */}
-          <div className={`block md:hidden transition-opacity duration-500 ${videoLoaded ? 'opacity-100' : 'opacity-0'}`}>
-            <div className="absolute inset-0 overflow-hidden">
-              <iframe
-                className="absolute top-1/2 left-1/2 w-full h-full min-w-[177.77vh] min-h-[100vw] transform -translate-x-1/2 -translate-y-1/2"
-                src={videoSrc}
-                allow="autoplay; fullscreen; encrypted-media"
-                title="Church worship background video - mobile"
-                style={{ pointerEvents: 'none' }}
-                onLoad={handleVideoLoad}
-                loading="eager"
-              />
+          {isMobile ? (
+            <div className={`block md:hidden transition-opacity duration-500 ${videoLoaded ? 'opacity-100' : 'opacity-0'}`}>
+              <div className="absolute inset-0 overflow-hidden">
+                <iframe
+                  className="absolute top-1/2 left-1/2 w-full h-full min-w-[177.77vh] min-h-[100vw] transform -translate-x-1/2 -translate-y-1/2"
+                  src={videoSrc}
+                  allow="autoplay; fullscreen; encrypted-media"
+                  title="Church worship background video - mobile"
+                  style={{ pointerEvents: 'none' }}
+                  onLoad={handleVideoLoad}
+                  loading="eager"
+                />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="hidden md:block w-full h-full">
+              {imageError ? (
+                <div 
+                  className="w-full h-full bg-gradient-to-br from-purple-900 to-blue-800"
+                  aria-label="Fallback gradient background"
+                />
+              ) : (
+                <Image
+                  src={DESKTOP_IMAGE.src}
+                  alt={DESKTOP_IMAGE.alt}
+                  fill
+                  className="object-cover"
+                  priority
+                  placeholder="blur"
+                  blurDataURL={DESKTOP_IMAGE.blurDataURL}
+                  sizes="100vw"
+                  onError={handleImageError}
+                  data-ai-hint={desktopImage.imageHint}
+                />
+              )}
+            </div>
+          )}
         
           {/* Gradient Overlays */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
