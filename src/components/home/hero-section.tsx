@@ -18,6 +18,7 @@ const VIDEO_CONFIG = {
   params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1'
 } as const;
 
+
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
   const [hasMounted, setHasMounted] = useState(false);
@@ -43,7 +44,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   
   const desktopImage = getImage('ministries-bg-desktop');
   const mobileThumbnail = `https://img.youtube.com/vi/${VIDEO_CONFIG.mobile}/maxresdefault.jpg`;
-
+  
   const serviceTimes = [
     { campus: 'Main Campus', times: ['Sundays 9:00 AM', 'Sundays 11:00 AM'] },
     { campus: 'Downtown', times: ['Sundays 10:30 AM'] },
@@ -59,19 +60,20 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   };
 
   useEffect(() => {
-    if (!isDesktop) {
+    if (hasMounted) {
       setIframeLoaded(false);
     }
-  }, [isDesktop]);
-
+  }, [videoId, hasMounted]);
 
   return (
     <>
-      {/* Main Hero Section */}
-      <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden" aria-label="Church introduction and welcome">
-        {/* Background Content */}
+      <section 
+        id="home" 
+        className="relative min-h-screen flex items-center justify-center overflow-hidden"
+        aria-label="Church introduction and welcome"
+      >
         <div className="absolute inset-0">
-           {hasMounted && !isDesktop ? (
+          {hasMounted && !isDesktop ? (
             <>
               {/* Mobile Fallback Thumbnail */}
               <Image
@@ -83,19 +85,21 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
                 }`}
                 priority
               />
-              {/* Mobile YouTube Video */}
-              <iframe
-                ref={videoRef}
-                className="absolute top-0 left-0 w-full h-full object-cover"
-                src={videoSrc}
-                allow="autoplay; fullscreen; encrypted-media"
-                title="Church worship background video - mobile"
-                style={{ pointerEvents: 'none' }}
-                onLoad={() => setIframeLoaded(true)}
-              />
+              {/* Responsive container for mobile video */}
+              <div className="absolute top-1/2 left-1/2 w-[177.77vh] min-w-full min-h-[56.25vw] h-full -translate-x-1/2 -translate-y-1/2">
+                <iframe
+                    ref={videoRef}
+                    className="absolute top-0 left-0 w-full h-full"
+                    src={videoSrc}
+                    allow="autoplay; fullscreen; encrypted-media"
+                    title={`Church worship background video - mobile`}
+                    style={{ pointerEvents: 'none' }}
+                    onLoad={() => setIframeLoaded(true)}
+                  />
+              </div>
             </>
           ) : (
-            <Image
+             <Image
               src={desktopImage.imageUrl}
               alt={desktopImage.description}
               fill
@@ -105,12 +109,10 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             />
           )}
           
-          {/* Gradient Overlays */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-purple-900/20" />
         </div>
 
-        {/* Navigation */}
         <nav className={`absolute top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled ? 'bg-black/90 backdrop-blur-md py-4' : 'bg-transparent py-8'
         }`}>
@@ -145,7 +147,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
           </div>
         </nav>
 
-        {/* Main Content */}
         <div className="relative z-10 text-center text-white px-6 max-w-6xl mx-auto">
           <div className="mb-8">
             <span className="inline-block bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm font-semibold mb-6 border border-white/30">
@@ -204,7 +205,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* Scroll Indicator */}
         <button 
           onClick={scrollToNext}
           className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 text-white/80 hover:text-white transition-all duration-300 animate-bounce"
@@ -213,19 +213,18 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
           <ChevronDown className="h-8 w-8" />
         </button>
 
-        {/* Mute Toggle - Only show on mobile */}
         {hasMounted && !isDesktop && (
           <button 
             onClick={handleMuteToggle}
-            className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20"
+            className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
             aria-label={isMuted ? 'Unmute background video' : 'Mute background video'}
+            aria-pressed={!isMuted}
           >
             {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
           </button>
         )}
       </section>
 
-      {/* Secondary Hero Section - Additional Info */}
       <section className="min-h-80 bg-gradient-to-br from-slate-900 to-blue-900 text-white py-16">
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
