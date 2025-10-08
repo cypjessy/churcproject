@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInstagramSquare, FaYoutubeSquare, FaTwitterSquare } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInstagramSquare, FaYoutubeSquare, FaTwitterSquare, FaTiktok } from 'react-icons/fa';
 import { NAV_LINKS } from '@/lib/placeholder-data';
 import { useEffect, useState } from 'react';
 
@@ -51,10 +51,11 @@ export function Footer() {
           <div>
             <h3 className="text-xl font-semibold text-white mb-4">Connect With Us</h3>
             <div className="flex space-x-4">
-              <a href="#" className="text-gray-300 hover:text-yellow-400 text-3xl"><FaFacebookSquare /></a>
-              <a href="#" className="text-gray-300 hover:text-yellow-400 text-3xl"><FaInstagramSquare /></a>
-              <a href="#" className="text-gray-300 hover:text-yellow-400 text-3xl"><FaYoutubeSquare /></a>
-              <a href="#" className="text-gray-300 hover:text-yellow-400 text-3xl"><FaTwitterSquare /></a>
+              <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaFacebookSquare /></a>
+              <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaInstagramSquare /></a>
+              <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaYoutubeSquare /></a>
+              <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaTwitterSquare /></a>
+              <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaTiktok /></a>
             </div>
           </div>
         </div>
