@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2, Play, Calendar } from 'lucide-react';
-import { useMediaQuery } from '@/hooks/use-media-query';
 import Image from 'next/image';
 import { getImage } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
@@ -15,23 +14,15 @@ type HeroSectionProps = {
 
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
-  const [hasMounted, setHasMounted] = useState(false);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
   const videoRef = useRef<HTMLIFrameElement>(null);
   
-  const isDesktop = useMediaQuery('(min-width: 768px)');
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
   const VIDEO_CONFIG = {
     desktop: 'YCGV4FiF1CA',
     mobile: 'ZrQ-Blqloac',
     params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1'
   } as const;
   
-  const videoId = isDesktop ? VIDEO_CONFIG.desktop : VIDEO_CONFIG.mobile;
+  const videoId = VIDEO_CONFIG.mobile;
   const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   
   const desktopImage = getImage('ministries-bg-desktop');
@@ -40,46 +31,37 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     setIsMuted(!isMuted);
   };
 
-  useEffect(() => {
-    if (hasMounted) {
-      setIframeLoaded(false);
-    }
-  }, [videoId, hasMounted]);
-
   return (
       <section 
         id="home" 
-        className="relative min-h-screen flex items-end pb-20 md:items-center md:pb-0 justify-center overflow-hidden"
+        className="relative min-h-screen flex items-center pb-20 md:items-center md:pb-0 justify-center overflow-hidden"
         aria-label="Church introduction and welcome"
       >
         <div className="absolute inset-0">
-            <Image
-              src={desktopImage.imageUrl}
-              alt={desktopImage.description}
-              fill
-              className={cn(
-                "object-cover transition-opacity duration-500",
-                hasMounted && !isDesktop ? 'opacity-0' : 'opacity-100'
-              )}
-              priority
-              data-ai-hint={desktopImage.imageHint}
-            />
+            {/* Desktop Image Background */}
+            <div className="hidden md:block w-full h-full">
+              <Image
+                src={desktopImage.imageUrl}
+                alt={desktopImage.description}
+                fill
+                className="object-cover"
+                priority
+                data-ai-hint={desktopImage.imageHint}
+              />
+            </div>
             
-            <div className={cn(
-              "absolute inset-0 transition-opacity duration-500",
-              hasMounted && !isDesktop ? 'opacity-100' : 'opacity-0'
-            )}>
-              <div className="absolute top-1/2 left-1/2 h-full w-[177.77vh] min-w-full min-h-[56.25vw] -translate-x-1/2 -translate-y-1/2">
-                  <iframe
-                      ref={videoRef}
-                      className="absolute top-0 left-0 w-full h-full"
-                      src={videoSrc}
-                      allow="autoplay; fullscreen; encrypted-media"
-                      title={`Church worship background video - mobile`}
-                      style={{ pointerEvents: 'none' }}
-                      onLoad={() => setIframeLoaded(true)}
-                    />
-                </div>
+            {/* Mobile Video Background */}
+            <div className="block md:hidden absolute inset-0">
+               <div className="relative w-full h-full overflow-hidden">
+                <iframe
+                    ref={videoRef}
+                    className="absolute top-1/2 left-1/2 w-full h-full min-w-[177.77vh] min-h-[100vw] transform -translate-x-1/2 -translate-y-1/2"
+                    src={videoSrc}
+                    allow="autoplay; fullscreen; encrypted-media"
+                    title={`Church worship background video - mobile`}
+                    style={{ pointerEvents: 'none' }}
+                  />
+              </div>
             </div>
           
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
@@ -125,16 +107,14 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
 
         </div>
 
-        {hasMounted && !isDesktop && (
-          <button 
+        <button 
             onClick={handleMuteToggle}
-            className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
+            className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent md:hidden"
             aria-label={isMuted ? 'Unmute background video' : 'Mute background video'}
             aria-pressed={!isMuted}
           >
             {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
-          </button>
-        )}
+        </button>
       </section>
   );
 }
