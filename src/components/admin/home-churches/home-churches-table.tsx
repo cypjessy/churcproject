@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -121,32 +122,32 @@ const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOp
 
 
 export function HomeChurchesTable({ data }: HomeChurchesListProps) {
-  const [openId, setOpenId] = useState&lt;string | null&gt;(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const handleToggle = (id: string) => {
-    setOpenId(prevId =&gt; (prevId === id ? null : id));
+    setOpenId(prevId => (prevId === id ? null : id));
   };
 
   return (
-    &lt;div&gt;
+    <div>
         {data.length === 0 ? (
-            &lt;Card className="bg-white/10 backdrop-blur-lg border border-white/20"&gt;
-                 &lt;CardContent&gt;
-                    &lt;div className="h-24 text-center flex items-center justify-center"&gt;
+            <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
+                 <CardContent>
+                    <div className="h-24 text-center flex items-center justify-center">
                         No home churches found.
-                    &lt;/div&gt;
-                &lt;/CardContent&gt;
-            &lt;/Card&gt;
+                    </div>
+                </CardContent>
+            </Card>
         ) : (
-            data.map((homeChurch) =&gt; (
-                &lt;Collapsible key={homeChurch.id} open={openId === homeChurch.id} onOpenChange={() =&gt; handleToggle(homeChurch.id)}&gt;
-                    &lt;HomeChurchCard
+            data.map((homeChurch) => (
+                <Collapsible key={homeChurch.id} open={openId === homeChurch.id} onOpenChange={() => handleToggle(homeChurch.id)}>
+                    <HomeChurchCard
                         homeChurch={homeChurch}
                         isOpen={openId === homeChurch.id}
-                    /&gt;
-                &lt;/Collapsible&gt;
+                    />
+                </Collapsible>
             ))
         )}
-    &lt;/div&gt;
+    </div>
   );
 }
