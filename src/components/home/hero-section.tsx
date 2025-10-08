@@ -12,6 +12,13 @@ type HeroSectionProps = {
   onPlanVisitClick: () => void;
 };
 
+const VIDEO_CONFIG = {
+  desktop: 'YCGV4FiF1CA',
+  mobile: 'ZrQ-Blqloac',
+  params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080'
+} as const;
+
+
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
   const isDesktop = useMediaQuery('(min-width: 768px)');
@@ -22,12 +29,9 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   useEffect(() => {
     setHasMounted(true);
   }, []);
-
-  const desktopVideoId = 'YCGV4FiF1CA';
-  const mobileVideoId = 'ZrQ-Blqloac';
   
-  const videoId = isDesktop ? desktopVideoId : mobileVideoId;
-  const videoSrc = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${videoId}&controls=0&modestbranding=1&rel=0&vq=hd1080`;
+  const videoId = isDesktop ? VIDEO_CONFIG.desktop : VIDEO_CONFIG.mobile;
+  const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   const thumbnailSrc = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
 
 
