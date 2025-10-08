@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -40,7 +39,11 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   };
 
   return (
-    <section id="home" className="hero">
+    <section 
+      id="home"
+      aria-label="Church introduction and welcome"
+      className="hero"
+    >
       <div className="video-background">
         {/* Static thumbnail for instant background */}
         <Image
