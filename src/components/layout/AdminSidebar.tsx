@@ -1,20 +1,21 @@
+
 'use client';
 
 import React, { useMemo, useCallback } from 'react';
-import { LogOut, LayoutDashboard, Bot, Clapperboard, Home, CalendarClock, UserCheck, Users, CalendarPlus } from 'lucide-react';
+import { LogOut, LayoutDashboard, Bot, Clapperboard, Home, CalendarClock, UserCheck, Users, CalendarPlus, Church } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { collection, query, where } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { useCollection, useFirestore } from '@/firebase';
+import { useCollection, useFirestore, useAuth } from '@/firebase';
 import { useSidebar } from '@/context/AdminSidebarContext';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
-import { Church } from 'lucide-react';
+import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 const PAGE_ROUTES = {
   dashboard: '/admin',
@@ -56,15 +57,25 @@ function useBadgeCounts() {
 }
 
 
-export const AdminSidebar = React.memo(function AdminSidebar({
-  onSignOut,
-}: {
-  onSignOut: () => void;
-}) {
+export const AdminSidebar = React.memo(function AdminSidebar() {
   const currentPath = usePathname();
   const counts = useBadgeCounts();
   const { close: closeSidebar } = useSidebar();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleSignOut = async () => {
+    if (!auth) return;
+    try {
+      await signOut(auth);
+      router.push('/');
+      toast({ title: 'Logged out successfully.' });
+    } catch {
+      toast({ title: 'Error signing out', variant: 'destructive' });
+    }
+  };
 
   const handleLinkClick = useCallback(() => {
     if (!isDesktop) {
@@ -84,12 +95,9 @@ export const AdminSidebar = React.memo(function AdminSidebar({
   ], [counts]);
 
   const activePage = useMemo(() => {
-    // Find the most specific match first
     const sortedRoutes = Object.entries(PAGE_ROUTES).sort(([, a], [, b]) => b.length - a.length);
     const route = sortedRoutes.find(([, value]) => currentPath.startsWith(value));
-
-    if (route) return route[0];
-    return '';
+    return route ? route[0] : '';
   }, [currentPath]);
 
   return (
@@ -100,8 +108,7 @@ export const AdminSidebar = React.memo(function AdminSidebar({
       </div>
 
       <ScrollArea className="flex-grow mt-4">
-        <nav className="px-4">
-          <TooltipProvider delayDuration={0}>
+        <nav className="px-4 space-y-1">
             {links.map(({ name, icon: Icon, page, badgeCount }) => {
               const pageKey = page as keyof typeof PAGE_ROUTES;
               
@@ -111,8 +118,10 @@ export const AdminSidebar = React.memo(function AdminSidebar({
                   href={PAGE_ROUTES[pageKey]}
                   onClick={handleLinkClick}
                   className={cn(
-                    "flex items-center justify-between py-3 px-4 rounded-lg transition-colors duration-200",
-                    activePage === page ? "bg-gray-700 text-white border-l-4 border-primary" : "hover:bg-gray-700/50"
+                    "flex items-center justify-between py-2.5 px-4 rounded-lg transition-colors duration-200 text-gray-300",
+                    activePage === page 
+                        ? "bg-primary/10 text-primary font-semibold border-l-4 border-primary" 
+                        : "hover:bg-gray-700/50 hover:text-white"
                   )}
                 >
                   <div className="flex items-center">
@@ -120,21 +129,20 @@ export const AdminSidebar = React.memo(function AdminSidebar({
                     <span>{name}</span>
                   </div>
                   {badgeCount > 0 && (
-                    <Badge className="bg-primary text-white h-6 w-6 flex items-center justify-center">
+                    <Badge className="bg-primary text-primary-foreground h-6 w-6 flex items-center justify-center p-0">
                       {badgeCount}
                     </Badge>
                   )}
                 </Link>
               );
             })}
-          </TooltipProvider>
         </nav>
       </ScrollArea>
 
-      <div className="p-4 border-t border-gray-700">
+      <div className="p-4 mt-auto border-t border-gray-700">
         <button
-          onClick={onSignOut}
-          className="flex items-center w-full py-3 px-4 rounded-lg text-gray-400 hover:bg-red-500 hover:text-white transition-colors"
+          onClick={handleSignOut}
+          className="flex items-center w-full py-3 px-4 rounded-lg text-gray-400 hover:bg-red-900/50 hover:text-white transition-colors"
         >
           <LogOut className="h-5 w-5 mr-3" />
           Logout

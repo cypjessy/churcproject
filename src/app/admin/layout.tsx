@@ -32,7 +32,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   }, [isDesktop, closeSidebar]);
 
 
-  const handleSignOut = useCallback(async () => {
+  const handleSignOut = async () => {
     if (!auth) return;
     try {
       await signOut(auth);
@@ -41,7 +41,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     } catch {
       toast({ title: 'Error signing out', variant: 'destructive' });
     }
-  }, [auth, router, toast]);
+  };
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -86,15 +86,15 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
               className="fixed top-0 left-0 h-full w-64 z-40 lg:hidden"
             >
-              <AdminSidebar onSignOut={handleSignOut} />
+              <AdminSidebar />
             </motion.div>
           </>
         )}
       </AnimatePresence>
       
       {/* Permanent Sidebar for Desktop */}
-      <div className="hidden lg:block w-64 flex-shrink-0">
-          <AdminSidebar onSignOut={handleSignOut} />
+      <div className="hidden lg:block lg:w-64 lg:flex-shrink-0">
+          <AdminSidebar />
       </div>
 
 
