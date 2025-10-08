@@ -1,9 +1,8 @@
-
 'use client';
 
 import Link from 'next/link';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, where } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,7 +14,7 @@ import { useMemo } from 'react';
 interface Event {
     id: string;
     title: string;
-    date: string;
+    date: Timestamp; // Date is a Firestore Timestamp
     time: string;
     location: string;
 }
@@ -25,11 +24,7 @@ export function EventsSection() {
 
     const eventsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        // Firestore queries on date strings need the same format as stored.
-        // Assuming date is stored as `YYYY-MM-DD` or similar sortable format.
-        // For this implementation, we will filter on the client.
+        // Query all events, ordered by date. We will filter upcoming ones on the client.
         return query(collection(firestore, 'events'), orderBy('date', 'asc'));
     }, [firestore]);
 
@@ -38,33 +33,25 @@ export function EventsSection() {
     const upcomingEvents = useMemo(() => {
         if (!allEvents) return [];
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        today.setHours(0, 0, 0, 0); // Set to start of today
         return allEvents.filter(event => {
-            try {
-                const eventDate = new Date(event.date);
-                return eventDate >= today;
-            } catch (e) {
-                return false;
-            }
+            if (!event.date) return false;
+            // Convert Firestore Timestamp to JS Date for comparison
+            const eventDate = event.date.toDate();
+            return eventDate >= today;
         });
     }, [allEvents]);
 
-    const getMonthAbbreviation = (dateString: string) => {
-        try {
-            const date = new Date(dateString);
-            return date.toLocaleString('default', { month: 'short' }).toUpperCase();
-        } catch (e) {
-            return 'N/A';
-        }
+    const getMonthAbbreviation = (timestamp: Timestamp) => {
+        if (!timestamp) return 'N/A';
+        const date = timestamp.toDate();
+        return date.toLocaleString('default', { month: 'short' }).toUpperCase();
     };
     
-    const getDay = (dateString: string) => {
-        try {
-            const date = new Date(dateString);
-            return date.getDate();
-        } catch (e) {
-            return 'N/A';
-        }
+    const getDay = (timestamp: Timestamp) => {
+        if (!timestamp) return 'N/A';
+        const date = timestamp.toDate();
+        return date.getDate();
     }
 
     return (
@@ -95,7 +82,7 @@ export function EventsSection() {
                     <AlertDescription>{eventsError.message}</AlertDescription>
                 </Alert>
                 )}
-                {!isLoadingEvents && upcomingEvents.map((event) => (
+                {!isLoadingEvents && upcomingEvents.length > 0 && upcomingEvents.map((event) => (
                 <div key={event.id}>
                     <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-slate-900/50 border-white/10 shadow-lg rounded-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                     <CardContent className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 p-6 w-full">
