@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -9,7 +8,6 @@ import { Church, Menu, X, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useUser, useAuth } from '@/firebase';
-import { AdminLoginDialog } from '@/components/admin-login-dialog';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -20,12 +18,13 @@ export function Header() {
   const { user } = useUser();
   const auth = useAuth();
   const router = useRouter();
-  const [isLoginDialogOpen, setIsLoginDialogOpen] = React.useState(false);
 
   const handleAdminClick = (e: React.MouseEvent) => {
     if (!user) {
       e.preventDefault();
-      setIsLoginDialogOpen(true);
+      // Since AdminLoginDialog is removed, we might just navigate or do nothing.
+      // For now, let's just navigate to /admin and let that page handle login.
+      router.push('/admin');
     }
     setIsOpen(false);
   };
@@ -45,7 +44,6 @@ export function Header() {
 
   return (
     <>
-      <AdminLoginDialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen} />
       <header
         className={cn(
           'fixed w-full top-0 z-50 transition-all duration-300 bg-transparent border-b-transparent'
