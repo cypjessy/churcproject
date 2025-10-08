@@ -1,3 +1,4 @@
+
 import { TOPIC_CONTENT } from '@/lib/placeholder-data';
 import { notFound } from 'next/navigation';
 import TopicClientPage from './topic-client-page';
