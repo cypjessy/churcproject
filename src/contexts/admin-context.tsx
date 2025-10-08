@@ -32,6 +32,7 @@ interface AdminContextType {
   homeChurches: DocumentData[];
   appointments: DocumentData[];
   visits: DocumentData[];
+  events: DocumentData[];
   signOut: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
@@ -72,6 +73,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [homeChurches, setHomeChurches] = useState<DocumentData[]>([]);
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
   const [visits, setVisits] = useState<DocumentData[]>([]);
+  const [events, setEvents] = useState<DocumentData[]>([]);
 
   useEffect(() => {
     setSidebarOpen(isDesktop);
@@ -134,9 +136,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     });
 
     const unsubEvents = onSnapshot(eventsQuery, snapshot => {
+        const eventDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setEvents(eventDocs);
         const today = new Date();
         today.setHours(0,0,0,0);
-        const upcoming = snapshot.docs.filter(doc => new Date(doc.data().date) >= today).length;
+        const upcoming = eventDocs.filter(doc => new Date(doc.date) >= today).length;
         setStats(prev => ({ ...prev, upcomingEvents: upcoming }));
     });
 
@@ -162,7 +166,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       unsubAppointments();
       unsubChats();
       unsubVisits();
-      unsubEvents();
+unsubEvents();
       unsubHomeChurches();
     };
   }, [firestore, user, isUserLoading]);
@@ -191,6 +195,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         homeChurches,
         appointments,
         visits,
+        events,
         signOut: handleSignOut,
         isSidebarOpen,
         setSidebarOpen,
