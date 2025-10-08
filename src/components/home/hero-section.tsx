@@ -12,6 +12,12 @@ type HeroSectionProps = {
   onPlanVisitClick: () => void;
 };
 
+const VIDEO_CONFIG = {
+  desktop: 'YCGV4FiF1CA',
+  mobile: 'ZrQ-Blqloac',
+  params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1'
+} as const;
+
 export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
   const [hasMounted, setHasMounted] = useState(false);
@@ -32,11 +38,11 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const mobileVideoId = 'ZrQ-Blqloac';
-  const videoSrc = `https://www.youtube.com/embed/${mobileVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${mobileVideoId}&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1`;
-  const mobileThumbnail = `https://img.youtube.com/vi/${mobileVideoId}/maxresdefault.jpg`;
+  const videoId = isDesktop ? VIDEO_CONFIG.desktop : VIDEO_CONFIG.mobile;
+  const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   
   const desktopImage = getImage('ministries-bg-desktop');
+  const mobileThumbnail = `https://img.youtube.com/vi/${VIDEO_CONFIG.mobile}/maxresdefault.jpg`;
 
   const serviceTimes = [
     { campus: 'Main Campus', times: ['Sundays 9:00 AM', 'Sundays 11:00 AM'] },
@@ -58,22 +64,14 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     }
   }, [isDesktop]);
 
+
   return (
     <>
       {/* Main Hero Section */}
       <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden" aria-label="Church introduction and welcome">
         {/* Background Content */}
         <div className="absolute inset-0">
-          {hasMounted && isDesktop ? (
-            <Image
-              src={desktopImage.imageUrl}
-              alt={desktopImage.description}
-              fill
-              className="object-cover"
-              priority
-              data-ai-hint={desktopImage.imageHint}
-            />
-          ) : (
+           {hasMounted && !isDesktop ? (
             <>
               {/* Mobile Fallback Thumbnail */}
               <Image
@@ -86,18 +84,25 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
                 priority
               />
               {/* Mobile YouTube Video */}
-              {hasMounted && (
-                <iframe
-                  ref={videoRef}
-                  className="absolute top-0 left-0 w-full h-full object-cover"
-                  src={videoSrc}
-                  allow="autoplay; fullscreen; encrypted-media"
-                  title="Church worship background video - mobile"
-                  style={{ pointerEvents: 'none' }}
-                  onLoad={() => setIframeLoaded(true)}
-                />
-              )}
+              <iframe
+                ref={videoRef}
+                className="absolute top-0 left-0 w-full h-full object-cover"
+                src={videoSrc}
+                allow="autoplay; fullscreen; encrypted-media"
+                title="Church worship background video - mobile"
+                style={{ pointerEvents: 'none' }}
+                onLoad={() => setIframeLoaded(true)}
+              />
             </>
+          ) : (
+            <Image
+              src={desktopImage.imageUrl}
+              alt={desktopImage.description}
+              fill
+              className="object-cover"
+              priority
+              data-ai-hint={desktopImage.imageHint}
+            />
           )}
           
           {/* Gradient Overlays */}
