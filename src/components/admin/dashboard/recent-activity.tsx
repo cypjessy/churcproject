@@ -1,8 +1,9 @@
+
 'use client';
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useRealTimeData } from '@/contexts/realtime-context';
+import { useAdmin } from '@/contexts/admin-context';
 import { Timestamp } from 'firebase/firestore';
 import { formatDistanceToNow } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -17,10 +18,10 @@ interface ActivityItem {
 }
 
 export function RecentActivity() {
-  const { members, chats, isLoading } = useRealTimeData();
+  const { members, chats, isLoading } = useAdmin();
 
   const combinedActivity = React.useMemo(() => {
-    const memberActivities = (members || []).map(member => ({
+    const memberActivities = (members || []).map((member: any) => ({
       type: 'member' as const,
       description: `${member.name} registered.`,
       time: member.createdAt ? formatDistanceToNow(member.createdAt.toDate(), { addSuffix: true }) : 'unknown',
@@ -28,7 +29,7 @@ export function RecentActivity() {
       icon: UserPlus,
     }));
 
-    const chatActivities = (chats || []).map(chat => ({
+    const chatActivities = (chats || []).map((chat: any) => ({
       type: 'chat' as const,
       description: `New chat started: "${chat.firstMessage?.substring(0, 30)}..."`,
       time: chat.startTime ? formatDistanceToNow(chat.startTime.toDate(), { addSuffix: true }) : 'unknown',

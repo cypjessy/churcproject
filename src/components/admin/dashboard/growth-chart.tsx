@@ -1,17 +1,19 @@
+
 'use client';
 
 import React, { useMemo } from 'react';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useRealTimeData } from '@/contexts/realtime-context';
+import { useAdmin } from '@/contexts/admin-context';
 import { Timestamp } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface Member {
   createdAt: Timestamp;
 }
 
 export function GrowthChart() {
-  const { members, isLoading } = useRealTimeData();
+  const { members, isLoading } = useAdmin();
 
   const chartData = useMemo(() => {
     if (!members) return [];
@@ -50,7 +52,7 @@ export function GrowthChart() {
       <CardContent>
         {isLoading ? (
             <div className="h-[300px] w-full flex items-center justify-center">
-                <p>Loading chart data...</p>
+                <Skeleton className="h-full w-full" />
             </div>
         ) : (
             <ResponsiveContainer width="100%" height={300}>

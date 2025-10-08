@@ -5,7 +5,7 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import { useRouter } from 'next/navigation';
 import { useAuth, useFirestore, useUser } from '@/firebase';
 import { signOut as firebaseSignOut, User } from 'firebase/auth';
-import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, DocumentData } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
 
 interface AdminStats {
@@ -27,6 +27,8 @@ interface AdminContextType {
   user: User | null;
   isLoading: boolean;
   stats: AdminStats;
+  members: DocumentData[];
+  chats: DocumentData[];
   signOut: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
@@ -61,6 +63,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [stats, setStats] = useState<AdminStats>(defaultStats);
   const [isDataLoading, setIsDataLoading] = useState(true);
 
+  // Add state for raw data
+  const [members, setMembers] = useState<DocumentData[]>([]);
+  const [chats, setChats] = useState<DocumentData[]>([]);
+
   useEffect(() => {
     setSidebarOpen(isDesktop);
   }, [isDesktop]);
@@ -86,16 +92,17 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const homeChurchesQuery = query(collection(firestore, 'homeChurches'));
 
     const unsubMembers = onSnapshot(membersQuery, snapshot => {
-      const members = snapshot.docs.map(doc => doc.data());
+      const memberDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setMembers(memberDocs); // Store raw member data
       setStats(prev => ({
         ...prev,
-        totalMembers: members.length,
-        men: members.filter(m => m.gender === 'male').length,
-        women: members.filter(m => m.gender === 'female').length,
-        youth: members.filter(m => m.category === 'youth').length,
-        kids: members.filter(m => m.category === 'kid').length,
-        physicalAttendance: members.filter(m => m.attendanceType === 'physical').length,
-        onlineAttendance: members.filter(m => m.attendanceType === 'online').length,
+        totalMembers: memberDocs.length,
+        men: memberDocs.filter(m => m.gender === 'male').length,
+        women: memberDocs.filter(m => m.gender === 'female').length,
+        youth: memberDocs.filter(m => m.category === 'youth').length,
+        kids: memberDocs.filter(m => m.category === 'kid').length,
+        physicalAttendance: memberDocs.filter(m => m.attendanceType === 'physical').length,
+        onlineAttendance: memberDocs.filter(m => m.attendanceType === 'online').length,
       }));
     });
 
@@ -105,7 +112,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     });
     
     const unsubChats = onSnapshot(chatsQuery, snapshot => {
-        const unread = snapshot.docs.filter(doc => !doc.data().read).length;
+        const chatDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setChats(chatDocs); // Store raw chat data
+        const unread = chatDocs.filter(doc => !doc.read).length;
         setStats(prev => ({ ...prev, unreadChats: unread }));
     });
 
@@ -164,6 +173,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         user,
         isLoading,
         stats,
+        members,
+        chats,
         signOut: handleSignOut,
         isSidebarOpen,
         setSidebarOpen,
