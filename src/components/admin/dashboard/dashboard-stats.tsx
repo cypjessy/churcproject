@@ -1,68 +1,159 @@
+
 'use client';
 
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useRealTimeData } from '@/contexts/realtime-context';
-import { Users, CalendarClock, Bot, UserCheck } from 'lucide-react';
+import { useAdmin } from '@/contexts/admin-context';
+import { Card, CardContent } from '@/components/ui/card';
+import { 
+  Users, 
+  Calendar, 
+  MessageSquare, 
+  Home, 
+  UserPlus, 
+  Church,
+  TrendingUp,
+  Eye
+} from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const statItems = [
-  {
-    title: 'Total Members',
-    icon: Users,
-    getValue: (data: any) => data.members?.length ?? 0,
-    color: 'from-blue-500 to-blue-400',
+const statConfigs = {
+  totalMembers: { 
+    label: 'Total Members', 
+    icon: Users, 
+    color: 'blue',
+    gradient: 'from-blue-500 to-cyan-500'
   },
-  {
-    title: 'Pending Appointments',
-    icon: CalendarClock,
-    getValue: (data: any) => data.appointments?.filter((a: any) => a.status === 'pending').length ?? 0,
-    color: 'from-amber-500 to-amber-400',
+  men: { 
+    label: 'Men', 
+    icon: Users, 
+    color: 'blue',
+    gradient: 'from-blue-500 to-indigo-500'
   },
-  {
-    title: 'Unread Chats',
-    icon: Bot,
-    getValue: (data: any) => data.chats?.filter((c: any) => !c.read).length ?? 0,
-    color: 'from-purple-500 to-purple-400',
+  women: { 
+    label: 'Women', 
+    icon: Users, 
+    color: 'pink',
+    gradient: 'from-pink-500 to-rose-500'
   },
-  {
-    title: 'New Visits',
-    icon: UserCheck,
-    getValue: (data: any) => data.visits?.filter((v: any) => !v.read).length ?? 0,
-    color: 'from-green-500 to-green-400',
+  youth: { 
+    label: 'Youth', 
+    icon: UserPlus, 
+    color: 'green',
+    gradient: 'from-green-500 to-emerald-500'
   },
-];
+  kids: { 
+    label: 'Kids', 
+    icon: UserPlus, 
+    color: 'amber',
+    gradient: 'from-amber-500 to-orange-500'
+  },
+  physicalAttendance: { 
+    label: 'Physical', 
+    icon: Eye, 
+    color: 'purple',
+    gradient: 'from-purple-500 to-violet-500'
+  },
+  onlineAttendance: { 
+    label: 'Online', 
+    icon: TrendingUp, 
+    color: 'cyan',
+    gradient: 'from-cyan-500 to-blue-500'
+  },
+  pendingAppointments: { 
+    label: 'Pending Appointments', 
+    icon: Calendar, 
+    color: 'amber',
+    gradient: 'from-amber-500 to-yellow-500'
+  },
+  unreadChats: { 
+    label: 'Unread Chats', 
+    icon: MessageSquare, 
+    color: 'blue',
+    gradient: 'from-blue-500 to-sky-500'
+  },
+  unreadVisits: { 
+    label: 'Planned Visits', 
+    icon: Home, 
+    color: 'green',
+    gradient: 'from-green-500 to-teal-500'
+  },
+  upcomingEvents: { 
+    label: 'Upcoming Events', 
+    icon: Calendar, 
+    color: 'purple',
+    gradient: 'from-purple-500 to-fuchsia-500'
+  },
+  homeChurches: { 
+    label: 'Home Churches', 
+    icon: Church, 
+    color: 'red',
+    gradient: 'from-red-500 to-pink-500'
+  },
+};
 
 export function DashboardStats() {
-  const realTimeData = useRealTimeData();
+  const { stats, isLoading } = useAdmin();
 
-  if (realTimeData.isLoading) {
+  if (isLoading) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {[...Array(4)].map((_, i) => (
-          <Skeleton key={i} className="h-28 rounded-xl" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[...Array(8)].map((_, i) => (
+          <Card key={i} className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-700">
+            <CardContent className="p-6">
+              <Skeleton className="h-4 w-20 mb-2" />
+              <Skeleton className="h-8 w-12 mb-2" />
+              <Skeleton className="h-3 w-32" />
+            </CardContent>
+          </Card>
         ))}
       </div>
     );
   }
 
+  const displayStats = [
+    'totalMembers',
+    'men',
+    'women',
+    'youth',
+    'kids',
+    'pendingAppointments',
+    'unreadChats',
+    'unreadVisits'
+  ];
+
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      {statItems.map((item) => (
-        <Card key={item.title} className="bg-white dark:bg-slate-900 shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">
-              {item.title}
-            </CardTitle>
-            <item.icon className="h-5 w-5 text-slate-400" />
-          </CardHeader>
-          <CardContent>
-            <div className={`text-3xl font-bold bg-gradient-to-r ${item.color} bg-clip-text text-transparent`}>
-              {item.getValue(realTimeData)}
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {displayStats.map((statKey) => {
+        const config = statConfigs[statKey as keyof typeof statConfigs];
+        const Icon = config.icon;
+        const value = stats[statKey as keyof typeof stats];
+        
+        return (
+          <Card 
+            key={statKey}
+            className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-700 hover:shadow-lg transition-all duration-200 hover:scale-105"
+          >
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                    {config.label}
+                  </p>
+                  <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
+                    {value}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Updated just now
+                  </p>
+                </div>
+                <div className={`p-3 rounded-xl bg-gradient-to-br ${config.gradient}`}>
+                  <Icon className="h-6 w-6 text-white" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
     </div>
   );
 }

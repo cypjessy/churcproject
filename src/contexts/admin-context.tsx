@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
@@ -11,6 +12,15 @@ interface AdminStats {
   unreadChats: number;
   pendingAppointments: number;
   unreadVisits: number;
+  totalMembers: number;
+  men: number;
+  women: number;
+  youth: number;
+  kids: number;
+  physicalAttendance: number;
+  onlineAttendance: number;
+  upcomingEvents: number;
+  homeChurches: number;
 }
 
 interface AdminContextType {
@@ -21,6 +31,7 @@ interface AdminContextType {
   signOut: () => void;
   user: User | null;
   isUserLoading: boolean;
+  isLoading: boolean; // For data loading
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -48,11 +59,26 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     }
   }, [auth, router]);
 
-  const stats = useMemo<AdminStats>(() => ({
-    unreadChats: realTimeData.chats?.filter(chat => !chat.read).length || 0,
-    pendingAppointments: realTimeData.appointments?.filter(appt => appt.status === 'pending').length || 0,
-    unreadVisits: realTimeData.visits?.filter(visit => !visit.read).length || 0,
-  }), [realTimeData]);
+  const stats = useMemo<AdminStats>(() => {
+    const members = realTimeData.members || [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return {
+      unreadChats: realTimeData.chats?.filter(chat => !chat.read).length || 0,
+      pendingAppointments: realTimeData.appointments?.filter(appt => appt.status === 'pending').length || 0,
+      unreadVisits: realTimeData.visits?.filter(visit => !visit.read).length || 0,
+      totalMembers: members.length,
+      men: members.filter(m => m.gender === 'male').length,
+      women: members.filter(m => m.gender === 'female').length,
+      youth: members.filter(m => m.category === 'youth').length,
+      kids: members.filter(m => m.category === 'kid').length,
+      physicalAttendance: members.filter(m => m.attendanceType === 'physical').length,
+      onlineAttendance: members.filter(m => m.attendanceType === 'online').length,
+      upcomingEvents: realTimeData.events?.filter(event => new Date(event.date) >= today).length || 0,
+      homeChurches: realTimeData.homeChurches?.length || 0,
+    };
+  }, [realTimeData]);
 
   const value = {
     isSidebarOpen,
@@ -62,6 +88,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     signOut,
     user,
     isUserLoading,
+    isLoading: realTimeData.isLoading,
   };
 
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
