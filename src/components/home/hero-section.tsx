@@ -43,7 +43,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   
   const desktopImage = getImage('ministries-bg-desktop');
-  const mobileThumbnail = `https://img.youtube.com/vi/${VIDEO_CONFIG.mobile}/maxresdefault.jpg`;
   
   const serviceTimes = [
     { campus: 'Main Campus', times: ['Sundays 9:00 AM', 'Sundays 11:00 AM'] },
@@ -69,24 +68,12 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     <>
       <section 
         id="home" 
-        className="relative min-h-screen flex items-center justify-center overflow-hidden"
+        className="relative min-h-screen flex items-end pb-20 md:items-center md:pb-0 justify-center overflow-hidden"
         aria-label="Church introduction and welcome"
       >
         <div className="absolute inset-0">
-          {hasMounted && !isDesktop ? (
-            <>
-              {/* Mobile Fallback Thumbnail */}
-              <Image
-                src={mobileThumbnail}
-                alt="Church worship service"
-                fill
-                className={`object-cover transition-opacity duration-500 ${
-                  iframeLoaded ? 'opacity-0' : 'opacity-100'
-                }`}
-                priority
-              />
-              {/* Responsive container for mobile video */}
-              <div className="absolute top-1/2 left-1/2 w-[177.77vh] min-w-full min-h-[56.25vw] h-full -translate-x-1/2 -translate-y-1/2">
+          {!isDesktop && hasMounted ? (
+             <div className="absolute top-1/2 left-1/2 w-[177.77vh] min-w-full min-h-[56.25vw] h-full -translate-x-1/2 -translate-y-1/2">
                 <iframe
                     ref={videoRef}
                     className="absolute top-0 left-0 w-full h-full"
@@ -97,7 +84,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
                     onLoad={() => setIframeLoaded(true)}
                   />
               </div>
-            </>
           ) : (
              <Image
               src={desktopImage.imageUrl}
