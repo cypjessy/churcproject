@@ -11,7 +11,7 @@ import { motion } from 'framer-motion';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
-  onFindServiceClick: () => void;
+  onWatchOnlineClick: () => void;
 };
 
 // Constants extracted for better maintainability
@@ -52,7 +52,7 @@ const DESKTOP_IMAGE = {
   blurDataURL: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
 };
 
-export function HeroSection({ onPlanVisitClick, onFindServiceClick }: HeroSectionProps) {
+export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -94,19 +94,15 @@ export function HeroSection({ onPlanVisitClick, onFindServiceClick }: HeroSectio
     // Replace with your analytics implementation
     console.log(`Hero Section Interaction: ${action}`, properties);
   };
-
-  const handlePrimaryCTAClick = () => {
-    trackInteraction('primary_cta_click');
-    onFindServiceClick();
-  };
   
   const handlePlanVisitClick = () => {
     trackInteraction('tertiary_cta_click');
     onPlanVisitClick();
   };
 
-  const handleSecondaryCTAClick = () => {
+  const handleWatchOnlineClick = () => {
     trackInteraction('secondary_cta_click');
+    onWatchOnlineClick();
   };
 
   const handleVideoLoad = () => {
@@ -245,16 +241,13 @@ export function HeroSection({ onPlanVisitClick, onFindServiceClick }: HeroSectio
             </Button>
             
             <Button 
-              asChild
               size="lg"
               variant="outline"
-              onClick={handleSecondaryCTAClick}
+              onClick={handleWatchOnlineClick}
               className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-black px-8 py-6 text-lg rounded-full font-bold transition-all duration-200 hover:scale-105 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
             >
-              <Link href="https://youtube.com/@rev.markkeitany?si=rmNeYasVnd-sklcp" target="_blank" rel="noopener noreferrer">
                 <Play className="mr-3 h-5 w-5" />
                 {HERO_CONTENT.cta.secondary}
-              </Link>
             </Button>
           </motion.div>
         </motion.div>

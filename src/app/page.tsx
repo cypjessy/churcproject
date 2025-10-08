@@ -77,7 +77,7 @@ export default function Home() {
       />
       
       <main className="min-h-screen">
-        <HeroSection onPlanVisitClick={openVisitSheet} onFindServiceClick={openSocialsModal} />
+        <HeroSection onPlanVisitClick={openVisitSheet} onWatchOnlineClick={openSocialsModal} />
         <AboutSection />
         <ServicesSection />
         <AppointmentStatusSection />
