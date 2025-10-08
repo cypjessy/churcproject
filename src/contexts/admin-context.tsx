@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
@@ -31,6 +30,7 @@ interface AdminContextType {
   members: DocumentData[];
   chats: DocumentData[];
   homeChurches: DocumentData[];
+  appointments: DocumentData[];
   signOut: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
@@ -69,6 +69,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [members, setMembers] = useState<DocumentData[]>([]);
   const [chats, setChats] = useState<DocumentData[]>([]);
   const [homeChurches, setHomeChurches] = useState<DocumentData[]>([]);
+  const [appointments, setAppointments] = useState<DocumentData[]>([]);
 
   useEffect(() => {
     setSidebarOpen(isDesktop);
@@ -110,7 +111,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     });
 
     const unsubAppointments = onSnapshot(appointmentsQuery, snapshot => {
-        const pending = snapshot.docs.filter(doc => doc.data().status === 'pending').length;
+        const appointmentDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setAppointments(appointmentDocs);
+        const pending = appointmentDocs.filter(doc => doc.status === 'pending').length;
         setStats(prev => ({ ...prev, pendingAppointments: pending }));
     });
     
@@ -182,6 +185,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         members,
         chats,
         homeChurches,
+        appointments,
         signOut: handleSignOut,
         isSidebarOpen,
         setSidebarOpen,
