@@ -16,7 +16,7 @@ import { VisitActions } from './visit-actions';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, User } from 'lucide-react';
 
 interface VisitsTableProps {
   data: DocumentData[];
@@ -95,10 +95,17 @@ export function VisitsTable({ data }: VisitsTableProps) {
                 </TableRow>
                 ) : (
                 sortedData.map((visit) => (
-                    <TableRow key={visit.id} className={!visit.read ? 'bg-blue-50/5 dark:bg-blue-900/10' : ''}>
+                    <TableRow key={visit.id} className={!visit.read ? 'bg-blue-900/10' : ''}>
                     <TableCell className="font-medium">
-                        <div className="font-bold">{visit.name}</div>
-                        <div className="text-xs text-muted-foreground sm:hidden">{visit.phone}</div>
+                        <div className="flex items-center gap-3">
+                           <div className="p-2 bg-slate-700/50 rounded-full">
+                             <User className="h-4 w-4 text-slate-300" />
+                           </div>
+                           <div>
+                            <div className="font-bold">{visit.name}</div>
+                            <div className="text-xs text-muted-foreground sm:hidden">{visit.phone}</div>
+                           </div>
+                        </div>
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">{visit.phone}</TableCell>
                     <TableCell>{visit.visitDate}</TableCell>
