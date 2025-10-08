@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -7,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2, Play, Calendar, MapPin, Clock, ChevronDown } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import Image from 'next/image';
+import { getImage } from '@/lib/placeholder-images';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
@@ -32,17 +32,11 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Different videos for mobile and desktop
-  const desktopVideoId = 'YCGV4FiF1CA'; // Replace with your desktop YouTube video ID
-  const mobileVideoId = 'ZrQ-Blqloac';  // Replace with your mobile YouTube video ID
-  
-  const videoId = isDesktop ? desktopVideoId : mobileVideoId;
-  const videoSrc = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${videoId}&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1`;
-  
-  // Different thumbnails for mobile and desktop
-  const desktopThumbnail = `https://img.youtube.com/vi/${desktopVideoId}/maxresdefault.jpg`;
+  const mobileVideoId = 'ZrQ-Blqloac';
+  const videoSrc = `https://www.youtube.com/embed/${mobileVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${mobileVideoId}&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1`;
   const mobileThumbnail = `https://img.youtube.com/vi/${mobileVideoId}/maxresdefault.jpg`;
-  const thumbnailSrc = isDesktop ? desktopThumbnail : mobileThumbnail;
+  
+  const desktopImage = getImage('ministries-bg-desktop');
 
   const serviceTimes = [
     { campus: 'Main Campus', times: ['Sundays 9:00 AM', 'Sundays 11:00 AM'] },
@@ -58,39 +52,52 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
     window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
   };
 
-  // Reset iframe loaded state when video changes
   useEffect(() => {
-    setIframeLoaded(false);
-  }, [videoId]);
+    if (!isDesktop) {
+      setIframeLoaded(false);
+    }
+  }, [isDesktop]);
 
   return (
     <>
       {/* Main Hero Section */}
-      <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background Video with Gradient Overlay */}
+      <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden" aria-label="Church introduction and welcome">
+        {/* Background Content */}
         <div className="absolute inset-0">
-          {/* Fallback Thumbnail - Shows until iframe loads */}
-          <Image
-            src={thumbnailSrc}
-            alt="Church worship service"
-            fill
-            className={`object-cover transition-opacity duration-500 ${
-              iframeLoaded ? 'opacity-0' : 'opacity-100'
-            }`}
-            priority
-          />
-          
-          {/* YouTube Video - Different videos for mobile/desktop */}
-          {hasMounted && (
-            <iframe
-              ref={videoRef}
-              className="absolute top-0 left-0 w-full h-full object-cover"
-              src={videoSrc}
-              allow="autoplay; fullscreen; encrypted-media"
-              title={`Church worship background video - ${isDesktop ? 'desktop' : 'mobile'}`}
-              style={{ pointerEvents: 'none' }}
-              onLoad={() => setIframeLoaded(true)}
+          {hasMounted && isDesktop ? (
+            <Image
+              src={desktopImage.imageUrl}
+              alt={desktopImage.description}
+              fill
+              className="object-cover"
+              priority
+              data-ai-hint={desktopImage.imageHint}
             />
+          ) : (
+            <>
+              {/* Mobile Fallback Thumbnail */}
+              <Image
+                src={mobileThumbnail}
+                alt="Church worship service"
+                fill
+                className={`object-cover transition-opacity duration-500 ${
+                  iframeLoaded ? 'opacity-0' : 'opacity-100'
+                }`}
+                priority
+              />
+              {/* Mobile YouTube Video */}
+              {hasMounted && (
+                <iframe
+                  ref={videoRef}
+                  className="absolute top-0 left-0 w-full h-full object-cover"
+                  src={videoSrc}
+                  allow="autoplay; fullscreen; encrypted-media"
+                  title="Church worship background video - mobile"
+                  style={{ pointerEvents: 'none' }}
+                  onLoad={() => setIframeLoaded(true)}
+                />
+              )}
+            </>
           )}
           
           {/* Gradient Overlays */}
@@ -103,12 +110,10 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
           isScrolled ? 'bg-black/90 backdrop-blur-md py-4' : 'bg-transparent py-8'
         }`}>
           <div className="container mx-auto px-6 flex justify-between items-center">
-            {/* Logo */}
             <div className="text-white font-bold text-2xl tracking-wide">
               NewLife<span className="text-blue-400">Church</span>
             </div>
             
-            {/* Desktop Navigation */}
             {isDesktop && (
               <div className="flex items-center space-x-8">
                 <Link href="#about" className="text-white/90 hover:text-white transition-colors font-medium">
@@ -126,7 +131,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
               </div>
             )}
             
-            {/* CTA Button */}
             <Button 
               onClick={onPlanVisitClick}
               className="bg-white text-black hover:bg-white/90 px-6 py-2 rounded-full font-semibold transition-all duration-200 hover:scale-105"
@@ -156,7 +160,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             Join us this weekend and experience life-changing community.
           </p>
 
-          {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
             <Button 
               onClick={onPlanVisitClick}
@@ -180,7 +183,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
             </Button>
           </div>
 
-          {/* Service Times Quick Info */}
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 max-w-2xl mx-auto border border-white/20">
             <div className="flex items-center justify-center gap-2 text-white/80 mb-4">
               <Clock className="h-5 w-5" />
@@ -206,26 +208,22 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
           <ChevronDown className="h-8 w-8" />
         </button>
 
-        {/* Mute Toggle */}
-        <button 
-          onClick={handleMuteToggle}
-          className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20"
-          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-        >
-          {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
-        </button>
-
-        {/* Video Indicator (for debugging) */}
-        <div className="absolute top-20 right-8 z-20 bg-black/60 text-white px-3 py-1 rounded-full text-xs backdrop-blur-sm">
-          {isDesktop ? 'Desktop Video' : 'Mobile Video'}
-        </div>
+        {/* Mute Toggle - Only show on mobile */}
+        {hasMounted && !isDesktop && (
+          <button 
+            onClick={handleMuteToggle}
+            className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20"
+            aria-label={isMuted ? 'Unmute background video' : 'Mute background video'}
+          >
+            {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
+          </button>
+        )}
       </section>
 
       {/* Secondary Hero Section - Additional Info */}
       <section className="min-h-80 bg-gradient-to-br from-slate-900 to-blue-900 text-white py-16">
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {/* Location Card */}
             <div className="text-center p-8 bg-white/5 rounded-2xl backdrop-blur-sm border border-white/10 hover:bg-white/10 transition-all duration-300">
               <MapPin className="h-12 w-12 mx-auto mb-4 text-blue-400" />
               <h3 className="text-2xl font-bold mb-4">Multiple Locations</h3>
@@ -237,7 +235,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
               </Button>
             </div>
 
-            {/* Kids Card */}
             <div className="text-center p-8 bg-white/5 rounded-2xl backdrop-blur-sm border border-white/10 hover:bg-white/10 transition-all duration-300">
               <div className="h-12 w-12 mx-auto mb-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
                 <span className="text-white font-bold text-lg">K</span>
@@ -251,7 +248,6 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
               </Button>
             </div>
 
-            {/* Next Steps Card */}
             <div className="text-center p-8 bg-white/5 rounded-2xl backdrop-blur-sm border border-white/10 hover:bg-white/10 transition-all duration-300">
               <div className="h-12 w-12 mx-auto mb-4 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center">
                 <span className="text-white font-bold text-lg">✓</span>
