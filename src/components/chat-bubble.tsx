@@ -1,11 +1,11 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MessageSquare, Send, X, Bot, User, MapPin, Calendar, Compass } from 'lucide-react';
-import { conversationalAi } from '@/ai/flows/conversational-ai-flow';
-import { categorizeChat } from '@/ai/flows/chat-categorization-flow';
+import { ConversationalAiOutput, ChatCategorizationOutput } from '@/ai/flows/conversational-ai-flow';
 import { cn } from '@/lib/utils';
 import { useFirestore } from '@/firebase';
 import { addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -101,7 +101,7 @@ export function ChatBubble() {
     });
   };
 
-  const processAiResponse = (response: { answer: string; action?: string }) => {
+  const processAiResponse = (response: ConversationalAiOutput) => {
     const aiMessage: Message = { text: response.answer, sender: 'ai' };
     setMessages((prev) => [...prev, aiMessage]);
     if (chatId) {
@@ -125,7 +125,15 @@ export function ChatBubble() {
         throw new Error("Firestore is not initialized.");
       }
       
-      const { isImportant } = await categorizeChat({ firstMessage: firstMessageText });
+      const categorizeResponse = await fetch('/api/ai/categorize-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ firstMessage: firstMessageText }),
+      });
+      if (!categorizeResponse.ok) {
+          throw new Error('Failed to categorize message.');
+      }
+      const { isImportant }: ChatCategorizationOutput = await categorizeResponse.json();
       
       const chatsColRef = collection(firestore, 'chats');
       const newChatRef = await addDocumentNonBlocking(chatsColRef, {
@@ -143,13 +151,20 @@ export function ChatBubble() {
         saveMessage(firstUserMessage, newChatId);
         setMessages([INITIAL_MESSAGE, firstUserMessage]);
 
-        const response = await conversationalAi({
-          question: firstQuestion || 'Please greet me and ask how you can help.',
-          userName,
-          userLocation,
+        const response = await fetch('/api/ai/conversational-ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                question: firstQuestion || 'Please greet me and ask how you can help.',
+                userName,
+                userLocation,
+            }),
         });
-
-        processAiResponse(response);
+        if (!response.ok) {
+            throw new Error('Failed to get AI response.');
+        }
+        const aiResponse: ConversationalAiOutput = await response.json();
+        processAiResponse(aiResponse);
       }
     } catch (error) {
       console.error('AI Error:', error);
@@ -174,8 +189,16 @@ export function ChatBubble() {
     saveMessage(userMessage, chatId);
 
     try {
-      const response = await conversationalAi({ question: textToSend, userName, userLocation });
-      processAiResponse(response);
+        const response = await fetch('/api/ai/conversational-ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: textToSend, userName, userLocation }),
+        });
+        if (!response.ok) {
+            throw new Error('Failed to get AI response.');
+        }
+        const aiResponse: ConversationalAiOutput = await response.json();
+        processAiResponse(aiResponse);
     } catch (error) {
       console.error('AI Error:', error);
       const errorMessage: Message = {

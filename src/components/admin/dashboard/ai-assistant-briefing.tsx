@@ -4,7 +4,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { generateDashboardSummary, DashboardSummaryOutput } from '@/ai/flows/dashboard-summary-flow';
+import { DashboardSummaryOutput } from '@/ai/flows/dashboard-summary-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Sparkles, AlertTriangle, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,18 +29,28 @@ export function AiAssistantBriefing() {
     setIsLoading(true);
     setError(null);
     try {
-      const summary = await generateDashboardSummary({
-        stats: {
-          pendingAppointments: stats.pendingAppointments,
-          unreadChats: stats.unreadChats,
-          unreadVisits: stats.unreadVisits,
-          importantAppointments: stats.importantAppointments,
-          importantChats: stats.importantChats,
-          newMembersToday,
-          sermonCount: sermons.length
-        },
-        pastorName: user?.displayName || undefined
+      const response = await fetch('/api/ai/dashboard-summary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          stats: {
+            pendingAppointments: stats.pendingAppointments,
+            unreadChats: stats.unreadChats,
+            unreadVisits: stats.unreadVisits,
+            importantAppointments: stats.importantAppointments,
+            importantChats: stats.importantChats,
+            newMembersToday,
+            sermonCount: sermons.length
+          },
+          pastorName: user?.displayName || undefined
+        }),
       });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch suggestions from the AI assistant.');
+      }
+
+      const summary: DashboardSummaryOutput = await response.json();
       setSuggestions(summary);
     } catch (e: any) {
       setError("I'm having trouble generating suggestions right now. Please try again later.");

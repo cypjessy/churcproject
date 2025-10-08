@@ -22,7 +22,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import { categorizeChat } from '@/ai/flows/chat-categorization-flow';
+import { ChatCategorizationOutput } from '@/ai/flows/chat-categorization-flow';
 
 const appointmentSchema = z.object({
   name: z.string().min(1, 'Your name is required.'),
@@ -60,7 +60,15 @@ export function AppointmentForm({ open, onOpenChange, userName }: AppointmentFor
     if (!firestore) return;
     setIsSubmitting(true);
     try {
-      const { isImportant } = await categorizeChat({ firstMessage: values.reason });
+      const categorizeResponse = await fetch('/api/ai/categorize-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ firstMessage: values.reason }),
+      });
+      if (!categorizeResponse.ok) {
+          throw new Error('Failed to categorize message.');
+      }
+      const { isImportant }: ChatCategorizationOutput = await categorizeResponse.json();
 
       const appointmentsColRef = collection(firestore, 'appointments');
       await addDocumentNonBlocking(appointmentsColRef, {
