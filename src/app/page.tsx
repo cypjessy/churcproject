@@ -16,10 +16,13 @@ import { GivingSection } from '@/components/home/giving-section';
 import { useGivingModal } from '@/hooks/use-giving-modal';
 import { useVisitSheet } from '@/hooks/use-visit-sheet';
 import { VisitorForm } from '@/components/visitor-form';
+import { useSocialsModal } from '@/hooks/use-socials-modal';
+import { SocialsModal } from '@/components/socials-modal';
 
 export default function Home() {
   const { givingModal, openGivingModal, handleOpenChange: handleGivingModalChange } = useGivingModal();
   const { isVisitSheetOpen, openVisitSheet, handleVisitSheetChange } = useVisitSheet();
+  const { isSocialsModalOpen, openSocialsModal, handleSocialsModalChange } = useSocialsModal();
 
   const givingOptions = useMemo(() => ({
     general: {
@@ -68,9 +71,14 @@ export default function Home() {
         open={isVisitSheetOpen}
         onOpenChange={handleVisitSheetChange}
       />
+
+      <SocialsModal 
+        open={isSocialsModalOpen}
+        onOpenChange={handleSocialsModalChange}
+      />
       
       <main className="min-h-screen">
-        <HeroSection onPlanVisitClick={openVisitSheet} />
+        <HeroSection onPlanVisitClick={openSocialsModal} />
         <AboutSection />
         <ServicesSection />
         <AppointmentStatusSection />
