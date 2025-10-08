@@ -1,12 +1,25 @@
+
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { signOut as firebaseSignOut } from 'firebase/auth';
+import { useAuth } from '@/firebase';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { useRealTimeData } from '@/contexts/realtime-context';
+
+interface AdminStats {
+  unreadChats: number;
+  pendingAppointments: number;
+  unreadVisits: number;
+}
 
 interface AdminContextType {
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
   toggleSidebar: () => void;
+  stats: AdminStats;
+  signOut: () => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -14,29 +27,46 @@ const AdminContext = createContext<AdminContextType | undefined>(undefined);
 export function AdminProvider({ children }: { children: ReactNode }) {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const auth = useAuth();
+  const router = useRouter();
+  const realTimeData = useRealTimeData();
 
   useEffect(() => {
-    // Set initial state based on screen size
     setSidebarOpen(isDesktop);
   }, [isDesktop]);
 
   const toggleSidebar = () => {
     setSidebarOpen(prev => !prev);
   };
+  
+  const signOut = useCallback(async () => {
+    if (auth) {
+      await firebaseSignOut(auth);
+      router.push('/');
+    }
+  }, [auth, router]);
+
+  const stats = useMemo<AdminStats>(() => ({
+    unreadChats: realTimeData.chats?.filter(chat => !chat.read).length || 0,
+    pendingAppointments: realTimeData.appointments?.filter(appt => appt.status === 'pending').length || 0,
+    unreadVisits: realTimeData.visits?.filter(visit => !visit.read).length || 0,
+  }), [realTimeData]);
 
   const value = {
     isSidebarOpen,
     setSidebarOpen,
     toggleSidebar,
+    stats,
+    signOut,
   };
 
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 }
 
-export function useAdminContext() {
+export function useAdmin() {
   const context = useContext(AdminContext);
   if (context === undefined) {
-    throw new Error('useAdminContext must be used within an AdminProvider');
+    throw new Error('useAdmin must be used within an AdminProvider');
   }
   return context;
 }

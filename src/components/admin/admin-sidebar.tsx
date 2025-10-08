@@ -1,194 +1,159 @@
+
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useAdminContext } from '@/contexts/admin-context';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from '@/components/ui/sheet';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { 
+  LayoutDashboard, 
+  Bot, 
   Church, 
-  ChevronDown, 
-  LayoutDashboard,
-  Megaphone,
+  CalendarClock, 
+  UserCheck, 
+  Users, 
   Calendar,
-  Video,
-  Users,
-  MessageCircle,
-  Handshake,
-  HandCoins,
-  Home,
-  UserPlus
+  Clapperboard,
+  LogOut,
+  Settings,
+  Home
 } from 'lucide-react';
+import { useAdmin } from '@/contexts/admin-context';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
-const mainNav = [
-    {
-      title: 'Dashboard',
-      href: '/admin',
-      icon: LayoutDashboard,
-    },
-];
-
-const navSections = [
-  {
-    title: 'Community',
+const navigation = [
+  { 
+    name: 'Dashboard', 
+    href: '/admin', 
+    icon: LayoutDashboard,
+    badge: null
+  },
+  { 
+    name: 'AI Assistant', 
+    href: '/admin/chats', 
+    icon: Bot,
+    badge: 'unreadChats'
+  },
+  { 
+    name: 'Home Churches', 
+    href: '/admin/home-churches', 
+    icon: Home,
+    badge: null
+  },
+  { 
+    name: 'Appointments', 
+    href: '/admin/appointments', 
+    icon: CalendarClock,
+    badge: 'pendingAppointments'
+  },
+  { 
+    name: 'Planned Visits', 
+    href: '/admin/visits', 
+    icon: UserCheck,
+    badge: 'unreadVisits'
+  },
+  { 
+    name: 'Members', 
+    href: '/admin/members', 
     icon: Users,
-    links: [
-      { title: 'Members', href: '/admin/members', icon: Users },
-      { title: 'Home Churches', href: '/admin/home-churches', icon: Home },
-      { title: 'New Registrations', href: '/admin/registrations', icon: UserPlus },
-    ],
+    badge: null
   },
-  {
-    title: 'Engagement',
-    icon: Handshake,
-    links: [
-      { title: 'Appointments', href: '/admin/appointments', icon: Handshake },
-      { title: 'Chats', href: '/admin/chats', icon: MessageCircle },
-      { title: 'New Visits', href: '/admin/visits', icon: Handshake },
-    ],
+  { 
+    name: 'Events', 
+    href: '/admin/events', 
+    icon: Calendar,
+    badge: null
   },
-  {
-    title: 'Content',
-    icon: Megaphone,
-    links: [
-      { title: 'Events', href: '/admin/events', icon: Calendar },
-      { title: 'Sermons', href: '/admin/sermons', icon: Video },
-    ],
+  { 
+    name: 'Sermons', 
+    href: '/admin/sermons', 
+    icon: Clapperboard,
+    badge: null
   },
-  {
-    title: 'Finance',
-    icon: HandCoins,
-    links: [
-        { title: 'Giving', href: '/admin/giving', icon: HandCoins },
-    ]
-  }
 ];
 
 export function AdminSidebar() {
-  const { isSidebarOpen, setSidebarOpen } = useAdminContext();
   const pathname = usePathname();
-
-  const handleLinkClick = () => {
-    if (window.innerWidth < 1024) {
-      setSidebarOpen(false);
-    }
-  };
-
-  const renderLink = (link: any, isTooltip: boolean = false) => {
-    const isActive = pathname === link.href;
-    const LinkIcon = link.icon;
-
-    if (isTooltip) {
-      return (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Link href={link.href} onClick={handleLinkClick}>
-              <Button
-                variant={isActive ? 'secondary' : 'ghost'}
-                size="icon"
-                className="w-full justify-start"
-              >
-                <LinkIcon className="h-5 w-5" />
-              </Button>
-            </Link>
-          </TooltipTrigger>
-          <TooltipContent side="right">{link.title}</TooltipContent>
-        </Tooltip>
-      );
-    }
-
-    return (
-      <Link href={link.href} onClick={handleLinkClick}>
-        <Button
-          variant={isActive ? 'secondary' : 'ghost'}
-          className="w-full justify-start"
-        >
-          <LinkIcon className="mr-2 h-4 w-4" />
-          {link.title}
-        </Button>
-      </Link>
-    );
-  };
-  
-  const content = (
-    <div className="flex h-full flex-col">
-        <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
-            <Link href="/" className="flex items-center gap-2 font-semibold text-white">
-                <Church className="h-6 w-6" />
-                <span>Sanctuary Online</span>
-            </Link>
-        </div>
-        <nav className="flex-1 space-y-2 p-2 overflow-y-auto">
-            <TooltipProvider>
-                {mainNav.map(link => (
-                    isSidebarOpen ? renderLink(link) : renderLink(link, true)
-                ))}
-
-                {navSections.map(section => (
-                    <Collapsible key={section.title} defaultOpen={section.links.some(l => pathname.startsWith(l.href))}>
-                        {isSidebarOpen ? (
-                        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium hover:bg-muted">
-                            <span className="flex items-center"><section.icon className="mr-2 h-4 w-4" /> {section.title}</span>
-                            <ChevronDown className="h-4 w-4" />
-                        </CollapsibleTrigger>
-                        ) : (
-                        <Tooltip>
-                            <TooltipTrigger className="my-2 w-full flex justify-center">
-                                <section.icon className="h-5 w-5" />
-                            </TooltipTrigger>
-                            <TooltipContent side="right">{section.title}</TooltipContent>
-                        </Tooltip>
-                        )}
-                        <CollapsibleContent className={cn("space-y-1", !isSidebarOpen && "hidden")}>
-                        {section.links.map(link => (
-                            <div key={link.href} className="pl-4">
-                                {renderLink(link)}
-                            </div>
-                        ))}
-                        </CollapsibleContent>
-                    </Collapsible>
-                ))}
-            </TooltipProvider>
-        </nav>
-    </div>
-  );
+  const { stats, signOut } = useAdmin();
 
   return (
-    <>
-      {/* Desktop Sidebar */}
-      <aside
-        className={cn(
-          'hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:flex-col lg:border-r',
-          'bg-background text-white transition-all duration-300 ease-in-out',
-          isSidebarOpen ? 'lg:w-64' : 'lg:w-20'
-        )}
-      >
-        {content}
-      </aside>
+    <div className="flex flex-col h-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-r border-slate-200 dark:border-slate-700">
+      {/* Header */}
+      <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-700">
+        <div className="flex items-center space-x-3">
+          <div className="p-2 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl">
+            <Church className="h-6 w-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              Church Portal
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Admin Dashboard</p>
+          </div>
+        </div>
+      </div>
 
-      {/* Mobile Sidebar */}
-      <Sheet open={isSidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="lg:hidden p-0 w-64 border-r-0">
-          {content}
-        </SheetContent>
-      </Sheet>
-    </>
+      {/* Navigation */}
+      <ScrollArea className="flex-1 px-4 py-6">
+        <nav className="space-y-1">
+          {navigation.map((item) => {
+            const isActive = pathname === item.href;
+            const badgeCount = item.badge ? stats[item.badge as keyof typeof stats] : 0;
+            
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={cn(
+                  'group flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200',
+                  isActive
+                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white'
+                )}
+              >
+                <div className="flex items-center space-x-3">
+                  <item.icon className={cn(
+                    'h-5 w-5 transition-colors',
+                    isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
+                  )} />
+                  <span>{item.name}</span>
+                </div>
+                
+                {badgeCount > 0 && (
+                  <Badge 
+                    variant={isActive ? "default" : "secondary"}
+                    className={cn(
+                      "px-2 py-1 text-xs min-w-[20px] justify-center",
+                      isActive && "bg-white text-blue-600"
+                    )}
+                  >
+                    {badgeCount}
+                  </Badge>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+      </ScrollArea>
+
+      {/* Footer */}
+      <div className="p-4 border-t border-slate-200 dark:border-slate-700 space-y-2">
+        <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 dark:text-slate-300">
+          <Settings className="h-4 w-4 mr-2" />
+          Settings
+        </Button>
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+          onClick={signOut}
+        >
+          <LogOut className="h-4 w-4 mr-2" />
+          Sign Out
+        </Button>
+      </div>
+    </div>
   );
 }

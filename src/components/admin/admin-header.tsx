@@ -1,26 +1,31 @@
+
 'use client';
 
 import React from 'react';
-import { useAdminContext } from '@/contexts/admin-context';
+import { useAdmin } from '@/contexts/admin-context';
 import { Button } from '@/components/ui/button';
-import { Menu, X } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { UserNav } from '@/components/admin/user-nav';
 
 export function AdminHeader() {
-  const { isSidebarOpen, toggleSidebar } = useAdminContext();
+  const { toggleSidebar } = useAdmin();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-        <Button
-            size="icon"
-            variant="outline"
-            className="lg:hidden"
-            onClick={toggleSidebar}
-        >
-            {isSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            <span className="sr-only">Toggle Menu</span>
-        </Button>
-      <div className="ml-auto flex items-center gap-2">
+    <header className="sticky top-0 z-40 flex h-16 items-center gap-x-6 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg px-4 sm:px-6 lg:px-8">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="-m-2.5 p-2.5 text-slate-700 dark:text-slate-300 lg:hidden"
+        onClick={toggleSidebar}
+      >
+        <span className="sr-only">Open sidebar</span>
+        <Menu className="h-6 w-6" aria-hidden="true" />
+      </Button>
+
+      {/* Separator */}
+      <div className="h-6 w-px bg-slate-200 dark:bg-slate-700 lg:hidden" aria-hidden="true" />
+
+      <div className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6 justify-end items-center">
         <UserNav />
       </div>
     </header>
