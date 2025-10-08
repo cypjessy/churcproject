@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown, Home, User, Users, MapPin, Phone } from 'lucide-react';
+import { ChevronDown, Home, User, MapPin, Phone } from 'lucide-react';
 import type { DocumentData } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -49,9 +49,9 @@ const HomeChurchCard = ({ homeChurch, isOpen, onOpenChange }: { homeChurch: Docu
                              <MapPin className="h-4 w-4 text-slate-400" />
                             <span>{homeChurch.location}</span>
                         </div>
-                        <Button variant="ghost" size="icon" className="transition-transform duration-200" style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)'}}>
+                        <div className="transition-transform duration-200" style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)'}}>
                             <ChevronDown className="h-5 w-5" />
-                        </Button>
+                        </div>
                     </div>
                 </div>
             </CollapsibleTrigger>
