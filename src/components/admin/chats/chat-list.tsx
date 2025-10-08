@@ -137,12 +137,12 @@ export function ChatList({ chats, isLoading }: ChatListProps) {
     <Tabs defaultValue="all" className="h-full flex flex-col">
         <Card className="shadow-md bg-white/10 backdrop-blur-lg border-white/20 h-full">
             <CardHeader className="flex flex-row items-center justify-between p-4">
-                <TabsList>
-                    <TabsTrigger value="all">
+                <TabsList className="rounded-full">
+                    <TabsTrigger value="all" className="rounded-full">
                         <Inbox className="mr-2 h-4 w-4" />
                         All Chats
                     </TabsTrigger>
-                    <TabsTrigger value="priority">
+                    <TabsTrigger value="priority" className="rounded-full">
                         <Star className="mr-2 h-4 w-4" />
                         Priority
                         {importantChats.length > 0 && <span className="ml-2 bg-yellow-400 text-black text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">{importantChats.length}</span>}
