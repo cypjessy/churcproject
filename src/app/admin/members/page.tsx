@@ -21,7 +21,7 @@ import {
   ChevronRight,
   User,
   Users as UsersIcon,
-  Child,
+  Baby,
   Home
 } from 'lucide-react';
 import {
@@ -191,7 +191,7 @@ export default function MembersPage() {
     { label: 'Men', value: stats.men, icon: User, color: 'blue' },
     { label: 'Women', value: stats.women, icon: User, color: 'pink' },
     { label: 'Youth', value: stats.youth, icon: UsersIcon, color: 'green' },
-    { label: 'Kids', value: stats.kids, icon: Child, color: 'amber' },
+    { label: 'Kids', value: stats.kids, icon: Baby, color: 'amber' },
     { label: 'Families', value: stats.families, icon: Home, color: 'indigo' },
   ];
 
@@ -200,7 +200,7 @@ export default function MembersPage() {
     { value: 'men', label: 'Men', icon: User },
     { value: 'women', label: 'Women', icon: User },
     { value: 'youth', label: 'Youth', icon: UsersIcon },
-    { value: 'kids', label: 'Kids', icon: Child },
+    { value: 'kids', label: 'Kids', icon: Baby },
     { value: 'families', label: 'Families', icon: Home },
   ];
 
