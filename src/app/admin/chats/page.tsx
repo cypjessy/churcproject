@@ -44,9 +44,9 @@ export default function ChatsPage() {
         </p>
       </div>
 
-      <div className="flex-grow grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 h-full overflow-hidden">
+      <div className="flex-grow grid grid-cols-1 lg:grid-cols-4 gap-6 h-full overflow-hidden">
         {/* Chat List */}
-        <div className="md:col-span-1 lg:col-span-1 h-full">
+        <div className="lg:col-span-1 h-full">
             <ChatList
                 selectedChatId={selectedChatId}
                 onSelectChat={handleSelectChat}
@@ -54,7 +54,7 @@ export default function ChatsPage() {
         </div>
         
         {/* Message Area */}
-        <div className="md:col-span-2 lg:col-span-3 h-full">
+        <div className="lg:col-span-3 h-full">
             <ChatMessageArea
                 chat={selectedChat}
                 isLoading={isLoading && !selectedChat}
