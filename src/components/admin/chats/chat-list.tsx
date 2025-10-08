@@ -15,6 +15,7 @@ import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChatActions } from './chat-actions';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import type { DocumentData } from 'firebase/firestore';
 
 const ROWS_PER_PAGE = 15;
 
@@ -121,8 +122,12 @@ const PaginatedChatList = ({ chats, selectedChatId }: { chats: any[], selectedCh
 }
 
 
-export function ChatList() {
-  const { chats, isLoading } = useAdmin();
+interface ChatListProps {
+  chats: DocumentData[];
+  isLoading: boolean;
+}
+
+export function ChatList({ chats, isLoading }: ChatListProps) {
   const params = useParams();
   const selectedChatId = params.chatId;
 
@@ -130,7 +135,7 @@ export function ChatList() {
 
   return (
     <Tabs defaultValue="all" className="h-full flex flex-col">
-        <Card className="shadow-md bg-white/10 backdrop-blur-lg border-white/20">
+        <Card className="shadow-md bg-white/10 backdrop-blur-lg border-white/20 h-full">
             <CardHeader className="flex flex-row items-center justify-between p-4">
                 <TabsList>
                     <TabsTrigger value="all">
@@ -145,7 +150,7 @@ export function ChatList() {
                 </TabsList>
                 <ChatActions chatIds={chats.map(c => c.id)} isDeleteAll />
             </CardHeader>
-            <CardContent className="p-0 flex-grow overflow-hidden h-[calc(100vh-20rem)]">
+            <CardContent className="p-0 flex-grow overflow-hidden h-[calc(100%-72px)]">
                  <TabsContent value="all" className="m-0 h-full">
                    {isLoading && !chats.length ? (
                       <div className="p-2 space-y-3">
