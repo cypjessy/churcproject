@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
@@ -6,6 +7,7 @@ import { useAuth, useFirestore, useUser } from '@/firebase';
 import { signOut as firebaseSignOut, User } from 'firebase/auth';
 import { collection, query, where, onSnapshot, DocumentData } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { Loader2 } from 'lucide-react';
 
 interface AdminStats {
   totalMembers: number;
