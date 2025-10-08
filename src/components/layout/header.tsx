@@ -39,7 +39,6 @@ export function Header() {
   };
 
   const mainSiteLinks = [
-      ...NAV_LINKS,
       { href: '/register', label: 'Register' },
       { href: '/home-church-registration', label: 'Home Church Registration' },
   ];
