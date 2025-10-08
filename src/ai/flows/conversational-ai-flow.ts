@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -9,28 +10,13 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-import * as admin from 'firebase-admin';
-
-// This function ensures Firebase is initialized, but only once.
-const initializeFirebaseAdmin = () => {
-  if (!admin.apps.length) {
-    try {
-      admin.initializeApp({
-        credential: admin.credential.applicationDefault(),
-      });
-    } catch (e) {
-      console.error("Firebase admin initialization failed:", e);
-    }
-  }
-  return admin.firestore();
-};
+import {z} from 'zod';
+import {firestore} from '@/ai/firebase';
 
 const getAppSettings = async () => {
-    const db = initializeFirebaseAdmin();
-    if (!db) return {};
+    if (!firestore) return {};
     try {
-        const settingsDoc = await db.collection('settings').doc('appDetails').get();
+        const settingsDoc = await firestore.collection('settings').doc('appDetails').get();
         if (settingsDoc.exists) {
             return settingsDoc.data();
         }

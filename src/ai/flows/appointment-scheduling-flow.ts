@@ -9,24 +9,8 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import * as admin from 'firebase-admin';
 import { categorizeChat } from '@/ai/flows/chat-categorization-flow';
-
-// This function ensures Firebase is initialized, but only once.
-const initializeFirebaseAdmin = () => {
-  if (!admin.apps.length) {
-    try {
-      // This works in environments like Google Cloud Functions where GOOGLE_APPLICATION_CREDENTIALS is set.
-      admin.initializeApp({
-        credential: admin.credential.applicationDefault(),
-      });
-    } catch (e) {
-      console.error("Firebase admin initialization failed:", e);
-    }
-  }
-  return admin.firestore();
-};
-
+import {firestore} from '@/ai/firebase';
 
 const AppointmentSchema = z.object({
   name: z.string().describe('The full name of the person requesting the appointment.'),
@@ -46,8 +30,7 @@ export const scheduleAppointmentTool = ai.defineTool(
     }),
   },
   async (input) => {
-    const db = initializeFirebaseAdmin();
-    if (!db) {
+    if (!firestore) {
       const errorMessage = "I'm sorry, but I'm unable to access the calendar right now. Please try again later.";
       console.error("Firestore not available for scheduleAppointmentTool.");
       return { success: false, message: errorMessage };
@@ -55,11 +38,12 @@ export const scheduleAppointmentTool = ai.defineTool(
     try {
       const { isImportant } = await categorizeChat({ firstMessage: input.reason });
 
-      await db.collection('appointments').add({
+      const { serverTimestamp } = await import('firebase-admin/firestore');
+      await firestore.collection('appointments').add({
         ...input,
         status: 'pending',
         isImportant: isImportant,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: serverTimestamp(),
       });
       return { success: true, message: `I have scheduled an appointment for ${input.name}. Someone from our team will call you at ${input.phone} to confirm the details.` };
     } catch (error) {
