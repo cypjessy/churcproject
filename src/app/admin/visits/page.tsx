@@ -6,7 +6,7 @@ import { VisitsTable } from '@/components/admin/visits/visits-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
-import { Eye, Users, MailOpen } from 'lucide-react';
+import { Eye, CalendarDays, MailOpen } from 'lucide-react';
 
 const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
     if (isLoading) {
@@ -51,9 +51,9 @@ export default function VisitsPage() {
         gradient: 'from-blue-500 to-cyan-500'
     },
     {
-        key: 'totalVisitors',
-        label: 'Total Visitors',
-        icon: Users,
+        key: 'visitsThisMonth',
+        label: 'Visits This Month',
+        icon: CalendarDays,
         gradient: 'from-purple-500 to-violet-500'
     },
     {
@@ -91,7 +91,7 @@ export default function VisitsPage() {
             <StatCard 
                 key={item.key}
                 title={item.label}
-                value={stats[item.key as keyof typeof stats.stats]}
+                value={stats[item.key as keyof typeof stats]}
                 icon={item.icon}
                 gradient={item.gradient}
                 isLoading={isLoading}

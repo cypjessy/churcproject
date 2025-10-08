@@ -24,7 +24,7 @@ interface AdminStats {
   homeChurches: number;
   totalFamilies: number;
   totalVisits: number;
-  totalVisitors: number;
+  visitsThisMonth: number;
 }
 
 interface AdminContextType {
@@ -65,7 +65,7 @@ const defaultStats: AdminStats = {
   homeChurches: 0,
   totalFamilies: 0,
   totalVisits: 0,
-  totalVisitors: 0,
+  visitsThisMonth: 0,
 };
 
 export function AdminProvider({ children }: { children: ReactNode }) {
@@ -134,11 +134,18 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'appointments', setState: setAppointments, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, pendingAppointments: docs.filter(d => d.status === 'pending').length})) },
       { name: 'chats', setState: setChats, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, unreadChats: docs.filter(d => !d.read).length})) },
       { name: 'visits', setState: setVisits, calculateStats: (docs: DocumentData[]) => {
+          const now = new Date();
+          const currentMonth = now.getMonth();
+          const currentYear = now.getFullYear();
+          const visitsThisMonth = docs.filter(d => {
+            const visitDate = new Date(d.visitDate);
+            return visitDate.getMonth() === currentMonth && visitDate.getFullYear() === currentYear;
+          }).length;
           setStats(prev => ({
               ...prev,
               totalVisits: docs.length,
               unreadVisits: docs.filter(d => !d.read).length,
-              totalVisitors: docs.reduce((sum, visit) => sum + (visit.visitorCount || 0), 0)
+              visitsThisMonth: visitsThisMonth,
           }));
       }},
       { name: 'events', setState: setEvents, calculateStats: (docs: DocumentData[]) => {
