@@ -5,12 +5,15 @@ import { Card, CardContent } from '@/components/ui/card';
 import { SermonActions } from './sermon-actions';
 import { SermonPlayer } from '@/components/sermon-player';
 import { cn } from '@/lib/utils';
+import type { Sermon } from '@/contexts/admin-context';
 
 interface SermonCardProps {
-  sermon: DocumentData;
+  sermon: Sermon;
+  onEdit: (sermon: Sermon) => void;
+  onDelete: (sermonId: string) => void;
 }
 
-export function SermonCard({ sermon }: SermonCardProps) {
+export function SermonCard({ sermon, onEdit, onDelete }: SermonCardProps) {
   const sermonDate = sermon.date?.toDate 
     ? sermon.date.toDate() 
     : new Date(sermon.date);
@@ -28,7 +31,7 @@ export function SermonCard({ sermon }: SermonCardProps) {
       <div className="relative">
         <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
         <div className="absolute top-2 right-2 z-10">
-          <SermonActions sermonId={sermon.id} />
+          <SermonActions sermon={sermon} onEdit={onEdit} onDelete={onDelete} />
         </div>
       </div>
       <CardContent className="p-6 flex-grow flex flex-col">

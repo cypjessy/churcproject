@@ -10,9 +10,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { MoreVertical, Edit, Trash2 } from 'lucide-react';
-import { useFirestore } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
-import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,33 +21,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import type { Sermon } from '@/contexts/admin-context';
 
 interface SermonActionsProps {
-  sermonId: string;
+  sermon: Sermon;
+  onEdit: (sermon: Sermon) => void;
+  onDelete: (sermonId: string) => void;
 }
 
-export function SermonActions({ sermonId }: SermonActionsProps) {
-  const firestore = useFirestore();
-  const { toast } = useToast();
-
-  const handleDelete = async () => {
-    if (!firestore) return;
-
-    const sermonRef = doc(firestore, 'sermons', sermonId);
-    try {
-      await deleteDoc(sermonRef);
-      toast({
-        title: 'Sermon Deleted',
-        description: 'The sermon has been successfully removed.',
-      });
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Deletion Failed',
-        description: error.message || 'Could not delete the sermon.',
-      });
-    }
-  };
+export function SermonActions({ sermon, onEdit, onDelete }: SermonActionsProps) {
 
   return (
     <AlertDialog>
@@ -64,7 +43,7 @@ export function SermonActions({ sermonId }: SermonActionsProps) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onEdit(sermon)}>
             <Edit className="mr-2 h-4 w-4" />
             Edit
           </DropdownMenuItem>
@@ -87,7 +66,7 @@ export function SermonActions({ sermonId }: SermonActionsProps) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+          <AlertDialogAction onClick={() => onDelete(sermon.id)} className="bg-destructive hover:bg-destructive/90">
             Delete
           </AlertDialogAction>
         </AlertDialogFooter>

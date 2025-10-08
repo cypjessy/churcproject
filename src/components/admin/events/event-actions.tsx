@@ -10,9 +10,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Edit, Trash2 } from 'lucide-react';
-import { useFirestore } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
-import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,33 +21,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import type { Event } from '@/contexts/admin-context';
 
 interface EventActionsProps {
-  eventId: string;
+  event: Event;
+  onEdit: (event: Event) => void;
+  onDelete: (eventId: string) => void;
 }
 
-export function EventActions({ eventId }: EventActionsProps) {
-  const firestore = useFirestore();
-  const { toast } = useToast();
-
-  const handleDelete = async () => {
-    if (!firestore) return;
-
-    const eventRef = doc(firestore, 'events', eventId);
-    try {
-      await deleteDoc(eventRef);
-      toast({
-        title: 'Event Deleted',
-        description: 'The event has been successfully removed.',
-      });
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Deletion Failed',
-        description: error.message || 'Could not delete the event.',
-      });
-    }
-  };
+export function EventActions({ event, onEdit, onDelete }: EventActionsProps) {
 
   return (
     <AlertDialog>
@@ -64,7 +43,7 @@ export function EventActions({ eventId }: EventActionsProps) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onEdit(event)}>
             <Edit className="mr-2 h-4 w-4" />
             Edit
           </DropdownMenuItem>
@@ -87,7 +66,7 @@ export function EventActions({ eventId }: EventActionsProps) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+          <AlertDialogAction onClick={() => onDelete(event.id)} className="bg-destructive hover:bg-destructive/90">
             Delete
           </AlertDialogAction>
         </AlertDialogFooter>

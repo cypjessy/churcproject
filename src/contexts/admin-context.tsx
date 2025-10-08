@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -8,6 +7,30 @@ import { signOut as firebaseSignOut, User } from 'firebase/auth';
 import { collection, query, onSnapshot, DocumentData, FirestoreError, orderBy, where, Timestamp } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import ChurchLoader from '@/components/ChurchLoader';
+
+export interface Sermon extends DocumentData {
+  id: string;
+  title: string;
+  speaker: string;
+  date: Timestamp;
+  videoUrl: string;
+}
+
+export interface Event extends DocumentData {
+    id: string;
+    title: string;
+    date: Timestamp;
+    time: string;
+    location: string;
+}
+
+export interface HomeChurch extends DocumentData {
+  id: string;
+  groupName: string;
+  leaderName: string;
+  location: string;
+  members: { name: string; phone: string; gender: string; category: string; }[];
+}
 
 interface AdminStats {
   totalMembers: number;
@@ -42,23 +65,38 @@ interface AdminContextType {
   stats: AdminStats;
   members: DocumentData[];
   chats: DocumentData[];
-  homeChurches: DocumentData[];
+  homeChurches: HomeChurch[];
   appointments: DocumentData[];
   visits: DocumentData[];
-  events: DocumentData[];
-  sermons: DocumentData[];
+  events: Event[];
+  sermons: Sermon[];
   families: DocumentData[];
   signOut: () => Promise<void>;
   refetchMembers: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
   toggleSidebar: () => void;
+  // Sheet states
   isAddMemberSheetOpen: boolean;
   setAddMemberSheetOpen: (isOpen: boolean) => void;
   isCreateEventSheetOpen: boolean;
   setCreateEventSheetOpen: (isOpen: boolean) => void;
   isUploadSermonSheetOpen: boolean;
   setUploadSermonSheetOpen: (isOpen: boolean) => void;
+  isAddHomeChurchSheetOpen: boolean;
+  setAddHomeChurchSheetOpen: (isOpen: boolean) => void;
+  isEditHomeChurchSheetOpen: boolean;
+  setEditHomeChurchSheetOpen: (isOpen: boolean) => void;
+  selectedHomeChurch: HomeChurch | null;
+  setSelectedHomeChurch: (church: HomeChurch | null) => void;
+  isEditSermonSheetOpen: boolean;
+  setEditSermonSheetOpen: (isOpen: boolean) => void;
+  selectedSermon: Sermon | null;
+  setSelectedSermon: (sermon: Sermon | null) => void;
+  isEditEventSheetOpen: boolean;
+  setEditEventSheetOpen: (isOpen: boolean) => void;
+  selectedEvent: Event | null;
+  setSelectedEvent: (event: Event | null) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -104,17 +142,24 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const [members, setMembers] = useState<DocumentData[]>([]);
   const [chats, setChats] = useState<DocumentData[]>([]);
-  const [homeChurches, setHomeChurches] = useState<DocumentData[]>([]);
+  const [homeChurches, setHomeChurches] = useState<HomeChurch[]>([]);
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
   const [visits, setVisits] = useState<DocumentData[]>([]);
-  const [events, setEvents] = useState<DocumentData[]>([]);
-  const [sermons, setSermons] = useState<DocumentData[]>([]);
+  const [events, setEvents] = useState<Event[]>([]);
+  const [sermons, setSermons] = useState<Sermon[]>([]);
   const [families, setFamilies] = useState<DocumentData[]>([]);
 
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
   const [isCreateEventSheetOpen, setCreateEventSheetOpen] = useState(false);
   const [isUploadSermonSheetOpen, setUploadSermonSheetOpen] = useState(false);
+  const [isAddHomeChurchSheetOpen, setAddHomeChurchSheetOpen] = useState(false);
+  const [isEditHomeChurchSheetOpen, setEditHomeChurchSheetOpen] = useState(false);
+  const [selectedHomeChurch, setSelectedHomeChurch] = useState<HomeChurch | null>(null);
+  const [isEditSermonSheetOpen, setEditSermonSheetOpen] = useState(false);
+  const [selectedSermon, setSelectedSermon] = useState<Sermon | null>(null);
+  const [isEditEventSheetOpen, setEditEventSheetOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   
   useEffect(() => {
     if (!isAuthLoading && !user && pathname.startsWith('/admin') && pathname !== '/admin/login') {
@@ -220,7 +265,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           if (name === 'chats') {
             calculateStats(docs); // For chats, we filter *then* set state
           } else {
-            setState(docs);
+            setState(docs as any);
             calculateStats(docs);
           }
         },
@@ -237,7 +282,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       unsubs.forEach(unsub => unsub());
       clearTimeout(timer);
     };
-  }, [firestore, user, isAuthLoading, refetchNonce]);
+  }, [firestore, user, isAuthLoading, refetchNonce, router, pathname]);
 
   const handleSignOut = async () => {
     if (!auth) return;
@@ -270,12 +315,27 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     isSidebarOpen,
     setSidebarOpen,
     toggleSidebar,
+    // Sheets
     isAddMemberSheetOpen,
     setAddMemberSheetOpen,
     isCreateEventSheetOpen,
     setCreateEventSheetOpen,
     isUploadSermonSheetOpen,
     setUploadSermonSheetOpen,
+    isAddHomeChurchSheetOpen,
+    setAddHomeChurchSheetOpen,
+    isEditHomeChurchSheetOpen,
+    setEditHomeChurchSheetOpen,
+    selectedHomeChurch,
+    setSelectedHomeChurch,
+    isEditSermonSheetOpen,
+    setEditSermonSheetOpen,
+    selectedSermon,
+    setSelectedSermon,
+    isEditEventSheetOpen,
+    setEditEventSheetOpen,
+    selectedEvent,
+    setSelectedEvent,
   };
   
   if (isAuthLoading) {

@@ -6,12 +6,15 @@ import { EventActions } from './event-actions';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { Event } from '@/contexts/admin-context';
 
 interface EventCardProps {
-  event: DocumentData & { isUpcoming: boolean; jsDate: Date };
+  event: Event & { isUpcoming: boolean; jsDate: Date };
+  onEdit: (event: Event) => void;
+  onDelete: (eventId: string) => void;
 }
 
-export function EventCard({ event }: EventCardProps) {
+export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
   
   const formattedDate = event.jsDate.toLocaleDateString('en-US', {
     weekday: 'long',
@@ -27,7 +30,7 @@ export function EventCard({ event }: EventCardProps) {
     )}>
       <CardHeader className="flex flex-row items-start justify-between pb-2">
         <CardTitle className="text-lg font-bold flex-grow pr-2">{event.title}</CardTitle>
-        <EventActions eventId={event.id} />
+        <EventActions event={event} onEdit={onEdit} onDelete={onDelete} />
       </CardHeader>
       <CardContent className="space-y-3 text-sm text-slate-300 dark:text-slate-400 flex-grow">
         <div className="flex items-center gap-3">

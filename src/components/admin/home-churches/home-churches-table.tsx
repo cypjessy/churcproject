@@ -1,17 +1,37 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown, Home, User, MapPin, Phone, Users } from 'lucide-react';
+import { ChevronDown, Home, User, MapPin, Phone, Users, MoreVertical, Edit, Trash2 } from 'lucide-react';
 import type { DocumentData } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import type { HomeChurch } from '@/contexts/admin-context';
 
 interface HomeChurchesListProps {
-  data: DocumentData[];
+  data: HomeChurch[];
+  onEdit: (church: HomeChurch) => void;
+  onDelete: (churchId: string) => void;
 }
 
 const getCategoryVariant = (category: string) => {
@@ -35,7 +55,7 @@ const MiniStatCard = ({ title, value, icon: Icon }: { title: string, value: numb
     </div>
 )
 
-const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOpen: boolean }) => {
+const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: HomeChurch, isOpen: boolean, onEdit: (church: HomeChurch) => void, onDelete: (churchId: string) => void }) => {
     
     const stats = useMemo(() => {
         const members = homeChurch.members || [];
@@ -47,9 +67,9 @@ const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOp
 
     return (
         <Card className="mb-4 bg-slate-800/50 border-white/10 overflow-hidden">
-             <CollapsibleTrigger asChild>
-                <div className="flex justify-between items-center p-4 cursor-pointer hover:bg-white/10">
-                    <div className="flex items-center gap-4">
+             <div className="flex justify-between items-center p-4">
+                <CollapsibleTrigger asChild>
+                    <div className="flex items-center gap-4 cursor-pointer flex-grow">
                          <div className="p-3 bg-slate-700/50 rounded-full">
                             <Home className="h-5 w-5 text-slate-300" />
                          </div>
@@ -58,21 +78,61 @@ const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOp
                             <p className="text-sm text-slate-400">{homeChurch.members?.length || 0} Members</p>
                          </div>
                     </div>
-                    <div className="flex items-center gap-6">
-                        <div className="hidden md:flex items-center gap-2 text-sm text-slate-300">
-                            <User className="h-4 w-4 text-slate-400" />
-                            <span>Leader: {homeChurch.leaderName}</span>
-                        </div>
-                        <div className="hidden lg:flex items-center gap-2 text-sm text-slate-300">
-                             <MapPin className="h-4 w-4 text-slate-400" />
-                            <span>{homeChurch.location}</span>
-                        </div>
-                        <div className="transition-transform duration-200" style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)'}}>
-                            <ChevronDown className="h-5 w-5" />
-                        </div>
+                </CollapsibleTrigger>
+                <div className="flex items-center gap-2">
+                    <div className="hidden md:flex items-center gap-2 text-sm text-slate-300">
+                        <User className="h-4 w-4 text-slate-400" />
+                        <span>Leader: {homeChurch.leaderName}</span>
                     </div>
+                    <div className="hidden lg:flex items-center gap-2 text-sm text-slate-300">
+                         <MapPin className="h-4 w-4 text-slate-400" />
+                        <span>{homeChurch.location}</span>
+                    </div>
+                    
+                    <AlertDialog>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="h-5 w-5" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          <DropdownMenuItem onSelect={() => onEdit(homeChurch)}>
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit Group
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                           <AlertDialogTrigger asChild>
+                              <DropdownMenuItem className="text-red-500 focus:text-red-600">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete Group
+                              </DropdownMenuItem>
+                           </AlertDialogTrigger>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      <AlertDialogContent>
+                          <AlertDialogHeader>
+                              <AlertDialogTitle>Delete {homeChurch.groupName}?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                  This action cannot be undone and will permanently delete this home church group.
+                              </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => onDelete(homeChurch.id)} className="bg-destructive hover:bg-destructive/90">
+                                Delete
+                              </AlertDialogAction>
+                          </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+
+                    <CollapsibleTrigger asChild>
+                         <Button variant="ghost" size="icon" className="transition-transform duration-200" style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)'}}>
+                            <ChevronDown className="h-5 w-5" />
+                        </Button>
+                    </CollapsibleTrigger>
                 </div>
-            </CollapsibleTrigger>
+            </div>
             <CollapsibleContent className="overflow-hidden transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
                  <div className="border-t border-white/10 bg-black/20 p-4">
                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -121,7 +181,7 @@ const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOp
 }
 
 
-export function HomeChurchesTable({ data }: HomeChurchesListProps) {
+export function HomeChurchesTable({ data, onEdit, onDelete }: HomeChurchesListProps) {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const handleToggle = (id: string) => {
@@ -144,6 +204,8 @@ export function HomeChurchesTable({ data }: HomeChurchesListProps) {
                     <HomeChurchCard
                         homeChurch={homeChurch}
                         isOpen={openId === homeChurch.id}
+                        onEdit={onEdit}
+                        onDelete={onDelete}
                     />
                 </Collapsible>
             ))

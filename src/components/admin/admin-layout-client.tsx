@@ -9,6 +9,10 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { AddMemberSheet } from '@/components/admin/members/add-member-sheet';
 import { CreateEventSheet } from '@/components/admin/events/create-event-sheet';
 import { UploadSermonSheet } from '@/components/admin/sermons/upload-sermon-sheet';
+import { AddHomeChurchSheet } from './home-churches/add-home-church-sheet';
+import { EditHomeChurchSheet } from './home-churches/edit-home-church-sheet';
+import { EditSermonSheet } from './sermons/edit-sermon-sheet';
+import { EditEventSheet } from './events/edit-event-sheet';
 
 export default function AdminLayoutClient({
   children,
@@ -18,13 +22,31 @@ export default function AdminLayoutClient({
   const { 
     isSidebarOpen, 
     setSidebarOpen, 
+    refetchMembers,
+    // Add Member
     isAddMemberSheetOpen,
     setAddMemberSheetOpen,
+    // Create Event
     isCreateEventSheetOpen,
     setCreateEventSheetOpen,
+    // Upload Sermon
     isUploadSermonSheetOpen,
     setUploadSermonSheetOpen,
-    refetchMembers
+    // Add Home Church
+    isAddHomeChurchSheetOpen,
+    setAddHomeChurchSheetOpen,
+    // Edit Home Church
+    isEditHomeChurchSheetOpen,
+    setEditHomeChurchSheetOpen,
+    selectedHomeChurch,
+    // Edit Sermon
+    isEditSermonSheetOpen,
+    setEditSermonSheetOpen,
+    selectedSermon,
+    // Edit Event
+    isEditEventSheetOpen,
+    setEditEventSheetOpen,
+    selectedEvent,
   } = useAdmin();
   const isMobile = useMediaQuery('(max-width: 1023px)');
 
@@ -67,6 +89,25 @@ export default function AdminLayoutClient({
       <UploadSermonSheet 
         isOpen={isUploadSermonSheetOpen}
         onOpenChange={setUploadSermonSheetOpen}
+      />
+      <AddHomeChurchSheet
+        isOpen={isAddHomeChurchSheetOpen}
+        onOpenChange={setAddHomeChurchSheetOpen}
+      />
+      <EditHomeChurchSheet
+        isOpen={isEditHomeChurchSheetOpen}
+        onOpenChange={setEditHomeChurchSheetOpen}
+        homeChurch={selectedHomeChurch}
+      />
+      <EditSermonSheet
+        isOpen={isEditSermonSheetOpen}
+        onOpenChange={setEditSermonSheetOpen}
+        sermon={selectedSermon}
+      />
+       <EditEventSheet
+        isOpen={isEditEventSheetOpen}
+        onOpenChange={setEditEventSheetOpen}
+        event={selectedEvent}
       />
     </div>
   );

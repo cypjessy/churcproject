@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -15,16 +14,31 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { EditMemberSheet } from './edit-member-sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useFirestore } from '@/firebase';
+import { doc, deleteDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 interface MembersTableProps {
   data: DocumentData[];
@@ -33,7 +47,7 @@ interface MembersTableProps {
 
 const ROWS_PER_PAGE = 10;
 
-const MemberCard = ({ member, onEditClick }: { member: DocumentData, onEditClick: (member: DocumentData) => void }) => {
+const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentData, onEditClick: (member: DocumentData) => void, onDeleteClick: (memberId: string) => void }) => {
   const getCategoryVariant = (category: string) => {
     switch (category) {
       case 'parent': return 'default';
@@ -53,24 +67,45 @@ const MemberCard = ({ member, onEditClick }: { member: DocumentData, onEditClick
   ];
 
   return (
-    <Card className="mb-4">
+    <Card className="mb-4 transition-transform hover:scale-[1.02]">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
           <div className="font-bold text-lg text-white">{member.name}</div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2">
-                <MoreVertical className="h-4 w-4" />
-                <span className="sr-only">Member Actions</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => onEditClick(member)}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit Member
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <AlertDialog>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2">
+                  <MoreVertical className="h-4 w-4" />
+                  <span className="sr-only">Member Actions</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => onEditClick(member)}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit Member
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <AlertDialogTrigger asChild>
+                  <DropdownMenuItem className="text-red-500 focus:text-red-600">
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Delete Member
+                  </DropdownMenuItem>
+                </AlertDialogTrigger>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will permanently delete {member.name}'s record. This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={() => onDeleteClick(member.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
         <div className="space-y-3">
           {memberDetails.map(detail => (
@@ -100,6 +135,8 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
   const [selectedMember, setSelectedMember] = useState<DocumentData | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const firestore = useFirestore();
+  const { toast } = useToast();
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -115,6 +152,19 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
     setSelectedMember(member);
     setIsEditSheetOpen(true);
   };
+  
+  const handleDeleteClick = async (memberId: string) => {
+    if (!firestore) return;
+    const memberRef = doc(firestore, 'members', memberId);
+    try {
+      await deleteDoc(memberRef);
+      toast({ title: "Member Deleted", description: "The member has been removed successfully." });
+      onRefresh();
+    } catch (error: any) {
+      toast({ title: "Error Deleting Member", description: error.message, variant: "destructive" });
+    }
+  };
+
 
   const getCategoryVariant = (category: string) => {
     switch (category) {
@@ -189,7 +239,7 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
     <Card className="bg-transparent border-0 shadow-none">
         <CardContent className="p-0">
             {paginatedData.length > 0 ? paginatedData.map((member) => (
-                <MemberCard key={member.id} member={member} onEditClick={handleEditClick} />
+                <MemberCard key={member.id} member={member} onEditClick={handleEditClick} onDeleteClick={handleDeleteClick} />
             )) : (
                  <div className="text-center py-10 text-slate-400">
                     No members found.
@@ -251,20 +301,41 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
                     <TableCell className="hidden md:table-cell capitalize">{member.attendanceType}</TableCell>
                     <TableCell className="hidden xl:table-cell">{formatDetailedDate(member.createdAt)}</TableCell>
                     <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreVertical className="h-4 w-4" />
-                            <span className="sr-only">Member Actions</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuItem onClick={() => handleEditClick(member)}>
-                            <Edit className="mr-2 h-4 w-4" />
-                            Edit Member
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                       <AlertDialog>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-4 w-4" />
+                                <span className="sr-only">Member Actions</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                              <DropdownMenuItem onClick={() => handleEditClick(member)}>
+                                <Edit className="mr-2 h-4 w-4" />
+                                Edit Member
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <AlertDialogTrigger asChild>
+                                  <DropdownMenuItem className="text-red-500 focus:text-red-600">
+                                      <Trash2 className="mr-2 h-4 w-4" />
+                                      Delete
+                                  </DropdownMenuItem>
+                              </AlertDialogTrigger>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                          <AlertDialogContent>
+                              <AlertDialogHeader>
+                                  <AlertDialogTitle>Delete {member.name}?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                  This action cannot be undone. This will permanently delete this member's record.
+                                  </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => handleDeleteClick(member.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                              </AlertDialogFooter>
+                          </AlertDialogContent>
+                      </AlertDialog>
                     </TableCell>
                   </TableRow>
                 )) : (
@@ -294,5 +365,3 @@ export function MembersTable({ data, onRefresh }: MembersTableProps) {
     </>
   );
 }
-
-    
