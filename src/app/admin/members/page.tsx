@@ -26,9 +26,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MembersTable } from '@/components/admin/members/members-table';
 import { Badge } from '@/components/ui/badge';
+import { useMediaQuery } from '@/hooks/use-media-query';
 
 // --- PAGE SPECIFIC COMPONENTS ---
 
@@ -163,6 +163,14 @@ const FamilyCard = ({ family, members, isExpanded, onToggle }: { family: any, me
   );
 };
 
+const filterCategories = [
+    { value: 'all', label: 'All Members', icon: Users, color: 'bg-slate-700' },
+    { value: 'men', label: 'Men', icon: User, color: 'bg-blue-600' },
+    { value: 'women', label: 'Women', icon: User, color: 'bg-pink-600' },
+    { value: 'youth', label: 'Youth', icon: Users, color: 'bg-green-600' },
+    { value: 'kids', label: 'Kids', icon: Baby, color: 'bg-amber-600' },
+    { value: 'families', label: 'Families', icon: Home, color: 'bg-purple-600' },
+];
 
 export default function ChurchMembersPage() {
   const { members, families: allFamilies, isLoading, refetchMembers, stats } = useAdmin();
@@ -171,6 +179,7 @@ export default function ChurchMembersPage() {
   const [familySearchTerm, setFamilySearchTerm] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
+  const isMobile = useMediaQuery("(max-width: 768px)");
 
   const categoryFilteredMembers = useMemo(() => {
     if (isLoading || !members) return [];
@@ -318,6 +327,50 @@ export default function ChurchMembersPage() {
 
   const statItems = ['totalMembers', 'men', 'women', 'youth', 'kids', 'totalFamilies'];
 
+  const renderCategoryFilters = () => {
+    if (isMobile) {
+        const activeCategory = filterCategories.find(c => c.value === activeTab);
+        return (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" className="w-full justify-between">
+                       <div className="flex items-center gap-2">
+                           {activeCategory && <activeCategory.icon className="h-4 w-4" />}
+                           {activeCategory?.label || 'Select Category'}
+                       </div>
+                       <ChevronDown className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
+                    {filterCategories.map(({ value, label, icon: Icon }) => (
+                         <DropdownMenuItem key={value} onSelect={() => setActiveTab(value)}>
+                            <Icon className="mr-2 h-4 w-4" />
+                            {label}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        )
+    }
+
+    return (
+         <div className="flex flex-wrap gap-3">
+            {filterCategories.map(({ value, label, icon: Icon, color }) => (
+                <Button 
+                    key={value}
+                    onClick={() => setActiveTab(value)}
+                    variant={activeTab === value ? 'default' : 'secondary'}
+                    className={`rounded-full px-4 py-2 text-sm transition-all duration-200 ${
+                        activeTab === value ? `${color} text-white shadow-md scale-105` : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
+                    }`}
+                >
+                    <Icon className="mr-2 h-4 w-4" />
+                    {label}
+                </Button>
+            ))}
+        </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -361,23 +414,10 @@ export default function ChurchMembersPage() {
       </section>
 
       <main>
-        <Tabs defaultValue="all" onValueChange={(value) => setActiveTab(value as string)}>
-          <TabsList className="mb-6 grid grid-cols-3 sm:grid-cols-6 h-auto">
-            <TabsTrigger value="all"><Users className="mr-0 sm:mr-2 h-4 w-4"/><span className="hidden sm:inline">All</span></TabsTrigger>
-            <TabsTrigger value="men"><User className="mr-0 sm:mr-2 h-4 w-4"/><span className="hidden sm:inline">Men</span></TabsTrigger>
-            <TabsTrigger value="women"><User className="mr-0 sm:mr-2 h-4 w-4"/><span className="hidden sm:inline">Women</span></TabsTrigger>
-            <TabsTrigger value="youth"><Users className="mr-0 sm:mr-2 h-4 w-4"/><span className="hidden sm:inline">Youth</span></TabsTrigger>
-            <TabsTrigger value="kids"><Baby className="mr-0 sm:mr-2 h-4 w-4"/><span className="hidden sm:inline">Kids</span></TabsTrigger>
-            <TabsTrigger value="families"><Home className="mr-0 sm:mr-2 h-4 w-4"/><span className="hidden sm:inline">Families</span></TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="all">{renderContent()}</TabsContent>
-          <TabsContent value="men">{renderContent()}</TabsContent>
-          <TabsContent value="women">{renderContent()}</TabsContent>
-          <TabsContent value="youth">{renderContent()}</TabsContent>
-          <TabsContent value="kids">{renderContent()}</TabsContent>
-          <TabsContent value="families">{renderContent()}</TabsContent>
-        </Tabs>
+        <div className="mb-6">
+            {renderCategoryFilters()}
+        </div>
+        {renderContent()}
       </main>
     </div>
   );
