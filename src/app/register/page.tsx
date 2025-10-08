@@ -72,7 +72,7 @@ export default function RegisterPage() {
       phone: '',
       email: '',
       gender: undefined,
-      age: undefined,
+      age: '' as any, // Initialize as empty string to make it a controlled component
       attendanceType: 'physical',
       registrationType: 'individual',
       familyMembers: [],
@@ -100,6 +100,9 @@ export default function RegisterPage() {
       const membersColRef = collection(firestore, 'members');
       const now = serverTimestamp();
       
+      // Add the primary registrant
+      const primaryMemberRef = doc(membersColRef);
+      
       const familyId = values.registrationType === 'family' ? doc(collection(firestore, 'families')).id : null;
 
       if (familyId) {
@@ -112,14 +115,12 @@ export default function RegisterPage() {
         });
       }
 
-      // Add the primary registrant
-      const primaryMemberRef = doc(membersColRef);
       batch.set(primaryMemberRef, {
         name: values.name.trim(),
         phone: values.phone.trim(),
         email: values.email.trim().toLowerCase(),
         gender: values.gender,
-        age: values.age,
+        age: values.age ? Number(values.age) : null,
         attendanceType: values.attendanceType,
         familyId: familyId,
         familyRole: values.registrationType === 'family' ? 'head' : null,
@@ -136,7 +137,7 @@ export default function RegisterPage() {
             phone: values.phone.trim(), // Family members share primary contact
             email: values.email.trim().toLowerCase(), // and email
             gender: member.gender,
-            age: member.age,
+            age: member.age ? Number(member.age) : null,
             attendanceType: values.attendanceType,
             familyId: familyId,
             familyRole: member.relationship.trim().toLowerCase() === 'spouse' ? 'spouse' : 'child',
@@ -255,7 +256,7 @@ export default function RegisterPage() {
                     <FormField control={form.control} name="age" render={({ field }) => (
                         <FormItem>
                           <FormLabel>Age</FormLabel>
-                          <FormControl><Input type="number" placeholder="Your Age" {...field} /></FormControl>
+                          <FormControl><Input type="number" placeholder="Your Age" {...field} value={field.value ?? ''} /></FormControl>
                           <FormMessage />
                         </FormItem>
                     )} />
@@ -309,12 +310,12 @@ export default function RegisterPage() {
                             <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem>
                           )} />
                           <FormField control={form.control} name={`familyMembers.${index}.age`} render={({ field }) => (
-                            <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" placeholder="Member's Age" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel>Age</FormLabel><FormControl><Input type="number" placeholder="Member's Age" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                           )} />
                         </div>
                       </div>
                     ))}
-                    <Button type="button" variant="outline" onClick={() => append({ name: '', relationship: '', gender: 'male' })} disabled={fields.length >= MAX_FAMILY_MEMBERS} className="w-full">
+                    <Button type="button" variant="outline" onClick={() => append({ name: '', relationship: '', gender: 'male', age: '' as any })} disabled={fields.length >= MAX_FAMILY_MEMBERS} className="w-full">
                       <PlusCircle className="mr-2 h-4 w-4" /> Add Family Member
                     </Button>
                   </div>
