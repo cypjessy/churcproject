@@ -16,7 +16,8 @@ import {
   Clapperboard,
   LogOut,
   Settings,
-  Home
+  Home,
+  ArrowLeft
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -140,6 +141,12 @@ export function AdminSidebar() {
 
       {/* Footer */}
       <div className="p-4 border-t border-slate-200 dark:border-slate-700 space-y-2">
+        <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 dark:text-slate-300" asChild>
+          <Link href="/">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Main Site
+          </Link>
+        </Button>
         <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600 dark:text-slate-300">
           <Settings className="h-4 w-4 mr-2" />
           Settings

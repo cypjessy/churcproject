@@ -25,8 +25,8 @@ export default function AdminLayoutClient({
       {/* Mobile Sidebar */}
       <Sheet open={isSidebarOpen && isMobile} onOpenChange={setSidebarOpen}>
         <SheetContent side="left" className="p-0 w-72 border-r-0">
-          <SheetHeader className="sr-only">
-            <SheetTitle>Admin Menu</SheetTitle>
+          <SheetHeader>
+            <SheetTitle className="sr-only">Admin Menu</SheetTitle>
           </SheetHeader>
           <AdminSidebar />
         </SheetContent>
