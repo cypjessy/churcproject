@@ -161,20 +161,15 @@ export function MembersTable({ data }: MembersTableProps) {
     const isOpen = !!openCollapsibles[member.id];
 
     return (
-        <Collapsible asChild key={member.id} open={isOpen} onOpenChange={() => toggleCollapsible(member.id)}>
+        <Collapsible asChild key={member.id} open={isOpen} onOpenChange={() => isFamily && toggleCollapsible(member.id)}>
         <>
-            <TableRow className={cn("cursor-pointer", isOpen && "bg-muted/50")}>
+            <TableRow className={cn(isFamily ? "cursor-pointer" : "", isOpen && "bg-muted/50")}>
                 <TableCell className="font-medium">
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-2">
                     {isFamily ? (
-                        <CollapsibleTrigger asChild>
-                            <Button variant="ghost" size="sm" className="-ml-3">
-                                {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                                <span className="sr-only">Toggle family members</span>
-                            </Button>
-                        </CollapsibleTrigger>
+                        isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />
                     ) : (
-                        <div className="w-8"></div>
+                        <div className="w-4"></div> /* Spacer for alignment */
                     )}
                     <span>{member.name}</span>
                     {isFamily && <Badge variant="outline" className="ml-2">{familyMembers.length + 1} members</Badge>}
@@ -191,7 +186,7 @@ export function MembersTable({ data }: MembersTableProps) {
                 <TableCell className="capitalize">{member.attendanceType}</TableCell>
                 <TableCell>{formatDetailedDate(member.createdAt)}</TableCell>
             </TableRow>
-            {isFamily && (
+            {isFamily && familyMembers.length > 0 && (
                 <CollapsibleContent asChild>
                     <tr className="bg-slate-50 dark:bg-slate-800/50">
                         <td colSpan={7} className="p-0">
