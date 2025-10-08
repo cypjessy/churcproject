@@ -12,6 +12,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuGroup,
 } from '@/components/ui/dropdown-menu';
 import { useAdmin } from '@/contexts/admin-context';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
