@@ -100,7 +100,17 @@ export default function RegisterPage() {
       const membersColRef = collection(firestore, 'members');
       const now = serverTimestamp();
       
-      const familyId = values.registrationType === 'family' ? doc(membersColRef).id : null;
+      const familyId = values.registrationType === 'family' ? doc(collection(firestore, 'families')).id : null;
+
+      if (familyId) {
+        const familyRef = doc(firestore, 'families', familyId);
+        batch.set(familyRef, {
+            familyName: `${values.name.split(' ').pop()} Household`,
+            headOfHouseholdId: primaryMemberRef.id,
+            primaryPhoneNumber: values.phone.trim(),
+            createdAt: now,
+        });
+      }
 
       // Add the primary registrant
       const primaryMemberRef = doc(membersColRef);
@@ -113,7 +123,6 @@ export default function RegisterPage() {
         attendanceType: values.attendanceType,
         familyId: familyId,
         familyRole: values.registrationType === 'family' ? 'head' : null,
-        isActive: true,
         createdAt: now,
         updatedAt: now,
       });
@@ -124,14 +133,13 @@ export default function RegisterPage() {
           const familyMemberRef = doc(membersColRef);
           batch.set(familyMemberRef, {
             name: member.name.trim(),
-            phone: values.phone.trim(),
-            email: values.email.trim().toLowerCase(),
+            phone: values.phone.trim(), // Family members share primary contact
+            email: values.email.trim().toLowerCase(), // and email
             gender: member.gender,
             age: member.age,
             attendanceType: values.attendanceType,
             familyId: familyId,
             familyRole: member.relationship.trim().toLowerCase() === 'spouse' ? 'spouse' : 'child',
-            isActive: true,
             createdAt: now,
             updatedAt: now,
           });

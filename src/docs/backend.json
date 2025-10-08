@@ -197,14 +197,38 @@
         "email": { "type": "string", "format": "email", "description": "The member's email address." },
         "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "The gender of the member." },
         "age": { "type": "number", "description": "The age of the member." },
-        "familyId": { "type": "string", "description": "An identifier linking all members of a family." },
+        "familyId": { "type": "string", "description": "An identifier linking all members of a family to a document in the 'families' collection." },
         "familyRole": { "type": "string", "enum": ["head", "spouse", "child", "other"], "description": "The role within the family." },
         "attendanceType": { "type": "string", "enum": ["online", "physical"], "description": "The member's primary mode of attendance." },
-        "isActive": { "type": "boolean", "description": "Indicates if the member is currently active.", "default": true },
         "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of registration." },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last profile update." }
       },
-      "required": ["name", "phone", "email", "gender", "attendanceType", "isActive", "createdAt", "updatedAt"]
+      "required": ["name", "phone", "email", "gender", "attendanceType", "createdAt", "updatedAt"]
+    },
+    "Family": {
+      "title": "Family",
+      "type": "object",
+      "description": "Represents a single family unit or household.",
+      "properties": {
+        "familyName": {
+          "type": "string",
+          "description": "The name of the family (e.g., 'The Omondi Household')."
+        },
+        "headOfHouseholdId": {
+          "type": "string",
+          "description": "The ID of the member document designated as the head of this household."
+        },
+        "primaryPhoneNumber": {
+            "type": "string",
+            "description": "The main contact phone number for the family."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the family unit was created."
+        }
+      },
+      "required": ["familyName", "headOfHouseholdId", "createdAt"]
     },
     "HomeChurch": {
         "title": "Home Church",
@@ -294,6 +318,12 @@
             "$ref": "#/entities/Member"
         },
         "description": "Stores registered church member information."
+    },
+    "/families/{familyId}": {
+      "schema": {
+        "$ref": "#/entities/Family"
+      },
+      "description": "Stores documents representing family units."
     },
     "/homeChurches/{homeChurchId}": {
         "schema": {

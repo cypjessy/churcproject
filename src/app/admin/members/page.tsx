@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   Users,
   User,
@@ -13,6 +13,7 @@ import {
   Upload,
   PlusCircle,
   Search,
+  RefreshCw,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,15 +28,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MembersTable } from '@/components/admin/members/members-table';
-import type { DocumentData } from 'firebase/firestore';
-
 
 // --- PAGE SPECIFIC COMPONENTS ---
 
 const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, value: number, icon: React.ElementType, isLoading: boolean }) => {
     if (isLoading) {
         return (
-            <Card className="!p-0">
+            <Card>
                 <CardContent className="pt-6">
                     <Skeleton className="h-24" />
                 </CardContent>
@@ -44,7 +43,7 @@ const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, valu
     }
 
     return (
-        <Card className="!p-0">
+        <Card>
             <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                     <div>
@@ -108,11 +107,6 @@ const FamilyCard = ({ family, members, isExpanded, onToggle }: { family: any, me
                 </div>
                 <div className="flex items-center gap-4">
                     <span className="text-sm">Age: {member.age || 'N/A'}</span>
-                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                        member.isActive ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'
-                    }`}>
-                        {member.isActive ? 'Active' : 'Inactive'}
-                    </span>
                 </div>
               </li>
             ))}
@@ -133,7 +127,6 @@ export default function ChurchMembersPage() {
   const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
 
   const { filteredMembers, families } = useMemo(() => {
-    // Filter members for the non-families tabs
     let dataSet;
     switch (activeTab) {
       case 'men': dataSet = members.filter(m => m.gender === 'male'); break;
@@ -151,11 +144,10 @@ export default function ChurchMembersPage() {
         )
       : dataSet;
       
-    // Prepare families data for the families tab
     let familyData = allFamilies.map(family => ({
       ...family,
       members: members.filter(m => m.familyId === family.id)
-    }));
+    })).filter(family => family.members.length > 0);
 
     if (familySearchTerm) {
       const lowercasedFilter = familySearchTerm.toLowerCase();
@@ -247,8 +239,13 @@ export default function ChurchMembersPage() {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
-                    <div className="text-sm text-slate-400 whitespace-nowrap">
-                        Showing {filteredMembers.length} results
+                    <div className="flex items-center gap-4 w-full sm:w-auto">
+                        <Button variant="outline" onClick={handleRefresh} disabled={isRefreshing} className="w-full sm:w-auto">
+                            <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} /> Refresh
+                        </Button>
+                        <div className="text-sm text-slate-400 whitespace-nowrap">
+                            Showing {filteredMembers.length} results
+                        </div>
                     </div>
                 </div>
             </CardContent>
