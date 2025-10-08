@@ -1,10 +1,11 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth, useFirestore, useUser } from '@/firebase';
 import { signOut as firebaseSignOut, User } from 'firebase/auth';
-import { collection, query, onSnapshot, DocumentData, FirestoreError, orderBy } from 'firebase/firestore';
+import { collection, query, onSnapshot, DocumentData, FirestoreError, orderBy, where, Timestamp } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import ChurchLoader from '@/components/ChurchLoader';
 
@@ -142,6 +143,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setIsDataLoading(true);
     setError(null);
 
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const sevenDaysAgoTimestamp = Timestamp.fromDate(sevenDaysAgo);
+
     const collections = [
       { name: 'members', setState: setMembers, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({
@@ -166,7 +171,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               importantAppointments: docs.filter(d => d.isImportant).length,
           }));
       }},
-      { name: 'chats', setState: setChats, queryBuilder: (ref: any) => query(ref, orderBy('startTime', 'desc')), calculateStats: (docs: DocumentData[]) => {
+      { name: 'chats', setState: setChats, queryBuilder: (ref: any) => query(ref, where('startTime', '>=', sevenDaysAgoTimestamp), orderBy('startTime', 'desc')), calculateStats: (docs: DocumentData[]) => {
           const activeChats = docs.filter(d => !d.archived);
           setChats(activeChats);
           setStats(prev => ({
