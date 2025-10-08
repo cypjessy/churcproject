@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -42,7 +43,7 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
         ></iframe>
       </div>
       <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
-        <div className="absolute inset-0 bg-black/60" />
+        <div className="absolute inset-0 bg-black/60 md:hidden" />
         <div className="relative z-10">
           <h1
             className="text-5xl md:text-7xl font-extrabold leading-tight mb-4 tracking-wide"
