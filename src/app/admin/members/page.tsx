@@ -47,7 +47,6 @@ type TabType = 'all' | 'men' | 'women' | 'youth' | 'kids' | 'families';
 export default function MembersPage() {
   const { members, isLoading, error, refetchMembers } = useAdmin();
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>('all');
   const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
@@ -137,13 +136,9 @@ export default function MembersPage() {
         member.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         member.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         member.phone?.includes(searchTerm);
-      const matchesStatus = 
-        statusFilter === 'all' || 
-        (statusFilter === 'active' && member.isActive) ||
-        (statusFilter === 'inactive' && !member.isActive);
-      return matchesSearch && matchesStatus;
+      return matchesSearch;
     });
-  }, [members, activeTab, searchTerm, statusFilter]);
+  }, [members, activeTab, searchTerm]);
 
   const filteredFamilies = useMemo(() => {
     if (activeTab !== 'families') return [];
@@ -178,7 +173,6 @@ export default function MembersPage() {
 
   const handleClearFilters = () => {
     setSearchTerm('');
-    setStatusFilter('all');
   };
 
   const toggleFamilyExpansion = (familyId: string) => {
@@ -279,17 +273,7 @@ export default function MembersPage() {
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
                     <Input placeholder={`Search ${activeTab}...`} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-9" />
                   </div>
-                  {activeTab !== 'families' && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild><Button variant="outline" className="w-full sm:w-auto capitalize"><Filter className="h-4 w-4 mr-2" />Status: {statusFilter}</Button></DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        <DropdownMenuItem onClick={() => setStatusFilter('all')}>All Members</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setStatusFilter('active')}>Active Only</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setStatusFilter('inactive')}>Inactive Only</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
-                  {(searchTerm || statusFilter !== 'all' && activeTab !== 'families') && <Button variant="ghost" onClick={handleClearFilters}>Clear Filters</Button>}
+                  {searchTerm && <Button variant="ghost" onClick={handleClearFilters}>Clear Filters</Button>}
                 </div>
                 <Button variant="outline" size="sm" onClick={handleRefresh} disabled={isRefreshing}><RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />Refresh</Button>
               </div>
