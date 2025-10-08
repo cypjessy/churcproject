@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -5,6 +6,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { VolumeX, Volume2 } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import Image from 'next/image';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
@@ -22,8 +24,9 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const desktopVideoId = 'YCGV4FiF1CA';
   const mobileVideoId = 'ZrQ-Blqloac';
   
-  const desktopVideoSrc = `https://www.youtube.com/embed/${desktopVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${desktopVideoId}&controls=0&modestbranding=1&rel=0&vq=hd1080`;
-  const mobileVideoSrc = `https://www.youtube.com/embed/${mobileVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${mobileVideoId}&controls=0&modestbranding=1&rel=0&vq=hd1080`;
+  const videoId = isDesktop ? desktopVideoId : mobileVideoId;
+  const videoSrc = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${videoId}&controls=0&modestbranding=1&rel=0&vq=hd1080`;
+  const thumbnailSrc = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
 
 
   const handleMuteToggle = () => {
@@ -33,22 +36,23 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   return (
     <section id="home" className="hero">
       <div className="video-background">
+        {/* Static thumbnail for instant background */}
+        <Image
+          src={thumbnailSrc}
+          alt="Church worship service"
+          fill
+          className="object-cover"
+          priority
+        />
+        {/* YouTube Iframe loads on top */}
         {hasMounted && (
-          isDesktop ? (
-            <iframe
-              className="absolute top-0 left-0 w-full h-full object-cover"
-              src={desktopVideoSrc}
-              allow="autoplay; fullscreen"
-              title="background-video-desktop"
-            ></iframe>
-          ) : (
-            <iframe
-              className="absolute top-0 left-0 w-full h-full object-cover"
-              src={mobileVideoSrc}
-              allow="autoplay; fullscreen"
-              title="background-video-mobile"
-            ></iframe>
-          )
+          <iframe
+            className="absolute top-0 left-0 w-full h-full object-cover"
+            src={videoSrc}
+            allow="autoplay; fullscreen"
+            title="background-video"
+            key={videoId} // Re-renders iframe when videoId changes
+          ></iframe>
         )}
       </div>
       <div className="content relative z-10 flex flex-col items-center justify-center text-center px-4 text-white h-full">
