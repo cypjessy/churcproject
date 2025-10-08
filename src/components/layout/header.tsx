@@ -11,20 +11,22 @@ import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { AdminLoginDialog } from '@/components/admin/admin-login-dialog';
 
 
 export function Header() {
   const [isOpen, setIsOpen] = React.useState(false);
+  const [isLoginDialogOpen, setLoginDialogOpen] = React.useState(false);
   const { user } = useUser();
   const auth = useAuth();
   const router = useRouter();
 
   const handleAdminClick = (e: React.MouseEvent) => {
-    if (!user) {
-      e.preventDefault();
-      // Since AdminLoginDialog is removed, we might just navigate or do nothing.
-      // For now, let's just navigate to /admin and let that page handle login.
+    e.preventDefault();
+    if (user) {
       router.push('/admin');
+    } else {
+      setLoginDialogOpen(true);
     }
     setIsOpen(false);
   };
@@ -44,6 +46,10 @@ export function Header() {
 
   return (
     <>
+      <AdminLoginDialog
+        open={isLoginDialogOpen}
+        onOpenChange={setLoginDialogOpen}
+      />
       <header
         className={cn(
           'fixed w-full top-0 z-50 transition-all duration-300 bg-transparent border-b-transparent'
@@ -92,13 +98,13 @@ export function Header() {
                       <span>{label}</span>
                     </Link>
                   ))}
-                   <Link
-                      href="/admin"
+                   <a
+                      href="#"
                       onClick={handleAdminClick}
                       className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
                     >
                       <span>Admin Panel</span>
-                    </Link>
+                    </a>
                 </nav>
               </ScrollArea>
 
