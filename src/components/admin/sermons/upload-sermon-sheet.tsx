@@ -49,6 +49,12 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
 
   const form = useForm<SermonFormValues>({
     resolver: zodResolver(sermonSchema),
+    defaultValues: {
+        title: '',
+        speaker: '',
+        videoUrl: '',
+        date: undefined,
+    },
     mode: 'onChange',
   });
 
@@ -83,7 +89,10 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
 
       setTimeout(() => {
         handleClose();
+        // Reset submitting state after closing to prevent state updates on unmounted component
+        setTimeout(() => setIsSubmitting(false), 300);
       }, 2000);
+
 
     } catch (error: any) {
       toast({
