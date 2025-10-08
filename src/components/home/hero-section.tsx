@@ -16,8 +16,8 @@ export function HeroSection({ onPlanVisitClick }: HeroSectionProps) {
   const desktopVideoId = '0ygieRbYkD4';
   const mobileVideoId = 'ZrQ-Blqloac';
   
-  const desktopVideoSrc = `https://www.youtube.com/embed/${desktopVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${desktopVideoId}&controls=0&modestbranding=1&rel=0`;
-  const mobileVideoSrc = `https://www.youtube.com/embed/${mobileVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${mobileVideoId}&controls=0&modestbranding=1&rel=0`;
+  const desktopVideoSrc = `https://www.youtube.com/embed/${desktopVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${desktopVideoId}&controls=0&modestbranding=1&rel=0&vq=hd1080`;
+  const mobileVideoSrc = `https://www.youtube.com/embed/${mobileVideoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${mobileVideoId}&controls=0&modestbranding=1&rel=0&vq=hd1080`;
 
 
   const handleMuteToggle = () => {
