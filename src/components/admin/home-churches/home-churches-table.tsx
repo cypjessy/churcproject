@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -65,7 +66,7 @@ const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: 
     }, [homeChurch.members]);
 
     return (
-        <Card className="mb-4 bg-slate-800/50 border-white/10 overflow-hidden transition-transform hover:scale-105">
+        <Card className="mb-4 bg-slate-800/50 border-white/10 overflow-hidden transition-shadow hover:shadow-lg">
              <div className="flex justify-between items-center p-4">
                 <CollapsibleTrigger asChild>
                     <div className="flex items-center gap-4 cursor-pointer flex-grow">
