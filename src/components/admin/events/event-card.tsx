@@ -1,6 +1,6 @@
 'use client';
 
-import type { DocumentData } from 'firebase/firestore';
+import type { DocumentData, Timestamp } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { EventActions } from './event-actions';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +12,8 @@ interface EventCardProps {
 }
 
 export function EventCard({ event }: EventCardProps) {
-  const eventDate = new Date(event.date);
+  // Handle both Timestamp and string/Date objects
+  const eventDate = event.date?.toDate ? event.date.toDate() : new Date(event.date);
   
   const formattedDate = eventDate.toLocaleDateString('en-US', {
     weekday: 'long',
