@@ -61,7 +61,7 @@ const prompt = ai.definePrompt({
       - Mention planned visits as something to prepare for.
   3.  **Recommendation**: Provide ONE clear, actionable recommendation in English based on a strict priority order.
       - **Rule 1 (Highest Priority):** If \`importantAppointments\` > 0 or \`importantChats\` > 0, your recommendation MUST be to "I recommend reviewing the priority items in the 'AI Assistant' and 'Appointments' tabs first to address urgent communications."
-      - **Rule 2 (Second Priority):** If Rule 1 is not met, but \`unreadChats\` > 0 or \`unreadVisits\` > 0, your recommendation should be to "I recommend clearing the unread items in your inboxes to ensure timely engagement."
+      - **Rule 2 (Second Priority):** If Rule 1 is not met, but \`unreadChats\` > 0 or \`unreadVisits\` > 0, your recommendation MUST be to "I recommend clearing the unread items in your inboxes to ensure timely engagement."
       - **Rule 3 (Third Priority):** If Rules 1 and 2 are not met AND \`sermonCount\` is 0, your recommendation MUST be to "I recommend uploading the first sermon to build the digital archive."
       - **Rule 4 (Default):** If all other conditions are not met, suggest a relevant task like preparing for the next sermon or reviewing community engagement.
 
@@ -73,7 +73,7 @@ const prompt = ai.definePrompt({
       "There are 5 unread chats in the AI Assistant inbox.",
       "We've welcomed 3 new members to the church today!"
     ],
-    "recommendation": "I recommend reviewing the priority appointment requests first in the 'Appointments' tab."
+    "recommendation": "I recommend clearing the unread items in your inboxes to ensure timely engagement."
   }
   
   Analyze the provided stats and generate the briefing in English.`,
