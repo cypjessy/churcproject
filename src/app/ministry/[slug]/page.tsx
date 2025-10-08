@@ -11,6 +11,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Mail, User } from 'lucide-react';
 
+export async function generateStaticParams() {
+  return MINISTRIES.map((ministry) => ({
+    slug: ministry.slug,
+  }));
+}
+
 export default function MinistryPage() {
   const params = useParams();
   const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;

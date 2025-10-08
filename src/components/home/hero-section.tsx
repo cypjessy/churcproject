@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -57,14 +58,13 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const isMobile = useMediaQuery('(max-width: 767px)');
+  const [structuredData, setStructuredData] = useState(baseStructuredData);
   
   const videoId = VIDEO_CONFIG.mobile;
   const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   
   const desktopImage = getImage('ministries-bg-desktop');
   
-  const [structuredData, setStructuredData] = useState(baseStructuredData);
-
   // Performance monitoring & client-side setup
   useEffect(() => {
     // Set the URL for structured data only on the client to avoid hydration mismatch
