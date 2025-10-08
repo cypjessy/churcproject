@@ -147,7 +147,7 @@ export function ChatList() {
             </CardHeader>
             <CardContent className="p-0 flex-grow overflow-hidden h-[calc(100vh-20rem)]">
                  <TabsContent value="all" className="m-0 h-full">
-                   {isLoading ? (
+                   {isLoading && !chats.length ? (
                       <div className="p-2 space-y-3">
                         {[...Array(8)].map((_, i) => (
                           <div key={i} className="flex items-center space-x-3">
@@ -164,7 +164,7 @@ export function ChatList() {
                     )}
                 </TabsContent>
                 <TabsContent value="priority" className="m-0 h-full">
-                     {isLoading ? (
+                     {isLoading && !importantChats.length ? (
                       <div className="p-2 space-y-3">
                          <Skeleton className="h-10 w-full" />
                          <Skeleton className="h-10 w-full" />
