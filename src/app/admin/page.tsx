@@ -23,11 +23,11 @@ export default function DashboardPage() {
         </div>
       </div>
       
-      {/* AI Assistant Briefing */}
-      <AiAssistantBriefing />
-
       {/* Stats Grid */}
       <DashboardStats />
+
+      {/* AI Assistant Briefing */}
+      <AiAssistantBriefing />
 
       {/* Charts and Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
