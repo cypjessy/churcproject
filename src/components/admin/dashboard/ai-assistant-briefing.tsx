@@ -4,43 +4,18 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useAdmin } from '@/contexts/admin-context';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { generateDashboardSummary, DashboardSummaryOutput } from '@/ai/flows/dashboard-summary-flow';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Sparkles, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Sparkles, CheckCircle, AlertTriangle, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-function useTypingAnimation(text: string, speed = 30) {
-  const [typedText, setTypedText] = useState('');
-
-  useEffect(() => {
-    setTypedText('');
-    if (text) {
-      const timeout = setTimeout(() => {
-        let i = 0;
-        const intervalId = setInterval(() => {
-          setTypedText(prev => prev + text.charAt(i));
-          i++;
-          if (i >= text.length) {
-            clearInterval(intervalId);
-          }
-        }, speed);
-
-        return () => clearInterval(intervalId);
-      }, speed);
-      
-      return () => clearTimeout(timeout);
-    }
-  }, [text, speed]);
-
-  return typedText;
-}
 
 export function AiAssistantBriefing() {
   const { stats, members, sermons, user } = useAdmin();
-  const [briefing, setBriefing] = useState<DashboardSummaryOutput | null>(null);
+  const [suggestion, setSuggestion] = useState<DashboardSummaryOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isCompleted, setIsCompleted] = useState(false);
   
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -52,7 +27,8 @@ export function AiAssistantBriefing() {
     }).length;
   }, [members]);
 
-  const fetchBriefing = useCallback(async () => {
+  const fetchSuggestion = useCallback(async () => {
+    if (isCompleted) return;
     setIsLoading(true);
     setError(null);
     try {
@@ -68,29 +44,28 @@ export function AiAssistantBriefing() {
         },
         pastorName: user?.displayName || undefined
       });
-      setBriefing(summary);
+      setSuggestion(summary);
     } catch (e: any) {
-      setError("I'm having trouble generating a summary right now. Please check back in a moment.");
+      setError("I'm having trouble generating a suggestion right now. Please try again later.");
       console.error(e);
     } finally {
       setIsLoading(false);
     }
-  }, [stats, newMembersToday, sermons, user]);
+  }, [stats, newMembersToday, sermons, user, isCompleted]);
 
   useEffect(() => {
-    fetchBriefing();
-    const interval = setInterval(fetchBriefing, 60000); // Refresh every 60 seconds
-    return () => clearInterval(interval);
-  }, [fetchBriefing]); 
-  
-  const typedGreeting = useTypingAnimation(briefing?.greeting || '');
-  const typedRecommendation = useTypingAnimation(briefing?.recommendation || '');
+    fetchSuggestion();
+  }, [fetchSuggestion]);
 
-  if (isLoading && !briefing) {
+  const handleComplete = () => {
+    setIsCompleted(true);
+  }
+
+  if (isLoading) {
     return (
       <Card className="bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-900 border-slate-700">
         <CardContent className="p-6">
-          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-24 w-full" />
         </CardContent>
       </Card>
     );
@@ -104,7 +79,21 @@ export function AiAssistantBriefing() {
                 <div>
                     <h4 className="font-bold">AI Assistant Error</h4>
                     <p>{error}</p>
-                    <Button variant="link" onClick={fetchBriefing} className="p-0 h-auto mt-2 text-red-300">Try again</Button>
+                    <Button variant="link" onClick={fetchSuggestion} className="p-0 h-auto mt-2 text-red-300">Try again</Button>
+                </div>
+            </CardContent>
+        </Card>
+    )
+  }
+
+  if (isCompleted) {
+    return (
+        <Card className="bg-green-900/20 border-green-500/30 text-green-300">
+            <CardContent className="p-6 flex items-center gap-4">
+                <CheckCircle className="h-6 w-6 flex-shrink-0" />
+                <div>
+                    <h4 className="font-bold">Suggestion Complete!</h4>
+                    <p>Great job! Check back later for new suggestions.</p>
                 </div>
             </CardContent>
         </Card>
@@ -112,41 +101,25 @@ export function AiAssistantBriefing() {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-    >
-      <Card className="bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-900 border-slate-700 shadow-2xl overflow-hidden">
-        <CardContent className="p-6 text-white relative">
-          <div className="absolute top-4 right-4 text-primary opacity-20">
-              <Sparkles className="h-16 w-16" />
-          </div>
-          <div className="relative z-10">
-              <div className="flex items-center gap-3 mb-4">
+    <Card className="bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-900 border-slate-700 shadow-2xl overflow-hidden">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-3">
                 <Sparkles className="h-6 w-6 text-primary" />
-                <h3 className="text-xl font-bold tracking-tight">{typedGreeting}</h3>
-              </div>
-              <div className="space-y-2 border-l-2 border-primary/30 pl-4 ml-3">
-                {briefing?.observations.map((obs, i) => (
-                   <motion.div 
-                        key={i}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: (typedGreeting.length * 0.03) + (i * 0.3) }}
-                        className="flex items-start gap-2"
-                    >
-                        <CheckCircle className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
-                        <p>{obs}</p>
-                   </motion.div>
-                ))}
-              </div>
-               <div className="mt-4 border-t border-slate-700 pt-4 ml-3">
-                    <p className="font-semibold text-primary">{typedRecommendation}</p>
-              </div>
-          </div>
+                <span className="text-xl font-bold tracking-tight">AI Daily Suggestion</span>
+            </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+                <Lightbulb className="h-5 w-5 text-yellow-400 mt-1 flex-shrink-0" />
+                <p className="text-white text-base">{suggestion?.recommendation || "No immediate actions required. Great work!"}</p>
+            </div>
+            {suggestion?.recommendation && (
+                <Button onClick={handleComplete} size="sm" className="bg-green-600 hover:bg-green-700 text-white flex-shrink-0 w-full sm:w-auto">
+                    <CheckCircle className="mr-2 h-4 w-4" />
+                    Mark as Complete
+                </Button>
+            )}
         </CardContent>
-      </Card>
-    </motion.div>
+    </Card>
   );
 }

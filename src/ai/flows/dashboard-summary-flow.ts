@@ -27,9 +27,7 @@ const DashboardSummaryInputSchema = z.object({
 export type DashboardSummaryInput = z.infer<typeof DashboardSummaryInputSchema>;
 
 const DashboardSummaryOutputSchema = z.object({
-  greeting: z.string().describe("A warm, professional greeting for the pastor."),
-  observations: z.array(z.string()).describe("A list of key observations based on the stats, highlighting urgent items first."),
-  recommendation: z.string().describe("A single, actionable recommendation for the pastor to consider."),
+  recommendation: z.string().describe("A single, actionable recommendation for the pastor to consider, written in clear English."),
 });
 export type DashboardSummaryOutput = z.infer<typeof DashboardSummaryOutputSchema>;
 
@@ -43,8 +41,7 @@ const prompt = ai.definePrompt({
   output: { schema: DashboardSummaryOutputSchema },
   prompt: `You are an expert AI Chief of Staff for a lead pastor of a vibrant church. Your name is "Kairos".
   
-  Your task is to analyze the latest dashboard statistics and provide a concise, actionable briefing for the pastor in clear English.
-  Your tone should be professional, encouraging, and slightly formal but warm.
+  Your task is to analyze the latest dashboard statistics and provide ONE concise, actionable recommendation for the pastor in clear English.
   
   Here are the current stats:
   - Pending Appointments: {{stats.pendingAppointments}} ({{stats.importantAppointments}} are marked as priority)
@@ -53,30 +50,14 @@ const prompt = ai.definePrompt({
   - New Members Today: {{stats.newMembersToday}}
   - Total Sermons: {{stats.sermonCount}}
 
-  Based on these stats, generate the following:
-  1.  **Greeting**: Start with a warm greeting in English. If the pastor's name is available ({{pastorName}}), use it.
-  2.  **Observations**: Create a bulleted list of 2-3 key observations in English. Prioritize the most urgent items.
-      - ALWAYS mention priority chats or appointments first if they exist.
-      - Mention new members as a point of celebration.
-      - Mention planned visits as something to prepare for.
-  3.  **Recommendation**: Provide ONE clear, actionable recommendation in English based on a strict priority order.
-      - **Rule 1 (Highest Priority):** If \`importantAppointments\` > 0 or \`importantChats\` > 0, your recommendation MUST be to "I recommend reviewing the priority items in the 'AI Assistant' and 'Appointments' tabs first to address urgent communications."
-      - **Rule 2 (Second Priority):** If Rule 1 is not met, but \`unreadChats\` > 0 or \`unreadVisits\` > 0, your recommendation MUST be to "I recommend clearing the unread items in your inboxes to ensure timely engagement."
-      - **Rule 3 (Third Priority):** If Rules 1 and 2 are not met AND \`sermonCount\` is 0, your recommendation MUST be to "I recommend uploading the first sermon to build the digital archive."
-      - **Rule 4 (Default):** If all other conditions are not met, suggest a relevant task like preparing for the next sermon or reviewing community engagement.
+  Generate ONE clear, actionable recommendation in clear English based on a strict priority order.
 
-  Example Output Structure:
-  {
-    "greeting": "Good morning, Pastor Mark.",
-    "observations": [
-      "You have 2 new priority appointments that require your attention.",
-      "There are 5 unread chats in the AI Assistant inbox.",
-      "We've welcomed 3 new members to the church today!"
-    ],
-    "recommendation": "I recommend clearing the unread items in your inboxes to ensure timely engagement."
-  }
+  - **Rule 1 (Highest Priority):** If \`importantAppointments\` > 0 or \`importantChats\` > 0, your recommendation MUST be to "Review the priority items in the 'AI Assistant' and 'Appointments' tabs first to address urgent communications."
+  - **Rule 2 (Second Priority):** If Rule 1 is not met, but \`unreadChats\` > 0 or \`unreadVisits\` > 0, your recommendation MUST be to "Clear the unread items in your inboxes to ensure timely engagement."
+  - **Rule 3 (Third Priority):** If Rules 1 and 2 are not met AND \`sermonCount\` is 0, your recommendation MUST be to "Upload the first sermon to build the digital archive."
+  - **Rule 4 (Default):** If all other conditions are not met, your recommendation should be a general encouragement like "The dashboard is all clear. It's a good time to prepare for the next service."
   
-  Analyze the provided stats and generate the briefing in English.`,
+  Do not provide any other information, just the single recommendation.`,
 });
 
 const dashboardSummaryFlow = ai.defineFlow(
@@ -88,9 +69,7 @@ const dashboardSummaryFlow = ai.defineFlow(
   async (input) => {
     const { output } = await prompt(input);
     return output || {
-        greeting: `Hello, ${input.pastorName || 'Pastor'}`,
-        observations: ["I was unable to retrieve the latest dashboard summary. Please try refreshing."],
-        recommendation: "If the issue persists, please check the system logs."
+        recommendation: "Could not generate a recommendation at this time. Please try refreshing."
     };
   }
 );
