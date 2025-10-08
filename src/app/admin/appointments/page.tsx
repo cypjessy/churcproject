@@ -6,7 +6,7 @@ import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AppointmentsPage() {
-  const { appointments, isLoading } = useAdmin();
+  const { appointments, isLoading, refetchMembers } = useAdmin();
 
   return (
     <div className="space-y-6">
@@ -25,7 +25,7 @@ export default function AppointmentsPage() {
           <Skeleton className="h-64 w-full" />
         </div>
       ) : (
-        <AppointmentsTable data={appointments} />
+        <AppointmentsTable data={appointments} onRefresh={refetchMembers} />
       )}
     </div>
   );
