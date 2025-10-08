@@ -1,11 +1,10 @@
-
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown, Home, User, MapPin, Phone } from 'lucide-react';
+import { ChevronDown, Home, User, MapPin, Phone, Users } from 'lucide-react';
 import type { DocumentData } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -23,7 +22,28 @@ const getCategoryVariant = (category: string) => {
     }
 };
 
+const MiniStatCard = ({ title, value, icon: Icon }: { title: string, value: number, icon: React.ElementType }) => (
+    <div className="bg-slate-700/50 p-3 rounded-lg flex items-center gap-3">
+        <div className="bg-slate-600/70 p-2 rounded-md">
+            <Icon className="h-5 w-5 text-slate-300" />
+        </div>
+        <div>
+            <p className="text-xs text-slate-400">{title}</p>
+            <p className="text-lg font-bold text-white">{value}</p>
+        </div>
+    </div>
+)
+
 const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOpen: boolean }) => {
+    
+    const stats = useMemo(() => {
+        const members = homeChurch.members || [];
+        const men = members.filter((m: any) => m.gender === 'male').length;
+        const women = members.filter((m: any) => m.gender === 'female').length;
+        const youthAndKids = members.filter((m: any) => m.category === 'youth' || m.category === 'kid').length;
+        return { men, women, youthAndKids };
+    }, [homeChurch.members]);
+
     return (
         <Card className="mb-4 bg-slate-800/50 border-white/10 overflow-hidden">
              <CollapsibleTrigger asChild>
@@ -54,7 +74,13 @@ const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOp
             </CollapsibleTrigger>
             <CollapsibleContent className="overflow-hidden transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
                  <div className="border-t border-white/10 bg-black/20 p-4">
-                    <h4 className="font-medium text-white mb-3 text-md">Members</h4>
+                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <MiniStatCard title="Men" value={stats.men} icon={User} />
+                        <MiniStatCard title="Women" value={stats.women} icon={User} />
+                        <MiniStatCard title="Youth & Kids" value={stats.youthAndKids} icon={Users} />
+                    </div>
+
+                    <h4 className="font-medium text-white mb-3 text-md border-t border-slate-700 pt-4">Member List</h4>
                     <div className="space-y-2">
                         {homeChurch.members && homeChurch.members.length > 0 ? (
                             homeChurch.members.map((member: any, index: number) => (
@@ -95,32 +121,32 @@ const HomeChurchCard = ({ homeChurch, isOpen }: { homeChurch: DocumentData, isOp
 
 
 export function HomeChurchesTable({ data }: HomeChurchesListProps) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState&lt;string | null&gt;(null);
 
   const handleToggle = (id: string) => {
-    setOpenId(prevId => (prevId === id ? null : id));
+    setOpenId(prevId =&gt; (prevId === id ? null : id));
   };
 
   return (
-    <div>
+    &lt;div&gt;
         {data.length === 0 ? (
-            <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
-                 <CardContent>
-                    <div className="h-24 text-center flex items-center justify-center">
+            &lt;Card className="bg-white/10 backdrop-blur-lg border border-white/20"&gt;
+                 &lt;CardContent&gt;
+                    &lt;div className="h-24 text-center flex items-center justify-center"&gt;
                         No home churches found.
-                    </div>
-                </CardContent>
-            </Card>
+                    &lt;/div&gt;
+                &lt;/CardContent&gt;
+            &lt;/Card&gt;
         ) : (
-            data.map((homeChurch) => (
-                <Collapsible key={homeChurch.id} open={openId === homeChurch.id} onOpenChange={() => handleToggle(homeChurch.id)}>
-                    <HomeChurchCard
+            data.map((homeChurch) =&gt; (
+                &lt;Collapsible key={homeChurch.id} open={openId === homeChurch.id} onOpenChange={() =&gt; handleToggle(homeChurch.id)}&gt;
+                    &lt;HomeChurchCard
                         homeChurch={homeChurch}
                         isOpen={openId === homeChurch.id}
-                    />
-                </Collapsible>
+                    /&gt;
+                &lt;/Collapsible&gt;
             ))
         )}
-    </div>
+    &lt;/div&gt;
   );
 }
