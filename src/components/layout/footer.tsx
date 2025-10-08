@@ -55,7 +55,7 @@ export function Footer() {
               <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaInstagramSquare /></a>
               <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaYoutubeSquare /></a>
               <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaTwitterSquare /></a>
-              <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaTiktok /></a>
+              <a href="https://vm.tiktok.com/ZMH7SM1om7eL5-0wh3c/" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaTiktok /></a>
             </div>
           </div>
         </div>
