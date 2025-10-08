@@ -19,21 +19,27 @@ export default function EventsPage() {
     today.setHours(0, 0, 0, 0);
 
     return [...events]
-      .map(event => ({
-        ...event,
-        isUpcoming: new Date(event.date) >= today,
-      }))
+      .map(event => {
+        const eventDate = event.date?.toDate ? event.date.toDate() : new Date(event.date);
+        return {
+          ...event,
+          jsDate: eventDate,
+          isUpcoming: eventDate >= today,
+        }
+      })
       .sort((a, b) => {
-        const dateA = new Date(a.date).getTime();
-        const dateB = new Date(b.date).getTime();
+        const dateA = a.jsDate.getTime();
+        const dateB = b.jsDate.getTime();
         
         if (a.isUpcoming && !b.isUpcoming) return -1;
         if (!a.isUpcoming && b.isUpcoming) return 1;
 
+        // Both are upcoming, sort ascending (soonest first)
         if (a.isUpcoming && b.isUpcoming) {
           return dateA - dateB;
         }
 
+        // Both are past, sort descending (most recent first)
         return dateB - dateA;
       });
   }, [events]);
