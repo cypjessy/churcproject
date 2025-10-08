@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -289,35 +288,33 @@ export default function MembersPage() {
               <div className="space-y-4">
                 {filteredFamilies.map(family => (
                   <Card key={family.id} className="overflow-hidden bg-white/10 backdrop-blur-lg border border-white/20">
-                    <CardContent className="p-0">
-                      <div className="flex items-center justify-between p-4 hover:bg-slate-800/50 cursor-pointer" onClick={() => toggleFamilyExpansion(family.id)}>
-                        <div className="flex items-center gap-3">
-                          {expandedFamilies.has(family.id) ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                          <div className="h-10 w-10 rounded-full bg-indigo-900/20 flex items-center justify-center"><Home className="h-5 w-5 text-indigo-400" /></div>
-                          <div>
-                            <h3 className="font-semibold text-white">{family.name}</h3>
-                            <p className="text-sm text-slate-400">Head: {family.headOfHousehold} • {family.members.length} members</p>
-                          </div>
+                    <div className="flex items-center justify-between p-4 hover:bg-slate-800/50 cursor-pointer" onClick={() => toggleFamilyExpansion(family.id)}>
+                      <div className="flex items-center gap-3">
+                        {expandedFamilies.has(family.id) ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                        <div className="h-10 w-10 rounded-full bg-indigo-900/20 flex items-center justify-center"><Home className="h-5 w-5 text-indigo-400" /></div>
+                        <div>
+                          <h3 className="font-semibold text-white">{family.name}</h3>
+                          <p className="text-sm text-slate-400">Head: {family.headOfHousehold} • {family.members.length} members</p>
                         </div>
-                        <p className="text-sm text-slate-400">{family.phone || 'No contact'}</p>
                       </div>
-                      {expandedFamilies.has(family.id) && (
-                        <div className="border-t border-slate-700 bg-slate-800/50 p-4 space-y-2">
-                          {family.members.map(member => (
-                            <div key={member.id} className="flex items-center justify-between p-3 bg-slate-800 rounded-lg">
-                              <div className="flex items-center gap-3">
-                                <div className={`h-8 w-8 rounded-full flex items-center justify-center ${member.gender === 'male' ? 'bg-blue-900/20 text-blue-400' : 'bg-pink-900/20 text-pink-400'}`}><User className="h-4 w-4" /></div>
-                                <div>
-                                  <p className="font-medium text-white">{member.name}</p>
-                                  <p className="text-sm text-slate-400">{member.familyRole || 'Member'} • {member.age || 'N/A'} yrs</p>
-                                </div>
+                      <p className="text-sm text-slate-400">{family.phone || 'No contact'}</p>
+                    </div>
+                    {expandedFamilies.has(family.id) && (
+                      <div className="border-t border-slate-700 bg-slate-800/50 p-4 space-y-2">
+                        {family.members.map(member => (
+                          <div key={member.id} className="flex items-center justify-between p-3 bg-slate-800 rounded-lg">
+                            <div className="flex items-center gap-3">
+                              <div className={`h-8 w-8 rounded-full flex items-center justify-center ${member.gender === 'male' ? 'bg-blue-900/20 text-blue-400' : 'bg-pink-900/20 text-pink-400'}`}><User className="h-4 w-4" /></div>
+                              <div>
+                                <p className="font-medium text-white">{member.name}</p>
+                                <p className="text-sm text-slate-400">{member.familyRole || 'Member'} • {member.age || 'N/A'} yrs</p>
                               </div>
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${member.isActive ? 'bg-green-900/20 text-green-300' : 'bg-red-900/20 text-red-300'}`}>{member.isActive ? 'Active' : 'Inactive'}</span>
                             </div>
-                          ))}
-                        </div>
-                      )}
-                    </CardContent>
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${member.isActive ? 'bg-green-900/20 text-green-300' : 'bg-red-900/20 text-red-300'}`}>{member.isActive ? 'Active' : 'Inactive'}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </Card>
                 ))}
                 {filteredFamilies.length === 0 && <Card className="bg-white/10 backdrop-blur-lg border border-white/20"><CardContent className="pt-6 text-center py-12"><Home className="h-12 w-12 text-slate-400 mx-auto mb-4" /><h3 className="text-lg font-medium text-white">No Families Found</h3></CardContent></Card>}
