@@ -192,60 +192,21 @@
       "type": "object",
       "description": "Represents a registered church member for data collection.",
       "properties": {
-        "name": {
-          "type": "string",
-          "description": "The full name of the member."
-        },
-        "phone": {
-          "type": "string",
-          "description": "The member's contact phone number."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "The member's email address."
-        },
-        "gender": {
-          "type": "string",
-          "enum": ["male", "female", "other"],
-          "description": "The gender of the member."
-        },
-        "category": {
-            "type": "string",
-            "enum": ["kid", "youth", "parent"],
-            "description": "The member's category (e.g., kid, youth, parent)."
-        },
-        "attendanceType": {
-            "type": "string",
-            "enum": ["online", "physical"],
-            "description": "The member's primary mode of attendance."
-        },
-        "registrationType": {
-            "type": "string",
-            "enum": ["individual", "family"],
-            "description": "The type of registration."
-        },
-        "familyMembers": {
-            "type": "array",
-            "description": "An array of family members if registering as a family.",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "name": { "type": "string" },
-                    "relationship": { "type": "string" },
-                    "gender": { "type": "string", "enum": ["male", "female", "other"] },
-                    "category": { "type": "string", "enum": ["kid", "youth", "parent"] }
-                },
-                "required": ["name", "relationship", "gender", "category"]
-            }
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp indicating when the member registered."
-        }
+        "name": { "type": "string", "description": "The full name of the member." },
+        "phone": { "type": "string", "description": "The member's contact phone number." },
+        "email": { "type": "string", "format": "email", "description": "The member's email address." },
+        "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "The gender of the member." },
+        "category": { "type": "string", "enum": ["kid", "youth", "parent"], "description": "The member's category." },
+        "attendanceType": { "type": "string", "enum": ["online", "physical"], "description": "The member's primary mode of attendance." },
+        "registrationType": { "type": "string", "enum": ["individual", "family"], "description": "The type of registration." },
+        "isPrimary": { "type": "boolean", "description": "Indicates if this is the primary contact for a family.", "default": true },
+        "familyHead": { "type": "string", "description": "The name of the primary family contact if this is a family member." },
+        "relationshipToHead": { "type": "string", "description": "The relationship to the family head (e.g., Spouse, Child)." },
+        "isActive": { "type": "boolean", "description": "Indicates if the member is currently active.", "default": true },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of registration." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last profile update." }
       },
-      "required": ["name", "phone", "email", "gender", "category", "attendanceType", "registrationType", "createdAt"]
+      "required": ["name", "phone", "email", "gender", "category", "attendanceType", "registrationType", "isActive", "createdAt", "updatedAt"]
     },
     "HomeChurch": {
         "title": "Home Church",

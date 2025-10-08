@@ -143,6 +143,7 @@ export default function RegisterPage() {
     try {
       const batch = writeBatch(firestore);
       const membersColRef = collection(firestore, 'members');
+      const now = serverTimestamp();
 
       // Add the primary registrant
       const primaryMemberRef = doc(membersColRef);
@@ -155,8 +156,9 @@ export default function RegisterPage() {
         attendanceType: values.attendanceType,
         registrationType: values.registrationType,
         isPrimary: true,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
       });
       
       // Add family members if registration type is 'family' and values.familyMembers
@@ -173,9 +175,10 @@ export default function RegisterPage() {
             registrationType: 'individual', // Treat sub-members as individuals linked to a family
             relationshipToHead: member.relationship.trim(),
             familyHead: values.name.trim(),
-            isPrimary: false, // Mark as not the primary contact
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
+            isPrimary: false,
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
           });
         });
       }

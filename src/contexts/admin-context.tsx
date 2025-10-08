@@ -1,11 +1,11 @@
 
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth, useFirestore, useUser } from '@/firebase';
 import { signOut as firebaseSignOut, User } from 'firebase/auth';
-import { collection, query, where, onSnapshot, DocumentData } from 'firebase/firestore';
+import { collection, query, onSnapshot, DocumentData, FirestoreError } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { Loader2 } from 'lucide-react';
 
@@ -28,6 +28,7 @@ interface AdminContextType {
   user: User | null;
   isLoading: boolean;
   isUserLoading: boolean;
+  error: FirestoreError | null;
   stats: AdminStats;
   members: DocumentData[];
   chats: DocumentData[];
@@ -37,6 +38,7 @@ interface AdminContextType {
   events: DocumentData[];
   sermons: DocumentData[];
   signOut: () => Promise<void>;
+  refetchMembers: () => Promise<void>;
   isSidebarOpen: boolean;
   setSidebarOpen: (isOpen: boolean) => void;
   toggleSidebar: () => void;
@@ -70,8 +72,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const [stats, setStats] = useState<AdminStats>(defaultStats);
   const [isDataLoading, setIsDataLoading] = useState(true);
+  const [error, setError] = useState<FirestoreError | null>(null);
+  const [refetchNonce, setRefetchNonce] = useState(0);
 
-  // Add state for raw data
   const [members, setMembers] = useState<DocumentData[]>([]);
   const [chats, setChats] = useState<DocumentData[]>([]);
   const [homeChurches, setHomeChurches] = useState<DocumentData[]>([]);
@@ -80,10 +83,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<DocumentData[]>([]);
   const [sermons, setSermons] = useState<DocumentData[]>([]);
   
-  // Auth state listener for redirection
   useEffect(() => {
-    if (!isAuthLoading && !user && pathname !== '/admin/login') {
-      router.push('/admin/login');
+    if (!isAuthLoading && !user && pathname.startsWith('/admin') && pathname !== '/admin/login') {
+      router.push('/');
     }
   }, [user, isAuthLoading, pathname, router]);
 
@@ -94,8 +96,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const toggleSidebar = () => {
     setSidebarOpen(prev => !prev);
   };
+
+  const refetchMembers = useCallback(async () => {
+    setRefetchNonce(prev => prev + 1);
+  }, []);
   
-  // Real-time stats listener
   useEffect(() => {
     if (!firestore || !user) {
         if(!isAuthLoading) setIsDataLoading(false);
@@ -103,112 +108,74 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     };
 
     setIsDataLoading(true);
+    setError(null);
 
-    const membersQuery = query(collection(firestore, 'members'));
-    const appointmentsQuery = query(collection(firestore, 'appointments'));
-    const chatsQuery = query(collection(firestore, 'chats'));
-    const visitsQuery = query(collection(firestore, 'visits'));
-    const eventsQuery = query(collection(firestore, 'events'));
-    const homeChurchesQuery = query(collection(firestore, 'homeChurches'));
-    const sermonsQuery = query(collection(firestore, 'sermons'));
+    const collections = [
+      { name: 'members', setState: setMembers, calculateStats: (docs: DocumentData[]) => {
+          setStats(prev => ({
+            ...prev,
+            totalMembers: docs.length,
+            men: docs.filter(m => m.gender === 'male').length,
+            women: docs.filter(m => m.gender === 'female').length,
+            youth: docs.filter(m => m.category === 'youth').length,
+            kids: docs.filter(m => m.category === 'kid').length,
+            physicalAttendance: docs.filter(m => m.attendanceType === 'physical').length,
+            onlineAttendance: docs.filter(m => m.attendanceType === 'online').length,
+          }));
+      }},
+      { name: 'appointments', setState: setAppointments, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, pendingAppointments: docs.filter(d => d.status === 'pending').length})) },
+      { name: 'chats', setState: setChats, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, unreadChats: docs.filter(d => !d.read).length})) },
+      { name: 'visits', setState: setVisits, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, unreadVisits: docs.filter(d => !d.read).length})) },
+      { name: 'events', setState: setEvents, calculateStats: (docs: DocumentData[]) => {
+          const today = new Date();
+          today.setHours(0,0,0,0);
+          setStats(prev => ({...prev, upcomingEvents: docs.filter(d => d.date?.toDate() >= today).length }));
+      }},
+      { name: 'homeChurches', setState: setHomeChurches, calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, homeChurches: docs.length})) },
+      { name: 'sermons', setState: setSermons, calculateStats: () => {} },
+    ];
 
-
-    const unsubMembers = onSnapshot(membersQuery, snapshot => {
-      const memberDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setMembers(memberDocs); // Store raw member data
-      setStats(prev => ({
-        ...prev,
-        totalMembers: memberDocs.length,
-        men: memberDocs.filter(m => m.gender === 'male').length,
-        women: memberDocs.filter(m => m.gender === 'female').length,
-        youth: memberDocs.filter(m => m.category === 'youth').length,
-        kids: memberDocs.filter(m => m.category === 'kid').length,
-        physicalAttendance: memberDocs.filter(m => m.attendanceType === 'physical').length,
-        onlineAttendance: memberDocs.filter(m => m.attendanceType === 'online').length,
-      }));
+    const unsubs = collections.map(({ name, setState, calculateStats }) => {
+      const q = query(collection(firestore, name));
+      return onSnapshot(q, 
+        (snapshot) => {
+          const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          setState(docs);
+          calculateStats(docs);
+        },
+        (err) => {
+          console.error(`Error fetching ${name}:`, err);
+          setError(err);
+        }
+      );
     });
 
-    const unsubAppointments = onSnapshot(appointmentsQuery, snapshot => {
-        const appointmentDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setAppointments(appointmentDocs);
-        const pending = appointmentDocs.filter(doc => doc.status === 'pending').length;
-        setStats(prev => ({ ...prev, pendingAppointments: pending }));
-    });
-    
-    const unsubChats = onSnapshot(chatsQuery, snapshot => {
-        const chatDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setChats(chatDocs); // Store raw chat data
-        const unread = chatDocs.filter(doc => !doc.read).length;
-        setStats(prev => ({ ...prev, unreadChats: unread }));
-    });
-
-    const unsubVisits = onSnapshot(visitsQuery, snapshot => {
-        const visitDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setVisits(visitDocs);
-        const unread = visitDocs.filter(doc => !doc.read).length;
-        setStats(prev => ({ ...prev, unreadVisits: unread }));
-    });
-
-    const unsubEvents = onSnapshot(eventsQuery, snapshot => {
-        const eventDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setEvents(eventDocs);
-        const today = new Date();
-        today.setHours(0,0,0,0);
-        const upcoming = eventDocs.filter(doc => new Date(doc.date) >= today).length;
-        setStats(prev => ({ ...prev, upcomingEvents: upcoming }));
-    });
-
-    const unsubHomeChurches = onSnapshot(homeChurchesQuery, snapshot => {
-        const homeChurchDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setHomeChurches(homeChurchDocs);
-        setStats(prev => ({...prev, homeChurches: snapshot.size}));
-    });
-
-    const unsubSermons = onSnapshot(sermonsQuery, snapshot => {
-        const sermonDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setSermons(sermonDocs);
-    });
-
-    // Mark data as loaded once all initial snapshots are likely processed
-    Promise.all([
-        new Promise(res => onSnapshot(membersQuery, res)),
-        new Promise(res => onSnapshot(appointmentsQuery, res)),
-        new Promise(res => onSnapshot(chatsQuery, res)),
-        new Promise(res => onSnapshot(visitsQuery, res)),
-        new Promise(res => onSnapshot(eventsQuery, res)),
-        new Promise(res => onSnapshot(homeChurchesQuery, res)),
-        new Promise(res => onSnapshot(sermonsQuery, res)),
-    ]).then(() => setIsDataLoading(false));
-
+    // Set loading to false after a short delay to allow initial data to arrive
+    const timer = setTimeout(() => setIsDataLoading(false), 2000);
 
     return () => {
-      unsubMembers();
-      unsubAppointments();
-      unsubChats();
-      unsubVisits();
-      unsubEvents();
-      unsubHomeChurches();
-      unsubSermons();
+      unsubs.forEach(unsub => unsub());
+      clearTimeout(timer);
     };
-  }, [firestore, user, isAuthLoading]);
+  }, [firestore, user, isAuthLoading, refetchNonce]);
 
   const handleSignOut = async () => {
     if (!auth) return;
     try {
       await firebaseSignOut(auth);
-      router.push('/admin/login');
+      router.push('/');
     } catch (error) {
       console.error('Error signing out:', error);
     }
   };
 
   const isLoading = isAuthLoading || (!!user && isDataLoading);
-  const isUserLoading = isAuthLoading;
 
-  const value = {
+  const value: AdminContextType = {
     user,
     isLoading,
-    isUserLoading,
+    isUserLoading: isAuthLoading,
+    error,
     stats,
     members,
     chats,
@@ -218,12 +185,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     events,
     sermons,
     signOut: handleSignOut,
+    refetchMembers,
     isSidebarOpen,
     setSidebarOpen,
     toggleSidebar,
   };
   
-  if (!user && pathname.startsWith('/admin') && pathname !== '/admin/login') {
+  if (!user && pathname.startsWith('/admin')) {
     return (
          <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
