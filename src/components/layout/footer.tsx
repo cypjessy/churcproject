@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInstagramSquare, FaYoutubeSquare, FaTwitterSquare, FaTiktok } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInstagramSquare, FaYoutubeSquare, FaTiktok } from 'react-icons/fa';
 import { NAV_LINKS } from '@/lib/placeholder-data';
 import { useEffect, useState } from 'react';
 
@@ -54,7 +54,6 @@ export function Footer() {
               <a href="https://www.facebook.com/profile.php?id=61558612450956" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaFacebookSquare /></a>
               <a href="https://www.instagram.com/dr_markkeitany?igsh=NWxiY21sc25leWp2" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaInstagramSquare /></a>
               <a href="https://youtube.com/@rev.markkeitany?si=rmNeYasVnd-sklcp" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaYoutubeSquare /></a>
-              <a href="#" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaTwitterSquare /></a>
               <a href="https://vm.tiktok.com/ZMH7SM1om7eL5-0wh3c/" className="text-gray-300 hover:text-yellow-400 text-4xl"><FaTiktok /></a>
             </div>
           </div>
