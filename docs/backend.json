@@ -139,9 +139,13 @@
             "type": "string",
             "description": "The user's preferred date and time for the appointment."
         },
+        "rescheduledDate": {
+            "type": "string",
+            "description": "The new date and time proposed by the admin."
+        },
         "status": {
           "type": "string",
-          "enum": ["pending", "confirmed", "cancelled"],
+          "enum": ["pending", "confirmed", "cancelled", "rescheduled"],
           "description": "The current status of the appointment."
         },
         "createdAt": {
@@ -338,3 +342,5 @@
     }
   }
 }
+
+    

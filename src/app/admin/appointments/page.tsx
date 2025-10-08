@@ -11,7 +11,8 @@ import {
   Clock,
   CheckCircle,
   XCircle,
-  ChevronDown
+  ChevronDown,
+  Repeat
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -33,6 +34,11 @@ const statConfigs = {
     icon: CheckCircle, 
     gradient: 'from-green-500 to-emerald-500'
   },
+  rescheduledAppointments: {
+    label: 'Rescheduled',
+    icon: Repeat,
+    gradient: 'from-blue-500 to-indigo-500'
+  },
   cancelledAppointments: { 
     label: 'Cancelled', 
     icon: XCircle, 
@@ -44,6 +50,7 @@ const filterCategories = [
     { value: 'all', label: 'All Requests', icon: CalendarClock, color: 'bg-slate-700' },
     { value: 'pending', label: 'Pending', icon: Clock, color: 'bg-amber-600' },
     { value: 'confirmed', label: 'Confirmed', icon: CheckCircle, color: 'bg-green-600' },
+    { value: 'rescheduled', label: 'Rescheduled', icon: Repeat, color: 'bg-blue-600' },
     { value: 'cancelled', label: 'Cancelled', icon: XCircle, color: 'bg-red-600' },
 ];
 
@@ -92,7 +99,7 @@ export default function AppointmentsPage() {
     return appointments.filter(appt => appt.status === activeTab);
   }, [appointments, activeTab]);
 
-  const statItems = ['totalAppointments', 'pendingAppointments', 'confirmedAppointments', 'cancelledAppointments'];
+  const statItems = ['totalAppointments', 'pendingAppointments', 'confirmedAppointments', 'rescheduledAppointments', 'cancelledAppointments'];
 
   const renderCategoryFilters = () => {
     if (isMobile) {
@@ -150,9 +157,10 @@ export default function AppointmentsPage() {
         </p>
       </div>
 
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {statItems.map(statKey => {
             const config = statConfigs[statKey as keyof typeof statConfigs];
+            if (!config) return null;
             const value = stats[statKey as keyof typeof stats];
             return (
                 <StatCard 
@@ -182,3 +190,5 @@ export default function AppointmentsPage() {
     </div>
   );
 }
+
+    

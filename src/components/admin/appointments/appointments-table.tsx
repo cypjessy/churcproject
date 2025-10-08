@@ -16,7 +16,7 @@ import { AppointmentActions } from './appointment-actions';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, User, ChevronLeft, ChevronRight, Phone, Calendar, MessageSquare, Clock } from 'lucide-react';
+import { ArrowUpDown, User, ChevronLeft, ChevronRight, Phone, Calendar, MessageSquare, Clock, Repeat } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 
@@ -29,20 +29,21 @@ type SortKey = 'createdAt' | 'status';
 
 const ROWS_PER_PAGE = 10;
 
-const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
-  const getStatusVariant = (status: string) => {
+const getStatusVariant = (status: string) => {
     switch (status) {
       case 'confirmed': return 'default';
       case 'cancelled': return 'destructive';
+      case 'rescheduled': return 'outline';
       case 'pending': return 'secondary';
       default: return 'outline';
     }
-  };
+};
 
+const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
   const appointmentDetails = [
       { icon: Phone, label: "Phone", value: appointment.phone },
       { icon: Clock, label: "Requested", value: appointment.requestedDate },
-      { icon: MessageSquare, label: "Reason", value: appointment.reason, truncate: true },
+      { icon: appointment.status === 'rescheduled' ? Repeat : MessageSquare, label: appointment.status === 'rescheduled' ? "Rescheduled to" : "Reason", value: appointment.status === 'rescheduled' ? appointment.rescheduledDate : appointment.reason, truncate: true },
       { icon: Calendar, label: "Submitted", value: formatDetailedDate(appointment.createdAt) },
   ];
 
@@ -85,19 +86,6 @@ export function AppointmentsTable({ data, onRefresh }: AppointmentsTableProps) {
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [currentPage, setCurrentPage] = useState(1);
   const isMobile = useMediaQuery("(max-width: 768px)");
-
-  const getStatusVariant = (status: string) => {
-    switch (status) {
-      case 'confirmed':
-        return 'default';
-      case 'cancelled':
-        return 'destructive';
-      case 'pending':
-        return 'secondary';
-      default:
-        return 'outline';
-    }
-  };
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -225,7 +213,13 @@ export function AppointmentsTable({ data, onRefresh }: AppointmentsTableProps) {
                       </div>
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">{appointment.phone}</TableCell>
-                    <TableCell className="hidden md:table-cell max-w-[200px] truncate">{appointment.reason}</TableCell>
+                    <TableCell className="hidden md:table-cell max-w-[200px] truncate">
+                        {appointment.status === 'rescheduled' ? (
+                            <span className="text-blue-400">Rescheduled: {appointment.rescheduledDate}</span>
+                        ) : (
+                            appointment.reason
+                        )}
+                    </TableCell>
                     <TableCell className="hidden lg:table-cell">{appointment.requestedDate}</TableCell>
                     <TableCell>{formatDetailedDate(appointment.createdAt)}</TableCell>
                     <TableCell>
@@ -253,3 +247,5 @@ export function AppointmentsTable({ data, onRefresh }: AppointmentsTableProps) {
     </>
   );
 }
+
+    

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Search, AlertCircle, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Loader2, Search, AlertCircle, CheckCircle, XCircle, Clock, Repeat } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDetailedDate } from '@/lib/date-utils';
 
@@ -17,7 +17,8 @@ interface Appointment {
   name: string;
   reason: string;
   requestedDate: string;
-  status: 'pending' | 'confirmed' | 'cancelled';
+  rescheduledDate?: string;
+  status: 'pending' | 'confirmed' | 'cancelled' | 'rescheduled';
   createdAt: Timestamp;
 }
 
@@ -66,7 +67,7 @@ export function AppointmentStatusSection() {
     }
   };
   
-  const getStatusInfo = (status: 'pending' | 'confirmed' | 'cancelled') => {
+  const getStatusInfo = (status: Appointment['status']) => {
     switch (status) {
       case 'confirmed':
         return {
@@ -76,6 +77,15 @@ export function AppointmentStatusSection() {
           borderColor: 'border-green-500/50',
           title: 'Appointment Confirmed',
           description: "We're looking forward to seeing you. Please arrive a few minutes early."
+        };
+      case 'rescheduled':
+        return {
+          icon: Repeat,
+          color: 'text-blue-400',
+          bgColor: 'bg-blue-900/50',
+          borderColor: 'border-blue-500/50',
+          title: 'Appointment Rescheduled',
+          description: 'Our team has proposed a new time for your appointment. Please see the details below.'
         };
       case 'cancelled':
         return {
@@ -149,7 +159,12 @@ export function AppointmentStatusSection() {
           <div className="text-sm space-y-2 pt-4 border-t border-white/10">
             <p><strong>Name:</strong> {appointment.name}</p>
             <p><strong>Reason:</strong> {appointment.reason}</p>
-            <p><strong>Requested Date:</strong> {appointment.requestedDate}</p>
+            <p className={cn(appointment.status === 'rescheduled' && 'line-through text-slate-400')}>
+                <strong>Originally Requested:</strong> {appointment.requestedDate}
+            </p>
+            {appointment.status === 'rescheduled' && appointment.rescheduledDate && (
+                <p className="p-2 bg-blue-500/20 rounded-md"><strong>New Proposed Time:</strong> {appointment.rescheduledDate}</p>
+            )}
             <p><strong>Request Sent:</strong> {formatDetailedDate(appointment.createdAt)}</p>
           </div>
         </CardContent>
@@ -188,3 +203,5 @@ export function AppointmentStatusSection() {
     </section>
   );
 }
+
+    
