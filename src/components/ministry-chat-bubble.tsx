@@ -136,6 +136,8 @@ export function MinistryChatBubble() {
         });
 
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error('AI API error:', response.status, errorText);
         throw new Error('Failed to get AI response');
       }
   
