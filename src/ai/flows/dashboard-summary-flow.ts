@@ -9,7 +9,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { firestore } from '@/ai/firebase';
 
 
 const DashboardSummaryInputSchema = z.object({
