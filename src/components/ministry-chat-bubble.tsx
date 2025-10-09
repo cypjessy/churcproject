@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -90,70 +89,7 @@ export function MinistryChatBubble() {
   const generateMessageId = () => {
     return `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   };
-
-  const addMessage = (text: string, sender: 'user' | 'ai') => {
-    const newMessage: Message = {
-      id: generateMessageId(),
-      text,
-      sender,
-      timestamp: new Date(),
-    };
-    setMessages(prev => [...prev, newMessage]);
-  };
   
-  const getFallbackResponse = (userMessage: string): string => {
-    const lowerMessage = userMessage.toLowerCase();
-    
-    if (lowerMessage.includes('pray') || lowerMessage.includes('prayer')) {
-      return "I receive your prayer request. Remember the words of Philippians 4:6-7 - 'Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.' Our prayer team will be interceding for you. Would you like to share more details?";
-    }
-    
-    if (lowerMessage.includes('service') || lowerMessage.includes('time') || lowerMessage.includes('church')) {
-      return `Our worship services are:\nSunday: 8:00 AM & 10:30 AM\nWednesday: 6:00 PM (Bible Study)\nWe'd love to welcome you! Our church is located in Nakuru, Kenya.`;
-    }
-    
-    if (lowerMessage.includes('guidance') || lowerMessage.includes('help') || lowerMessage.includes('counsel')) {
-      return "I'm here to offer spiritual support. For personal matters, Pastor Mark Keitany provides biblical counseling. Proverbs 3:5-6 reminds us: 'Trust in the Lord with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight.'";
-    }
-    
-    if (lowerMessage.includes('ministry') || lowerMessage.includes('program') || lowerMessage.includes('outreach')) {
-      return "Pastor Mark Keitany's ministry focuses on evangelism, discipleship, and community transformation. We have weekly Bible studies, youth programs, women's and men's fellowships, and community outreach initiatives.";
-    }
-    
-    return "Thank you for reaching out. I'm praying that you experience God's peace and guidance in your situation. How can I support you spiritually today?";
-  };
-
-  const getGeminiAIResponse = async (userMessage: string): Promise<string> => {
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: userMessage
-        }),
-      });
-  
-      if (!response.ok) {
-        throw new Error(`API responded with status: ${response.status}`);
-      }
-  
-      const data = await response.json();
-      
-      if (data.response && typeof data.response === 'string') {
-        return data.response;
-      }
-      
-      return getFallbackResponse(userMessage);
-      
-    } catch (error) {
-      console.error('Chat API Error:', error);
-      return getFallbackResponse(userMessage);
-    }
-  };
-  
-
   const handleSend = async (text?: string) => {
     const messageText = text || input.trim();
     if (!messageText || isLoading) return;
@@ -165,20 +101,62 @@ export function MinistryChatBubble() {
       timestamp: new Date(),
     };
     
-    setMessages(prev => [...prev, userMessage]);
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     setInput('');
     setIsLoading(true);
 
+    // Prepare history for the AI
+    const history: GeminiChatInput['history'] = newMessages
+      .filter(m => m.id !== userMessage.id) // Exclude the current message from history
+      .map(m => ({
+          role: m.sender === 'user' ? 'user' : 'model',
+          content: [{ text: m.text }]
+      }));
+
     try {
-      const aiResponse = await getGeminiAIResponse(messageText);
-      addMessage(aiResponse, 'ai');
-  
-      if (chatStep === 'suggestions') {
-        setChatStep('chatting');
-      }
+        const response = await fetch('/api/ai/gemini-chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message: messageText,
+                history: history
+            })
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('AI API Error:', {
+              status: response.status,
+              statusText: response.statusText,
+              body: errorText
+            });
+            throw new Error(`Failed to get AI response: ${response.statusText}`);
+        }
+
+        const result = await response.json();
+
+        const aiMessage: Message = {
+            id: generateMessageId(),
+            text: result.response,
+            sender: 'ai',
+            timestamp: new Date(),
+        };
+        setMessages(prev => [...prev, aiMessage]);
+
+        if (chatStep === 'suggestions') {
+            setChatStep('chatting');
+        }
+
     } catch (error) {
       console.error('Error in chat:', error);
-      addMessage("I apologize, but I'm having trouble connecting right now. Please try again in a moment.", 'ai');
+      const errorMessage: Message = {
+        id: generateMessageId(),
+        text: "I apologize, but I'm having trouble connecting right now. Please try again in a moment.",
+        sender: 'ai',
+        timestamp: new Date(),
+      };
+      setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
       inputRef.current?.focus();
@@ -399,3 +377,5 @@ export function MinistryChatBubble() {
     </>
   );
 }
+
+    
