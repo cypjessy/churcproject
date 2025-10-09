@@ -13,6 +13,38 @@ const knowledgeBase = `
   ${SERVICE_TIMES.map(s => `- ${s.name}: ${s.time}`).join('\n  ')}
 `;
 
+/**
+ * Retries fetch with exponential backoff.
+ * @param url The URL to fetch.
+ * @param options The request options.
+ * @param retries Number of retries.
+ * @param delay Initial delay in ms.
+ * @returns The fetch response.
+ */
+async function fetchWithRetry(url: string, options: RequestInit, retries = 3, delay = 1000): Promise<Response> {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const response = await fetch(url, options);
+      if (response.status === 429 && i < retries - 1) {
+        console.warn(`Rate limit hit. Retrying in ${delay * Math.pow(2, i)}ms...`);
+        await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+        continue; // Try next iteration
+      }
+      return response; // Return response if not a rate limit or if it's the last retry
+    } catch (error) {
+      if (i < retries - 1) {
+        console.warn(`Fetch failed. Retrying in ${delay * Math.pow(2, i)}ms...`);
+        await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+        continue;
+      }
+      throw error; // Rethrow error on last attempt
+    }
+  }
+  // This part should be unreachable if retries > 0, but is a safeguard.
+  throw new Error("Max retries reached without a successful response.");
+}
+
+
 export async function POST(request: Request) {
   try {
     const { message } = await request.json();
@@ -33,7 +65,7 @@ export async function POST(request: Request) {
       });
     }
 
-    const response = await fetch(
+    const response = await fetchWithRetry(
       `https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${process.env.GEMINI_API_KEY}`,
       {
         method: 'POST',
