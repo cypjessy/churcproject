@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: { topic: string } }
   }
 
   return {
-    title: `${data.title} | Sanctuary Online`,
+    title: `${data.title} | DrMark.k`,
     description: data.introduction,
   }
 }

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 
   return {
-    title: `${ministry.title} | Sanctuary Online`,
+    title: `${ministry.title} | DrMark.k`,
     description: ministry.description,
   }
 }
