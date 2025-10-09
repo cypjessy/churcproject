@@ -350,29 +350,6 @@
         "members",
         "createdAt"
       ]
-    },
-    "Analytics": {
-      "title": "Analytics",
-      "type": "object",
-      "description": "Stores site-wide analytics data.",
-      "properties": {
-        "siteVisits": {
-          "type": "number",
-          "description": "Total number of site visits."
-        },
-        "appointmentsPlanned": {
-          "type": "number",
-          "description": "Total number of appointments planned."
-        },
-        "plannedVisits": {
-          "type": "number",
-          "description": "Total number of visits planned."
-        },
-        "chatInteractions": {
-          "type": "number",
-          "description": "Total number of chat interactions."
-        }
-      }
     }
   },
   "auth": {
@@ -423,12 +400,6 @@
         "$ref": "#/entities/HomeChurch"
       },
       "description": "Stores registered home church groups."
-    },
-    "/analytics/siteStats": {
-      "schema": {
-        "$ref": "#/entities/Analytics"
-      },
-      "description": "A single document to store site-wide analytics counters."
     }
   }
 }

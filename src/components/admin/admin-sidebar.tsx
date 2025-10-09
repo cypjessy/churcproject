@@ -29,12 +29,6 @@ const navigation = [
     icon: LayoutDashboard,
     badge: null
   },
-  {
-    name: 'Analytics',
-    href: '/admin/analytics',
-    icon: BarChart2,
-    badge: null
-  },
   { 
     name: 'Home Churches', 
     href: '/admin/home-churches', 

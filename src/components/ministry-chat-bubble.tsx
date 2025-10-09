@@ -9,7 +9,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { getCodedResponse } from '@/app/actions/chat-actions';
-import { trackChatInteraction } from '@/app/actions/analytics-actions';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -41,7 +40,6 @@ export function MinistryChatBubble() {
              setMessages([{ role: 'assistant', content: "Welcome! Ask me about service times, our location, or how to contact us." }]);
         }
         if (!hasTracked) {
-            trackChatInteraction();
             setHasTracked(true);
         }
         scrollToBottom();

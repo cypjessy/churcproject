@@ -7,7 +7,6 @@ import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { trackVisitPlanned } from '@/app/actions/analytics-actions';
 import {
   Sheet,
   SheetContent,
@@ -72,7 +71,6 @@ export function VisitorForm({ open, onOpenChange }: VisitorFormProps) {
       };
 
       await addDocumentNonBlocking(visitsColRef, dataToSave);
-      await trackVisitPlanned();
       
       toast({
         title: 'Visit Planned!',

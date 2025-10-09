@@ -7,7 +7,6 @@ import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { trackAppointmentPlanned } from '@/app/actions/analytics-actions';
 import {
   Sheet,
   SheetContent,
@@ -75,7 +74,6 @@ export function AppointmentFormSheet({ open, onOpenChange }: AppointmentFormShee
         createdAt: serverTimestamp(),
       });
       
-      await trackAppointmentPlanned();
 
       setIsSubmitted(true);
       toast({

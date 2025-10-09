@@ -52,10 +52,6 @@ interface AdminStats {
   totalFamilies: number;
   totalVisits: number;
   totalVisitors: number;
-  // Analytics stats
-  appointmentsPlanned: number;
-  plannedVisits: number;
-  totalChats: number;
 }
 
 interface AdminContextType {
@@ -121,10 +117,6 @@ const defaultStats: AdminStats = {
   totalFamilies: 0,
   totalVisits: 0,
   totalVisitors: 0,
-  // Analytics
-  appointmentsPlanned: 0,
-  plannedVisits: 0,
-  totalChats: 0,
 };
 
 export function AdminProvider({ children }: { children: ReactNode }) {
@@ -255,23 +247,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         }
       );
     });
-
-    // Listener for analytics
-    const analyticsRef = doc(firestore, 'analytics', 'siteStats');
-    const unsubAnalytics = onSnapshot(analyticsRef, (doc) => {
-        if (doc.exists()) {
-            const data = doc.data();
-            setStats(prev => ({
-                ...prev,
-                appointmentsPlanned: data.appointmentsPlanned || 0,
-                plannedVisits: data.plannedVisits || 0,
-                totalChats: data.chatInteractions || 0,
-            }));
-        }
-    }, (err) => {
-        console.error('Error fetching analytics:', err);
-    });
-    unsubs.push(unsubAnalytics);
 
     setIsDataLoading(false);
 
