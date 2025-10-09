@@ -27,11 +27,6 @@ const HERO_CONTENT = {
   }
 } as const;
 
-const VIDEO_CONFIG = {
-  mobile: 'ZrQ-Blqloac',
-  params: 'autoplay=1&loop=1&controls=0&modestbranding=1&rel=0&vq=hd1080&playsinline=1'
-} as const;
-
 // Base structured data object
 const baseStructuredData = {
   '@context': 'https://schema.org',
@@ -55,13 +50,9 @@ const DESKTOP_IMAGE = {
 
 export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
-  const [videoLoaded, setVideoLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const isMobile = useMediaQuery('(max-width: 767px)');
   const [structuredData, setStructuredData] = useState(baseStructuredData);
-  
-  const videoId = VIDEO_CONFIG.mobile;
-  const videoSrc = `https://www.youtube.com/embed/${videoId}?${VIDEO_CONFIG.params}&mute=${isMuted ? 1 : 0}&playlist=${videoId}`;
   
   const desktopImage = getImage('ministries-bg-desktop');
   
@@ -103,14 +94,6 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
   const handleWatchOnlineClick = () => {
     trackInteraction('secondary_cta_click');
     onWatchOnlineClick();
-  };
-
-  const handleVideoLoad = () => {
-    setVideoLoaded(true);
-    if (typeof window !== 'undefined' && window.performance) {
-      performance.mark('hero-video-loaded');
-      performance.measure('hero-video-load-time', 'hero-section-mounted', 'hero-video-loaded');
-    }
   };
 
   const handleImageError = () => {
@@ -158,19 +141,17 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
         {/* Background container */}
         <div className="absolute inset-0 z-0">
           {isMobile ? (
-            <div className={`block md:hidden transition-opacity duration-500 ${videoLoaded ? 'opacity-100' : 'opacity-0'}`}>
-              <div className="absolute inset-0 overflow-hidden">
-                <iframe
-                  className="absolute top-1/2 left-1/2 w-full h-full min-w-[177.77vh] min-h-[100vw] transform -translate-x-1/2 -translate-y-1/2"
-                  src={videoSrc}
-                  allow="autoplay; fullscreen; encrypted-media"
-                  title="Church worship background video - mobile"
-                  style={{ pointerEvents: 'none' }}
-                  onLoad={handleVideoLoad}
-                  loading="eager"
-                />
-              </div>
-            </div>
+             <video
+                key="/videos/hero-mobile-bg.mp4"
+                className="absolute top-1/2 left-1/2 w-full h-full min-w-[177.77vh] min-h-[100vw] transform -translate-x-1/2 -translate-y-1/2 object-cover"
+                autoPlay
+                loop
+                muted={isMuted}
+                playsInline
+                preload="auto"
+            >
+                <source src="/videos/hero-mobile-bg.mp4" type="video/mp4" />
+            </video>
           ) : (
             <div className="hidden md:block w-full h-full">
               {imageError ? (
@@ -272,16 +253,7 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
             )}
           </motion.button>
         )}
-
-        {/* Loading state for video */}
-        {isMobile && !videoLoaded && (
-          <div className="absolute inset-0 bg-gray-900 flex items-center justify-center">
-            <div className="text-white text-lg">Loading...</div>
-          </div>
-        )}
       </section>
     </>
   );
 }
-
-    
