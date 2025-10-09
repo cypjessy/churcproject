@@ -4,12 +4,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
-
-const chatRequestSchema = z.object({
-  message: z.string().min(1).max(1000),
-  user_name: z.string().optional(),
-  location: z.string().optional(),
-});
+import admin from '@/lib/firebase-admin';
 
 const getCodedResponse = (message: string, userName?: string): string => {
   const lowerCaseMessage = message.toLowerCase();
@@ -62,24 +57,19 @@ const getCodedResponse = (message: string, userName?: string): string => {
   return `Thank you for your message, ${userName || 'friend'}. You can ask me about service times, location, or how to contact us. For more detailed questions, please email us at hello@modchurch.org.`;
 };
 
-async function saveChatToFirestore(data: { userName: string, location?: string, userMessage: string, assistantMessage: string }) {
-  try {
-    const admin = (await import('@/lib/firebase-admin')).default;
-    const firestore = admin.firestore();
-    const FieldValue = admin.firestore.FieldValue;
 
-    const chatRef = firestore.collection('chatSessions').doc();
-    await chatRef.set({
-      ...data,
-      createdAt: FieldValue.serverTimestamp(),
-    });
-  } catch (error) {
-    console.error('Failed to save chat to Firestore:', error);
-    // We don't throw here because responding to the user is the priority.
-  }
-}
+const chatRequestSchema = z.object({
+  message: z.string().min(1).max(1000),
+  user_name: z.string().optional(),
+  location: z.string().optional(),
+  chat_session_id: z.string().optional(),
+  action: z.enum(['create', 'update']),
+});
 
 export async function POST(req: Request) {
+  const firestore = admin.firestore();
+  const FieldValue = admin.firestore.FieldValue;
+
   try {
     const body = await req.json();
     const validation = chatRequestSchema.safeParse(body);
@@ -88,24 +78,37 @@ export async function POST(req: Request) {
       return NextResponse.json({ response: 'Invalid request.' }, { status: 400 });
     }
 
-    const { message, user_name, location } = validation.data;
-    const responseMessage = getCodedResponse(message, user_name);
+    const { message, user_name, location, chat_session_id, action } = validation.data;
 
-    // Save the interaction to Firestore in the background
-    // This is a fire-and-forget operation from the user's perspective
-    saveChatToFirestore({
-      userName: user_name || 'Anonymous',
-      location: location || 'Not provided',
-      userMessage: message,
-      assistantMessage: responseMessage,
-    });
-    
+    if (action === 'create') {
+      if (!chat_session_id) {
+        return NextResponse.json({ response: 'Session ID is required to create a chat.' }, { status: 400 });
+      }
+      const chatRef = firestore.collection('chatSessions').doc(chat_session_id);
+      await chatRef.set({
+        userName: user_name || 'Anonymous',
+        location: location || 'Not provided',
+        createdAt: FieldValue.serverTimestamp(),
+        messages: [{ role: 'assistant', content: message }]
+      });
+      return NextResponse.json({ response: 'Session created.' });
 
-    // Simulate a small delay
-    await new Promise(resolve => setTimeout(resolve, 300));
+    } else { // 'update' action
+      if (!chat_session_id) {
+        return NextResponse.json({ response: 'Session ID is required to update a chat.' }, { status: 400 });
+      }
+      const chatRef = firestore.collection('chatSessions').doc(chat_session_id);
+      const assistantMessage = getCodedResponse(message, user_name);
 
-    return NextResponse.json({ response: responseMessage });
-
+      await chatRef.update({
+        messages: FieldValue.arrayUnion(
+          { role: 'user', content: message },
+          { role: 'assistant', content: assistantMessage }
+        )
+      });
+      
+      return NextResponse.json({ response: assistantMessage });
+    }
   } catch (error) {
     console.error('Chat API Error:', error);
     return NextResponse.json({ response: "I'm having a bit of trouble at the moment. Please try again." }, { status: 500 });

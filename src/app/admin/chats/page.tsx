@@ -32,7 +32,7 @@ export default function ChatsPage() {
           <ScrollArea className="h-[70vh]">
             <div className="space-y-6">
               {isLoading ? (
-                [...Array(5)].map((_, i) => (
+                [...Array(3)].map((_, i) => (
                   <div key={i} className="p-4 rounded-lg bg-slate-800/50 space-y-3">
                     <Skeleton className="h-4 w-1/3" />
                     <Skeleton className="h-8 w-3/4" />
@@ -58,26 +58,32 @@ export default function ChatsPage() {
                     </div>
 
                     <div className="space-y-3">
-                      <div className="flex items-start gap-3">
-                        <Avatar className="h-7 w-7">
-                          <AvatarFallback className="bg-slate-700">
-                            <User className="h-4 w-4" />
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="bg-slate-700/80 p-3 rounded-lg rounded-tl-none w-fit max-w-xl">
-                          <p className="text-sm text-slate-200">{chat.userMessage}</p>
+                      {(chat.messages || []).map((message: any, index: number) => (
+                        <div key={index} className={`flex items-start gap-3 ${message.role === 'user' ? 'justify-end' : ''}`}>
+                          {message.role === 'assistant' && (
+                             <Avatar className="h-7 w-7 flex-shrink-0">
+                              <AvatarFallback className="bg-primary/20 text-primary">
+                                <Bot className="h-4 w-4" />
+                              </AvatarFallback>
+                            </Avatar>
+                          )}
+                          <div className={`p-3 rounded-lg w-fit max-w-xl ${
+                              message.role === 'user'
+                                ? 'bg-primary text-primary-foreground rounded-br-none'
+                                : 'bg-slate-700/80 text-slate-200 rounded-bl-none'
+                            }`}
+                          >
+                             <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                          </div>
+                          {message.role === 'user' && (
+                             <Avatar className="h-7 w-7 flex-shrink-0">
+                                <AvatarFallback className="bg-slate-700">
+                                  <User className="h-4 w-4" />
+                                </AvatarFallback>
+                              </Avatar>
+                          )}
                         </div>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <Avatar className="h-7 w-7">
-                          <AvatarFallback className="bg-primary/20 text-primary">
-                            <Bot className="h-4 w-4" />
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="bg-slate-900 p-3 rounded-lg rounded-bl-none w-fit max-w-xl">
-                           <p className="text-sm text-slate-200 whitespace-pre-wrap">{chat.assistantMessage}</p>
-                        </div>
-                      </div>
+                      ))}
                     </div>
                   </div>
                 ))

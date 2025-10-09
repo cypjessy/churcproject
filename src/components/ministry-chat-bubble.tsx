@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
@@ -8,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
+import { doc, collection } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -18,6 +21,8 @@ interface ChatRequest {
   message: string;
   user_name?: string;
   location?: string;
+  chat_session_id?: string;
+  action: 'create' | 'update';
 }
 
 async function getCodedResponse(payload: ChatRequest): Promise<string> {
@@ -52,6 +57,8 @@ export function MinistryChatBubble() {
   const [chatState, setChatState] = useState<'pre-chat' | 'chatting'>('pre-chat');
   const [userName, setUserName] = useState('');
   const [location, setLocation] = useState('');
+  const [chatSessionId, setChatSessionId] = useState<string | null>(null);
+  const firestore = useFirestore();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -71,16 +78,34 @@ export function MinistryChatBubble() {
     }
   }, [isOpen, messages, chatState]);
 
-  const handleStartChat = (e: FormEvent) => {
+  const handleStartChat = async (e: FormEvent) => {
     e.preventDefault();
-    if (!userName.trim()) return;
+    if (!userName.trim() || !firestore) return;
+
+    setIsLoading(true);
+    // 1. Generate a new session ID client-side
+    const newSessionId = doc(collection(firestore, 'id_generator')).id;
+    setChatSessionId(newSessionId);
+
+    const welcomeMessageContent = `Welcome, ${userName}! How can I help you today? You can ask about service times, locations, or how to get involved.`;
+    
+    // 2. Call API to create the chat document
+    await getCodedResponse({
+      action: 'create',
+      chat_session_id: newSessionId,
+      message: welcomeMessageContent, // The first message from the assistant
+      user_name: userName,
+      location: location
+    });
+
+    setMessages([{ role: 'assistant', content: welcomeMessageContent }]);
     setChatState('chatting');
-    setMessages([{ role: 'assistant', content: `Welcome, ${userName}! How can I help you today? You can ask about service times, locations, or how to get involved.` }]);
+    setIsLoading(false);
   };
   
   const handleSend = async (e: FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim() || isLoading) return;
+    if (!inputValue.trim() || isLoading || !chatSessionId) return;
 
     const userMessage: Message = { role: 'user', content: inputValue };
     setMessages((prev) => [...prev, userMessage]);
@@ -88,9 +113,11 @@ export function MinistryChatBubble() {
     setIsLoading(true);
 
     const payload: ChatRequest = { 
+        action: 'update',
         message: userMessage.content, 
         user_name: userName,
-        location: location
+        location: location,
+        chat_session_id: chatSessionId,
     };
     const codedResponse = await getCodedResponse(payload);
 
@@ -108,6 +135,7 @@ export function MinistryChatBubble() {
       setUserName('');
       setLocation('');
       setInputValue('');
+      setChatSessionId(null);
     }
   };
 
@@ -130,6 +158,7 @@ export function MinistryChatBubble() {
             onChange={(e) => setUserName(e.target.value)}
             className="bg-slate-800 border-slate-700 pl-9"
             autoFocus
+            disabled={isLoading}
           />
         </div>
         <div className="relative">
@@ -140,10 +169,11 @@ export function MinistryChatBubble() {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 className="bg-slate-800 border-slate-700 pl-9"
+                disabled={isLoading}
             />
         </div>
-        <Button type="submit" className="w-full" disabled={!userName.trim()}>
-          Start Chat
+        <Button type="submit" className="w-full" disabled={!userName.trim() || isLoading}>
+          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Start Chat'}
         </Button>
       </form>
     </div>
