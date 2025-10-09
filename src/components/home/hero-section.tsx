@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -109,6 +110,10 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
       }
     }
   };
+  
+  const videoId = "ZrQ-Blqloac";
+  const mobileVideoUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${videoId}&controls=0&showinfo=0&autohide=1&modestbranding=1&playsinline=1`;
+
 
   return (
     <>
@@ -126,17 +131,15 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
         {/* Background container */}
         <div className="absolute inset-0 z-0">
           {isMobile ? (
-             <video
-                key="/videos/hero-mobile-bg.mp4"
-                className="absolute top-1/2 left-1/2 w-full h-full min-w-[177.77vh] min-h-[100vw] transform -translate-x-1/2 -translate-y-1/2 object-cover"
-                autoPlay
-                loop
-                muted={isMuted}
-                playsInline
-                preload="auto"
-            >
-                <source src="/videos/hero-mobile-bg.mp4" type="video/mp4" />
-            </video>
+            <div className="video-background">
+                <iframe
+                    src={mobileVideoUrl}
+                    title="YouTube video player"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                ></iframe>
+            </div>
           ) : (
             <Image
                 src={desktopHeroImage.imageUrl}
