@@ -11,6 +11,9 @@ const knowledgeBase = `
   Contact Email: hello@modchurch.org
   Service Times:
   ${SERVICE_TIMES.map(s => `- ${s.name}: ${s.time}`).join('\n  ')}
+  Common Questions:
+  - How to submit a prayer request: You can email your prayer requests to hello@modchurch.org.
+  - Bible Study times: Our weekly Bible study, "Empowerment & Holy Communion," is on Mondays from 5:00 PM to 6:30 PM. We also have a "Deliverance Service" on Tuesdays from 9:00 AM to 1:00 PM.
 `;
 
 /**
@@ -85,7 +88,7 @@ export async function POST(request: Request) {
               ${knowledgeBase}
 
               **Interaction:**
-              User: ${message}
+              User: "${message}"
               Assistant:`
             }]
           }],
