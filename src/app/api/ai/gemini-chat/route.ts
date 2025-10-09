@@ -1,4 +1,3 @@
-
 import { ministryChat, MinistryChatInputSchema } from '@/ai/flows/gemini-chat-flow';
 import { NextRequest, NextResponse } from 'next/server';
 

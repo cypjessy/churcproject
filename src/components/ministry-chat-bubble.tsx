@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
@@ -15,19 +14,19 @@ interface Message {
   content: string;
 }
 
-async function getGeminiAIResponse(userMessage: string): Promise<string> {
+async function getAIResponse(userMessage: string): Promise<string> {
     try {
         const payload = { message: userMessage };
-        const response = await fetch('/api/chat', {
+        const response = await fetch('/api/ai/gemini-chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         });
 
         if (!response.ok) {
-            // The API route now correctly returns an error status, so we can handle it.
             const errorData = await response.json();
-            return errorData.response || "Grace and peace! I'm having a little trouble connecting right now. Please try again in a moment. You are in our prayers.";
+            console.error('AI API Error:', errorData.details || errorData.error);
+            return "Grace and peace! I'm having a little trouble connecting right now. Please try again in a moment.";
         }
 
         const data = await response.json();
@@ -35,7 +34,6 @@ async function getGeminiAIResponse(userMessage: string): Promise<string> {
 
     } catch (error) {
         console.error('Chat API Network Error:', error);
-        // Fallback for network errors (e.g., user is offline)
         return "It seems I can't connect to the network. Please check your connection or try again later.";
     }
 }
@@ -50,7 +48,6 @@ export function MinistryChatBubble() {
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
-        // Use timeout to ensure the DOM has updated with the new message
         setTimeout(() => {
             const viewport = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
             if (viewport) {
@@ -62,7 +59,6 @@ export function MinistryChatBubble() {
 
   useEffect(() => {
     if (isOpen) {
-        // Add an initial greeting message if the chat is empty
         if (messages.length === 0) {
              setMessages([{ role: 'assistant', content: "Praise God! I'm your ministry assistant, here to help you with any questions you have. How can I serve you today?" }]);
         }
@@ -83,7 +79,7 @@ export function MinistryChatBubble() {
     setInputValue('');
     setIsLoading(true);
 
-    const aiResponse = await getGeminiAIResponse(userMessage.content);
+    const aiResponse = await getAIResponse(userMessage.content);
 
     const assistantMessage: Message = { role: 'assistant', content: aiResponse };
     setMessages((prev) => [...prev, assistantMessage]);
@@ -92,7 +88,6 @@ export function MinistryChatBubble() {
   
   return (
     <>
-      {/* Chat Bubble Button */}
       <div className="fixed bottom-6 right-6 z-50">
         <AnimatePresence>
           {!isOpen && (
@@ -115,7 +110,6 @@ export function MinistryChatBubble() {
         </AnimatePresence>
       </div>
 
-      {/* Chat Window */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -126,7 +120,6 @@ export function MinistryChatBubble() {
             className="fixed bottom-6 right-6 sm:bottom-24 sm:right-6 w-[calc(100%-3rem)] max-w-sm h-[70vh] max-h-[600px] z-50"
           >
             <div className="h-full w-full bg-slate-900/80 backdrop-blur-lg border border-primary/30 rounded-2xl shadow-2xl flex flex-col">
-              {/* Header */}
               <header className="flex items-center justify-between p-4 border-b border-primary/20 flex-shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="relative">
@@ -147,7 +140,6 @@ export function MinistryChatBubble() {
                 </Button>
               </header>
 
-              {/* Messages Area */}
               <ScrollArea className="flex-grow p-4" ref={scrollAreaRef}>
                 <div className="space-y-6">
                   {messages.map((message, index) => (
@@ -206,7 +198,6 @@ export function MinistryChatBubble() {
                 </div>
               </ScrollArea>
               
-              {/* Input Form */}
               <footer className="p-4 border-t border-primary/20 flex-shrink-0">
                 <form onSubmit={handleSend} className="flex items-center gap-2">
                   <Input
