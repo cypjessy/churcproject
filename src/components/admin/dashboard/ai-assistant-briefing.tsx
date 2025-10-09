@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -29,11 +28,37 @@ export function AiAssistantBriefing() {
     try {
       setIsLoading(true);
       setError(null);
-
-      // Since this is a static export, the API route is not available.
-      // We will set a static message.
-      setSuggestions({ recommendations: ["AI briefing is disabled for static export."] });
-
+  
+      const response = await fetch('/api/ai/dashboard-summary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          stats: {
+            ...stats,
+            newMembersToday,
+            sermonCount: sermons.length,
+          },
+          pastorName: user?.displayName || 'Pastor',
+        }),
+      });
+  
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API Error:', {
+          status: response.status,
+          statusText: response.statusText,
+          body: errorText
+        });
+        
+        if (response.status >= 500) {
+          throw new Error('The AI service is temporarily unavailable. Please try again later.');
+        } else {
+          throw new Error(`Failed to fetch AI suggestions: ${response.statusText}`);
+        }
+      }
+  
+      const summary: DashboardSummaryOutput = await response.json();
+      setSuggestions(summary);
     } catch (err) {
       console.error('Error fetching AI suggestions:', err);
       setError(err instanceof Error ? err.message : 'An unexpected error occurred');
@@ -44,8 +69,10 @@ export function AiAssistantBriefing() {
 
 
   useEffect(() => {
-    fetchSuggestions();
-  }, [fetchSuggestions]);
+    if (members.length > 0) { // Only fetch when there is some data
+        fetchSuggestions();
+    }
+  }, [fetchSuggestions, members]);
 
   if (isLoading) {
     return (
