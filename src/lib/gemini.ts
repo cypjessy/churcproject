@@ -1,59 +1,225 @@
+'use client';
 
-// src/lib/gemini.ts
-'use server';
+import { useState, useRef, useEffect, FormEvent } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Send, MessageSquare, X, Bot, User, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { cn } from '@/lib/utils';
 
-export async function generateGeminiResponse(message: string, knowledgeBase: string) {
-  if (!process.env.GEMINI_API_KEY) {
-    throw new Error('Gemini API key is missing');
-  }
+interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+}
 
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${process.env.GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                {
-                  text: `You are Pastor Mark Keitany's friendly and compassionate ministry assistant.
-                
-                **Your Primary Goal:**
-                - Provide brief, encouraging, and biblically-based spiritual guidance (1-3 sentences).
-                - Use the specific information from the 'Knowledge Base' below to answer questions about service times, location, contact info, etc.
-                - If the user asks for something outside your knowledge (e.g., 'what's the weather like?'), politely decline and refocus on spiritual or ministry-related topics.
-                - If a question is about personal counseling, gently guide them to contact the church office at hello@modchurch.org for Pastor Mark Keitany's availability.
+// This function now points to our new, simple API route.
+async function getCodedResponse(userMessage: string): Promise<string> {
+    try {
+        const payload = { message: userMessage };
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
 
-                **Knowledge Base:**
-                ${knowledgeBase}
+        if (!response.ok) {
+            const errorData = await response.json();
+            console.error('API Error:', errorData.response);
+            return errorData.response || "I'm having a little trouble connecting right now. Please try again in a moment.";
+        }
 
-                **Interaction:**
-                User: ${message}
-                Assistant:`,
-                },
-              ],
-            },
-          ],
-          generationConfig: {
-            maxOutputTokens: 200,
-            temperature: 0.7,
-            topP: 1,
-            topK: 1,
-          },
-        }),
-      }
-    );
+        const data = await response.json();
+        return data.response;
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(`Gemini API error: ${response.status}`);
+    } catch (error) {
+        console.error('Chat API Network Error:', error);
+        return "It seems I can't connect to the network. Please check your connection or try again later.";
     }
+}
 
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Thank you for your message. How can I support you spiritually today?';
-  } catch (error: any) {
-    console.error('Gemini API Error:', error.message);
-    throw error;
-  }
+
+export function MinistryChatBubble() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    if (scrollAreaRef.current) {
+        setTimeout(() => {
+            const viewport = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
+            if (viewport) {
+                viewport.scrollTop = viewport.scrollHeight;
+            }
+        }, 0);
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+        if (messages.length === 0) {
+             setMessages([{ role: 'assistant', content: "Welcome! Ask me about service times, our location, or how to contact us." }]);
+        }
+        scrollToBottom();
+    }
+  }, [isOpen, messages.length]);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const handleSend = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim() || isLoading) return;
+
+    const userMessage: Message = { role: 'user', content: inputValue };
+    setMessages((prev) => [...prev, userMessage]);
+    setInputValue('');
+    setIsLoading(true);
+
+    // Get the hardcoded response from our simple API
+    const codedResponse = await getCodedResponse(userMessage.content);
+
+    const assistantMessage: Message = { role: 'assistant', content: codedResponse };
+    setMessages((prev) => [...prev, assistantMessage]);
+    setIsLoading(false);
+  };
+  
+  return (
+    <>
+      <div className="fixed bottom-6 right-6 z-50">
+        <AnimatePresence>
+          {!isOpen && (
+            <motion.div
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Button
+                size="icon"
+                className="rounded-full w-16 h-16 bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-transform hover:scale-110"
+                onClick={() => setIsOpen(true)}
+                aria-label="Open Chat"
+              >
+                <MessageSquare className="h-8 w-8" />
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 50, scale: 0.9 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            className="fixed bottom-6 right-6 sm:bottom-24 sm:right-6 w-[calc(100%-3rem)] max-w-sm h-[70vh] max-h-[600px] z-50"
+          >
+            <div className="h-full w-full bg-slate-900/80 backdrop-blur-lg border border-primary/30 rounded-2xl shadow-2xl flex flex-col">
+              <header className="flex items-center justify-between p-4 border-b border-primary/20 flex-shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <Avatar>
+                      <AvatarFallback className="bg-primary/20 text-primary">
+                        <Bot className="h-5 w-5" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-slate-900" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-white">Ministry Assistant</h3>
+                    <p className="text-xs text-green-400">Online</p>
+                  </div>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} aria-label="Close Chat">
+                  <X className="h-5 w-5 text-slate-300" />
+                </Button>
+              </header>
+
+              <ScrollArea className="flex-grow p-4" ref={scrollAreaRef}>
+                <div className="space-y-6">
+                  {messages.map((message, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: index * 0.1 }}
+                      className={cn(
+                        'flex items-end gap-3',
+                        message.role === 'user' ? 'justify-end' : 'justify-start'
+                      )}
+                    >
+                      {message.role === 'assistant' && (
+                        <Avatar className="h-7 w-7">
+                          <AvatarFallback className="bg-primary/20 text-primary">
+                            <Bot className="h-4 w-4" />
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
+                      <div
+                        className={cn(
+                          'max-w-[80%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap',
+                           message.role === 'user'
+                            ? 'bg-primary text-primary-foreground rounded-br-none'
+                            : 'bg-slate-800 text-slate-200 rounded-bl-none'
+                        )}
+                      >
+                        {message.content}
+                      </div>
+                       {message.role === 'user' && (
+                        <Avatar className="h-7 w-7">
+                          <AvatarFallback className="bg-slate-700">
+                            <User className="h-4 w-4" />
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
+                    </motion.div>
+                  ))}
+                  {isLoading && (
+                     <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-end gap-3 justify-start"
+                    >
+                      <Avatar className="h-7 w-7">
+                        <AvatarFallback className="bg-primary/20 text-primary">
+                           <Bot className="h-4 w-4" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="bg-slate-800 rounded-2xl rounded-bl-none px-4 py-3">
+                          <Loader2 className="h-5 w-5 text-slate-400 animate-spin" />
+                      </div>
+                    </motion.div>
+                  )}
+                </div>
+              </ScrollArea>
+              
+              <footer className="p-4 border-t border-primary/20 flex-shrink-0">
+                <form onSubmit={handleSend} className="flex items-center gap-2">
+                  <Input
+                    type="text"
+                    placeholder="Ask a question..."
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    className="flex-grow bg-slate-800 border-slate-700"
+                    autoComplete="off"
+                    disabled={isLoading}
+                  />
+                  <Button type="submit" size="icon" disabled={isLoading || !inputValue.trim()}>
+                    <Send className="h-5 w-5" />
+                  </Button>
+                </form>
+              </footer>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
 }

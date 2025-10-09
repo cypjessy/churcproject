@@ -15,10 +15,10 @@ interface Message {
   content: string;
 }
 
-async function getAIResponse(userMessage: string): Promise<string> {
+// This function now points to our new, simple API route.
+async function getCodedResponse(userMessage: string): Promise<string> {
     try {
         const payload = { message: userMessage };
-        // Point to the new, simpler API route
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -28,11 +28,11 @@ async function getAIResponse(userMessage: string): Promise<string> {
         if (!response.ok) {
             const errorData = await response.json();
             console.error('API Error:', errorData.response);
-            return errorData.response || "Grace and peace! I'm having a little trouble connecting right now. Please try again in a moment.";
+            return errorData.response || "I'm having a little trouble connecting right now. Please try again in a moment.";
         }
 
         const data = await response.json();
-        return data.response || "Thank you for your message. How can I help you today?";
+        return data.response;
 
     } catch (error) {
         console.error('Chat API Network Error:', error);
@@ -62,7 +62,7 @@ export function MinistryChatBubble() {
   useEffect(() => {
     if (isOpen) {
         if (messages.length === 0) {
-             setMessages([{ role: 'assistant', content: "Praise God! I'm your ministry assistant, here to help you with any questions you have. How can I serve you today?" }]);
+             setMessages([{ role: 'assistant', content: "Welcome! Ask me about service times, our location, or how to contact us." }]);
         }
         scrollToBottom();
     }
@@ -81,9 +81,10 @@ export function MinistryChatBubble() {
     setInputValue('');
     setIsLoading(true);
 
-    const aiResponse = await getAIResponse(userMessage.content);
+    // Get the hardcoded response from our simple API
+    const codedResponse = await getCodedResponse(userMessage.content);
 
-    const assistantMessage: Message = { role: 'assistant', content: aiResponse };
+    const assistantMessage: Message = { role: 'assistant', content: codedResponse };
     setMessages((prev) => [...prev, assistantMessage]);
     setIsLoading(false);
   };
