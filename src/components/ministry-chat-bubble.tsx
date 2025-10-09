@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import { MinistryChatInput, MinistryChatOutput } from '@/ai/flows/gemini-chat-flow';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -35,8 +34,8 @@ const getFallbackResponse = (userMessage: string): string => {
 
 async function getGeminiAIResponse(userMessage: string): Promise<string> {
     try {
-        const payload: MinistryChatInput = { message: userMessage };
-        const response = await fetch('/api/ai/gemini-chat', {
+        const payload = { message: userMessage };
+        const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -51,7 +50,7 @@ async function getGeminiAIResponse(userMessage: string): Promise<string> {
             return getFallbackResponse(userMessage);
         }
 
-        const data: MinistryChatOutput = await response.json();
+        const data = await response.json();
         
         if (data.response && typeof data.response === 'string') {
             return data.response;
