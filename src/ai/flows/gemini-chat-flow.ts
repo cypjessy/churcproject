@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { getServiceTimes, getContactInfo, getUpcomingEvents, getRecentSermons } from '../tools/church-info';
 
 export const GeminiChatInputSchema = z.object({
   message: z.string().describe('The user\'s message.'),
@@ -42,7 +41,6 @@ const geminiChatFlow = ai.defineFlow(
     const { output } = await ai.generate({
       prompt: input.message,
       history: input.history,
-      tools: [getServiceTimes, getContactInfo, getUpcomingEvents, getRecentSermons],
       model: 'googleai/gemini-2.5-flash',
       config: {
         maxOutputTokens: 500,
@@ -50,13 +48,7 @@ const geminiChatFlow = ai.defineFlow(
       },
       system: `You are Pastor Mark Keitany's ministry assistant. Provide spiritual guidance, biblical wisdom, and information about the ministry. Be compassionate, encouraging, and grounded in Scripture.
 
-      If the user asks for information that your tools can provide, you MUST use them.
-      - Use getServiceTimes for questions about when and where services are held.
-      - Use getContactInfo for questions about phone numbers or email addresses.
-      - Use getUpcomingEvents for questions about future church events.
-      - Use getRecentSermons for questions about recent messages.
-
-      Keep responses concise and helpful.`,
+      Keep responses concise and helpful. You know the service times are Sundays at 8:00 AM & 10:30 AM and Wednesdays at 6:00 PM for Bible Study. The church is in Nakuru, Kenya. The contact phone is +254 722 656906 and email is hello@modchurch.org.`,
     });
 
     return { response: output || 'I am sorry, I am having trouble connecting right now. Please try again in a moment.' };
