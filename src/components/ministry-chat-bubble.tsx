@@ -17,7 +17,8 @@ interface Message {
 async function getAIResponse(userMessage: string): Promise<string> {
     try {
         const payload = { message: userMessage };
-        const response = await fetch('/api/ai/gemini-chat', {
+        // Point to the new, simpler API route
+        const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -25,8 +26,8 @@ async function getAIResponse(userMessage: string): Promise<string> {
 
         if (!response.ok) {
             const errorData = await response.json();
-            console.error('AI API Error:', errorData.details || errorData.error);
-            return "Grace and peace! I'm having a little trouble connecting right now. Please try again in a moment.";
+            console.error('API Error:', errorData.response);
+            return errorData.response || "Grace and peace! I'm having a little trouble connecting right now. Please try again in a moment.";
         }
 
         const data = await response.json();
