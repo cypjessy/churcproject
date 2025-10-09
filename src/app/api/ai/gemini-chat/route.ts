@@ -1,3 +1,4 @@
+
 // app/api/ai/gemini-chat/route.ts
 import { NextResponse } from 'next/server';
 
@@ -10,25 +11,25 @@ export async function POST(request: Request) {
         response: "Please share your message or prayer request. I'm here to support you." 
       });
     }
-
-    // Check if API key exists
-    if (!process.env.GEMINI_API_KEY) {
-      console.error('GEMINI_API_KEY is missing');
-      return NextResponse.json({ 
-        response: "Peace be with you! Thank you for your message. Our ministry team will respond to you shortly." 
-      });
-    }
     
     // Construct the full conversation history for the API
     const contents = history ? history.map((item: any) => ({
       role: item.role,
       parts: item.content
-    })) : [{
-      parts: [{
-        text: `You are Pastor Mark Keitany's ministry assistant. Provide spiritual guidance, biblical wisdom, and information about Christian ministry. Be compassionate, encouraging, and grounded in Scripture. Keep responses under 250 words.\n\nUser: ${message}\nAssistant:`
-      }]
-    }];
+    })) : [];
 
+    // Add the new user message to the history
+    contents.push({
+        role: 'user',
+        parts: [{ text: message }]
+    });
+
+    const systemInstruction = {
+        role: 'model',
+        parts: [{
+            text: `You are Pastor Mark Keitany's ministry assistant. Provide spiritual guidance, biblical wisdom, and information about Christian ministry. Be compassionate, encouraging, and grounded in Scripture. Keep responses under 250 words.`
+        }]
+    };
 
     // Directly call the Gemini API
     const response = await fetch(
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          contents: contents, // Use the full conversation history
+          contents: [systemInstruction, ...contents],
           generationConfig: {
             temperature: 0.7,
             maxOutputTokens: 500,
