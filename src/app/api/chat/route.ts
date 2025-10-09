@@ -1,9 +1,9 @@
+
 'use server';
 
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
-import type { FieldValue } from 'firebase-admin/firestore';
 
 const chatRequestSchema = z.object({
   message: z.string().min(1).max(1000),
