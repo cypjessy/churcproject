@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { MINISTRIES } from '@/lib/placeholder-data';
 
 type Props = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 // Generate static paths for all ministries
@@ -12,9 +12,10 @@ export async function generateStaticParams() {
   return MINISTRIES.map((ministry) => ({ slug: ministry.slug }));
 }
 
-// Metadata for SEO - synchronous approach
-export function generateMetadata({ params }: Props): Metadata {
-  const ministry = MINISTRIES.find((m) => m.slug === params.slug);
+// Metadata for SEO - now async and awaits params
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const ministry = MINISTRIES.find((m) => m.slug === slug);
 
   if (!ministry) {
     return { title: 'Ministry Not Found' };
@@ -26,9 +27,9 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-// Main page - synchronous component
-export default function MinistryPage({ params }: Props) {
-  const { slug } = params;
+// Main page — now async and awaits params
+export default async function MinistryPage({ params }: Props) {
+  const { slug } = await params;
   const ministry = MINISTRIES.find((m) => m.slug === slug);
 
   if (!ministry) notFound();
