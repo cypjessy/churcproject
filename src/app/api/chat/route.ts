@@ -1,5 +1,9 @@
-// app/api/chat/route.ts
+
+'use server';
+
 import { NextResponse } from 'next/server';
+import { ai } from '@/ai/genkit';
+import { getServiceTimes, getContactInfo, getUpcomingEvents, getRecentSermons } from '@/ai/tools/church-info';
 
 export async function POST(request: Request) {
   try {
@@ -11,36 +15,30 @@ export async function POST(request: Request) {
       });
     }
 
-    // Simple fallback responses for now - we'll add Gemini later
-    const lowerMessage = message.toLowerCase();
-    
-    if (lowerMessage.includes('pray') || lowerMessage.includes('prayer')) {
-      return NextResponse.json({ 
-        response: "I receive your prayer request. Remember the words of Philippians 4:6-7: 'Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.' Our prayer team will be interceding for you." 
-      });
-    }
-    
-    if (lowerMessage.includes('service') || lowerMessage.includes('time') || lowerMessage.includes('church')) {
-      return NextResponse.json({ 
-        response: "Our worship services are:\nSunday: 8:00 AM & 10:30 AM\nWednesday: 6:00 PM (Bible Study)\nWe'd love to welcome you! Our church is located in Nakuru, Kenya." 
-      });
-    }
-    
-    if (lowerMessage.includes('guidance') || lowerMessage.includes('help')) {
-      return NextResponse.json({ 
-        response: "I'm here to offer spiritual support. Proverbs 3:5-6 reminds us: 'Trust in the Lord with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight.'" 
-      });
-    }
+    const { output } = await ai.generate({
+      prompt: message,
+      model: 'googleai/gemini-2.5-flash',
+      tools: [getServiceTimes, getContactInfo, getUpcomingEvents, getRecentSermons],
+      system: `You are Pastor Mark Keitany's ministry assistant. Provide spiritual guidance, biblical wisdom, and information about the ministry. Be compassionate, encouraging, and grounded in Scripture.
 
-    // Default response
-    return NextResponse.json({ 
-      response: "Grace and peace to you! Thank you for your message. I'm Pastor Mark Keitany's ministry assistant. How can I support you in prayer or provide spiritual guidance today?" 
+      If the user asks for information that your tools can provide, you MUST use them.
+      - Use getServiceTimes for questions about when and where services are held.
+      - Use getContactInfo for questions about phone numbers or email addresses.
+      - Use getUpcomingEvents for questions about future church events.
+      - Use getRecentSermons for questions about recent messages.
+
+      Keep responses concise and helpful.`,
     });
 
-  } catch (error) {
+    return NextResponse.json({ 
+      response: output || "I am sorry, I am having trouble connecting right now. Please try again in a moment."
+    });
+
+  } catch (error: any) {
     console.error('Chat API Error:', error);
-    return NextResponse.json({ 
-      response: "Peace be with you! Thank you for reaching out. Our ministry team will respond to you shortly. How can we pray for you today?" 
-    });
+    return NextResponse.json(
+      { response: "I am currently unable to process this request. Please try again later." },
+      { status: 500 }
+    );
   }
 }
