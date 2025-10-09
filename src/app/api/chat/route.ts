@@ -3,10 +3,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
-import { admin } from '@/lib/firebase-admin'; // Use isolated admin instance
-import { FieldValue } from 'firebase-admin/firestore';
-
-const firestore = admin.firestore();
+import type { FieldValue } from 'firebase-admin/firestore';
 
 const chatRequestSchema = z.object({
   message: z.string().min(1).max(1000),
@@ -67,6 +64,10 @@ const getCodedResponse = (message: string, userName?: string): string => {
 
 async function saveChatToFirestore(data: { userName: string, location?: string, userMessage: string, assistantMessage: string }) {
   try {
+    const admin = (await import('@/lib/firebase-admin')).default;
+    const firestore = admin.firestore();
+    const FieldValue = admin.firestore.FieldValue;
+
     const chatRef = firestore.collection('chatSessions').doc();
     await chatRef.set({
       ...data,
@@ -91,7 +92,8 @@ export async function POST(req: Request) {
     const responseMessage = getCodedResponse(message, user_name);
 
     // Save the interaction to Firestore in the background
-    await saveChatToFirestore({
+    // This is a fire-and-forget operation from the user's perspective
+    saveChatToFirestore({
       userName: user_name || 'Anonymous',
       location: location || 'Not provided',
       userMessage: message,
