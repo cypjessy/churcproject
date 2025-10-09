@@ -3,9 +3,11 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { firestore } from '@/ai/firebase';
+import { admin } from '@/lib/firebase-admin';
 import { SERVICE_TIMES } from '@/lib/placeholder-data';
 import { Timestamp } from 'firebase-admin/firestore';
+
+const firestore = admin.firestore();
 
 // Tool to get church service times
 export const getServiceTimes = ai.defineTool(
