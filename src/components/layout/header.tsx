@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -41,6 +42,7 @@ export function Header() {
   const mainSiteLinks = [
       { href: '/register', label: 'Register' },
       { href: '/home-church-registration', label: 'Home Church Registration' },
+      { href: '/appointment', label: 'Book Appointment' },
   ];
 
   return (
