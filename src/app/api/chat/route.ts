@@ -59,9 +59,12 @@ export async function POST(request: Request) {
     );
 
     if (!response.ok) {
-        const errorBody = await response.text();
-        console.error("Gemini API Error:", response.status, errorBody);
-        throw new Error('The AI service is currently experiencing issues. Please try again later.');
+        // Simple error handling
+        console.error("Gemini API Error:", response.status, await response.text());
+        return NextResponse.json(
+          { response: "I'm sorry, I'm having trouble connecting to my knowledge base at the moment. Please try again shortly." },
+          { status: 500 }
+        );
     }
 
     const data = await response.json();
@@ -73,10 +76,9 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error("Chat API Error:", error);
     // Fallback response in case of any unhandled error
-    return NextResponse.json({ 
-      response: "Grace and peace to you! I seem to be having some technical difficulties at the moment. Please feel free to browse our website for information, and know that you are in our prayers." 
-    }, { status: 500 });
+    return NextResponse.json(
+        { response: "Grace and peace to you! I seem to be having some technical difficulties. Please feel free to browse our website for information, and know that you are in our prayers." }, 
+        { status: 500 }
+    );
   }
 }
-
-    

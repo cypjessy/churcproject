@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
@@ -15,24 +14,6 @@ interface Message {
   content: string;
 }
 
-const getFallbackResponse = (userMessage: string): string => {
-  const lowerMessage = userMessage.toLowerCase();
-  
-  if (lowerMessage.includes('pray') || lowerMessage.includes('prayer')) {
-    return "Of course. I am here to stand with you in prayer. Philippians 4:6-7 encourages us, 'Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.' Our prayer team will be lifting you up.";
-  }
-  
-  if (lowerMessage.includes('service') || lowerMessage.includes('time') || lowerMessage.includes('location')) {
-    return `Our main worship services are on Sunday at 8:00 AM & 10:30 AM, and our mid-week Bible Study is on Wednesday at 6:00 PM. We are located in Nakuru, Kenya. We would be honored to have you join us!`;
-  }
-  
-  if (lowerMessage.includes('counseling') || lowerMessage.includes('help') || lowerMessage.includes('advice')) {
-    return "I am here for you for spiritual encouragement. For deeper personal or family matters, Pastor Mark Keitany and our pastoral team offer biblical counseling. Please contact the church office at hello@modchurch.org to schedule a time. You are not alone in this.";
-  }
-  
-  return "Thank you for your message. I am here to assist you with spiritual questions or information about our ministry. How can I help you today?";
-};
-
 async function getGeminiAIResponse(userMessage: string): Promise<string> {
     try {
         const payload = { message: userMessage };
@@ -43,25 +24,17 @@ async function getGeminiAIResponse(userMessage: string): Promise<string> {
         });
 
         if (!response.ok) {
-            console.error('AI API Error:', {
-              status: response.status,
-              statusText: response.statusText,
-              body: await response.text(),
-            });
-            return getFallbackResponse(userMessage);
+            // This is a simple fallback if the API has an error
+            return "Grace and peace! I'm having a little trouble connecting right now. Please try again in a moment. You are in our prayers.";
         }
 
         const data = await response.json();
-        
-        if (data.response && typeof data.response === 'string') {
-            return data.response;
-        }
-        
-        return getFallbackResponse(userMessage);
+        return data.response || "Thank you for your message. How can I help you today?";
 
     } catch (error) {
         console.error('Chat API Network Error:', error);
-        return getFallbackResponse(userMessage);
+        // Fallback for network errors
+        return "It seems I can't connect to the network. Please check your connection or try again later.";
     }
 }
 
