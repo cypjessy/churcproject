@@ -7,7 +7,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { 
   LayoutDashboard, 
-  Bot, 
   Church, 
   CalendarClock, 
   UserCheck, 
@@ -30,12 +29,6 @@ const navigation = [
     href: '/admin', 
     icon: LayoutDashboard,
     badge: null
-  },
-  { 
-    name: 'AI Assistant', 
-    href: '/admin/chats', 
-    icon: Bot,
-    badge: 'unreadChats'
   },
   { 
     name: 'Home Churches', 
@@ -83,7 +76,7 @@ export function AdminSidebar() {
   const { stats, signOut } = useAdmin();
   const router = useRouter();
 
-  const totalPriorityItems = stats.importantAppointments + stats.importantChats;
+  const totalPriorityItems = stats.importantAppointments;
 
   const handleBackToSite = async () => {
     await signOut();

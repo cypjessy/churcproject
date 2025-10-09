@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -46,8 +47,6 @@ interface AdminStats {
   cancelledAppointments: number;
   rescheduledAppointments: number;
   importantAppointments: number;
-  unreadChats: number;
-  importantChats: number;
   unreadVisits: number;
   upcomingEvents: number;
   homeChurches: number;
@@ -64,7 +63,6 @@ interface AdminContextType {
   error: FirestoreError | null;
   stats: AdminStats;
   members: DocumentData[];
-  chats: DocumentData[];
   homeChurches: HomeChurch[];
   appointments: DocumentData[];
   visits: DocumentData[];
@@ -115,8 +113,6 @@ const defaultStats: AdminStats = {
   cancelledAppointments: 0,
   rescheduledAppointments: 0,
   importantAppointments: 0,
-  unreadChats: 0,
-  importantChats: 0,
   unreadVisits: 0,
   upcomingEvents: 0,
   homeChurches: 0,
@@ -140,7 +136,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<FirestoreError | null>(null);
 
   const [members, setMembers] = useState<DocumentData[]>([]);
-  const [chats, setChats] = useState<DocumentData[]>([]);
   const [homeChurches, setHomeChurches] = useState<HomeChurch[]>([]);
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
   const [visits, setVisits] = useState<DocumentData[]>([]);
@@ -186,10 +181,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setIsDataLoading(true);
     setError(null);
 
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const sevenDaysAgoTimestamp = Timestamp.fromDate(sevenDaysAgo);
-
     const collections = [
       { name: 'members', setState: setMembers, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({
@@ -212,15 +203,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               cancelledAppointments: docs.filter(d => d.status === 'cancelled').length,
               rescheduledAppointments: docs.filter(d => d.status === 'rescheduled').length,
               importantAppointments: docs.filter(d => d.isImportant).length,
-          }));
-      }},
-      { name: 'chats', setState: setChats, queryBuilder: (ref: any) => query(ref, where('startTime', '>=', sevenDaysAgoTimestamp), orderBy('startTime', 'desc')), calculateStats: (docs: DocumentData[]) => {
-          const activeChats = docs.filter(d => !d.archived);
-          setChats(activeChats);
-          setStats(prev => ({
-              ...prev, 
-              unreadChats: activeChats.filter(d => !d.read).length,
-              importantChats: activeChats.filter(d => d.isImportant).length
           }));
       }},
       { name: 'visits', setState: setVisits, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
@@ -260,12 +242,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       return onSnapshot(q, 
         (snapshot) => {
           const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-          if (name === 'chats') {
-            calculateStats(docs); // For chats, we filter *then* set state
-          } else {
-            setState(docs as any);
-            calculateStats(docs);
-          }
+          setState(docs as any);
+          calculateStats(docs);
         },
         (err) => {
           console.error(`Error fetching ${name}:`, err);
@@ -300,7 +278,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     error,
     stats,
     members,
-    chats,
     homeChurches,
     appointments,
     visits,

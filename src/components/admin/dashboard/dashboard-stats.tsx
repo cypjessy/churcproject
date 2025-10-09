@@ -7,7 +7,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { 
   Users, 
   Calendar, 
-  MessageSquare, 
   Home, 
   UserPlus, 
   Church,
@@ -65,12 +64,6 @@ const statConfigs = {
     color: 'amber',
     gradient: 'from-amber-500 to-yellow-500'
   },
-  unreadChats: { 
-    label: 'Unread Chats', 
-    icon: MessageSquare, 
-    color: 'blue',
-    gradient: 'from-blue-500 to-sky-500'
-  },
   unreadVisits: { 
     label: 'Planned Visits', 
     icon: Home, 
@@ -122,7 +115,7 @@ export function DashboardStats() {
     'onlineAttendance',
     'totalFamilies',
     'pendingAppointments',
-    'unreadChats',
+    'unreadVisits',
   ];
 
   return (

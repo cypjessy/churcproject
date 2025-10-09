@@ -9,7 +9,6 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Inter } from 'next/font/google';
 import { Toaster as SonnerToaster } from 'sonner';
-import { ChatBubble } from '@/components/chat-bubble';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { usePerformanceMonitoring } from '@/hooks/use-performance';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -73,7 +72,6 @@ export default function RootLayout({
               <div>{children}</div>
             </main>
             {!isAdminPage && <Footer />}
-            <ChatBubble />
             <SonnerToaster richColors theme="dark" />
           </ErrorBoundary>
         </FirebaseClientProvider>

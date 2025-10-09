@@ -7,18 +7,18 @@ import { useAdmin } from '@/contexts/admin-context';
 import { Timestamp } from 'firebase/firestore';
 import { formatDistanceToNow } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bot, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface ActivityItem {
-  type: 'member' | 'chat';
+  type: 'member';
   description: string;
   time: string;
   icon: React.ElementType;
 }
 
 export function RecentActivity() {
-  const { members, chats, isLoading } = useAdmin();
+  const { members, isLoading } = useAdmin();
 
   const combinedActivity = React.useMemo(() => {
     const memberActivities = (members || []).map((member: any) => ({
@@ -29,19 +29,11 @@ export function RecentActivity() {
       icon: UserPlus,
     }));
 
-    const chatActivities = (chats || []).map((chat: any) => ({
-      type: 'chat' as const,
-      description: `New chat started: "${chat.firstMessage?.substring(0, 30)}..."`,
-      time: chat.startTime ? formatDistanceToNow(chat.startTime.toDate(), { addSuffix: true }) : 'unknown',
-      timestamp: chat.startTime as Timestamp,
-      icon: Bot,
-    }));
-
-    return [...memberActivities, ...chatActivities]
+    return [...memberActivities]
       .filter(item => item.timestamp)
       .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())
       .slice(0, 15);
-  }, [members, chats]);
+  }, [members]);
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-white/20 shadow-md">

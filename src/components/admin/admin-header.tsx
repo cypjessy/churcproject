@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -20,8 +21,8 @@ import { Skeleton } from '../ui/skeleton';
 
 export function AdminHeader() {
   const { toggleSidebar, user, stats, signOut, isUserLoading } = useAdmin();
-  const totalNotifications = stats.unreadChats + stats.pendingAppointments + stats.unreadVisits;
-  const totalPriorityItems = stats.importantAppointments + stats.importantChats;
+  const totalNotifications = stats.pendingAppointments + stats.unreadVisits;
+  const totalPriorityItems = stats.importantAppointments;
 
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center gap-x-6 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg px-4 sm:px-6 lg:px-8">
@@ -71,14 +72,6 @@ export function AdminHeader() {
                     <span>{totalPriorityItems} priority item(s) need review</span>
                     </div>
                   </DropdownMenuItem>
-                )}
-                {stats.unreadChats > 0 && (
-                <DropdownMenuItem>
-                    <div className="flex items-center space-x-3 w-full">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                    <span>{stats.unreadChats} unread chat(s)</span>
-                    </div>
-                </DropdownMenuItem>
                 )}
                 {stats.pendingAppointments > 0 && (
                 <DropdownMenuItem>
