@@ -1,16 +1,21 @@
 {
-  "name": "Mountain of Deliverance Church",
-  "short_name": "MOD Church",
+  "name": "Sanctuary Online",
+  "short_name": "Sanctuary",
   "description": "Experience God's love, find your purpose, and connect with a vibrant community of believers.",
   "start_url": "/",
-  "display": "fullscreen",
+  "display": "standalone",
   "background_color": "#1a202c",
   "theme_color": "#f6ad55",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
