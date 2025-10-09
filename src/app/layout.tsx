@@ -13,7 +13,6 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { usePerformanceMonitoring } from '@/hooks/use-performance';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { useEffect } from 'react';
-import { MinistryChatBubble } from '@/components/ministry-chat-bubble';
 
 // Add type declaration for gtag
 declare const gtag: Function;
@@ -73,7 +72,6 @@ export default function RootLayout({
               <div>{children}</div>
             </main>
             {!isAdminPage && <Footer />}
-            {!isAdminPage && <MinistryChatBubble />}
             <SonnerToaster richColors theme="dark" />
           </ErrorBoundary>
         </FirebaseClientProvider>
