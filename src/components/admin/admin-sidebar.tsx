@@ -16,7 +16,8 @@ import {
   ArrowLeft,
   Settings,
   Home,
-  Star
+  Star,
+  MessageSquare
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -28,6 +29,12 @@ const navigation = [
     name: 'Dashboard', 
     href: '/admin', 
     icon: LayoutDashboard,
+    badge: null
+  },
+  {
+    name: 'Chats',
+    href: '/admin/chats',
+    icon: MessageSquare,
     badge: null
   },
   { 

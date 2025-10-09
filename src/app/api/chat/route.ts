@@ -3,20 +3,17 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
+import { firestore } from '@/firebase/server';
+import { FieldValue } from 'firebase-admin/firestore';
 
-// Extended to include user_name and location
 const chatRequestSchema = z.object({
   message: z.string().min(1).max(1000),
   user_name: z.string().optional(),
   location: z.string().optional(),
 });
 
-// A simple keyword-based response system
 const getCodedResponse = (message: string, userName?: string): string => {
   const lowerCaseMessage = message.toLowerCase();
-
-  // Log the request for monitoring
-  console.log("Chat API Request:", { message, userName, timestamp: new Date().toISOString() });
 
   if (lowerCaseMessage.includes('service') || lowerCaseMessage.includes('time')) {
     const serviceTimes = SERVICE_TIMES.map(s => `- ${s.name}: ${s.time}`).join('\n  ');
@@ -63,9 +60,21 @@ const getCodedResponse = (message: string, userName?: string): string => {
       return `We are a Bible-believing church dedicated to sharing the transformative love of Jesus Christ. Our mission is to cultivate a space where people can have a life-changing encounter with God. For a deeper look at our specific beliefs, we encourage you to visit us for a service!`;
   }
 
-  // Default response if no keywords match
   return `Thank you for your message, ${userName || 'friend'}. You can ask me about service times, location, or how to contact us. For more detailed questions, please email us at hello@modchurch.org.`;
 };
+
+async function saveChatToFirestore(data: { userName: string, location?: string, userMessage: string, assistantMessage: string }) {
+  try {
+    const chatRef = firestore.collection('chatSessions').doc();
+    await chatRef.set({
+      ...data,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  } catch (error) {
+    console.error('Failed to save chat to Firestore:', error);
+    // We don't throw here because responding to the user is the priority.
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -76,13 +85,23 @@ export async function POST(req: Request) {
       return NextResponse.json({ response: 'Invalid request.' }, { status: 400 });
     }
 
-    const { message, user_name } = validation.data;
-    const response = getCodedResponse(message, user_name);
+    const { message, user_name, location } = validation.data;
+    const responseMessage = getCodedResponse(message, user_name);
 
-    // Simulate a small delay to make it feel interactive
+    // Save the interaction to Firestore in the background
+    if (process.env.NODE_ENV === 'production') { // Optional: only save in production
+      await saveChatToFirestore({
+        userName: user_name || 'Anonymous',
+        location: location || 'Not provided',
+        userMessage: message,
+        assistantMessage: responseMessage,
+      });
+    }
+
+    // Simulate a small delay
     await new Promise(resolve => setTimeout(resolve, 300));
 
-    return NextResponse.json({ response });
+    return NextResponse.json({ response: responseMessage });
 
   } catch (error) {
     console.error('Chat API Error:', error);
