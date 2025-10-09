@@ -1,54 +1,6 @@
 
 {
   "entities": {
-    "ChatSession": {
-      "title": "Chat Session",
-      "type": "object",
-      "description": "Represents a single chat conversation with the ministry assistant.",
-      "properties": {
-        "userName": {
-          "type": "string",
-          "description": "The name of the user engaging in the chat."
-        },
-        "location": {
-          "type": "string",
-          "description": "The location provided by the user."
-        },
-        "messages": {
-          "type": "array",
-          "description": "The history of messages in the conversation.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "role": {
-                "type": "string",
-                "enum": [
-                  "user",
-                  "assistant"
-                ]
-              },
-              "content": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "role",
-              "content"
-            ]
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp of when the chat interaction occurred."
-        }
-      },
-      "required": [
-        "userName",
-        "messages",
-        "createdAt"
-      ]
-    },
     "Event": {
       "title": "Event",
       "type": "object",
@@ -402,12 +354,6 @@
     ]
   },
   "firestore": {
-    "/chatSessions/{chatSessionId}": {
-      "schema": {
-        "$ref": "#/entities/ChatSession"
-      },
-      "description": "Stores individual chat interactions with the ministry assistant."
-    },
     "/events/{eventId}": {
       "schema": {
         "$ref": "#/entities/Event"

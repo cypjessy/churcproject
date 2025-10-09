@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -15,9 +14,7 @@ import {
   Clapperboard,
   ArrowLeft,
   Settings,
-  Home,
-  Star,
-  MessageSquare
+  Home
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -29,12 +26,6 @@ const navigation = [
     name: 'Dashboard', 
     href: '/admin', 
     icon: LayoutDashboard,
-    badge: null
-  },
-  {
-    name: 'Chats',
-    href: '/admin/chats',
-    icon: MessageSquare,
     badge: null
   },
   { 
@@ -83,8 +74,6 @@ export function AdminSidebar() {
   const { stats, signOut } = useAdmin();
   const router = useRouter();
 
-  const totalPriorityItems = stats.importantAppointments;
-
   const handleBackToSite = async () => {
     await signOut();
     router.push('/');
@@ -110,25 +99,6 @@ export function AdminSidebar() {
       {/* Navigation */}
       <ScrollArea className="flex-1 px-4 py-6">
         <nav className="space-y-1">
-          {totalPriorityItems > 0 && (
-              <Link
-                href="/admin"
-                className="group flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-200 bg-yellow-400/20 text-yellow-300 border border-yellow-500/50 shadow-sm mb-4 hover:scale-105"
-              >
-                <div className="flex items-center space-x-3">
-                  <Star className='h-5 w-5 text-yellow-400' />
-                  <span className="font-semibold">Priority Items</span>
-                </div>
-                
-                <Badge 
-                    variant={"default"}
-                    className="px-2 py-1 text-xs min-w-[20px] justify-center bg-yellow-400 text-black"
-                  >
-                    {totalPriorityItems}
-                  </Badge>
-              </Link>
-          )}
-
           {navigation.map((item) => {
             const isActive = pathname === item.href;
             const badgeCount = item.badge ? stats[item.badge as keyof typeof stats] : 0;

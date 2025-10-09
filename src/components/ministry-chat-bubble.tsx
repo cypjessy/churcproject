@@ -1,17 +1,14 @@
-
 'use client';
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, MessageSquare, X, Bot, User, Loader2, MapPin } from 'lucide-react';
+import { Send, MessageSquare, X, Bot, User, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import { doc, collection } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
-import { createChatSession, updateChatSession } from '@/app/actions/chat-actions';
+import { getCodedResponse } from '@/app/actions/chat-actions';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -23,216 +20,59 @@ export function MinistryChatBubble() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [chatState, setChatState] = useState<'pre-chat' | 'chatting'>('pre-chat');
-  const [userName, setUserName] = useState('');
-  const [location, setLocation] = useState('');
-  const [chatSessionId, setChatSessionId] = useState<string | null>(null);
-  const firestore = useFirestore();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
-        setTimeout(() => {
-            const viewport = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
-            if (viewport) {
-                viewport.scrollTop = viewport.scrollHeight;
-            }
-        }, 0);
+      setTimeout(() => {
+        const viewport = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
+        if (viewport) {
+          viewport.scrollTop = viewport.scrollHeight;
+        }
+      }, 0);
     }
-  };
-
-  useEffect(() => {
-    if (isOpen && chatState === 'chatting') {
-        scrollToBottom();
-    }
-  }, [isOpen, messages, chatState]);
-
-  const handleStartChat = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!userName.trim() || !firestore) return;
-
-    setIsLoading(true);
-    const newSessionId = doc(collection(firestore, 'id_generator')).id;
-    setChatSessionId(newSessionId);
-
-    const welcomeMessageContent = `Welcome, ${userName}! How can I help you today? You can ask about service times, locations, or how to get involved.`;
-    
-    const result = await createChatSession({
-      sessionId: newSessionId,
-      userName: userName,
-      location: location,
-      initialMessage: welcomeMessageContent
-    });
-
-    if (result.success) {
-        setMessages([{ role: 'assistant', content: welcomeMessageContent }]);
-        setChatState('chatting');
-    } else {
-        console.error("Failed to create chat session:", result.error);
-        // Optionally, show a toast to the user
-    }
-    setIsLoading(false);
   };
   
+  useEffect(() => {
+    if (isOpen) {
+        if (messages.length === 0) {
+             setMessages([{ role: 'assistant', content: "Welcome! Ask me about service times, our location, or how to contact us." }]);
+        }
+        scrollToBottom();
+    }
+  }, [isOpen, messages.length]);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
   const handleSend = async (e: FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim() || isLoading || !chatSessionId) return;
+    if (!inputValue.trim() || isLoading) return;
 
     const userMessage: Message = { role: 'user', content: inputValue };
     setMessages((prev) => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
 
-    const result = await updateChatSession({
-        sessionId: chatSessionId,
-        userMessage: userMessage.content,
-        userName: userName,
-    });
-
-    if (result.success && result.response) {
-      const assistantMessage: Message = { role: 'assistant', content: result.response };
-      setMessages((prev) => [...prev, assistantMessage]);
-    } else {
-      console.error("Failed to send message:", result.error);
-      const errorMessage: Message = { role: 'assistant', content: "Sorry, I couldn't send your message. Please try again." };
-      setMessages((prev) => [...prev, errorMessage]);
-    }
+    const assistantMessageContent = await getCodedResponse(userMessage.content);
+    const assistantMessage: Message = { role: 'assistant', content: assistantMessageContent };
     
-    setIsLoading(false);
+    // Simulate a small delay for a more natural feel
+    setTimeout(() => {
+        setMessages((prev) => [...prev, assistantMessage]);
+        setIsLoading(false);
+    }, 500);
   };
   
   const handleToggleOpen = (open: boolean) => {
     setIsOpen(open);
     if (!open) {
-      // Reset state when closing
-      setChatState('pre-chat');
+      // Optional: Reset state when closing if you want conversations to be fresh each time
       setMessages([]);
-      setUserName('');
-      setLocation('');
       setInputValue('');
-      setChatSessionId(null);
     }
   };
-
-  const renderPreChat = () => (
-    <div className="flex flex-col justify-center h-full p-6 text-center">
-      <Avatar className="h-16 w-16 mx-auto mb-4">
-        <AvatarFallback className="bg-primary/20 text-primary">
-          <Bot className="h-8 w-8" />
-        </AvatarFallback>
-      </Avatar>
-      <h3 className="font-semibold text-lg text-white mb-2">Welcome!</h3>
-      <p className="text-sm text-slate-300 mb-6">Please enter your name and location to start the chat.</p>
-      <form onSubmit={handleStartChat} className="space-y-4">
-        <div className="relative">
-          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            type="text"
-            placeholder="Your Name"
-            value={userName}
-            onChange={(e) => setUserName(e.target.value)}
-            className="bg-slate-800 border-slate-700 pl-9"
-            autoFocus
-            disabled={isLoading}
-          />
-        </div>
-        <div className="relative">
-           <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-                type="text"
-                placeholder="Your Location (Optional)"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="bg-slate-800 border-slate-700 pl-9"
-                disabled={isLoading}
-            />
-        </div>
-        <Button type="submit" className="w-full" disabled={!userName.trim() || isLoading}>
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Start Chat'}
-        </Button>
-      </form>
-    </div>
-  );
-
-  const renderChat = () => (
-    <>
-        <ScrollArea className="flex-grow p-4" ref={scrollAreaRef}>
-            <div className="space-y-6">
-            {messages.map((message, index) => (
-                <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: index * 0.1 }}
-                className={cn(
-                    'flex items-end gap-3',
-                    message.role === 'user' ? 'justify-end' : 'justify-start'
-                )}
-                >
-                {message.role === 'assistant' && (
-                    <Avatar className="h-7 w-7">
-                    <AvatarFallback className="bg-primary/20 text-primary">
-                        <Bot className="h-4 w-4" />
-                    </AvatarFallback>
-                    </Avatar>
-                )}
-                <div
-                    className={cn(
-                    'max-w-[80%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap',
-                    message.role === 'user'
-                        ? 'bg-primary text-primary-foreground rounded-br-none'
-                        : 'bg-slate-800 text-slate-200 rounded-bl-none'
-                    )}
-                >
-                    {message.content}
-                </div>
-                {message.role === 'user' && (
-                    <Avatar className="h-7 w-7">
-                    <AvatarFallback className="bg-slate-700">
-                        <User className="h-4 w-4" />
-                    </AvatarFallback>
-                    </Avatar>
-                )}
-                </motion.div>
-            ))}
-            {isLoading && (
-                <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-end gap-3 justify-start"
-                >
-                <Avatar className="h-7 w-7">
-                    <AvatarFallback className="bg-primary/20 text-primary">
-                    <Bot className="h-4 w-4" />
-                    </AvatarFallback>
-                </Avatar>
-                <div className="bg-slate-800 rounded-2xl rounded-bl-none px-4 py-3">
-                    <Loader2 className="h-5 w-5 text-slate-400 animate-spin" />
-                </div>
-                </motion.div>
-            )}
-            </div>
-        </ScrollArea>
-        
-        <footer className="p-4 border-t border-primary/20 flex-shrink-0">
-            <form onSubmit={handleSend} className="flex items-center gap-2">
-            <Input
-                type="text"
-                placeholder="Ask a question..."
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                className="flex-grow bg-slate-800 border-slate-700"
-                autoComplete="off"
-                disabled={isLoading}
-            />
-            <Button type="submit" size="icon" disabled={isLoading || !inputValue.trim()}>
-                <Send className="h-5 w-5" />
-            </Button>
-            </form>
-        </footer>
-    </>
-  );
-
 
   return (
     <>
@@ -288,8 +128,80 @@ export function MinistryChatBubble() {
                 </Button>
               </header>
 
-              {chatState === 'pre-chat' ? renderPreChat() : renderChat()}
+               <ScrollArea className="flex-grow p-4" ref={scrollAreaRef}>
+                <div className="space-y-6">
+                  {messages.map((message, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: index * 0.1 }}
+                      className={cn(
+                        'flex items-end gap-3',
+                        message.role === 'user' ? 'justify-end' : 'justify-start'
+                      )}
+                    >
+                      {message.role === 'assistant' && (
+                        <Avatar className="h-7 w-7">
+                          <AvatarFallback className="bg-primary/20 text-primary">
+                            <Bot className="h-4 w-4" />
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
+                      <div
+                        className={cn(
+                          'max-w-[80%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap',
+                          message.role === 'user'
+                            ? 'bg-primary text-primary-foreground rounded-br-none'
+                            : 'bg-slate-800 text-slate-200 rounded-bl-none'
+                        )}
+                      >
+                        {message.content}
+                      </div>
+                      {message.role === 'user' && (
+                        <Avatar className="h-7 w-7">
+                          <AvatarFallback className="bg-slate-700">
+                            <User className="h-4 w-4" />
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
+                    </motion.div>
+                  ))}
+                  {isLoading && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-end gap-3 justify-start"
+                    >
+                      <Avatar className="h-7 w-7">
+                        <AvatarFallback className="bg-primary/20 text-primary">
+                          <Bot className="h-4 w-4" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="bg-slate-800 rounded-2xl rounded-bl-none px-4 py-3">
+                        <Loader2 className="h-5 w-5 text-slate-400 animate-spin" />
+                      </div>
+                    </motion.div>
+                  )}
+                </div>
+              </ScrollArea>
               
+              <footer className="p-4 border-t border-primary/20 flex-shrink-0">
+                <form onSubmit={handleSend} className="flex items-center gap-2">
+                  <Input
+                    type="text"
+                    placeholder="Ask a question..."
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    className="flex-grow bg-slate-800 border-slate-700"
+                    autoComplete="off"
+                    disabled={isLoading}
+                  />
+                  <Button type="submit" size="icon" disabled={isLoading || !inputValue.trim()}>
+                    <Send className="h-5 w-5" />
+                  </Button>
+                </form>
+              </footer>
             </div>
           </motion.div>
         )}

@@ -1,26 +1,10 @@
 'use server';
 
-import { z } from 'zod';
 import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
-import admin from 'firebase-admin';
 
-// Initialize Firebase Admin SDK if not already initialized
-if (!admin.apps.length) {
-  try {
-    admin.initializeApp({
-      credential: admin.credential.applicationDefault(),
-    });
-  } catch (error) {
-    console.error('Firebase admin initialization error', error);
-  }
-}
-
-const firestore = admin.firestore();
-const FieldValue = admin.firestore.FieldValue;
-
-const getCodedResponse = (message: string, userName?: string): string => {
+export const getCodedResponse = async (message: string): Promise<string> => {
   const lowerCaseMessage = message.toLowerCase();
-
+  
   if (lowerCaseMessage.includes('service') || lowerCaseMessage.includes('time')) {
     const serviceTimes = SERVICE_TIMES.map(s => `- ${s.name}: ${s.time}`).join('\n  ');
     return `Of course! Here are our service times:\n\n${serviceTimes}`;
@@ -55,67 +39,5 @@ const getCodedResponse = (message: string, userName?: string): string => {
   if (lowerCaseMessage.includes('believe') || lowerCaseMessage.includes('beliefs')) {
       return `We are a Bible-believing church dedicated to sharing the transformative love of Jesus Christ. Our mission is to cultivate a space where people can have a life-changing encounter with God. For a deeper look at our specific beliefs, we encourage you to visit us for a service!`;
   }
-  return `Thank you for your message, ${userName || 'friend'}. You can ask me about service times, location, or how to contact us. For more detailed questions, please email us at hello@modchurch.org.`;
+  return `Thank you for your message. You can ask me about service times, location, or how to contact us. For more detailed questions, please email us at hello@modchurch.org.`;
 };
-
-
-const createSessionSchema = z.object({
-  sessionId: z.string(),
-  userName: z.string(),
-  location: z.string().optional(),
-  initialMessage: z.string(),
-});
-
-export async function createChatSession(data: z.infer<typeof createSessionSchema>) {
-  try {
-    const validation = createSessionSchema.safeParse(data);
-    if (!validation.success) {
-      throw new Error('Invalid data for creating chat session.');
-    }
-    
-    const { sessionId, userName, location, initialMessage } = validation.data;
-    
-    const chatRef = firestore.collection('chatSessions').doc(sessionId);
-    await chatRef.set({
-      userName: userName,
-      location: location || 'Not provided',
-      createdAt: FieldValue.serverTimestamp(),
-      messages: [{ role: 'assistant', content: initialMessage }]
-    });
-    return { success: true };
-  } catch (error) {
-    console.error('Error creating chat session:', error);
-    return { success: false, error: (error as Error).message };
-  }
-}
-
-const updateSessionSchema = z.object({
-    sessionId: z.string(),
-    userMessage: z.string(),
-    userName: z.string().optional(),
-});
-
-export async function updateChatSession(data: z.infer<typeof updateSessionSchema>) {
-    try {
-        const validation = updateSessionSchema.safeParse(data);
-        if (!validation.success) {
-          throw new Error('Invalid data for updating chat session.');
-        }
-
-        const { sessionId, userMessage, userName } = validation.data;
-        const assistantMessage = getCodedResponse(userMessage, userName);
-
-        const chatRef = firestore.collection('chatSessions').doc(sessionId);
-        await chatRef.update({
-            messages: FieldValue.arrayUnion(
-                { role: 'user', content: userMessage },
-                { role: 'assistant', content: assistantMessage }
-            )
-        });
-
-        return { success: true, response: assistantMessage };
-    } catch (error) {
-        console.error('Error updating chat session:', error);
-        return { success: false, error: (error as Error).message, response: "I'm having trouble at the moment. Please try again." };
-    }
-}

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -32,16 +31,6 @@ export interface HomeChurch extends DocumentData {
   location: string;
   members: { name: string; phone: string; gender: string; category: string; }[];
 }
-
-export interface ChatSession extends DocumentData {
-  id: string;
-  userName: string;
-  location: string;
-  userMessage: string;
-  assistantMessage: string;
-  createdAt: Timestamp;
-}
-
 
 interface AdminStats {
   totalMembers: number;
@@ -78,7 +67,6 @@ interface AdminContextType {
   events: Event[];
   sermons: Sermon[];
   families: DocumentData[];
-  chatSessions: ChatSession[];
   signOut: () => Promise<void>;
   refetchMembers: () => void;
   isSidebarOpen: boolean;
@@ -151,8 +139,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<Event[]>([]);
   const [sermons, setSermons] = useState<Sermon[]>([]);
   const [families, setFamilies] = useState<DocumentData[]>([]);
-  const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
-
+  
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
   const [isCreateEventSheetOpen, setCreateEventSheetOpen] = useState(false);
@@ -243,7 +230,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       }},
       { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
-      { name: 'chatSessions', setState: setChatSessions, queryBuilder: (ref: any) => query(ref, orderBy('createdAt', 'desc')), calculateStats: () => {} },
     ];
 
     const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
@@ -294,7 +280,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     events,
     sermons,
     families,
-    chatSessions,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,
