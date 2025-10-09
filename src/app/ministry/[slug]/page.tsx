@@ -1,4 +1,3 @@
-
 import { notFound } from 'next/navigation';
 import MinistryClientPage from './ministry-client-page';
 import type { Metadata } from 'next';
@@ -8,15 +7,14 @@ type Props = {
   params: { slug: string };
 };
 
+// Generate static paths for all ministries
 export async function generateStaticParams() {
-  return MINISTRIES.map((ministry) => ({
-    slug: ministry.slug,
-  }));
+  return MINISTRIES.map((ministry) => ({ slug: ministry.slug }));
 }
 
+// Metadata for SEO - synchronous approach
 export function generateMetadata({ params }: Props): Metadata {
-  const { slug } = params;
-  const ministry = MINISTRIES.find((m) => m.slug === slug);
+  const ministry = MINISTRIES.find((m) => m.slug === params.slug);
 
   if (!ministry) {
     return { title: 'Ministry Not Found' };
@@ -28,6 +26,7 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
+// Main page - synchronous component
 export default function MinistryPage({ params }: Props) {
   const { slug } = params;
   const ministry = MINISTRIES.find((m) => m.slug === slug);
