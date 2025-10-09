@@ -4,6 +4,10 @@ import { notFound } from 'next/navigation';
 import TopicClientPage from './topic-client-page';
 import type { Metadata } from 'next';
 
+type Props = {
+  params: { topic: string };
+};
+
 type TopicContent = {
   title: string;
   introduction: string;
@@ -17,7 +21,7 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: { params: { topic: string } }): Promise<Metadata> {
+export function generateMetadata({ params }: Props): Metadata {
   const { topic } = params;
   const data = (TOPIC_CONTENT as Record<string, TopicContent>)[topic];
 
@@ -33,7 +37,7 @@ export async function generateMetadata({ params }: { params: { topic: string } }
   }
 }
 
-export default function TopicPage({ params }: { params: { topic: string } }) {
+export default function TopicPage({ params }: Props) {
   const topic = (TOPIC_CONTENT as Record<string, TopicContent>)[params.topic];
 
   if (!topic) {

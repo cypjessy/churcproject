@@ -1,3 +1,4 @@
+
 import { notFound } from 'next/navigation';
 import MinistryClientPage from './ministry-client-page';
 import type { Metadata } from 'next';
@@ -14,7 +15,8 @@ export async function generateStaticParams() {
 }
 
 export function generateMetadata({ params }: Props): Metadata {
-  const ministry = MINISTRIES.find((m) => m.slug === params.slug);
+  const { slug } = params;
+  const ministry = MINISTRIES.find((m) => m.slug === slug);
 
   if (!ministry) {
     return { title: 'Ministry Not Found' };
@@ -27,7 +29,8 @@ export function generateMetadata({ params }: Props): Metadata {
 }
 
 export default function MinistryPage({ params }: Props) {
-  const ministry = MINISTRIES.find((m) => m.slug === params.slug);
+  const { slug } = params;
+  const ministry = MINISTRIES.find((m) => m.slug === slug);
 
   if (!ministry) notFound();
 
