@@ -1,4 +1,3 @@
-
 import { TOPIC_CONTENT } from '@/lib/placeholder-data';
 import { notFound } from 'next/navigation';
 import TopicClientPage from './topic-client-page';
@@ -22,8 +21,7 @@ export async function generateStaticParams() {
 }
 
 export function generateMetadata({ params }: Props): Metadata {
-  const { topic } = params;
-  const data = (TOPIC_CONTENT as Record<string, TopicContent>)[topic];
+  const data = (TOPIC_CONTENT as Record<string, TopicContent>)[params.topic];
 
   if (!data) {
     return {
@@ -38,7 +36,8 @@ export function generateMetadata({ params }: Props): Metadata {
 }
 
 export default function TopicPage({ params }: Props) {
-  const topic = (TOPIC_CONTENT as Record<string, TopicContent>)[params.topic];
+  const { topic: topicSlug } = params;
+  const topic = (TOPIC_CONTENT as Record<string, TopicContent>)[topicSlug];
 
   if (!topic) {
     notFound();
