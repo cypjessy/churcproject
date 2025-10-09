@@ -12,6 +12,9 @@ const chatRequestSchema = z.object({
 const getCodedResponse = (message: string): string => {
   const lowerCaseMessage = message.toLowerCase();
 
+  // Log the request for monitoring
+  console.log("Chat API Request:", { message, timestamp: new Date().toISOString() });
+
   if (lowerCaseMessage.includes('service') || lowerCaseMessage.includes('time')) {
     const serviceTimes = SERVICE_TIMES.map(s => `- ${s.name}: ${s.time}`).join('\n  ');
     return `Of course! Here are our service times:\n\n${serviceTimes}`;
@@ -22,15 +25,19 @@ const getCodedResponse = (message: string): string => {
   }
 
   if (lowerCaseMessage.includes('contact') || lowerCaseMessage.includes('phone') || lowerCaseMessage.includes('email')) {
-    return `You can reach us via:\n\n- Phone: ${ABOUT_US.pastorPhone}\n- Email: ${ABOUT_US.pastorEmail}\n\nWe'd love to hear from you.`;
+    return `You can reach us via:\n\n- Phone: +254 722 656906\n- Email: hello@modchurch.org\n\nWe'd love to hear from you.`;
   }
   
   if (lowerCaseMessage.includes('pastor')) {
-      return `Our lead pastor is ${ABOUT_US.pastorName}. If you need personal counseling, please contact the church office at ${ABOUT_US.pastorEmail} to inquire about his availability.`;
+      return `Our lead pastor is ${ABOUT_US.pastorName}. If you need personal counseling, please contact the church office at hello@modchurch.org to inquire about his availability.`;
   }
 
-  if (lowerCaseMessage.includes('give') || lowerCaseMessage.includes('offering') || lowerCaseMessage.includes('tithe')) {
+  if (lowerCaseMessage.includes('give') || lowerCaseMessage.includes('offering') || lowerCaseMessage.includes('tithe') || lowerCaseMessage.includes('partner')) {
       return `Thank you for your heart to give! You can partner with us by clicking the "Partner With Us" button on the homepage for secure online giving details.`;
+  }
+  
+  if (lowerCaseMessage.includes('join') || lowerCaseMessage.includes('member') || lowerCaseMessage.includes('register')) {
+      return `We'd love for you to join our family! You can officially register as a member by visiting the 'Register' page from the main menu.`;
   }
 
   // Default response if no keywords match
