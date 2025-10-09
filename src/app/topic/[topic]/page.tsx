@@ -18,7 +18,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: { topic: string } }): Promise<Metadata> {
-  const data = (TOPIC_CONTENT as Record<string, TopicContent>)[params.topic];
+  const { topic } = params;
+  const data = (TOPIC_CONTENT as Record<string, TopicContent>)[topic];
 
   if (!data) {
     return {
