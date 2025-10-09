@@ -1,8 +1,10 @@
+// hooks/use-firebase-client.ts
 'use client';
 
+import { useState, useEffect } from 'react';
 import { getApps, initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore';
+import { getAuth, Auth } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -13,15 +15,34 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase on client side only
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
+// Initialize Firebase only once
+const getFirebaseApp = () => {
+  if (typeof window === 'undefined') return null; // Don't initialize on server
+  return getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+};
 
-export function useFirestore() {
+export function useFirestore(): Firestore | null {
+  const [db, setDb] = useState<Firestore | null>(null);
+
+  useEffect(() => {
+    const app = getFirebaseApp();
+    if (app) {
+      setDb(getFirestore(app));
+    }
+  }, []);
+
   return db;
 }
 
-export function useAuth() {
+export function useAuth(): Auth | null {
+  const [auth, setAuth] = useState<Auth | null>(null);
+
+  useEffect(() => {
+    const app = getFirebaseApp();
+    if (app) {
+      setAuth(getAuth(app));
+    }
+  }, []);
+
   return auth;
 }
