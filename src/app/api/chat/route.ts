@@ -1,3 +1,4 @@
+
 // app/api/chat/route.ts
 import { NextResponse } from 'next/server';
 import { ABOUT_US, SERVICE_TIMES } from '@/lib/placeholder-data';
