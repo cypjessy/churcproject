@@ -3,8 +3,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
-import { firestore } from '@/firebase/server';
+import { admin } from '@/lib/firebase-admin'; // Use isolated admin instance
 import { FieldValue } from 'firebase-admin/firestore';
+
+const firestore = admin.firestore();
 
 const chatRequestSchema = z.object({
   message: z.string().min(1).max(1000),
@@ -89,14 +91,13 @@ export async function POST(req: Request) {
     const responseMessage = getCodedResponse(message, user_name);
 
     // Save the interaction to Firestore in the background
-    if (process.env.NODE_ENV === 'production') { // Optional: only save in production
-      await saveChatToFirestore({
-        userName: user_name || 'Anonymous',
-        location: location || 'Not provided',
-        userMessage: message,
-        assistantMessage: responseMessage,
-      });
-    }
+    await saveChatToFirestore({
+      userName: user_name || 'Anonymous',
+      location: location || 'Not provided',
+      userMessage: message,
+      assistantMessage: responseMessage,
+    });
+    
 
     // Simulate a small delay
     await new Promise(resolve => setTimeout(resolve, 300));
