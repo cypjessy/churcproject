@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -16,7 +17,7 @@ import {
   HelpingHand,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { GeminiChatInput } from '@/ai/flows/gemini-chat-flow';
+import type { GeminiChatInput } from '@/ai/flows/gemini-chat-flow';
 
 type Message = {
   id: string;
@@ -116,19 +117,22 @@ export function MinistryChatBubble() {
     setInput('');
     setIsLoading(true);
 
-    const historyForApi = [...messages, userMessage].map(msg => ({
+    const historyForApi = [...messages, userMessage]
+    .filter(msg => msg.id !== '1') // Exclude initial welcome message from history
+    .map(msg => ({
       role: msg.sender === 'ai' ? 'model' : 'user',
       content: [{ text: msg.text }]
     }));
 
     try {
+        const requestBody: GeminiChatInput = {
+            message: messageText,
+            history: historyForApi
+        };
         const response = await fetch('/api/ai/gemini-chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              message: messageText,
-              history: historyForApi
-            }),
+            body: JSON.stringify(requestBody),
         });
 
       if (!response.ok) {
