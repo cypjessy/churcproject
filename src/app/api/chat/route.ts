@@ -40,6 +40,26 @@ const getCodedResponse = (message: string): string => {
       return `We'd love for you to join our family! You can officially register as a member by visiting the 'Register' page from the main menu.`;
   }
 
+  if (lowerCaseMessage.includes('livestream') || lowerCaseMessage.includes('online') || lowerCaseMessage.includes('watch')) {
+      return `You can join our services live on YouTube and Facebook. Just click the "Watch Online" button on the homepage to find our channels.`;
+  }
+
+  if (lowerCaseMessage.includes('kids') || lowerCaseMessage.includes('children')) {
+      return `We have a wonderful children's ministry called MOD Kids! It's a fun, safe, and engaging environment where we teach children the foundational truths of the Bible. You can learn more in the "Ministries" section of our website.`;
+  }
+
+  if (lowerCaseMessage.includes('youth') || lowerCaseMessage.includes('teen')) {
+      return `Our youth ministry, Ignite Youth, is a dynamic community for teens to explore their faith and build strong friendships. Check out the "Ministries" section for more details!`;
+  }
+
+  if (lowerCaseMessage.includes('prayer')) {
+      return `We believe in the power of prayer. If you need prayer for anything, please know that our team is here for you. You can send your prayer request to our confidential email at hello@modchurch.org.`;
+  }
+
+  if (lowerCaseMessage.includes('believe') || lowerCaseMessage.includes('beliefs')) {
+      return `We are a Bible-believing church dedicated to sharing the transformative love of Jesus Christ. Our mission is to cultivate a space where people can have a life-changing encounter with God. For a deeper look at our specific beliefs, we encourage you to visit us for a service!`;
+  }
+
   // Default response if no keywords match
   return "Thank you for your message. You can ask me about service times, location, or how to contact us. For more detailed questions, please email us at hello@modchurch.org.";
 };
