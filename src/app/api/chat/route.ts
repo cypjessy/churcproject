@@ -66,6 +66,15 @@ export async function POST(request: Request) {
         }),
       }
     );
+    
+    // --- Rate Limit Handling ---
+    if (response.status === 429) {
+      return NextResponse.json(
+        { response: "The assistant is currently experiencing high traffic. Please try again in a moment." },
+        { status: 429 }
+      );
+    }
+    // --- End Rate Limit Handling ---
 
     if (!response.ok) {
         // Log the error and forward a proper error response
