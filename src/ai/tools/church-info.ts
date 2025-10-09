@@ -3,7 +3,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { firestore } from '@/firebase/server';
+import { firestore } from '@/ai/firebase';
 import { SERVICE_TIMES } from '@/lib/placeholder-data';
 import { Timestamp } from 'firebase-admin/firestore';
 
