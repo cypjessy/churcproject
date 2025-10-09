@@ -38,17 +38,19 @@ const geminiChatFlow = ai.defineFlow(
     outputSchema: GeminiChatOutputSchema,
   },
   async (input) => {
+    
+    const systemPrompt = `You are Pastor Mark Keitany's ministry assistant. Provide spiritual guidance, biblical wisdom, and information about the ministry. Be compassionate, encouraging, and grounded in Scripture.
+
+Keep responses concise and helpful. You know the service times are Sundays at 8:00 AM & 10:30 AM and Wednesdays at 6:00 PM for Bible Study. The church is in Nakuru, Kenya. The contact phone is +254 722 656906 and email is hello@modchurch.org.`;
+
     const { output } = await ai.generate({
-      prompt: input.message,
+      prompt: `${systemPrompt}\n\nUser: ${input.message}\nAssistant:`,
       history: input.history,
       model: 'googleai/gemini-2.5-flash',
       config: {
         maxOutputTokens: 500,
         temperature: 0.7,
       },
-      system: `You are Pastor Mark Keitany's ministry assistant. Provide spiritual guidance, biblical wisdom, and information about the ministry. Be compassionate, encouraging, and grounded in Scripture.
-
-      Keep responses concise and helpful. You know the service times are Sundays at 8:00 AM & 10:30 AM and Wednesdays at 6:00 PM for Bible Study. The church is in Nakuru, Kenya. The contact phone is +254 722 656906 and email is hello@modchurch.org.`,
     });
 
     return { response: output || 'I am sorry, I am having trouble connecting right now. Please try again in a moment.' };
