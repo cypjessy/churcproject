@@ -1,4 +1,6 @@
 
+'use server';
+
 /**
  * @fileOverview An AI tool for scheduling appointments.
  *
@@ -8,7 +10,8 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { categorizeChat } from '@/ai/flows/chat-categorization-flow';
-import {firestore} from '@/ai/firebase';
+import { firestore } from '@/ai/firebase';
+import { serverTimestamp } from 'firebase-admin/firestore';
 
 const AppointmentSchema = z.object({
   name: z.string().describe('The full name of the person requesting the appointment.'),
@@ -28,15 +31,13 @@ export const scheduleAppointmentTool = ai.defineTool(
     }),
   },
   async (input) => {
-    if (!firestore) {
-      const errorMessage = "I'm sorry, but I'm unable to access the calendar right now. Please try again later.";
-      console.error("Firestore not available for scheduleAppointmentTool.");
-      return { success: false, message: errorMessage };
-    }
     try {
+      if (!firestore) {
+        throw new Error("I'm sorry, but I'm unable to access the calendar right now. Please try again later.");
+      }
+
       const { isImportant } = await categorizeChat({ firstMessage: input.reason });
 
-      const { serverTimestamp } = await import('firebase-admin/firestore');
       await firestore.collection('appointments').add({
         ...input,
         status: 'pending',
@@ -45,8 +46,9 @@ export const scheduleAppointmentTool = ai.defineTool(
       });
       return { success: true, message: `I have scheduled an appointment for ${input.name}. Someone from our team will call you at ${input.phone} to confirm the details.` };
     } catch (error) {
-      console.error('Error scheduling appointment:', error);
-      return { success: false, message: 'I encountered an error while trying to schedule your appointment. Please try again.' };
+      console.error('Error in scheduleAppointmentTool:', error);
+      const errorMessage = error instanceof Error ? error.message : 'I encountered an error while trying to schedule your appointment. Please try again.';
+      return { success: false, message: errorMessage };
     }
   }
 );

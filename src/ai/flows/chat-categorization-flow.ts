@@ -6,9 +6,11 @@
  * - ChatCategorizationInput - The input type for the categorizeChat function.
  * - ChatCategorizationOutput - The return type for the categorizeChat function.
  */
+'use server';
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { firestore } from '@/ai/firebase'; // Import firestore
 
 const ChatCategorizationInputSchema = z.object({
   firstMessage: z.string().describe('The first message from the user in a chat conversation.'),
@@ -53,6 +55,11 @@ const chatCategorizationFlow = ai.defineFlow(
     outputSchema: ChatCategorizationOutputSchema,
   },
   async (input) => {
+    // Even if firestore is not used, its import can trigger initialization
+    if (!firestore) {
+        console.error("Firestore not initialized for categorization flow.");
+        return { isImportant: false, reason: "Categorization service is unavailable." };
+    }
     const { output } = await prompt(input);
     return output || { isImportant: false, reason: "Could not determine importance." };
   }
