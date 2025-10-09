@@ -4,13 +4,17 @@ import { notFound } from 'next/navigation';
 import MinistryClientPage from './ministry-client-page';
 import type { Metadata } from 'next';
 
+type Props = {
+  params: { slug: string };
+};
+
 export async function generateStaticParams() {
   return MINISTRIES.map((ministry) => ({
     slug: ministry.slug,
   }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ministry = MINISTRIES.find((m) => m.slug === params.slug);
 
   if (!ministry) {
@@ -25,7 +29,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 }
 
-export default function MinistryPage({ params }: { params: { slug: string } }) {
+export default function MinistryPage({ params }: Props) {
   const ministry = MINISTRIES.find((m) => m.slug === params.slug);
 
   if (!ministry) {
