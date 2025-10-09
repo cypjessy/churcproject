@@ -13,7 +13,7 @@ export const ABOUT_US = {
     title: 'A Family of Faith, Rooted in Nakuru',
     subtitle: 'Mountain of Deliverance Church Nakuru is more than just a church; it\'s a home. We are a community dedicated to sharing the transformative love of Jesus Christ and supporting one another in our spiritual journeys.',
     description: 'Led by the grace of God, our mission is to cultivate a space where people from all walks of life can have a life-changing encounter with God. We are committed to sound biblical teaching, heartfelt worship, and building authentic relationships that glorify Christ. Our doors are always open to welcome you into our family.',
-    pastorName: 'Pastor Mark Keitany',
+    pastorName: 'Dr. Mark Keitany',
     pastorTitle: 'Lead Pastor'
 };
 
@@ -53,7 +53,7 @@ export const MINISTRIES = [
                 }
             ],
             contact: {
-                name: "Dr Mark Keitany",
+                name: "Dr. Mark Keitany",
                 title: "Lead Pastor",
                 email: "kids@modchurch.org"
             }
@@ -82,7 +82,7 @@ export const MINISTRIES = [
                 }
             ],
             contact: {
-                name: "Dr Mark Keitany",
+                name: "Dr. Mark Keitany",
                 title: "Lead Pastor",
                 email: "youth@modchurch.org"
             }
@@ -111,7 +111,7 @@ export const MINISTRIES = [
                 }
             ],
             contact: {
-                name: "Dr Mark Keitany",
+                name: "Dr. Mark Keitany",
                 title: "Lead Pastor",
                 email: "collective@modchurch.org"
             }
@@ -140,7 +140,7 @@ export const MINISTRIES = [
                 }
             ],
             contact: {
-                name: "Dr Mark Keitany",
+                name: "Dr. Mark Keitany",
                 title: "Lead Pastor",
                 email: "outreach@modchurch.org"
             }
@@ -152,21 +152,21 @@ export const LATEST_SERMONS = [
     {
         id: 'sermon1',
         title: 'SECRETS OF SUPERNATURAL ABUNDANCE',
-        speaker: 'Pastor Mark Keitany',
+        speaker: 'Dr. Mark Keitany',
         date: 'Oct 5, 2025',
         videoUrl: 'https://www.youtube.com/watch?v=tZvB-S4nHpQ'
     },
     {
         id: 'sermon2',
         title: 'WHAT IS IN YOUR FATHERS ALTAR',
-        speaker: 'Pastor Mark Keitany',
+        speaker: 'Dr. Mark Keitany',
         date: 'Sep 28, 2025',
         videoUrl: 'https://www.youtube.com/watch?v=HxWyakW4m3Y'
     },
     {
         id: 'sermon3',
         title: 'TRAVAIL TO PREVAIL',
-        speaker: 'Pastor Mark Keitany',
+        speaker: 'Dr. Mark Keitany',
         date: 'Oct 12, 2025',
         videoUrl: 'https://www.youtube.com/watch?v=5k5OYrDxdqo'
     }
@@ -368,3 +368,4 @@ export const TOPICS = [
     }
   };
 
+    
