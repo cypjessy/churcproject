@@ -10,7 +10,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { categorizeChat } from '@/ai/flows/chat-categorization-flow';
-import { firestore } from '@/ai/firebase';
+import { firestore } from '@/firebase/server'; // Correctly import from server-only file
 import { serverTimestamp } from 'firebase-admin/firestore';
 
 const AppointmentSchema = z.object({
@@ -32,10 +32,6 @@ export const scheduleAppointmentTool = ai.defineTool(
   },
   async (input) => {
     try {
-      if (!firestore) {
-        throw new Error("I'm sorry, but I'm unable to access the calendar right now. Please try again later.");
-      }
-
       const { isImportant } = await categorizeChat({ firstMessage: input.reason });
 
       await firestore.collection('appointments').add({
