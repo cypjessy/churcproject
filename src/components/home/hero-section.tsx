@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -41,20 +40,11 @@ const baseStructuredData = {
   }
 };
 
-// Desktop image configuration with blur placeholder
-const DESKTOP_IMAGE = {
-  src: "https://i.postimg.cc/D0gWGgk1/Screenshot-796.png",
-  alt: "Church congregation worshiping together in service",
-  blurDataURL: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/8+uOAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIklEQVR4nGO49/v3////z4ADgASb+/v3gUhiY2PjPz8/AABA8gQyDB02kwAAAABJRU5ErkJggg=="
-};
-
 export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
   const [imageError, setImageError] = useState(false);
   const isMobile = useMediaQuery('(max-width: 767px)');
   const [structuredData, setStructuredData] = useState(baseStructuredData);
-  
-  const desktopImage = getImage('ministries-bg-desktop');
   
   // Performance monitoring & client-side setup
   useEffect(() => {
@@ -94,11 +84,6 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
   const handleWatchOnlineClick = () => {
     trackInteraction('secondary_cta_click');
     onWatchOnlineClick();
-  };
-
-  const handleImageError = () => {
-    setImageError(true);
-    trackInteraction('image_load_error');
   };
 
   // Animation variants
@@ -153,26 +138,14 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
                 <source src="/videos/hero-mobile-bg.mp4" type="video/mp4" />
             </video>
           ) : (
-            <div className="hidden md:block w-full h-full">
-              {imageError ? (
-                <div 
-                  className="w-full h-full bg-gradient-to-br from-purple-900 to-blue-800"
-                  aria-label="Fallback gradient background"
-                />
-              ) : (
-                <Image
-                  src={DESKTOP_IMAGE.src}
-                  alt={DESKTOP_IMAGE.alt}
-                  fill
-                  className="object-cover"
-                  priority
-                  placeholder="blur"
-                  blurDataURL={DESKTOP_IMAGE.blurDataURL}
-                  sizes="100vw"
-                  onError={handleImageError}
-                  data-ai-hint={desktopImage.imageHint}
-                />
-              )}
+            <div className="hidden md:block w-full h-full video-background">
+               <iframe
+                src="https://www.youtube.com/embed/5k5OYrDxdqo?autoplay=1&mute=1&loop=1&playlist=5k5OYrDxdqo&controls=0&showinfo=0&autohide=1&modestbranding=1&rel=0"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title="Church Welcome Video"
+                ></iframe>
             </div>
           )}
         
@@ -233,9 +206,8 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
           </motion.div>
         </motion.div>
 
-        {/* Mute Button (Mobile Only) */}
-        {isMobile && (
-          <motion.button 
+        {/* Mute Button */}
+        <motion.button 
             onClick={handleMuteToggle}
             onKeyPress={handleMuteKeyPress}
             className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
@@ -252,7 +224,6 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
               <Volume2 className="h-6 w-6" aria-hidden="true" />
             )}
           </motion.button>
-        )}
       </section>
     </>
   );
