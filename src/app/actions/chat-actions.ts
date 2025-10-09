@@ -1,4 +1,4 @@
-'use server';
+
 
 import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
 
