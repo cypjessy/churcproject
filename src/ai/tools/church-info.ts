@@ -1,3 +1,4 @@
+
 'use server';
 
 import { ai } from '@/ai/genkit';
@@ -65,7 +66,8 @@ export const getUpcomingEvents = ai.defineTool(
 
     return snapshot.docs.map(doc => {
         const data = doc.data();
-        const eventDate = (data.date as Timestamp).toDate();
+        // Correctly handle Timestamp to Date conversion
+        const eventDate = data.date instanceof Timestamp ? data.date.toDate() : new Date(data.date);
         return {
             title: data.title,
             date: eventDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
@@ -101,7 +103,8 @@ export const getRecentSermons = ai.defineTool(
 
         return snapshot.docs.map(doc => {
             const data = doc.data();
-            const sermonDate = (data.date as Timestamp).toDate();
+            // Correctly handle Timestamp to Date conversion
+            const sermonDate = data.date instanceof Timestamp ? data.date.toDate() : new Date(data.date);
             return {
                 title: data.title,
                 speaker: data.speaker,
