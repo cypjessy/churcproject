@@ -3,7 +3,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  // output: 'export', // Removed for server-based deployment
+  // Remove output: 'export' entirely
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    // You can keep optimization enabled now
     remotePatterns: [
       {
         protocol: 'https',
@@ -34,15 +35,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // async redirects() {
-  //   return [
-  //     {
-  //       source: '/favicon.ico',
-  //       destination: '/icon.svg',
-  //       permanent: true,
-  //     },
-  //   ]
-  // },
 };
 
 export default nextConfig;
