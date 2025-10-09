@@ -61,6 +61,8 @@ export async function POST(request: Request) {
     }
     // --- End Input Validation ---
 
+    console.log("Chat API Request:", { message, timestamp: new Date().toISOString() });
+
     if (!process.env.GEMINI_API_KEY) {
       // This is a fallback if the API key is not set.
       return NextResponse.json({ 
