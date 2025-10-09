@@ -29,52 +29,11 @@ export function AiAssistantBriefing() {
     try {
       setIsLoading(true);
       setError(null);
-  
-      // const response = await fetch('/api/ai/dashboard-summary', {
-      //   method: 'POST',
-      //   headers: {
-      //     'Content-Type': 'application/json',
-      //   },
-      //   body: JSON.stringify({
-      //     stats: {
-      //       pendingAppointments: stats.pendingAppointments,
-      //       unreadChats: stats.unreadChats,
-      //       unreadVisits: stats.unreadVisits,
-      //       importantAppointments: stats.importantAppointments,
-      //       importantChats: stats.importantChats,
-      //       newMembersToday,
-      //       sermonCount: sermons.length
-      //     },
-      //     pastorName: user?.displayName || undefined
-      //   }),
-      // });
-  
-      // if (!response.ok) {
-      //   // Get more detailed error information
-      //   const errorText = await response.text();
-      //   console.error('API Error:', {
-      //     status: response.status,
-      //     statusText: response.statusText,
-      //     body: errorText
-      //   });
-        
-      //   // Provide more specific error messages
-      //   if (response.status === 401) {
-      //     throw new Error('Authentication required. Please log in again.');
-      //   } else if (response.status === 403) {
-      //     throw new Error('You do not have permission to access AI suggestions.');
-      //   } else if (response.status === 429) {
-      //     throw new Error('Too many requests. Please try again later.');
-      //   } else if (response.status >= 500) {
-      //     throw new Error('AI service is temporarily unavailable. Please try again later.');
-      //   } else {
-      //     throw new Error(`Failed to fetch suggestions: ${response.status} ${response.statusText}`);
-      //   }
-      // }
-  
-      // const summary: DashboardSummaryOutput = await response.json();
-      // setSuggestions(summary);
+
+      // Since this is a static export, the API route is not available.
+      // We will set a static message.
       setSuggestions({ recommendations: ["AI briefing is disabled for static export."] });
+
     } catch (err) {
       console.error('Error fetching AI suggestions:', err);
       setError(err instanceof Error ? err.message : 'An unexpected error occurred');
@@ -82,6 +41,7 @@ export function AiAssistantBriefing() {
       setIsLoading(false);
     }
   }, [stats, newMembersToday, sermons.length, user?.displayName]);
+
 
   useEffect(() => {
     fetchSuggestions();
