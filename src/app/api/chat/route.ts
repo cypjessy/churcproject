@@ -4,10 +4,11 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
 
-// Extended to include user_name
+// Extended to include user_name and location
 const chatRequestSchema = z.object({
   message: z.string().min(1).max(1000),
   user_name: z.string().optional(),
+  location: z.string().optional(),
 });
 
 // A simple keyword-based response system

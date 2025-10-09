@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, MessageSquare, X, Bot, User, Loader2 } from 'lucide-react';
+import { Send, MessageSquare, X, Bot, User, Loader2, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -17,6 +17,7 @@ interface Message {
 interface ChatRequest {
   message: string;
   user_name?: string;
+  location?: string;
 }
 
 async function getCodedResponse(payload: ChatRequest): Promise<string> {
@@ -50,6 +51,7 @@ export function MinistryChatBubble() {
   const [isLoading, setIsLoading] = useState(false);
   const [chatState, setChatState] = useState<'pre-chat' | 'chatting'>('pre-chat');
   const [userName, setUserName] = useState('');
+  const [location, setLocation] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -85,7 +87,11 @@ export function MinistryChatBubble() {
     setInputValue('');
     setIsLoading(true);
 
-    const payload: ChatRequest = { message: userMessage.content, user_name: userName };
+    const payload: ChatRequest = { 
+        message: userMessage.content, 
+        user_name: userName,
+        location: location
+    };
     const codedResponse = await getCodedResponse(payload);
 
     const assistantMessage: Message = { role: 'assistant', content: codedResponse };
@@ -100,6 +106,7 @@ export function MinistryChatBubble() {
       setChatState('pre-chat');
       setMessages([]);
       setUserName('');
+      setLocation('');
       setInputValue('');
     }
   };
@@ -112,16 +119,29 @@ export function MinistryChatBubble() {
         </AvatarFallback>
       </Avatar>
       <h3 className="font-semibold text-lg text-white mb-2">Welcome!</h3>
-      <p className="text-sm text-slate-300 mb-6">Please enter your name to start the chat.</p>
+      <p className="text-sm text-slate-300 mb-6">Please enter your name and location to start the chat.</p>
       <form onSubmit={handleStartChat} className="space-y-4">
-        <Input 
-          type="text"
-          placeholder="Your Name"
-          value={userName}
-          onChange={(e) => setUserName(e.target.value)}
-          className="bg-slate-800 border-slate-700 text-center"
-          autoFocus
-        />
+        <div className="relative">
+          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input 
+            type="text"
+            placeholder="Your Name"
+            value={userName}
+            onChange={(e) => setUserName(e.target.value)}
+            className="bg-slate-800 border-slate-700 pl-9"
+            autoFocus
+          />
+        </div>
+        <div className="relative">
+           <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input 
+                type="text"
+                placeholder="Your Location (Optional)"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="bg-slate-800 border-slate-700 pl-9"
+            />
+        </div>
         <Button type="submit" className="w-full" disabled={!userName.trim()}>
           Start Chat
         </Button>
