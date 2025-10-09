@@ -4,8 +4,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { NAV_LINKS } from '@/lib/placeholder-data';
-import { Church, Menu, X, LogOut } from 'lucide-react';
+import { Church, Menu, X, LogOut, CalendarCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useUser, useAuth } from '@/firebase';
@@ -13,6 +12,7 @@ import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AdminLoginDialog } from '@/components/admin/admin-login-dialog';
+import { useAppointmentSheet } from '@/hooks/use-appointment-sheet';
 
 
 export function Header() {
@@ -21,6 +21,7 @@ export function Header() {
   const { user } = useUser();
   const auth = useAuth();
   const router = useRouter();
+  const { openAppointmentSheet } = useAppointmentSheet();
 
   const handleAdminClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -38,11 +39,16 @@ export function Header() {
     setIsOpen(false);
     router.push('/');
   };
+  
+  const handleBookAppointmentClick = (e: React.MouseEvent) => {
+      e.preventDefault();
+      openAppointmentSheet();
+      setIsOpen(false);
+  }
 
   const mainSiteLinks = [
       { href: '/register', label: 'Register' },
       { href: '/home-church-registration', label: 'Home Church Registration' },
-      { href: '/appointment', label: 'Book Appointment' },
   ];
 
   return (
@@ -99,6 +105,10 @@ export function Header() {
                       <span>{label}</span>
                     </Link>
                   ))}
+                  <a href="#" onClick={handleBookAppointmentClick} className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all">
+                      <CalendarCheck className="h-5 w-5" />
+                      <span>Book Appointment</span>
+                  </a>
                    <a
                       href="#"
                       onClick={handleAdminClick}
