@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -78,7 +79,9 @@ export function AdminLoginDialog({ open, onOpenChange }: AdminLoginDialogProps) 
       onOpenChange(false);
       router.push('/admin');
     } catch (error: any) {
-      let errorMessage = 'An unknown error occurred. Please try again.';
+      console.error("Admin Login Error:", error); // Log the full error for debugging
+      
+      let errorMessage = error.message || 'An unknown error occurred. Please try again.';
       switch (error.code) {
         case 'auth/user-not-found':
         case 'auth/wrong-password':
