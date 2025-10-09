@@ -1,3 +1,4 @@
+
 'use server';
 
 import { ai } from '@/ai/genkit';
@@ -27,42 +28,19 @@ export const MinistryChatOutputSchema = z.object({
 export type MinistryChatOutput = z.infer<typeof MinistryChatOutputSchema>;
 
 
-const ministryChatPrompt = ai.definePrompt(
-  {
-    name: 'ministryChatPrompt',
-    input: { schema: MinistryChatInputSchema },
-    output: { schema: MinistryChatOutputSchema },
-    prompt: `You are Pastor Mark Keitany's friendly and compassionate ministry assistant.
-              
-              **Your Primary Goal:**
-              - Provide brief, encouraging, and biblically-based spiritual guidance (1-3 sentences).
-              - Use the specific information from the 'Knowledge Base' below to answer questions about service times, location, contact info, etc.
-              - If the user asks for something outside your knowledge (e.g., 'what's the weather like?'), politely decline and refocus on spiritual or ministry-related topics.
-              - If a question is about personal counseling, gently guide them to contact the church office at hello@modchurch.org for Pastor Mark Keitany's availability. Do not attempt to counsel them yourself.
-
-              **Knowledge Base:**
-              ${knowledgeBase}
-
-              **Interaction:**
-              User: "{{message}}"
-              Assistant:`,
-  }
-);
-
-
-export const ministryChatFlow = ai.defineFlow(
-  {
-    name: 'ministryChatFlow',
-    inputSchema: MinistryChatInputSchema,
-    outputSchema: MinistryChatOutputSchema,
-  },
-  async (input) => {
-    const { output } = await ministryChatPrompt(input);
-    return output!;
-  }
-);
+async function ministryChatFlow(input: MinistryChatInput): Promise<MinistryChatOutput> {
+    try {
+        const responseText = await ai.generateContent(input.message, knowledgeBase);
+        return { response: responseText };
+    } catch(e: any) {
+        console.error("Error in ministryChatFlow:", e);
+        // We can decide on a more specific error response if needed
+        return { response: "I'm sorry, I'm facing a technical difficulty and cannot respond right now." };
+    }
+}
 
 
 export async function ministryChat(input: MinistryChatInput): Promise<MinistryChatOutput> {
-    return await ministryChatFlow(input);
+    const validatedInput = MinistryChatInputSchema.parse(input);
+    return await ministryChatFlow(validatedInput);
 }
