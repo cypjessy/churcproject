@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -185,13 +184,21 @@ export function MinistryChatBubble() {
       {/* Chat Window */}
       <div
         className={cn(
-          'fixed bottom-6 right-6 z-50 w-[calc(100vw-48px)] max-w-md transition-all duration-300 ease-out',
-          isOpen 
-            ? 'opacity-100 translate-y-0 scale-100 max-h-[80vh]' 
-            : 'opacity-0 translate-y-10 scale-95 pointer-events-none'
+          'fixed z-50 transition-all duration-300 ease-out',
+          // Mobile: full screen sheet from bottom
+          'bottom-0 left-0 right-0 w-full h-[90vh] md:h-auto',
+          // Desktop: pop-up in corner
+          'md:bottom-6 md:right-6 md:w-full md:max-w-md md:max-h-[80vh]',
+          isOpen
+            ? 'opacity-100 translate-y-0'
+            : 'opacity-0 translate-y-full md:translate-y-10 md:scale-95 pointer-events-none'
         )}
       >
-        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl flex flex-col border border-gray-200 dark:border-gray-800 overflow-hidden h-full backdrop-blur-sm bg-opacity-95">
+        <div className={cn(
+            "bg-white dark:bg-gray-900 shadow-2xl flex flex-col border border-gray-200 dark:border-gray-800 overflow-hidden h-full backdrop-blur-sm bg-opacity-95",
+            // Mobile: rounded top
+            "rounded-t-2xl md:rounded-2xl"
+        )}>
           
           {/* Header */}
           <div className="bg-gradient-to-r from-green-600 to-blue-600 p-4 text-white">
