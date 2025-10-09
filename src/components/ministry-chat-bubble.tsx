@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
@@ -24,8 +25,9 @@ async function getGeminiAIResponse(userMessage: string): Promise<string> {
         });
 
         if (!response.ok) {
-            // This is a simple fallback if the API has an error
-            return "Grace and peace! I'm having a little trouble connecting right now. Please try again in a moment. You are in our prayers.";
+            // The API route now correctly returns an error status, so we can handle it.
+            const errorData = await response.json();
+            return errorData.response || "Grace and peace! I'm having a little trouble connecting right now. Please try again in a moment. You are in our prayers.";
         }
 
         const data = await response.json();
@@ -33,7 +35,7 @@ async function getGeminiAIResponse(userMessage: string): Promise<string> {
 
     } catch (error) {
         console.error('Chat API Network Error:', error);
-        // Fallback for network errors
+        // Fallback for network errors (e.g., user is offline)
         return "It seems I can't connect to the network. Please check your connection or try again later.";
     }
 }

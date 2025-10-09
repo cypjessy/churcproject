@@ -58,16 +58,17 @@ export async function POST(request: Request) {
       }
     );
 
+    const data = await response.json();
+
     if (!response.ok) {
-        // Simple error handling
-        console.error("Gemini API Error:", response.status, await response.text());
+        // Log the error and forward a proper error response
+        console.error("Gemini API Error:", response.status, data);
         return NextResponse.json(
           { response: "I'm sorry, I'm having trouble connecting to my knowledge base at the moment. Please try again shortly." },
           { status: 500 }
         );
     }
-
-    const data = await response.json();
+    
     const aiResponse = data.candidates?.[0]?.content?.parts?.[0]?.text 
       || "Thank you for your message. I'm here to help. How can I support you spiritually today?";
 
