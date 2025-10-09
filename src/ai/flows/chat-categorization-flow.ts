@@ -10,7 +10,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { firestore } from '@/ai/firebase'; // Import firestore
+import { firestore } from '@/ai/firebase'; // Import firestore to ensure its module context is loaded
 
 const ChatCategorizationInputSchema = z.object({
   firstMessage: z.string().describe('The first message from the user in a chat conversation.'),
@@ -55,12 +55,14 @@ const chatCategorizationFlow = ai.defineFlow(
     outputSchema: ChatCategorizationOutputSchema,
   },
   async (input) => {
-    // Even if firestore is not used, its import can trigger initialization
+    // This flow doesn't strictly need Firestore, but its import can trigger initialization logic.
+    // The main task is to call the Genkit prompt.
     if (!firestore) {
-        console.error("Firestore not initialized for categorization flow.");
-        return { isImportant: false, reason: "Categorization service is unavailable." };
+        console.warn("Firestore not initialized for categorization flow, but proceeding as it's not strictly required.");
     }
+    
     const { output } = await prompt(input);
+
     return output || { isImportant: false, reason: "Could not determine importance." };
   }
 );
