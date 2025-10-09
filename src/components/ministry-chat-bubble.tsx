@@ -100,6 +100,59 @@ export function MinistryChatBubble() {
     };
     setMessages(prev => [...prev, newMessage]);
   };
+  
+  const getFallbackResponse = (userMessage: string): string => {
+    const lowerMessage = userMessage.toLowerCase();
+    
+    if (lowerMessage.includes('pray') || lowerMessage.includes('prayer')) {
+      return "I receive your prayer request. Remember the words of Philippians 4:6-7 - 'Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.' Our prayer team will be interceding for you. Would you like to share more details?";
+    }
+    
+    if (lowerMessage.includes('service') || lowerMessage.includes('time') || lowerMessage.includes('church')) {
+      return `Our worship services are:\nSunday: 8:00 AM & 10:30 AM\nWednesday: 6:00 PM (Bible Study)\nWe'd love to welcome you! Our church is located in Nakuru, Kenya.`;
+    }
+    
+    if (lowerMessage.includes('guidance') || lowerMessage.includes('help') || lowerMessage.includes('counsel')) {
+      return "I'm here to offer spiritual support. For personal matters, Pastor Mark Keitany provides biblical counseling. Proverbs 3:5-6 reminds us: 'Trust in the Lord with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight.'";
+    }
+    
+    if (lowerMessage.includes('ministry') || lowerMessage.includes('program') || lowerMessage.includes('outreach')) {
+      return "Pastor Mark Keitany's ministry focuses on evangelism, discipleship, and community transformation. We have weekly Bible studies, youth programs, women's and men's fellowships, and community outreach initiatives.";
+    }
+    
+    return "Thank you for reaching out. I'm praying that you experience God's peace and guidance in your situation. How can I support you spiritually today?";
+  };
+
+  const getGeminiAIResponse = async (userMessage: string): Promise<string> => {
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: userMessage
+        }),
+      });
+  
+      if (!response.ok) {
+        throw new Error(`API responded with status: ${response.status}`);
+      }
+  
+      const data = await response.json();
+      
+      if (data.response && typeof data.response === 'string') {
+        return data.response;
+      }
+      
+      return getFallbackResponse(userMessage);
+      
+    } catch (error) {
+      console.error('Chat API Error:', error);
+      return getFallbackResponse(userMessage);
+    }
+  };
+  
 
   const handleSend = async (text?: string) => {
     const messageText = text || input.trim();
@@ -117,20 +170,8 @@ export function MinistryChatBubble() {
     setIsLoading(true);
 
     try {
-        const response = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: messageText }),
-        });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('AI API error:', response.status, errorText);
-        throw new Error('Failed to get AI response');
-      }
-  
-      const data = await response.json();
-      addMessage(data.response, 'ai');
+      const aiResponse = await getGeminiAIResponse(messageText);
+      addMessage(aiResponse, 'ai');
   
       if (chatStep === 'suggestions') {
         setChatStep('chatting');
