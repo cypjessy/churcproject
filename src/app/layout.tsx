@@ -11,7 +11,9 @@ import { Toaster as SonnerToaster } from 'sonner';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { usePerformanceMonitoring } from '@/hooks/use-performance';
 import { ErrorBoundary } from '@/components/error-boundary';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AppointmentFormSheet } from '@/components/appointment-form-sheet';
+import { useAppointmentSheet } from '@/hooks/use-appointment-sheet';
 
 // Add type declaration for gtag
 declare const gtag: Function;
@@ -36,6 +38,7 @@ export default function RootLayout({
 }>) {
   const pathname = usePathname();
   const isAdminPage = pathname.startsWith('/admin');
+  const { isAppointmentSheetOpen, openAppointmentSheet, handleAppointmentSheetChange } = useAppointmentSheet();
 
   // Call the performance monitoring hook
   usePerformanceMonitoring();
@@ -66,7 +69,11 @@ export default function RootLayout({
       <body className={cn('text-white font-sans', inter.variable)}>
         <FirebaseClientProvider>
           <ErrorBoundary>
-            {!isAdminPage && <Header />}
+            <AppointmentFormSheet
+              open={isAppointmentSheetOpen}
+              onOpenChange={handleAppointmentSheetChange}
+            />
+            {!isAdminPage && <Header onBookAppointmentClick={openAppointmentSheet} />}
              <main>
               <div>{children}</div>
             </main>

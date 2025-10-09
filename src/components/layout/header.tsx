@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -12,16 +11,17 @@ import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AdminLoginDialog } from '@/components/admin/admin-login-dialog';
-import { useAppointmentSheet } from '@/hooks/use-appointment-sheet';
 
+interface HeaderProps {
+  onBookAppointmentClick: () => void;
+}
 
-export function Header() {
+export function Header({ onBookAppointmentClick }: HeaderProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [isLoginDialogOpen, setLoginDialogOpen] = React.useState(false);
   const { user } = useUser();
   const auth = useAuth();
   const router = useRouter();
-  const { openAppointmentSheet } = useAppointmentSheet();
 
   const handleAdminClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -42,7 +42,7 @@ export function Header() {
   
   const handleBookAppointmentClick = (e: React.MouseEvent) => {
       e.preventDefault();
-      openAppointmentSheet();
+      onBookAppointmentClick();
       setIsOpen(false);
   }
 
