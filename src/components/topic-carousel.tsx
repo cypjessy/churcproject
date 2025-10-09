@@ -70,6 +70,8 @@ export function TopicCarousel() {
                             fill
                             className="object-cover transition-transform duration-500 group-hover:scale-105"
                             data-ai-hint={image.imageHint}
+                            placeholder="blur"
+                            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAJ0lEQVR4nGO4ePHi/3t7ewYggBj////P//Lly2BCyMTAwAAAAAD//wMAU5ACl2g5m5kAAAAASUVORK5CYII="
                           />
                         </div>
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
@@ -109,3 +111,5 @@ export function TopicCarousel() {
     </>
   );
 }
+
+    

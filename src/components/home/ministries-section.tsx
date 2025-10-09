@@ -22,7 +22,7 @@ export function MinistriesSection() {
             fill
             className="hidden md:block object-cover object-center"
             data-ai-hint={ministriesBgImage.imageHint}
-            loading="lazy"
+            priority
             />
             <Image
             src={ministriesBgMobileImage.imageUrl}
@@ -30,7 +30,7 @@ export function MinistriesSection() {
             fill
             className="block md:hidden object-cover object-center"
             data-ai-hint={ministriesBgMobileImage.imageHint}
-            loading="lazy"
+            priority
             />
             <div className="absolute inset-0 bg-black/80 z-0" />
             <div className="container mx-auto px-6 relative z-10">
@@ -57,7 +57,8 @@ export function MinistriesSection() {
                           className="object-cover"
                           data-ai-hint={image.imageHint}
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          loading="lazy"
+                          placeholder="blur"
+                          blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAFklEQVR4nGN49+7d/x+HEAD/X/8/ADLhBG/dK3U+AAAAAElFTkSuQmCC"
                           />
                       </div>
                       <div className="p-6 flex flex-col flex-grow">
@@ -75,3 +76,5 @@ export function MinistriesSection() {
       </section>
     );
 }
+
+    

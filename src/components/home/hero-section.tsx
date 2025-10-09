@@ -50,7 +50,7 @@ const baseStructuredData = {
 const DESKTOP_IMAGE = {
   src: "https://i.postimg.cc/D0gWGgk1/Screenshot-796.png",
   alt: "Church congregation worshiping together in service",
-  blurDataURL: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
+  blurDataURL: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/8+uOAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIklEQVR4nGO49/v3////z4ADgASb+/v3gUhiY2PjPz8/AABA8gQyDB02kwAAAABJRU5ErkJggg=="
 };
 
 export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectionProps) {
@@ -283,3 +283,5 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
     </>
   );
 }
+
+    

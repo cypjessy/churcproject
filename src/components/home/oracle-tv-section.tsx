@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -28,7 +29,8 @@ export function OracleTvSection({ onSupportClick }: OracleTvSectionProps) {
                     className="object-cover"
                     data-ai-hint={oracleTvImage.imageHint}
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    loading="lazy"
+                    placeholder="blur"
+                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAJ0lEQVR4nAE0AMv/AOLi4gADAwAHCQn+7+/97u4A/v8AY2NkAADb2wA4Mh9ZfEngAAAAAElFTkSuQmCC"
                 />
                 </div>
                 <div className="text-left">
@@ -48,3 +50,5 @@ export function OracleTvSection({ onSupportClick }: OracleTvSectionProps) {
         </section>
     );
 }
+
+    

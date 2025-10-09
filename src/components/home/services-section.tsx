@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -51,7 +52,8 @@ export function ServicesSection() {
                 className="object-cover"
                 data-ai-hint={churchBuildingImage.imageHint}
                 sizes="100vw"
-                loading="lazy"
+                placeholder="blur"
+                blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/8+uOAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIklEQVR4nGO49/v3////z4ADgASb+/v3gUhiY2PjPz8/AABA8gQyDB02kwAAAABJRU5ErkJggg=="
             />
             <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm z-0" />
             
@@ -99,3 +101,5 @@ export function ServicesSection() {
       </section>
     );
 }
+
+    

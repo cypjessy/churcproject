@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -19,7 +20,7 @@ export function TopicsSection() {
             fill
             className="hidden md:block object-cover object-center"
             data-ai-hint={topicsBgDesktopImage.imageHint}
-            loading="lazy"
+            priority
             />
             <Image
             src={topicsBgMobileImage.imageUrl}
@@ -27,7 +28,7 @@ export function TopicsSection() {
             fill
             className="block md:hidden object-cover object-center"
             data-ai-hint={topicsBgMobileImage.imageHint}
-            loading="lazy"
+            priority
             />
             <div className="absolute inset-0 bg-black/80 z-0" />
             <div className="container mx-auto px-6 relative z-10">
@@ -44,3 +45,5 @@ export function TopicsSection() {
       </section>
     );
 }
+
+    

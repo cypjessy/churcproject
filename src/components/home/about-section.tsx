@@ -54,7 +54,8 @@ export function AboutSection() {
                     className="object-cover object-top"
                     data-ai-hint={pastorImage.imageHint}
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    loading="lazy"
+                    placeholder="blur"
+                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAJ0lEQVR4nGO4ePHi/3t7ewYggBj////P//Lly2BCyMTAwAAAAAD//wMAU5ACl2g5m5kAAAAASUVORK5CYII="
                     />
                 </div>
                 </div>
@@ -63,3 +64,5 @@ export function AboutSection() {
       </section>
     );
 }
+
+    
