@@ -1,65 +1,6 @@
+
 {
   "entities": {
-    "Chat": {
-      "title": "Chat",
-      "type": "object",
-      "description": "Represents a single chat conversation.",
-      "properties": {
-        "startTime": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp indicating when the chat was initiated."
-        },
-        "firstMessage": {
-          "type": "string",
-          "description": "The first message from the user that started the chat."
-        },
-        "read": {
-          "type": "boolean",
-          "description": "Indicates if the chat has been read by an admin.",
-          "default": false
-        },
-        "archived": {
-          "type": "boolean",
-          "description": "Indicates if the chat has been archived.",
-          "default": false
-        },
-        "isImportant": {
-          "type": "boolean",
-          "description": "Indicates if the AI has flagged the chat as important.",
-          "default": false
-        }
-      },
-      "required": [
-        "startTime",
-        "read"
-      ]
-    },
-    "Message": {
-      "title": "Message",
-      "type": "object",
-      "description": "Represents a single message within a chat.",
-      "properties": {
-        "text": {
-          "type": "string",
-          "description": "The actual text content of the message."
-        },
-        "sender": {
-          "type": "string",
-          "description": "Indicates who sent the message ('user' or 'ai')."
-        },
-        "timestamp": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp indicating when the message was sent."
-        }
-      },
-      "required": [
-        "text",
-        "sender",
-        "timestamp"
-      ]
-    },
     "Event": {
       "title": "Event",
       "type": "object",
@@ -418,18 +359,6 @@
     ]
   },
   "firestore": {
-    "/chats/{chatId}": {
-      "schema": {
-        "$ref": "#/entities/Chat"
-      },
-      "description": "Stores metadata for each chat session."
-    },
-    "/chats/{chatId}/messages/{messageId}": {
-      "schema": {
-        "$ref": "#/entities/Message"
-      },
-      "description": "Stores all messages within a specific chat session."
-    },
     "/events/{eventId}": {
       "schema": {
         "$ref": "#/entities/Event"
