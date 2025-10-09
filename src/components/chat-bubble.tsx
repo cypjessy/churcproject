@@ -5,7 +5,8 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MessageSquare, Send, X, Bot, User, MapPin, Calendar, Compass } from 'lucide-react';
-import { ConversationalAiOutput, ChatCategorizationOutput } from '@/ai/flows/conversational-ai-flow';
+import { ConversationalAiOutput } from '@/ai/flows/conversational-ai-flow';
+import type { ChatCategorizationOutput } from '@/ai/flows/chat-categorization-flow';
 import { cn } from '@/lib/utils';
 import { useFirestore } from '@/firebase';
 import { addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -131,7 +132,9 @@ export function ChatBubble() {
           body: JSON.stringify({ firstMessage: firstMessageText }),
       });
       if (!categorizeResponse.ok) {
-          throw new Error('Failed to categorize message.');
+        const text = await categorizeResponse.text();
+        console.error('Categorization API error:', categorizeResponse.status, text);
+        throw new Error('Failed to categorize message.');
       }
       const { isImportant }: ChatCategorizationOutput = await categorizeResponse.json();
       
