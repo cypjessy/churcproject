@@ -5,7 +5,6 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
-  MessageSquare, 
   Send, 
   X, 
   Bot, 
@@ -110,26 +109,17 @@ export function MinistryChatBubble() {
     setInput('');
     setIsLoading(true);
   
-    // Prepare history for the AI
-    const history = messages.slice(1).map(msg => ({ // slice(1) to exclude the initial greeting
-      role: msg.sender === 'ai' ? 'model' as const : 'user' as const,
-      content: [{ text: msg.text }]
-    }));
-  
-    const requestBody: GeminiChatInput = {
-      message: messageText,
-      history,
-    };
-  
+    const context = "You are Pastor Mark Keitany's ministry assistant. Provide spiritual guidance, biblical wisdom, and information about the ministry. Be compassionate, encouraging, and grounded in Scripture. Keep responses under 300 words.";
+
     try {
-      const response = await fetch('/api/ai/gemini-chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestBody),
-      });
-  
+        const response = await fetch('/api/ai/gemini-chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: messageText, context: context }),
+        });
+
       if (!response.ok) {
-        throw new Error(`API error: ${response.statusText}`);
+        throw new Error('Failed to get AI response');
       }
   
       const data = await response.json();
