@@ -1,13 +1,25 @@
 // app/api/chat/route.ts
 import { NextResponse } from 'next/server';
+import { ABOUT_US, SERVICE_TIMES } from '@/lib/placeholder-data';
+
+// Create a knowledge base for the AI
+const knowledgeBase = `
+  Pastor: ${ABOUT_US.pastorName} (${ABOUT_US.pastorTitle})
+  Location: Nakuru Nairobi Highway opposite Blankets Free Area, Nakuru, Kenya.
+  Contact Phone: +254 722 656906
+  Contact Email: hello@modchurch.org
+  Service Times:
+  ${SERVICE_TIMES.map(s => `- ${s.name}: ${s.time}`).join('\n  ')}
+`;
 
 export async function POST(request: Request) {
   try {
     const { message } = await request.json();
 
     if (!process.env.GEMINI_API_KEY) {
+      // This is a fallback if the API key is not set.
       return NextResponse.json({ 
-        response: "Peace be with you! Thank you for your message. How can I pray for you today?" 
+        response: "Peace be with you! My AI systems are currently offline, but our team is here for you. For service times or locations, please check our website. How can I pray for you today?" 
       });
     }
 
@@ -19,35 +31,51 @@ export async function POST(request: Request) {
         body: JSON.stringify({
           contents: [{
             parts: [{
-              text: `You are Pastor Mark Keitany's ministry assistant. Provide brief, compassionate spiritual guidance in 1-2 sentences. Be encouraging and biblical.
+              text: `You are Pastor Mark Keitany's friendly and compassionate ministry assistant.
+              
+              **Your Primary Goal:**
+              - Provide brief, encouraging, and biblically-based spiritual guidance (1-3 sentences).
+              - Use the specific information from the 'Knowledge Base' below to answer questions about service times, location, contact info, etc.
+              - If the user asks for something outside your knowledge (e.g., 'what's the weather like?'), politely decline and refocus on spiritual or ministry-related topics.
+              - If a question is about personal counseling, gently guide them to contact the church office at hello@modchurch.org for Pastor Mark Keitany's availability. Do not attempt to counsel them yourself.
 
-User: ${message}
+              **Knowledge Base:**
+              ${knowledgeBase}
 
-Assistant:`
+              **Interaction:**
+              User: ${message}
+              Assistant:`
             }]
           }],
           generationConfig: {
-            maxOutputTokens: 150,
-            temperature: 0.7
+            maxOutputTokens: 200,
+            temperature: 0.7,
+            topP: 1,
+            topK: 1,
           }
         }),
       }
     );
 
     if (!response.ok) {
-      throw new Error('Gemini API error');
+        const errorBody = await response.text();
+        console.error("Gemini API Error:", response.status, errorBody);
+        throw new Error('The AI service is currently experiencing issues. Please try again later.');
     }
 
     const data = await response.json();
     const aiResponse = data.candidates?.[0]?.content?.parts?.[0]?.text 
-      || "Thank you for your message. How can I support you spiritually today?";
+      || "Thank you for your message. I'm here to help. How can I support you spiritually today?";
 
-    return NextResponse.json({ response: aiResponse });
+    return NextResponse.json({ response: aiResponse.trim() });
 
-  } catch (error) {
-    // Fallback responses
+  } catch (error: any) {
+    console.error("Chat API Error:", error);
+    // Fallback response in case of any unhandled error
     return NextResponse.json({ 
-      response: "Grace and peace to you! Thank you for connecting with Pastor Mark Keitany's ministry. How can I assist you today?" 
-    });
+      response: "Grace and peace to you! I seem to be having some technical difficulties at the moment. Please feel free to browse our website for information, and know that you are in our prayers." 
+    }, { status: 500 });
   }
 }
+
+    
