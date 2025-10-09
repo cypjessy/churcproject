@@ -6,8 +6,6 @@ import { admin } from '@/lib/firebase-admin';
 import { SERVICE_TIMES } from '@/lib/placeholder-data';
 import { Timestamp } from 'firebase-admin/firestore';
 
-const firestore = admin.firestore();
-
 // Tool to get church service times
 export const getServiceTimes = ai.defineTool(
   {
@@ -52,6 +50,7 @@ export const getUpcomingEvents = ai.defineTool(
     })),
   },
   async () => {
+    const firestore = admin.firestore();
     const today = new Date();
     const eventsRef = firestore.collection('events');
     const snapshot = await eventsRef
@@ -89,6 +88,7 @@ export const getRecentSermons = ai.defineTool(
       })),
     },
     async () => {
+        const firestore = admin.firestore();
         const sermonsRef = firestore.collection('sermons');
         const snapshot = await sermonsRef
             .orderBy('date', 'desc')
