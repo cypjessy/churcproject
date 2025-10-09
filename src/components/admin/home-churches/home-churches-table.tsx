@@ -26,7 +26,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import type { HomeChurch } from '@/contexts/admin-context';
+
+interface HomeChurch {
+  id: string;
+  groupName: string;
+  leaderName: string;
+  location: string;
+  members: { name: string; phone: string; gender: string; category: string; }[];
+}
+
 
 interface HomeChurchesListProps {
   data: HomeChurch[];
