@@ -17,6 +17,15 @@ export async function POST(request: Request) {
   try {
     const { message } = await request.json();
 
+    // --- Input Validation ---
+    if (!message || typeof message !== 'string' || message.trim().length === 0) {
+      return NextResponse.json(
+        { response: "I'm sorry, I received an empty message. Could you please try sending it again?" },
+        { status: 400 } // Bad Request
+      );
+    }
+    // --- End Input Validation ---
+
     if (!process.env.GEMINI_API_KEY) {
       // This is a fallback if the API key is not set.
       return NextResponse.json({ 
@@ -76,7 +85,7 @@ export async function POST(request: Request) {
 
   } catch (error: any) {
     console.error("Chat API Error:", error);
-    // Fallback response in case of any unhandled error
+    // Fallback response for JSON parsing errors or other unexpected issues
     return NextResponse.json(
         { response: "Grace and peace to you! I seem to be having some technical difficulties. Please feel free to browse our website for information, and know that you are in our prayers." }, 
         { status: 500 }
