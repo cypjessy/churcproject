@@ -16,7 +16,7 @@ import { AppointmentActions } from './appointment-actions';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, User, ChevronLeft, ChevronRight, Phone, Calendar, MessageSquare, Clock, Repeat, Star } from 'lucide-react';
+import { ArrowUpDown, User, ChevronLeft, ChevronRight, Phone, Calendar, MessageSquare, Clock, Repeat } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 
@@ -52,7 +52,7 @@ const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
         <div className="flex justify-between items-start mb-4">
           <div className="font-bold text-lg text-white flex items-center gap-3">
             <div className="p-2 bg-slate-700/50 rounded-full">
-                {appointment.isImportant ? <Star className="h-4 w-4 text-yellow-400" /> : <User className="h-4 w-4 text-slate-300" />}
+                <User className="h-4 w-4 text-slate-300" />
             </div>
             {appointment.name}
           </div>
@@ -203,7 +203,7 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-slate-700/50 rounded-full">
-                            {appointment.isImportant ? <Star className="h-4 w-4 text-yellow-400" /> : <User className="h-4 w-4 text-slate-300" />}
+                            <User className="h-4 w-4 text-slate-300" />
                         </div>
                         <div>
                           <div className="font-bold">{appointment.name}</div>

@@ -141,11 +141,6 @@
           "type": "string",
           "format": "date-time",
           "description": "Timestamp indicating when the appointment was created."
-        },
-        "isImportant": {
-          "type": "boolean",
-          "description": "Indicates if the AI has flagged the appointment as important.",
-          "default": false
         }
       },
       "required": [
