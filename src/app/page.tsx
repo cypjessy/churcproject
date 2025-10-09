@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useCallback } from 'react';
@@ -17,6 +18,7 @@ import { useVisitSheet } from '@/hooks/use-visit-sheet';
 import { VisitorForm } from '@/components/visitor-form';
 import { useSocialsModal } from '@/hooks/use-socials-modal';
 import { SocialsModal } from '@/components/socials-modal';
+import { MinistryChatBubble } from '@/components/ministry-chat-bubble';
 
 export default function Home() {
   const { givingModal, openGivingModal, handleOpenChange: handleGivingModalChange } = useGivingModal();
@@ -88,6 +90,7 @@ export default function Home() {
         <OracleTvSection {...oracleTvProps} />
         <GivingSection {...givingSectionProps} />
       </main>
+      <MinistryChatBubble />
     </>
   );
 }
