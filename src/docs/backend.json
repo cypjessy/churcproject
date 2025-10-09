@@ -107,6 +107,11 @@
           "type": "string",
           "format": "date-time",
           "description": "Timestamp indicating when the appointment was created."
+        },
+        "isImportant": {
+          "type": "boolean",
+          "description": "Indicates if the AI has flagged the appointment as important.",
+          "default": false
         }
       },
       "required": [
@@ -345,6 +350,29 @@
         "members",
         "createdAt"
       ]
+    },
+    "Analytics": {
+      "title": "Analytics",
+      "type": "object",
+      "description": "Stores site-wide analytics data.",
+      "properties": {
+        "siteVisits": {
+          "type": "number",
+          "description": "Total number of site visits."
+        },
+        "appointmentsPlanned": {
+          "type": "number",
+          "description": "Total number of appointments planned."
+        },
+        "plannedVisits": {
+          "type": "number",
+          "description": "Total number of visits planned."
+        },
+        "chatInteractions": {
+          "type": "number",
+          "description": "Total number of chat interactions."
+        }
+      }
     }
   },
   "auth": {
@@ -395,6 +423,12 @@
         "$ref": "#/entities/HomeChurch"
       },
       "description": "Stores registered home church groups."
+    },
+    "/analytics/siteStats": {
+      "schema": {
+        "$ref": "#/entities/Analytics"
+      },
+      "description": "A single document to store site-wide analytics counters."
     }
   }
 }

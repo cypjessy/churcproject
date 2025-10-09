@@ -14,7 +14,8 @@ import {
   Clapperboard,
   ArrowLeft,
   Settings,
-  Home
+  Home,
+  BarChart2
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +27,12 @@ const navigation = [
     name: 'Dashboard', 
     href: '/admin', 
     icon: LayoutDashboard,
+    badge: null
+  },
+  {
+    name: 'Analytics',
+    href: '/admin/analytics',
+    icon: BarChart2,
     badge: null
   },
   { 

@@ -9,6 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { getCodedResponse } from '@/app/actions/chat-actions';
+import { trackChatInteraction } from '@/app/actions/analytics-actions';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -21,6 +22,7 @@ export function MinistryChatBubble() {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [hasTracked, setHasTracked] = useState(false);
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -38,9 +40,13 @@ export function MinistryChatBubble() {
         if (messages.length === 0) {
              setMessages([{ role: 'assistant', content: "Welcome! Ask me about service times, our location, or how to contact us." }]);
         }
+        if (!hasTracked) {
+            trackChatInteraction();
+            setHasTracked(true);
+        }
         scrollToBottom();
     }
-  }, [isOpen, messages.length]);
+  }, [isOpen, messages.length, hasTracked]);
 
   useEffect(() => {
     scrollToBottom();
@@ -71,6 +77,7 @@ export function MinistryChatBubble() {
       // Optional: Reset state when closing if you want conversations to be fresh each time
       setMessages([]);
       setInputValue('');
+      setHasTracked(false); // Allow tracking for the next session
     }
   };
 

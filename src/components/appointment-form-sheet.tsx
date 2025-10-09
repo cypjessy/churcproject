@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -8,6 +7,7 @@ import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { trackAppointmentPlanned } from '@/app/actions/analytics-actions';
 import {
   Sheet,
   SheetContent,
@@ -22,7 +22,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, User, Phone, Calendar, MessageSquare, CheckCircle } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const appointmentSchema = z.object({
   name: z.string().min(1, 'Please enter your name.'),
@@ -76,6 +75,8 @@ export function AppointmentFormSheet({ open, onOpenChange }: AppointmentFormShee
         createdAt: serverTimestamp(),
       });
       
+      await trackAppointmentPlanned();
+
       setIsSubmitted(true);
       toast({
         title: 'Request Sent!',

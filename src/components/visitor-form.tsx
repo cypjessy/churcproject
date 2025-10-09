@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -8,6 +7,7 @@ import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { trackVisitPlanned } from '@/app/actions/analytics-actions';
 import {
   Sheet,
   SheetContent,
@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, User, Phone, Calendar, Users } from 'lucide-react';
+import { Loader2, User, Phone, Users } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -72,6 +72,7 @@ export function VisitorForm({ open, onOpenChange }: VisitorFormProps) {
       };
 
       await addDocumentNonBlocking(visitsColRef, dataToSave);
+      await trackVisitPlanned();
       
       toast({
         title: 'Visit Planned!',
