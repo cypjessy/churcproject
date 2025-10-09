@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function MinistryPage({ params }: Props) {
+export default function MinistryPage({ params }: Props) {
   const { slug } = params;
   const ministry = MINISTRIES.find((m) => m.slug === slug);
 
