@@ -104,17 +104,31 @@ export function MinistryChatBubble() {
     const messageText = text || input.trim();
     if (!messageText || isLoading) return;
   
-    addMessage(messageText, 'user');
+    const userMessage: Message = {
+      id: generateMessageId(),
+      text: messageText,
+      sender: 'user',
+      timestamp: new Date(),
+    };
+    
+    // Add user message to state and clear input
+    setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
-  
-    const context = "You are Pastor Mark Keitany's ministry assistant. Provide spiritual guidance, biblical wisdom, and information about the ministry. Be compassionate, encouraging, and grounded in Scripture. Keep responses under 300 words.";
+
+    const historyForApi = [...messages, userMessage].map(msg => ({
+      role: msg.sender === 'ai' ? 'model' : 'user',
+      content: [{ text: msg.text }]
+    }));
 
     try {
         const response = await fetch('/api/ai/gemini-chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: messageText, context: context }),
+            body: JSON.stringify({
+              message: messageText,
+              history: historyForApi
+            }),
         });
 
       if (!response.ok) {
