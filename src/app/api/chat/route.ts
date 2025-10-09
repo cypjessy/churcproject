@@ -1,4 +1,3 @@
-
 // app/api/chat/route.ts
 import { NextResponse } from 'next/server';
 import { ABOUT_US, SERVICE_TIMES } from '@/lib/placeholder-data';
@@ -20,8 +19,8 @@ export async function POST(request: Request) {
     // --- Input Validation ---
     if (!message || typeof message !== 'string' || message.trim().length === 0) {
       return NextResponse.json(
-        { response: "I'm sorry, I received an empty message. Could you please try sending it again?" },
-        { status: 400 } // Bad Request
+        { response: "Please provide a valid message." },
+        { status: 400 }
       );
     }
     // --- End Input Validation ---
