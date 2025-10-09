@@ -4,16 +4,18 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
 
+// Extended to include user_name
 const chatRequestSchema = z.object({
   message: z.string().min(1).max(1000),
+  user_name: z.string().optional(),
 });
 
 // A simple keyword-based response system
-const getCodedResponse = (message: string): string => {
+const getCodedResponse = (message: string, userName?: string): string => {
   const lowerCaseMessage = message.toLowerCase();
 
   // Log the request for monitoring
-  console.log("Chat API Request:", { message, timestamp: new Date().toISOString() });
+  console.log("Chat API Request:", { message, userName, timestamp: new Date().toISOString() });
 
   if (lowerCaseMessage.includes('service') || lowerCaseMessage.includes('time')) {
     const serviceTimes = SERVICE_TIMES.map(s => `- ${s.name}: ${s.time}`).join('\n  ');
@@ -61,7 +63,7 @@ const getCodedResponse = (message: string): string => {
   }
 
   // Default response if no keywords match
-  return "Thank you for your message. You can ask me about service times, location, or how to contact us. For more detailed questions, please email us at hello@modchurch.org.";
+  return `Thank you for your message, ${userName || 'friend'}. You can ask me about service times, location, or how to contact us. For more detailed questions, please email us at hello@modchurch.org.`;
 };
 
 export async function POST(req: Request) {
@@ -73,8 +75,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ response: 'Invalid request.' }, { status: 400 });
     }
 
-    const { message } = validation.data;
-    const response = getCodedResponse(message);
+    const { message, user_name } = validation.data;
+    const response = getCodedResponse(message, user_name);
 
     // Simulate a small delay to make it feel interactive
     await new Promise(resolve => setTimeout(resolve, 300));
