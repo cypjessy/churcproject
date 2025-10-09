@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ChatMessageArea } from '@/components/admin/chats/chat-message-area';
@@ -9,27 +9,11 @@ import { useAdmin } from '@/contexts/admin-context';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 
-interface ChatDetailClientProps {
-  params?: {
-    chatId: string;
-  };
-}
-
-export default function ChatDetailClient({ params: serverParams }: ChatDetailClientProps) {
-  const clientParams = useParams();
+export default function ChatDetailClient() {
+  const params = useParams();
   const { chats, isLoading } = useAdmin();
   
-  const [chatId, setChatId] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Use server params if available, otherwise use client params
-    const params = serverParams || clientParams;
-    
-    if (params?.chatId) {
-      const id = Array.isArray(params.chatId) ? params.chatId[0] : params.chatId;
-      setChatId(id);
-    }
-  }, [serverParams, clientParams]);
+  const chatId = params.chatId as string;
 
   const selectedChat = useMemo(() => {
     if (!chatId || !chats) return null;
