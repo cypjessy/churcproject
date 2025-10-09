@@ -11,43 +11,12 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { doc, collection } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
+import { createChatSession, updateChatSession } from '@/app/actions/chat-actions';
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
 }
-
-interface ChatRequest {
-  message: string;
-  user_name?: string;
-  location?: string;
-  chat_session_id?: string;
-  action: 'create' | 'update';
-}
-
-async function getCodedResponse(payload: ChatRequest): Promise<string> {
-    try {
-        const response = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            console.error('API Error:', errorData.response);
-            return errorData.response || "I'm having a little trouble connecting right now. Please try again in a moment.";
-        }
-
-        const data = await response.json();
-        return data.response;
-
-    } catch (error) {
-        console.error('Chat API Network Error:', error);
-        return "It seems I can't connect to the network. Please check your connection or try again later.";
-    }
-}
-
 
 export function MinistryChatBubble() {
   const [isOpen, setIsOpen] = useState(false);
@@ -83,23 +52,25 @@ export function MinistryChatBubble() {
     if (!userName.trim() || !firestore) return;
 
     setIsLoading(true);
-    // 1. Generate a new session ID client-side
     const newSessionId = doc(collection(firestore, 'id_generator')).id;
     setChatSessionId(newSessionId);
 
     const welcomeMessageContent = `Welcome, ${userName}! How can I help you today? You can ask about service times, locations, or how to get involved.`;
     
-    // 2. Call API to create the chat document
-    await getCodedResponse({
-      action: 'create',
-      chat_session_id: newSessionId,
-      message: welcomeMessageContent, // The first message from the assistant
-      user_name: userName,
-      location: location
+    const result = await createChatSession({
+      sessionId: newSessionId,
+      userName: userName,
+      location: location,
+      initialMessage: welcomeMessageContent
     });
 
-    setMessages([{ role: 'assistant', content: welcomeMessageContent }]);
-    setChatState('chatting');
+    if (result.success) {
+        setMessages([{ role: 'assistant', content: welcomeMessageContent }]);
+        setChatState('chatting');
+    } else {
+        console.error("Failed to create chat session:", result.error);
+        // Optionally, show a toast to the user
+    }
     setIsLoading(false);
   };
   
@@ -112,17 +83,21 @@ export function MinistryChatBubble() {
     setInputValue('');
     setIsLoading(true);
 
-    const payload: ChatRequest = { 
-        action: 'update',
-        message: userMessage.content, 
-        user_name: userName,
-        location: location,
-        chat_session_id: chatSessionId,
-    };
-    const codedResponse = await getCodedResponse(payload);
+    const result = await updateChatSession({
+        sessionId: chatSessionId,
+        userMessage: userMessage.content,
+        userName: userName,
+    });
 
-    const assistantMessage: Message = { role: 'assistant', content: codedResponse };
-    setMessages((prev) => [...prev, assistantMessage]);
+    if (result.success && result.response) {
+      const assistantMessage: Message = { role: 'assistant', content: result.response };
+      setMessages((prev) => [...prev, assistantMessage]);
+    } else {
+      console.error("Failed to send message:", result.error);
+      const errorMessage: Message = { role: 'assistant', content: "Sorry, I couldn't send your message. Please try again." };
+      setMessages((prev) => [...prev, errorMessage]);
+    }
+    
     setIsLoading(false);
   };
   
