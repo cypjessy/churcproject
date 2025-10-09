@@ -10,17 +10,15 @@ import {
   X, 
   Bot, 
   User, 
-  MapPin, 
-  Calendar, 
   Church,
-  HelpingHand,
   BookOpen,
   Heart,
   Phone,
-  Mail
+  Mail,
+  HelpingHand,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Label } from '@/components/ui/label';
+import { GeminiChatInput } from '@/ai/flows/gemini-chat-flow';
 
 type Message = {
   id: string;
@@ -42,34 +40,28 @@ const MINISTRY_SUGGESTIONS = [
   {
     icon: HelpingHand,
     label: 'Prayer Request',
-    description: 'Share your prayer needs',
     prompt: "I'd like to share a prayer request."
   },
   {
     icon: Church,
     label: 'Service Times',
-    description: 'Worship schedule',
     prompt: 'What are your church service times and locations?'
   },
   {
     icon: BookOpen,
     label: 'Spiritual Guidance',
-    description: 'Biblical counsel',
     prompt: 'I need spiritual guidance about a situation.'
   },
   {
     icon: Heart,
-    label: 'Ministry Info',
-    description: 'Learn about our work',
-    prompt: 'Tell me more about Pastor Mark Keitany ministry and programs.'
+    label: 'Recent Sermons',
+    prompt: 'Can you tell me about the latest sermons?'
   }
 ];
 
 const MINISTRY_INFO = {
-  phone: '+254-XXX-XXXXXX',
-  email: 'info@pastormarkkeitany.org',
-  location: 'Nakuru, Kenya',
-  service_times: 'Sunday: 8:00 AM & 10:30 AM\nWednesday: 6:00 PM (Bible Study)',
+  phone: '+254722656906',
+  email: 'hello@modchurch.org',
   pastor_name: 'Pastor Mark Keitany'
 };
 
@@ -110,88 +102,45 @@ export function MinistryChatBubble() {
     setMessages(prev => [...prev, newMessage]);
   };
 
-  // Gemini AI Integration
-  const getGeminiAIResponse = async (userMessage: string): Promise<string> => {
-    setIsLoading(true);
-    
-    try {
-      const response = await fetch('/api/ai/gemini-chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: userMessage,
-          context: "You are Pastor Mark Keitany's ministry assistant. Provide spiritual guidance, biblical wisdom, and information about the ministry. Be compassionate, encouraging, and grounded in Scripture. Keep responses under 300 words."
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to get AI response');
-      }
-
-      const data = await response.json();
-      return data.response || "Thank you for your message. I'm here to support you spiritually. How can I pray for you today?";
-      
-    } catch (error) {
-      console.error('Gemini AI Error:', error);
-      // Fallback responses if Gemini fails
-      return getFallbackResponse(userMessage);
-    }
-  };
-
-  const getFallbackResponse = (userMessage: string): string => {
-    const lowerMessage = userMessage.toLowerCase();
-    
-    if (lowerMessage.includes('pray') || lowerMessage.includes('prayer')) {
-      return "I receive your prayer request. Remember the words of Philippians 4:6-7 - 'Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.' Our prayer team will be interceding for you. Would you like to share more details?";
-    }
-    
-    if (lowerMessage.includes('service') || lowerMessage.includes('time') || lowerMessage.includes('church')) {
-      return `Our worship services are:\n${MINISTRY_INFO.service_times}\nWe'd love to welcome you! Our church is located in ${MINISTRY_INFO.location}. Come as you are and experience God's presence with us.`;
-    }
-    
-    if (lowerMessage.includes('guidance') || lowerMessage.includes('help') || lowerMessage.includes('counsel')) {
-      return "I'm here to offer spiritual support. For personal matters, Pastor Mark Keitany provides biblical counseling. Proverbs 3:5-6 reminds us: 'Trust in the Lord with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight.' Would you like to schedule time for prayer or counseling?";
-    }
-    
-    if (lowerMessage.includes('ministry') || lowerMessage.includes('program') || lowerMessage.includes('outreach')) {
-      return "Pastor Mark Keitany's ministry focuses on evangelism, discipleship, and community transformation. We have weekly Bible studies, youth programs, women's and men's fellowships, and community outreach initiatives. We believe in making disciples who make disciples.";
-    }
-    
-    if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
-      return "Grace and peace to you! Thank you for connecting with Pastor Mark Keitany's ministry. How can I support you spiritually today? Whether you need prayer, biblical guidance, or information about our church family, I'm here to help.";
-    }
-    
-    if (lowerMessage.includes('bible') || lowerMessage.includes('scripture') || lowerMessage.includes('verse')) {
-      return "God's Word is living and active! Joshua 1:8 says: 'Keep this Book of the Law always on your lips; meditate on it day and night, so that you may be careful to do everything written in it. Then you will be prosperous and successful.' What specific area of Scripture would you like to explore?";
-    }
-    
-    // Default encouraging response
-    return "Thank you for reaching out. I'm praying that you experience God's peace and guidance in your situation. Remember Jeremiah 29:11 - 'For I know the plans I have for you,' declares the Lord, 'plans to prosper you and not to harm you, plans to give you hope and a future.' How else can I support you today?";
-  };
-
   const handleSend = async (text?: string) => {
     const messageText = text || input.trim();
     if (!messageText || isLoading) return;
-
-    // Add user message
+  
     addMessage(messageText, 'user');
     setInput('');
     setIsLoading(true);
-
+  
+    // Prepare history for the AI
+    const history = messages.slice(1).map(msg => ({ // slice(1) to exclude the initial greeting
+      role: msg.sender === 'ai' ? 'model' as const : 'user' as const,
+      content: [{ text: msg.text }]
+    }));
+  
+    const requestBody: GeminiChatInput = {
+      message: messageText,
+      history,
+    };
+  
     try {
-      // Get Gemini AI response
-      const aiResponse = await getGeminiAIResponse(messageText);
-      addMessage(aiResponse, 'ai');
-      
-      // Move to chatting step if we're in suggestions
+      const response = await fetch('/api/ai/gemini-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody),
+      });
+  
+      if (!response.ok) {
+        throw new Error(`API error: ${response.statusText}`);
+      }
+  
+      const data = await response.json();
+      addMessage(data.response, 'ai');
+  
       if (chatStep === 'suggestions') {
         setChatStep('chatting');
       }
     } catch (error) {
       console.error('Error in chat:', error);
-      addMessage("I apologize for the interruption. Please try again or contact our ministry directly for immediate assistance. We're here to support you.", 'ai');
+      addMessage("I apologize, but I'm having trouble connecting right now. Please try again in a moment.", 'ai');
     } finally {
       setIsLoading(false);
       inputRef.current?.focus();
