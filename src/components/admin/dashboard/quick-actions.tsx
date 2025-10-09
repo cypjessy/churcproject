@@ -1,9 +1,10 @@
+
 'use client';
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, CalendarPlus, UserPlus } from 'lucide-react';
+import { PlusCircle, CalendarPlus, UserPlus, Home } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 
 export function QuickActions() {
@@ -11,6 +12,7 @@ export function QuickActions() {
     setAddMemberSheetOpen,
     setCreateEventSheetOpen,
     setUploadSermonSheetOpen,
+    setAddHomeChurchSheetOpen,
   } = useAdmin();
 
   const actions = [
@@ -29,6 +31,11 @@ export function QuickActions() {
       icon: PlusCircle,
       onClick: () => setUploadSermonSheetOpen(true),
     },
+    {
+      title: 'Add Home Church',
+      icon: Home,
+      onClick: () => setAddHomeChurchSheetOpen(true),
+    }
   ];
 
   return (
@@ -36,7 +43,7 @@ export function QuickActions() {
       <CardHeader>
         <CardTitle>Quick Actions</CardTitle>
       </CardHeader>
-      <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {actions.map((action) => (
           <Button
             key={action.title}
