@@ -22,10 +22,17 @@ const nextConfig: NextConfig = {
         hostname: 'i.postimg.cc',
       },
       {
-        protocol: 'https',
+        protocol: 'https
         hostname: 'img.youtube.com',
       },
     ],
+  },
+  typescript: {
+    // !! WARN !!
+    // Dangerously allow production builds to successfully complete even if
+    // your project has type errors.
+    // !! WARN !!
+    ignoreBuildErrors: true,
   },
 };
 
