@@ -116,24 +116,11 @@ export function MinistryChatBubble() {
     setInput('');
     setIsLoading(true);
 
-    // Prepare the history for the API call, excluding the initial welcome message
-    const historyForApi = [...messages, userMessage]
-      .filter(msg => msg.id !== '1') // Exclude initial welcome message
-      .map(msg => ({
-        role: msg.sender === 'ai' ? 'model' as const : 'user' as const,
-        content: [{ text: msg.text }]
-      }));
-
     try {
-        const requestBody: GeminiChatInput = {
-            message: messageText,
-            history: historyForApi
-        };
-
-        const response = await fetch('/api/ai/gemini-chat', {
+        const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestBody),
+            body: JSON.stringify({ message: messageText }),
         });
 
       if (!response.ok) {
