@@ -3,32 +3,32 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------- Base (Light Theme - Solarized) ---------- */
+/* ---------- Base (New "Midnight Slate" Theme) ---------- */
 @layer base {
   :root {
-    --background: 47 100% 98%; /* #fdf6e3 - Solarized Light Background */
-    --foreground: 198 13% 40%; /* #586e75 - Solarized Text */
-    --card: 0 0% 100%; 
-    --card-foreground: 198 13% 40%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 198 13% 40%;
-    --primary: 204 68% 52%; /* #268bd2 - Solarized Blue */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 195 85% 41%; /* #008080 - Solarized Cyan */
-    --secondary-foreground: 0 0% 100%;
-    --muted: 47 80% 90%; /* Lighter version of background */
-    --muted-foreground: 198 10% 55%;
-    --accent: 170 60% 45%; /* #2aa198 - Solarized Green */
-    --accent-foreground: 0 0% 100%;
-    --destructive: 350 79% 51%; /* #dc322f - Solarized Red */
-    --destructive-foreground: 0 0% 100%;
-    --border: 47 20% 85%;
-    --input: 47 20% 85%;
-    --ring: 204 68% 52%;
+    --background: 222 47% 11%; /* #101521 - Dark Slate Blue */
+    --foreground: 210 40% 98%; /* #fafafa - Almost White */
+    --card: 222 47% 14%; /* #151a2a - Slightly lighter slate */
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 170 60% 45%; /* #2aa198 - Cyan */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 195 85% 41%; /* #008080 - Teal */
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 47% 18%; /* #202638 */
+    --muted-foreground: 215 20% 65.1%;
+    --accent: 222 47% 18%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 72.2% 50.6%; /* #e11d48 */
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 22.5%; /* #2a3546 */
+    --input: 217.2 32.6% 22.5%;
+    --ring: 170 60% 45%;
     --radius: 0.5rem;
   }
 
-  /* ---------- Dark Theme ---------- */
+  /* ---------- Dark Theme (Original Purple) ---------- */
   .dark {
     --background: 224 71.4% 4.1%; /* #020817 - A very dark blue, almost black */
     --foreground: 210 20% 98%; /* #fafafa - Off-white for text */
@@ -51,7 +51,7 @@
     --ring: 262.1 83.3% 57.8%;
   }
 
-  /* ---------- Admin Theme (Same as dark for consistency) ---------- */
+  /* ---------- Admin Theme (Matches default "Midnight Slate") ---------- */
   .admin-body.dark {
     --background: 222 47% 11%; /* Dark Slate Blue */
     --foreground: 210 40% 98%; /* Almost white */
@@ -59,7 +59,7 @@
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 11%;
     --popover-foreground: 210 40% 98%;
-    --primary: 262.1 83.3% 57.8%;
+    --primary: 170 60% 45%;
     --primary-foreground: 210 20% 98%;
     --secondary: 222 47% 18%;
     --secondary-foreground: 210 40% 98%;
@@ -69,7 +69,7 @@
     --accent-foreground: 210 40% 98%;
     --border: 217.2 32.6% 22.5%;
     --input: 217.2 32.6% 22.5%;
-    --ring: 262.1 83.3% 57.8%;
+    --ring: 170 60% 45%;
   }
 }
 
