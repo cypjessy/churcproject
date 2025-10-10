@@ -100,11 +100,20 @@ export function useDashboardData() {
           { id: 3, text: `With ${stats.youth} youth members, engagement could be boosted with a targeted event.`, type: 'positive'},
       ];
 
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const newRegistrationsToday = (members || []).filter((member: any) => {
+        const registrationDate = member.createdAt?.toDate();
+        return registrationDate && registrationDate >= today;
+      }).length;
+
+
       setData({
         stats: stats,
         liveMetrics: { 
             onlineUsers: Math.floor(Math.random() * 10) + 5, 
-            newRegistrations: 0, 
+            newRegistrations: newRegistrationsToday, 
             upcomingEvents: stats.upcomingEvents 
         },
         growth: formattedGrowthData,
