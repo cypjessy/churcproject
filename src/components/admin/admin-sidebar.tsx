@@ -53,7 +53,7 @@ export function AdminSidebar() {
     )}>
       <div className="flex h-16 shrink-0 items-center px-6 border-b border-border">
           <h1 className="text-2xl font-bold text-foreground">
-            MyBrand
+            MOD Church
           </h1>
       </div>
       
