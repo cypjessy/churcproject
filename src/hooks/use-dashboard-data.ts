@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -24,7 +23,7 @@ export function useDashboardData() {
   const [error, setError] = useState<any>(null);
 
   const combinedActivity = useMemo(() => {
-    if (isAdminLoading) return null;
+    if (isAdminLoading) return [];
 
     const memberActivities = (members || []).map((item: any) => ({
       id: item.id,
@@ -60,50 +59,51 @@ export function useDashboardData() {
   }, [members, events, homeChurches, isAdminLoading]);
 
   const fetchData = useCallback(() => {
-    setIsLoading(true);
     setError(null);
-    // Simulate data fetching and transformation
-    setTimeout(() => {
-      if (adminError) {
-        setError(adminError);
-        setIsLoading(false);
-        return;
-      }
-      
-      if (!isAdminLoading) {
-        // Create a mock data structure based on the admin context
-        const growthData = (members || []).reduce((acc, member: any) => {
-            if (member.createdAt?.toDate) {
-                const month = member.createdAt.toDate().toLocaleString('default', { month: 'short' });
-                acc[month] = (acc[month] || 0) + 1;
-            }
-            return acc;
-        }, {} as Record<string, number>);
+    
+    if (adminError) {
+      setError(adminError);
+      setIsLoading(false);
+      return;
+    }
+    
+    if (!isAdminLoading) {
+      // Create a mock data structure based on the admin context
+      const growthData = (members || []).reduce((acc, member: any) => {
+          if (member.createdAt?.toDate) {
+              const month = member.createdAt.toDate().toLocaleString('default', { month: 'short' });
+              acc[month] = (acc[month] || 0) + 1;
+          }
+          return acc;
+      }, {} as Record<string, number>);
 
-        const formattedGrowthData = Object.entries(growthData).map(([name, total]) => ({ name, total }));
+      const formattedGrowthData = Object.entries(growthData).map(([name, total]) => ({ name, total }));
 
-        setData({
-          stats: stats,
-          liveMetrics: { onlineUsers: Math.floor(Math.random() * 10) + 5, newRegistrations: stats.totalMembers - (data?.stats?.totalMembers || stats.totalMembers), donationsToday: Math.floor(Math.random() * 5000) },
-          growth: formattedGrowthData,
-          insights: [
-            { id: 1, text: "Youth attendance has grown 15% this month.", type: "positive" },
-            { id: 2, text: "Online giving is trending down. Consider a campaign.", type: "negative" }
-          ],
-          activity: combinedActivity,
-          resources: { volunteers: 12, budgetUtilization: 75 },
-          quickActions: {}
-        });
-        setIsLoading(false);
-      }
-    }, 500); // Simulate network delay
-  }, [isAdminLoading, adminError, stats, members, combinedActivity, data?.stats?.totalMembers]);
+      setData({
+        stats: stats,
+        liveMetrics: { onlineUsers: Math.floor(Math.random() * 10) + 5, newRegistrations: stats.totalMembers - (data?.stats?.totalMembers || stats.totalMembers), donationsToday: Math.floor(Math.random() * 5000) },
+        growth: formattedGrowthData,
+        insights: [
+          { id: 1, text: "Youth attendance has grown 15% this month.", type: "positive" },
+          { id: 2, text: "Online giving is trending down. Consider a campaign.", type: "negative" }
+        ],
+        activity: combinedActivity,
+        resources: { volunteers: 12, budgetUtilization: 75 },
+        quickActions: {}
+      });
+      setIsLoading(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdminLoading, adminError, stats, members, combinedActivity]);
 
   useEffect(() => {
-    fetchData();
+    setIsLoading(true);
+    const timeoutId = setTimeout(fetchData, 500); // Simulate network delay
+    return () => clearTimeout(timeoutId);
   }, [fetchData]);
 
   const refetch = useCallback(() => {
+    setIsLoading(true);
     fetchData();
   }, [fetchData]);
 
