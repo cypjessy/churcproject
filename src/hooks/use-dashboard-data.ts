@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -93,16 +94,22 @@ export function useDashboardData() {
         online: Math.floor(stats.onlineAttendance * (Math.random() * 0.5 + 0.7)),
       }));
 
+       const predictiveInsights = [
+          { id: 1, text: `Member growth is trending ${formattedGrowthData.length > 2 && formattedGrowthData[formattedGrowthData.length-1].total > formattedGrowthData[formattedGrowthData.length-2].total ? 'upwards' : 'steady'}. Consider a new member assimilation event.`, type: 'positive' },
+          { id: 2, text: `${stats.pendingAppointments} appointments are pending review. Prioritize them to ensure timely follow-up.`, type: stats.pendingAppointments > 5 ? 'negative' : 'positive' },
+          { id: 3, text: `With ${stats.youth} youth members, engagement could be boosted with a targeted event.`, type: 'positive'},
+      ];
+
       setData({
         stats: stats,
         liveMetrics: { onlineUsers: Math.floor(Math.random() * 10) + 5, newRegistrations: 0, donationsToday: Math.floor(Math.random() * 5000) },
         growth: formattedGrowthData,
-        insights: [
-          { id: 1, text: "Youth attendance has grown 15% this month.", type: "positive" },
-          { id: 2, text: "Online giving is trending down. Consider a campaign.", type: "negative" }
-        ],
+        insights: predictiveInsights,
         activity: combinedActivity,
-        resources: { volunteers: 12, budgetUtilization: 75 },
+        resources: { 
+            volunteers: Math.min(50, Math.floor(stats.totalMembers * 0.1)), // Assuming 10% of members volunteer up to a goal of 50
+            budgetUtilization: Math.floor(Math.random() * 20) + 65 // Randomize between 65-85%
+        },
         appointments: (appointments || []).slice(0, 5),
         visits: (visits || []).slice(0,5),
         analytics: {
@@ -113,13 +120,13 @@ export function useDashboardData() {
             },
             attendance: attendanceData,
             demographics: [
-                { name: 'Parents/Adults', value: members.filter(m => m.category === 'parent').length, fill: 'var(--color-adults)' },
-                { name: 'Youth', value: stats.youth, fill: 'var(--color-youth)' },
-                { name: 'Kids', value: stats.kids, fill: 'var(--color-kids)' },
+                { name: 'Parents/Adults', value: members.filter(m => m.category === 'parent').length, fill: 'hsl(var(--primary))' },
+                { name: 'Youth', value: stats.youth, fill: 'hsl(var(--secondary))' },
+                { name: 'Kids', value: stats.kids, fill: 'hsl(var(--muted-foreground))' },
             ],
             gender: [
-                { name: 'Men', value: stats.men, fill: 'var(--color-men)' },
-                { name: 'Women', value: stats.women, fill: 'var(--color-women)' },
+                { name: 'Men', value: stats.men, fill: 'hsl(var(--primary))' },
+                { name: 'Women', value: stats.women, fill: 'hsl(var(--secondary))' },
             ]
         }
       });
