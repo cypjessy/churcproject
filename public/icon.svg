@@ -1,2 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
-  <path fill-rule="evenodd" d="M12 2.25c.414 0 .75.336.75.75v8.25h8.25a.75.75 0 0 1 0 1.5h-8.25v8.25a.75.75 0 0 1-1.5 0v-8.25h-8.25a.75.
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+    <linearGradient id="mountainGradient" x1="0.5" y1="0" x2="0.5" y2="1">
+        <stop stop-color="#a855f7"/>
+        <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <filter id="softGlow" x="-0.5" y="-0.5" width="2" height="2">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+</defs>
+<g filter="url(#softGlow)">
+    <!-- Sun/Light Rays -->
+    <path d="M128 40 L153.25 93.25 L206.5 103.5 L167.25 142.75 L178.5 196 L128 169.375 L77.5 196 L88.75 142.75 L49.5 103.5 L102.75 93.25 Z" fill="url(#mountainGradient)" fill-opacity="0.2"/>
+
+    <!-- Mountain Path with Cross Cutout -->
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M32 216 C32 216 64 160 96 160 C128 160 128 120 128 120 C128 120 128 160 160 160 C192 160 224 216 224 216 H32 Z M128 128 V 104 H140 V 92 H128 V 68 H116 V 92 H104 V 104 H116 V 128 H128 Z" fill="url(#mountainGradient)"/>
+    
+    <!-- Foreground smaller mountain peaks -->
+    <path d="M64 216 C64 216 84 180 104 180 C124 180 132 192 132 192 L64 216 Z" fill="url(#mountainGradient)" fill-opacity="0.5"/>
+    <path d="M192 216 C192 216 172 180 152 180 C132 180 124 192 124 192 L192 216 Z" fill="url(#mountainGradient)" fill-opacity="0.5"/>
+</g>
+</svg>
