@@ -110,7 +110,7 @@ export default function DashboardPage() {
   return (
     <ErrorBoundary FallbackComponent={DashboardErrorFallback} onReset={refetch}>
       <div className="space-y-8">
-        <WelcomeCard name={user?.displayName || 'Admin'} />
+        <WelcomeCard name={user?.displayName || 'Dr. Mark Keitany'} />
 
         {/* Premium Header with Live Metrics */}
         <motion.header

@@ -21,6 +21,7 @@ import { Skeleton } from '../ui/skeleton';
 export function AdminHeader() {
   const { user, stats, signOut, isUserLoading, toggleSidebar } = useAdmin();
   const totalNotifications = (stats.pendingAppointments || 0) + (stats.unreadVisits || 0);
+  const displayName = user?.displayName || 'Dr. Mark Keitany';
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between bg-card border-b border-border px-4 sm:px-8">
@@ -89,11 +90,11 @@ export function AdminHeader() {
             ) : (
                 <Avatar className="h-9 w-9">
                     <AvatarImage
-                    src={user?.photoURL ?? `https://via.placeholder.com/40/7c3aed/fafafa?text=${user?.email?.[0].toUpperCase() ?? 'A'}`}
-                    alt={user?.displayName ?? 'User'}
+                    src={user?.photoURL ?? `https://via.placeholder.com/40/7c3aed/fafafa?text=M`}
+                    alt={displayName}
                     />
                     <AvatarFallback>
-                    {user?.email?.[0].toUpperCase() ?? 'A'}
+                    {displayName?.[0].toUpperCase() ?? 'A'}
                     </AvatarFallback>
                 </Avatar>
             )}
@@ -103,7 +104,7 @@ export function AdminHeader() {
             <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none text-foreground">
-                {user?.displayName ?? 'Admin User'}
+                {displayName}
                 </p>
                 <p className="text-xs leading-none text-muted-foreground">
                 {user?.email ?? ''}
