@@ -26,7 +26,7 @@ const statConfigs = {
     icon: Eye, 
     color: 'purple',
   },
-  onlineAttendance: { _
+  onlineAttendance: {
     label: 'Online', 
     icon: TrendingUp, 
     color: 'cyan',
