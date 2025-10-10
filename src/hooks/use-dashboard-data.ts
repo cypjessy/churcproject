@@ -14,6 +14,8 @@ export function useDashboardData() {
     members,
     events,
     homeChurches,
+    appointments,
+    visits,
     isLoading: isAdminLoading,
     error: adminError,
   } = useAdmin();
@@ -101,6 +103,8 @@ export function useDashboardData() {
         ],
         activity: combinedActivity,
         resources: { volunteers: 12, budgetUtilization: 75 },
+        appointments: (appointments || []).slice(0, 5),
+        visits: (visits || []).slice(0,5),
         analytics: {
             stats: {
                 avgAttendance: Math.round((stats.physicalAttendance + stats.onlineAttendance) / 2),
@@ -121,7 +125,7 @@ export function useDashboardData() {
       });
       setIsLoading(false);
     }
-  }, [isAdminLoading, adminError, stats, members, combinedActivity]);
+  }, [isAdminLoading, adminError, stats, members, combinedActivity, appointments, visits]);
 
   useEffect(() => {
     setIsLoading(true);

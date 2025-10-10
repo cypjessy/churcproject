@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -7,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { PlusCircle, CalendarPlus, UserPlus, Home } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+
 
 export function QuickActions() {
   const {
@@ -15,30 +16,31 @@ export function QuickActions() {
     setUploadSermonSheetOpen,
     setAddHomeChurchSheetOpen,
   } = useAdmin();
+  const router = useRouter();
 
   const actions = [
     {
       title: 'Add New Member',
       icon: UserPlus,
-      onClick: () => setAddMemberSheetOpen(true),
+      onClick: () => router.push('/admin/members'),
       color: 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-400'
     },
     {
       title: 'Create New Event',
       icon: CalendarPlus,
-      onClick: () => setCreateEventSheetOpen(true),
+      onClick: () => router.push('/admin/events'),
       color: 'bg-purple-500/10 hover:bg-purple-500/20 text-purple-400'
     },
     {
       title: 'Upload Sermon',
       icon: PlusCircle,
-      onClick: () => setUploadSermonSheetOpen(true),
+      onClick: () => router.push('/admin/sermons'),
       color: 'bg-green-500/10 hover:bg-green-500/20 text-green-400'
     },
     {
       title: 'Add Home Church',
       icon: Home,
-      onClick: () => setAddHomeChurchSheetOpen(true),
+      onClick: () => router.push('/admin/home-churches'),
       color: 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-400'
     }
   ];
