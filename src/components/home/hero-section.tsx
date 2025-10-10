@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Calendar } from 'lucide-react';
+import { Play, Calendar, Volume2, VolumeX } from 'lucide-react';
 import Image from 'next/image';
 import { getImage } from '@/lib/placeholder-images';
 import { motion } from 'framer-motion';
@@ -13,7 +13,6 @@ type HeroSectionProps = {
   onWatchOnlineClick: () => void;
 };
 
-// Constants extracted for better maintainability
 const HERO_CONTENT = {
   title: "YOUR LIFE",
   highlightedTitle: "MATTERS TO GOD",
@@ -25,7 +24,6 @@ const HERO_CONTENT = {
   }
 } as const;
 
-// Base structured data object
 const baseStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Church',
@@ -43,37 +41,16 @@ const baseStructuredData = {
 
 export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectionProps) {
   const [structuredData, setStructuredData] = useState(baseStructuredData);
+  const [isMuted, setIsMuted] = useState(true);
   const heroBgImage = getImage('ministries-bg-desktop');
   
-  // Performance monitoring & client-side setup
   useEffect(() => {
-    // Set the URL for structured data only on the client to avoid hydration mismatch
     setStructuredData(prevData => ({
       ...prevData,
       url: window.location.origin
     }));
-
-    if (typeof window !== 'undefined' && window.performance) {
-      performance.mark('hero-section-mounted');
-    }
   }, []);
 
-  const trackInteraction = (action: string, properties?: Record<string, unknown>) => {
-    // Replace with your analytics implementation
-    console.log(`Hero Section Interaction: ${action}`, properties);
-  };
-  
-  const handlePlanVisitClick = () => {
-    trackInteraction('tertiary_cta_click');
-    onPlanVisitClick();
-  };
-
-  const handleWatchOnlineClick = () => {
-    trackInteraction('secondary_cta_click');
-    onWatchOnlineClick();
-  };
-
-  // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -99,7 +76,6 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
 
   return (
     <>
-      {/* Structured Data for SEO */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -110,23 +86,46 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
         className="relative min-h-screen flex items-center justify-center overflow-hidden"
         aria-label="Church introduction and welcome"
       >
-        {/* Background container */}
         <div className="absolute inset-0 z-0">
-          <Image
-            src={heroBgImage.imageUrl}
-            alt={heroBgImage.description}
-            fill
-            className="object-cover"
-            data-ai-hint={heroBgImage.imageHint}
-            priority
-          />
-        
+          {/* Static Image for large screens */}
+          <div className="hidden md:block w-full h-full">
+            <Image
+              src={heroBgImage.imageUrl}
+              alt={heroBgImage.description}
+              fill
+              className="object-cover"
+              data-ai-hint={heroBgImage.imageHint}
+              priority
+            />
+          </div>
+
+          {/* Video for mobile screens */}
+          <div className="block md:hidden hero">
+            <div className="video-background">
+                <iframe
+                src={`https://www.youtube.com/embed/5k5OYrDxdqo?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=5k5OYrDxdqo&controls=0&showinfo=0&autohide=1&modestbranding=1&iv_load_policy=3&rel=0`}
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title="Hero Background Video"
+                ></iframe>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute bottom-4 left-4 z-20 bg-black/30 text-white hover:bg-black/50"
+              onClick={() => setIsMuted(!isMuted)}
+            >
+              {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+              <span className="sr-only">{isMuted ? 'Unmute video' : 'Mute video'}</span>
+            </Button>
+          </div>
+          
           {/* Gradient Overlays */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-purple-900/20" />
         </div>
 
-        {/* Text Overlay */}
         <motion.div 
           className="relative z-10 flex flex-col justify-center items-center text-white p-6 md:p-16 text-center"
           variants={containerVariants}
@@ -158,7 +157,7 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
             variants={itemVariants}
           >
              <Button 
-              onClick={handlePlanVisitClick}
+              onClick={onPlanVisitClick}
               size="lg"
               className="bg-white text-black hover:bg-white/90 px-8 py-6 text-lg rounded-full font-bold transition-all duration-200 hover:scale-105 shadow-2xl focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
             >
@@ -169,7 +168,7 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
             <Button 
               size="lg"
               variant="outline"
-              onClick={handleWatchOnlineClick}
+              onClick={onWatchOnlineClick}
               className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-black px-8 py-6 text-lg rounded-full font-bold transition-all duration-200 hover:scale-105 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
             >
                 <Play className="mr-3 h-5 w-5" />
