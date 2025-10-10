@@ -108,11 +108,17 @@ export function useDashboardData() {
         return registrationDate && registrationDate >= today;
       }).length;
 
+      // Generate a "sticky" random number for online users that only changes once per minute.
+      const now = new Date();
+      const seed = now.getMinutes(); // Use the current minute as a seed
+      const pseudoRandom = Math.sin(seed) * 10000;
+      const onlineUsers = Math.floor(pseudoRandom - Math.floor(pseudoRandom)) * 10 + 5;
+
 
       setData({
         stats: stats,
         liveMetrics: { 
-            onlineUsers: Math.floor(Math.random() * 10) + 5, 
+            onlineUsers: Math.floor(onlineUsers),
             newRegistrations: newRegistrationsToday, 
             upcomingEvents: stats.upcomingEvents 
         },
@@ -145,7 +151,7 @@ export function useDashboardData() {
       });
       setIsLoading(false);
     }
-  }, [isAdminLoading, adminError, stats, members, combinedActivity, appointments, visits]);
+  }, [isAdminLoading, adminError, stats, members, combinedActivity, appointments, visits, events, homeChurches]);
 
   useEffect(() => {
     setIsLoading(true);
