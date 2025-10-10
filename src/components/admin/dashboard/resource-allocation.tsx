@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -11,20 +12,20 @@ export function MinistrySnapshot({ data }: { data: { volunteers?: number; budget
   const router = useRouter();
   const volunteerGoal = 50; // Example goal
   const volunteerProgress = data?.volunteers ? (data.volunteers / volunteerGoal) * 100 : 0;
-  const budgetProgress = data?.budgetUtilization || 0;
+  const impactProgress = data?.budgetUtilization || 0; // Re-using the same data field for a different label
 
   const resources = [
     {
-      label: 'Active Volunteers',
+      label: 'Serving Members',
       value: `${data?.volunteers || 0} / ${volunteerGoal}`,
       progress: volunteerProgress,
       icon: Users,
       color: 'bg-cyan-500'
     },
     {
-      label: 'Budget Utilization',
-      value: `${budgetProgress}%`,
-      progress: budgetProgress,
+      label: 'Community Impact',
+      value: `${impactProgress}%`,
+      progress: impactProgress,
       icon: Briefcase,
       color: 'bg-violet-500'
     },
