@@ -11,7 +11,7 @@ import { QuickActions } from '@/components/admin/dashboard/quick-actions';
 import { MetricTicker } from '@/components/ui/metric-ticker';
 import { DashboardHeader } from '@/components/admin/dashboard/dashboard-header';
 import { PredictiveInsights } from '@/components/admin/dashboard/predictive-insights';
-import { ResourceAllocation } from '@/components/admin/dashboard/resource-allocation';
+import { MinistrySnapshot } from '@/components/admin/dashboard/resource-allocation';
 import { LiveMetrics } from '@/components/admin/dashboard/live-metrics';
 import { useDashboardData } from '@/hooks/use-dashboard-data';
 import { DashboardSkeleton } from '@/components/admin/dashboard/dashboard-skeleton';
@@ -181,7 +181,7 @@ export default function DashboardPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6 }}
                   >
-                    <ResourceAllocation data={data.resources} />
+                    <MinistrySnapshot data={data.resources} />
                   </motion.div>
                 </div>
 
