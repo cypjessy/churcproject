@@ -19,6 +19,7 @@ import { AttendanceChart } from '@/components/admin/dashboard/analytics/attendan
 import { DemographicsChart } from '@/components/admin/dashboard/analytics/demographics-chart';
 import { GenderDistributionChart } from '@/components/admin/dashboard/analytics/gender-distribution-chart';
 import { OperationsCenter } from '@/components/admin/dashboard/operations/operations-center';
+import { useAdmin } from '@/contexts/admin-context';
 
 // Error fallback component
 function DashboardErrorFallback({ error, resetErrorBoundary }: any) {
@@ -75,6 +76,7 @@ export default function DashboardPage() {
   const { data, isLoading, error, refetch } = useDashboardData();
   const [activeView, setActiveView] = useState<'overview' | 'analytics' | 'operations'>('overview');
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const { setAddMemberSheetOpen } = useAdmin();
 
   // Simulate real-time updates
   useEffect(() => {
@@ -205,7 +207,9 @@ export default function DashboardPage() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            onClick={() => setAddMemberSheetOpen(true)}
             className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-2xl shadow-blue-500/30 flex items-center justify-center text-white z-50"
+            aria-label="Add New Member"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
