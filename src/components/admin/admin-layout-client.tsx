@@ -52,9 +52,9 @@ export default function AdminLayoutClient({
       <div className="flex h-screen bg-transparent">
         <AdminSidebar />
         <div className="flex-1 flex flex-col overflow-hidden">
-          <main className="flex-1 overflow-y-auto p-4 md:p-8">
-            <div className="flex justify-between items-center mb-6">
-                <Button variant="ghost" size="icon" className="lg:hidden" onClick={toggleSidebar}>
+          <main className="flex-1 overflow-y-auto">
+            <div className="flex justify-between items-center mb-6 p-4 md:p-8">
+              <Button variant="ghost" size="icon" className="lg:hidden text-foreground" onClick={toggleSidebar}>
                   <Menu className="h-6 w-6" />
                   <span className="sr-only">Toggle Sidebar</span>
                 </Button>
@@ -62,7 +62,9 @@ export default function AdminLayoutClient({
                     <AdminHeader />
                 </div>
             </div>
-            {children}
+            <div className="p-4 md:p-8 pt-0">
+              {children}
+            </div>
           </main>
         </div>
       </div>
