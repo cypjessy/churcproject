@@ -1,10 +1,9 @@
-
 'use client';
 
 import * as React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { X, LogOut, CalendarCheck } from 'lucide-react';
+import { X, LogOut, CalendarCheck, UserShield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User } from 'firebase/auth';
@@ -40,19 +39,20 @@ export function MainSidebar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={() => setIsOpen(false)}
-            className="fixed inset-0 bg-black/60 z-30"
+            className="fixed inset-0 bg-black/70 z-30"
           />
           <motion.div
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
-            transition={{ type: "spring", stiffness: 120, damping: 20 }}
-            className="fixed top-0 left-0 h-full w-80 bg-slate-900/80 backdrop-blur-lg border-r border-white/20 shadow-2xl z-40"
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="fixed top-0 left-0 h-full w-80 bg-slate-900/90 backdrop-blur-xl border-r border-white/10 shadow-2xl z-40"
           >
             <div className="flex flex-col h-full p-6">
               <div className="flex justify-between items-center mb-8 flex-shrink-0">
-                <h2 className="text-xl font-bold text-white">Tools</h2>
+                <h2 className="text-xl font-bold text-white">Navigation</h2>
                 <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
                   <X className="h-5 w-5 text-white" />
                 </Button>
@@ -60,35 +60,36 @@ export function MainSidebar({
 
               <ScrollArea className="flex-grow">
                 <nav className="flex flex-col space-y-2">
+                  <a href="#" onClick={onBookAppointmentClick} className="flex items-center space-x-3 p-3 rounded-lg text-white/90 bg-primary/10 hover:bg-primary/20 transition-all font-medium">
+                      <CalendarCheck className="h-5 w-5 text-primary" />
+                      <span>Book an Appointment</span>
+                  </a>
                   {mainSiteLinks.map(({ label, href }) => (
                     <Link
                       key={label}
                       href={href}
                       onClick={() => setIsOpen(false)}
-                      className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
+                      className="flex items-center space-x-3 p-3 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-all"
                     >
                       <span>{label}</span>
                     </Link>
                   ))}
-                  <a href="#" onClick={onBookAppointmentClick} className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all">
-                      <CalendarCheck className="h-5 w-5" />
-                      <span>Book Appointment</span>
-                  </a>
                   <a
                       href="#"
                       onClick={onAdminClick}
-                      className="flex items-center space-x-3 p-3 rounded-xl text-white/90 hover:bg-white/20 transition-all"
+                      className="flex items-center space-x-3 p-3 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-all"
                     >
+                      <UserShield className="h-5 w-5" />
                       <span>Admin Panel</span>
                     </a>
                 </nav>
               </ScrollArea>
 
-              <div className="mt-auto flex-shrink-0 pt-4">
+              <div className="mt-auto flex-shrink-0 pt-6 border-t border-white/10">
                 {user && (
-                    <button onClick={onSignOut} className="flex w-full items-center space-x-3 p-3 rounded-xl text-red-400 hover:bg-red-500/20 transition-all">
+                    <button onClick={onSignOut} className="flex w-full items-center space-x-3 p-3 rounded-lg text-red-400 hover:bg-red-500/20 transition-all">
                       <LogOut className="h-5 w-5" />
-                      <span className="font-medium">Logout</span>
+                      <span className="font-medium">Sign Out</span>
                     </button>
                 )}
               </div>
