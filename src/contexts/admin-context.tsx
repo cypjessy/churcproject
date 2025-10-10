@@ -160,11 +160,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     if (!auth) return;
     try {
       await firebaseSignOut(auth);
-      // No need to push here, the effect below will handle it.
+      router.push('/');
     } catch (error) {
       console.error('Error signing out:', error);
     }
-  }, [auth]);
+  }, [auth, router]);
   
   useEffect(() => {
     const isAdminPage = pathname.startsWith('/admin');

@@ -44,7 +44,6 @@ export function AdminSidebar() {
 
   const handleBackToSite = async () => {
     await signOut();
-    router.push('/');
   };
 
   return (
