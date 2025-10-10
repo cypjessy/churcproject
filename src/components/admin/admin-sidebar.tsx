@@ -75,7 +75,7 @@ export function AdminSidebar() {
                         'group flex items-center gap-x-3 rounded-md p-3 text-sm font-medium transition-colors',
                         isActive
                         ? 'bg-primary text-primary-foreground'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                        : 'text-foreground hover:bg-muted/50'
                     )}
                     >
                     <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
