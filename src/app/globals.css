@@ -41,8 +41,8 @@
   }
   
   .admin-body {
-    background-color: #f4f6f8; /* Light background for admin content area */
-    color: #111827; /* Dark text for admin content */
+    background-color: #f8fafc; /* Light background for admin content area */
+    color: #0f172a; /* Dark text for admin content */
   }
 }
 
