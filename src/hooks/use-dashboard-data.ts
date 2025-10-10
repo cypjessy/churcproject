@@ -102,7 +102,11 @@ export function useDashboardData() {
 
       setData({
         stats: stats,
-        liveMetrics: { onlineUsers: Math.floor(Math.random() * 10) + 5, newRegistrations: 0, donationsToday: Math.floor(Math.random() * 5000) },
+        liveMetrics: { 
+            onlineUsers: Math.floor(Math.random() * 10) + 5, 
+            newRegistrations: 0, 
+            upcomingEvents: stats.upcomingEvents 
+        },
         growth: formattedGrowthData,
         insights: predictiveInsights,
         activity: combinedActivity,

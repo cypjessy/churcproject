@@ -4,7 +4,7 @@
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { Wifi, UserPlus, DollarSign } from 'lucide-react';
+import { Wifi, UserPlus, Calendar } from 'lucide-react';
 
 export function LiveMetrics({ data }: { data: any }) {
     const metrics = [
@@ -21,9 +21,9 @@ export function LiveMetrics({ data }: { data: any }) {
             color: 'text-green-400'
         },
         { 
-            label: 'Giving Today', 
-            value: data?.donationsToday ? `Ksh ${data.donationsToday.toLocaleString()}` : 'N/A', 
-            icon: DollarSign,
+            label: 'Upcoming Events', 
+            value: data?.upcomingEvents ?? 'N/A', 
+            icon: Calendar,
             color: 'text-yellow-400'
         }
     ];
