@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -32,8 +31,15 @@ const navigation = [
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const { stats, signOut } = useAdmin();
+  const { stats, signOut, isSidebarOpen, setSidebarOpen } = useAdmin();
   const router = useRouter();
+
+  const handleLinkClick = () => {
+    // Close sidebar on navigation in mobile view
+    if (window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
+  };
 
   const handleBackToSite = async () => {
     await signOut();
@@ -41,7 +47,10 @@ export function AdminSidebar() {
   };
 
   return (
-    <aside className="w-64 shrink-0 flex-col bg-card border-r border-border hidden lg:flex">
+    <aside className={cn(
+        "fixed inset-y-0 left-0 z-40 w-64 shrink-0 flex-col bg-card border-r border-border transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0",
+        isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+    )}>
       <div className="flex h-16 shrink-0 items-center px-6 border-b border-border">
           <h1 className="text-2xl font-bold text-foreground">
             MyBrand
@@ -61,6 +70,7 @@ export function AdminSidebar() {
                 <li key={item.name}>
                     <Link
                     href={item.href}
+                    onClick={handleLinkClick}
                     className={cn(
                         'group flex items-center gap-x-3 rounded-md p-3 text-sm font-medium transition-colors',
                         isActive

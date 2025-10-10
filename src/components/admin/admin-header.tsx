@@ -1,8 +1,7 @@
-
 'use client';
 
 import React from 'react';
-import { Bell, Search } from 'lucide-react';
+import { Bell, Search, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -20,23 +19,27 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '../ui/skeleton';
 
 export function AdminHeader() {
-  const { user, stats, signOut, isUserLoading } = useAdmin();
+  const { user, stats, signOut, isUserLoading, toggleSidebar } = useAdmin();
   const totalNotifications = (stats.pendingAppointments || 0) + (stats.unreadVisits || 0);
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between bg-card border-b border-border px-8">
+    <header className="flex h-16 shrink-0 items-center justify-between bg-card border-b border-border px-4 sm:px-8">
       <div className="flex items-center gap-4">
-        <h1 className="text-xl font-semibold text-foreground">
+        <Button variant="ghost" size="icon" className="lg:hidden" onClick={toggleSidebar}>
+          <Menu className="h-6 w-6" />
+          <span className="sr-only">Toggle Sidebar</span>
+        </Button>
+        <h1 className="text-xl font-semibold text-foreground hidden sm:block">
            Welcome back, {user?.displayName?.split(' ')[0] || 'Admin'}
         </h1>
       </div>
       
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4">
         <div className="relative hidden md:block">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
                 placeholder="Search..."
-                className="pl-10 w-64 bg-background border-border"
+                className="pl-10 w-48 lg:w-64 bg-background border-border"
             />
         </div>
 

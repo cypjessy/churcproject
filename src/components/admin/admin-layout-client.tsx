@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -15,6 +14,7 @@ import { EditEventSheet } from './events/edit-event-sheet';
 import { useTheme } from '@/contexts/theme-context';
 import { Button } from '../ui/button';
 import { Sun, Moon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function AdminLayoutClient({
   children,
@@ -40,6 +40,8 @@ export default function AdminLayoutClient({
     isEditEventSheetOpen,
     setEditEventSheetOpen,
     selectedEvent,
+    isSidebarOpen,
+    setSidebarOpen,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -55,6 +57,15 @@ export default function AdminLayoutClient({
           </main>
         </div>
       </div>
+
+      {/* Overlay for mobile sidebar */}
+      <div 
+        onClick={() => setSidebarOpen(false)}
+        className={cn(
+            'fixed inset-0 z-30 bg-black/50 transition-opacity duration-300 lg:hidden',
+            isSidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        )}
+      />
 
        <div className="fixed bottom-4 right-4 z-50">
         <Button
