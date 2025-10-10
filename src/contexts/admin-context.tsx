@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -154,12 +155,30 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const [refetchNonce, setRefetchNonce] = useState(0);
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
+
+  const handleSignOut = useCallback(async () => {
+    if (!auth) return;
+    try {
+      await firebaseSignOut(auth);
+      // No need to push here, the effect below will handle it.
+    } catch (error) {
+      console.error('Error signing out:', error);
+    }
+  }, [auth]);
   
   useEffect(() => {
-    if (!isAuthLoading && !user && pathname.startsWith('/admin') && pathname !== '/admin/login') {
+    const isAdminPage = pathname.startsWith('/admin');
+    
+    // If user is not authenticated, redirect from admin pages.
+    if (!isAuthLoading && !user && isAdminPage) {
       router.push('/');
     }
-  }, [user, isAuthLoading, pathname, router]);
+
+    // If user is authenticated but navigates away from admin, sign them out.
+    if (user && !isAdminPage) {
+      handleSignOut();
+    }
+  }, [user, isAuthLoading, pathname, router, handleSignOut]);
 
   useEffect(() => {
     setSidebarOpen(isDesktop);
@@ -254,16 +273,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       unsubs.forEach(unsub => unsub());
     };
   }, [firestore, user, isAuthLoading, router, pathname, refetchNonce]);
-
-  const handleSignOut = async () => {
-    if (!auth) return;
-    try {
-      await firebaseSignOut(auth);
-      router.push('/');
-    } catch (error) {
-      console.error('Error signing out:', error);
-    }
-  };
 
   const isLoading = isAuthLoading || (!!user && isDataLoading);
 
