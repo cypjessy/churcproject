@@ -55,7 +55,7 @@ export const MINISTRIES = [
             contact: {
                 name: "Dr. Mark Keitany",
                 title: "Lead Pastor",
-                email: "kids@modchurch.org"
+                email: "modnakuru@gmail.com"
             }
         }
     },
@@ -84,7 +84,7 @@ export const MINISTRIES = [
             contact: {
                 name: "Dr. Mark Keitany",
                 title: "Lead Pastor",
-                email: "youth@modchurch.org"
+                email: "modnakuru@gmail.com"
             }
         }
     },
@@ -113,7 +113,7 @@ export const MINISTRIES = [
             contact: {
                 name: "Dr. Mark Keitany",
                 title: "Lead Pastor",
-                email: "collective@modchurch.org"
+                email: "modnakuru@gmail.com"
             }
         }
     },
@@ -142,7 +142,7 @@ export const MINISTRIES = [
             contact: {
                 name: "Dr. Mark Keitany",
                 title: "Lead Pastor",
-                email: "outreach@modchurch.org"
+                email: "modnakuru@gmail.com"
             }
         }
     }
@@ -367,5 +367,7 @@ export const TOPICS = [
       ]
     }
   };
+
+    
 
     
