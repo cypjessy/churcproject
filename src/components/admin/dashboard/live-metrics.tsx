@@ -4,25 +4,25 @@
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { Wifi, UserPlus, DollarSign, Users } from 'lucide-react';
+import { Wifi, UserPlus, DollarSign } from 'lucide-react';
 
 export function LiveMetrics({ data }: { data: any }) {
     const metrics = [
         { 
-            label: 'Online', 
-            value: data?.onlineUsers || 0, 
+            label: 'Online Users', 
+            value: data?.onlineUsers ?? 'N/A', 
             icon: Wifi,
             color: 'text-cyan-400'
         },
         { 
             label: 'New Today', 
-            value: data?.newRegistrations || 0, 
+            value: data?.newRegistrations ?? 'N/A', 
             icon: UserPlus,
             color: 'text-green-400'
         },
         { 
             label: 'Giving Today', 
-            value: `Ksh ${data?.donationsToday?.toLocaleString() || 0}`, 
+            value: data?.donationsToday ? `Ksh ${data.donationsToday.toLocaleString()}` : 'N/A', 
             icon: DollarSign,
             color: 'text-yellow-400'
         }
@@ -31,7 +31,7 @@ export function LiveMetrics({ data }: { data: any }) {
   return (
     <Card className="mt-4 bg-slate-900/50 border-slate-700/50">
       <CardContent className="p-4">
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {metrics.map((metric, index) => (
                 <motion.div
                     key={metric.label}

@@ -8,7 +8,7 @@ import { PlusCircle, CalendarPlus, UserPlus, Home } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { motion } from 'framer-motion';
 
-export function QuickActions() {
+export function QuickActions({ data }: { data?: any }) {
   const {
     setAddMemberSheetOpen,
     setCreateEventSheetOpen,
