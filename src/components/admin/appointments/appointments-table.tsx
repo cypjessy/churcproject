@@ -47,28 +47,28 @@ const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
   ];
 
   return (
-    <Card className="mb-4 bg-slate-800/50 border-white/10 transition-transform hover:scale-[1.02]">
+    <Card className="mb-4 bg-card border-border transition-shadow hover:shadow-lg">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
-          <div className="font-bold text-lg text-white flex items-center gap-3">
-            <div className="p-2 bg-slate-700/50 rounded-full">
-                <User className="h-4 w-4 text-slate-300" />
+          <div className="font-bold text-lg text-card-foreground flex items-center gap-3">
+            <div className="p-2 bg-accent rounded-full">
+                <User className="h-4 w-4 text-muted-foreground" />
             </div>
             {appointment.name}
           </div>
           <AppointmentActions appointmentId={appointment.id} currentStatus={appointment.status} />
         </div>
-        <div className="space-y-3 border-t border-white/10 pt-3">
+        <div className="space-y-3 border-t border-border pt-3">
           {appointmentDetails.map(detail => (
             <div key={detail.label} className="flex items-center text-sm">
-                <detail.icon className="h-4 w-4 mr-3 text-slate-400" />
-                <span className="w-24 text-slate-400">{detail.label}</span>
-                <span className={cn("text-slate-200", detail.truncate && "truncate")}>{detail.value}</span>
+                <detail.icon className="h-4 w-4 mr-3 text-muted-foreground" />
+                <span className="w-24 text-muted-foreground">{detail.label}</span>
+                <span className={cn("text-foreground", detail.truncate && "truncate")}>{detail.value}</span>
             </div>
           ))}
             <div className="flex items-center text-sm">
                 <div className="h-4 w-4 mr-3" />
-                <span className="w-24 text-slate-400">Status</span>
+                <span className="w-24 text-muted-foreground">Status</span>
                  <Badge variant={getStatusVariant(appointment.status)} className="capitalize">
                     {appointment.status}
                  </Badge>
@@ -122,8 +122,8 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
   const totalPages = Math.ceil(sortedData.length / ROWS_PER_PAGE);
 
   const renderPagination = () => (
-    <CardFooter className="flex items-center justify-between border-t border-white/10 pt-4 bg-transparent px-0 sm:px-6">
-        <span className="text-sm text-slate-400">
+    <CardFooter className="flex items-center justify-between border-t border-border pt-4 bg-transparent px-0 sm:px-6">
+        <span className="text-sm text-muted-foreground">
             Page {currentPage} of {totalPages}
         </span>
         <div className="flex items-center gap-2">
@@ -155,7 +155,7 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
             {paginatedData.length > 0 ? paginatedData.map((appointment) => (
                 <AppointmentCard key={appointment.id} appointment={appointment} />
             )) : (
-                 <div className="text-center py-10 text-slate-400">
+                 <div className="text-center py-10 text-muted-foreground">
                     No appointments found for this filter.
                 </div>
             )}
@@ -165,7 +165,7 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
   )
 
   const renderDesktopView = () => (
-    <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
+    <Card>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
           <Table>
@@ -202,8 +202,8 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
                   <TableRow key={appointment.id}>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-slate-700/50 rounded-full">
-                            <User className="h-4 w-4 text-slate-300" />
+                        <div className="p-2 bg-accent rounded-full">
+                            <User className="h-4 w-4 text-muted-foreground" />
                         </div>
                         <div>
                           <div className="font-bold">{appointment.name}</div>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -12,7 +13,7 @@ import {
   Users, 
   Calendar,
   Clapperboard,
-  ArrowLeft,
+  LogOut,
   Settings,
   Home,
   BarChart2
@@ -81,106 +82,102 @@ export function AdminSidebar() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-r border-slate-200 dark:border-slate-700">
+    <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-background border-r border-border px-6 pb-4">
       {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-700">
-        <div className="flex items-center space-x-3">
-          <div className="p-2 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl">
-            <Church className="h-6 w-6 text-white" />
+      <div className="flex h-16 shrink-0 items-center gap-x-3">
+          <div className="p-2 bg-primary rounded-lg">
+            <Church className="h-6 w-6 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <h1 className="text-lg font-bold text-foreground">
               Church Portal
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Admin Dashboard</p>
+            <p className="text-xs text-muted-foreground">Admin Dashboard</p>
           </div>
-        </div>
       </div>
 
       {/* Navigation */}
-      <ScrollArea className="flex-1 px-4 py-6">
-        <nav className="space-y-1">
-          {navigation.map((item) => {
-            const isActive = pathname === item.href;
-            const badgeCount = item.badge ? stats[item.badge as keyof typeof stats] : 0;
-            
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={cn(
-                  'group flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200 hover:scale-105',
-                  isActive
-                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white'
-                )}
-              >
-                <div className="flex items-center space-x-3">
-                  <item.icon className={cn(
-                    'h-5 w-5 transition-colors',
-                    isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
-                  )} />
-                  <span>{item.name}</span>
-                </div>
-                
-                {badgeCount > 0 && (
-                  <Badge 
-                    variant={isActive ? "default" : "secondary"}
-                    className={cn(
-                      "px-2 py-1 text-xs min-w-[20px] justify-center",
-                      isActive && "bg-white text-blue-600"
-                    )}
-                  >
-                    {badgeCount}
-                  </Badge>
-                )}
-              </Link>
-            );
-          })}
+      <nav className="flex flex-1 flex-col">
+        <ul role="list" className="flex flex-1 flex-col gap-y-7">
+            <li>
+                <ul role="list" className="-mx-2 space-y-1">
+                    {navigation.map((item) => {
+                        const isActive = pathname === item.href;
+                        const badgeCount = item.badge ? stats[item.badge as keyof typeof stats] : 0;
+                        
+                        return (
+                        <li key={item.name}>
+                            <Link
+                            href={item.href}
+                            className={cn(
+                                isActive
+                                ? 'bg-accent text-accent-foreground'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-accent',
+                                'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold'
+                            )}
+                            >
+                            <item.icon className="h-6 w-6 shrink-0" aria-hidden="true" />
+                            <span className="flex-1">{item.name}</span>
+                            {badgeCount > 0 && (
+                                <Badge 
+                                variant={isActive ? "default" : "secondary"}
+                                className="px-2 py-0.5 text-xs"
+                                >
+                                {badgeCount}
+                                </Badge>
+                            )}
+                            </Link>
+                        </li>
+                        );
+                    })}
+                </ul>
+            </li>
 
-          {secondaryNavigation.length > 0 && <div className="pt-4">
-              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3 py-2">
-                Configuration
-              </div>
-              {secondaryNavigation.map((item) => {
-                const isActive = pathname === item.href;
-                return (
-                     <Link
-                        key={item.name}
-                        href={item.href}
+             {secondaryNavigation.length > 0 && (
+              <li>
+                <div className="text-xs font-semibold leading-6 text-muted-foreground">Your teams</div>
+                <ul role="list" className="-mx-2 mt-2 space-y-1">
+                  {secondaryNavigation.map((team) => (
+                    <li key={team.name}>
+                      <a
+                        href={team.href}
                         className={cn(
-                        'group flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200 hover:scale-105',
-                        isActive
-                            ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm'
-                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white'
+                          pathname === team.href
+                            ? 'bg-gray-50 text-indigo-600'
+                            : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50',
+                          'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold'
                         )}
-                    >
-                        <div className="flex items-center space-x-3">
-                        <item.icon className={cn(
-                            'h-5 w-5 transition-colors',
-                            isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
-                        )} />
-                        <span>{item.name}</span>
-                        </div>
-                    </Link>
-                )
-              })}
-          </div>}
-        </nav>
-      </ScrollArea>
+                      >
+                        <span
+                          className={cn(
+                            pathname === team.href
+                              ? 'text-indigo-600 border-indigo-600'
+                              : 'text-gray-400 border-gray-200 group-hover:border-indigo-600 group-hover:text-indigo-600',
+                            'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-[0.625rem] font-medium bg-white'
+                          )}
+                        >
+                          {team.name.charAt(0)}
+                        </span>
+                        <span className="truncate">{team.name}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            )}
 
-      {/* Footer */}
-      <div className="p-4 border-t border-slate-200 dark:border-slate-700 space-y-2">
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          className="w-full justify-start text-slate-600 dark:text-slate-300 transition-transform hover:scale-105"
-          onClick={handleBackToSite}
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Site & Sign Out
-        </Button>
-      </div>
+            <li className="mt-auto">
+                <Button 
+                variant="ghost" 
+                className="w-full justify-start text-muted-foreground hover:bg-accent"
+                onClick={handleBackToSite}
+                >
+                <LogOut className="h-6 w-6 mr-2" />
+                Sign Out
+                </Button>
+            </li>
+        </ul>
+      </nav>
     </div>
   );
 }

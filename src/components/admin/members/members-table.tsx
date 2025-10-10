@@ -70,14 +70,14 @@ const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentDa
   ];
 
   return (
-    <Card className="mb-4 transition-transform hover:scale-[1.02] bg-slate-800/50 border-white/10">
+    <Card className="mb-4 transition-shadow hover:shadow-lg bg-card border-border">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
-          <div className="font-bold text-lg text-white">{member.name}</div>
+          <div className="font-bold text-lg text-card-foreground">{member.name}</div>
           <AlertDialog>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2 transition-transform hover:scale-105">
+                <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2">
                   <MoreVertical className="h-4 w-4" />
                   <span className="sr-only">Member Actions</span>
                 </Button>
@@ -89,7 +89,7 @@ const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentDa
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <AlertDialogTrigger asChild>
-                  <DropdownMenuItem className="text-red-500 focus:text-red-600">
+                  <DropdownMenuItem className="text-destructive focus:text-destructive">
                     <Trash2 className="mr-2 h-4 w-4" />
                     Delete Member
                   </DropdownMenuItem>
@@ -113,14 +113,14 @@ const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentDa
         <div className="space-y-3">
           {memberDetails.map(detail => (
             <div key={detail.label} className="flex items-center text-sm">
-                <detail.icon className="h-4 w-4 mr-3 text-slate-400" />
-                <span className="w-24 text-slate-400">{detail.label}</span>
+                <detail.icon className="h-4 w-4 mr-3 text-muted-foreground" />
+                <span className="w-24 text-muted-foreground">{detail.label}</span>
                 {detail.isBadge ? (
                      <Badge variant={getCategoryVariant(detail.value)} className="capitalize">
                         {detail.value}
                     </Badge>
                 ) : (
-                    <span className={cn("text-slate-200", detail.isCapitalized && 'capitalize')}>{detail.value}</span>
+                    <span className={cn("text-foreground", detail.isCapitalized && 'capitalize')}>{detail.value}</span>
                 )}
             </div>
           ))}
@@ -212,8 +212,8 @@ export function MembersTable({ data }: MembersTableProps) {
   const totalPages = Math.ceil(sortedData.length / ROWS_PER_PAGE);
 
   const renderPagination = () => (
-    <CardFooter className="flex items-center justify-between border-t border-white/10 pt-4">
-        <span className="text-sm text-slate-400">
+    <CardFooter className="flex items-center justify-between border-t border-border pt-4">
+        <span className="text-sm text-muted-foreground">
             Page {currentPage} of {totalPages}
         </span>
         <div className="flex items-center gap-2">
@@ -245,7 +245,7 @@ export function MembersTable({ data }: MembersTableProps) {
             {paginatedData.length > 0 ? paginatedData.map((member) => (
                 <MemberCard key={member.id} member={member} onEditClick={handleEditClick} onDeleteClick={handleDeleteClick} />
             )) : (
-                 <div className="text-center py-10 text-slate-400">
+                 <div className="text-center py-10 text-muted-foreground">
                     No members found.
                 </div>
             )}
@@ -255,7 +255,7 @@ export function MembersTable({ data }: MembersTableProps) {
   );
 
   const renderDesktopView = () => (
-     <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
+     <Card>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
@@ -291,8 +291,8 @@ export function MembersTable({ data }: MembersTableProps) {
                 {paginatedData.length > 0 ? paginatedData.map((member) => (
                   <TableRow key={member.id}>
                     <TableCell className="font-medium">
-                      <div className="text-white">{member.name}</div>
-                      <div className="text-xs text-slate-400 md:hidden">{member.email || member.phone}</div>
+                      <div className="text-foreground">{member.name}</div>
+                      <div className="text-xs text-muted-foreground md:hidden">{member.email || member.phone}</div>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">{member.email}</TableCell>
                     <TableCell className="hidden lg:table-cell">{member.phone}</TableCell>
@@ -308,7 +308,7 @@ export function MembersTable({ data }: MembersTableProps) {
                        <AlertDialog>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="transition-transform hover:scale-105">
+                              <Button variant="ghost" size="icon">
                                 <MoreVertical className="h-4 w-4" />
                                 <span className="sr-only">Member Actions</span>
                               </Button>
@@ -320,7 +320,7 @@ export function MembersTable({ data }: MembersTableProps) {
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <AlertDialogTrigger asChild>
-                                  <DropdownMenuItem className="text-red-500 focus:text-red-600">
+                                  <DropdownMenuItem className="text-destructive focus:text-destructive">
                                       <Trash2 className="mr-2 h-4 w-4" />
                                       Delete
                                   </DropdownMenuItem>

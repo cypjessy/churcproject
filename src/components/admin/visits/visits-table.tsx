@@ -16,14 +16,8 @@ import { VisitActions } from './visit-actions';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, User, ChevronLeft, ChevronRight, MoreVertical, Phone, Calendar, Users as UsersIcon } from 'lucide-react';
+import { ArrowUpDown, User, ChevronLeft, ChevronRight, Phone, Calendar, Users as UsersIcon } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 interface VisitsTableProps {
@@ -52,33 +46,33 @@ const VisitCard = ({ visit }: { visit: DocumentData }) => {
   ];
 
   return (
-    <Card className="mb-4 bg-slate-800/50 border-white/10">
+    <Card className="mb-4 bg-card border-border">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
-          <div className="font-bold text-lg text-white flex items-center gap-3">
-            <div className="p-2 bg-slate-700/50 rounded-full">
-                <User className="h-4 w-4 text-slate-300" />
+          <div className="font-bold text-lg text-foreground flex items-center gap-3">
+            <div className="p-2 bg-accent rounded-full">
+                <User className="h-4 w-4 text-muted-foreground" />
             </div>
             {visit.name}
           </div>
           <VisitActions visitId={visit.id} isRead={visit.read} currentStatus={visit.status} />
         </div>
-        <div className="space-y-3 border-t border-white/10 pt-3">
+        <div className="space-y-3 border-t border-border pt-3">
           {visitDetails.map(detail => (
             <div key={detail.label} className="flex items-center text-sm">
-                <detail.icon className="h-4 w-4 mr-3 text-slate-400" />
-                <span className="w-24 text-slate-400">{detail.label}</span>
-                <span className="text-slate-200">{detail.value}</span>
+                <detail.icon className="h-4 w-4 mr-3 text-muted-foreground" />
+                <span className="w-24 text-muted-foreground">{detail.label}</span>
+                <span className="text-foreground">{detail.value}</span>
             </div>
           ))}
             <div className="flex items-center text-sm">
                 <div className="h-4 w-4 mr-3" />
-                <span className="w-24 text-slate-400">Status</span>
+                <span className="w-24 text-muted-foreground">Status</span>
                  <Badge variant={getVisitStatusVariant(visit.status)} className="capitalize">
                     {visit.status || 'Planned'}
                  </Badge>
                  {!visit.read && (
-                    <Badge variant='outline' className="ml-2 border-blue-400 text-blue-400">New</Badge>
+                    <Badge variant='outline' className="ml-2 border-primary/50 text-primary">New</Badge>
                 )}
             </div>
         </div>
@@ -148,8 +142,8 @@ export function VisitsTable({ data }: VisitsTableProps) {
   const totalPages = Math.ceil(sortedData.length / ROWS_PER_PAGE);
 
   const renderPagination = () => (
-    <CardFooter className="flex items-center justify-between border-t border-white/10 pt-4 bg-transparent px-0 sm:px-6">
-        <span className="text-sm text-slate-400">
+    <CardFooter className="flex items-center justify-between border-t border-border pt-4 bg-transparent px-0 sm:px-6">
+        <span className="text-sm text-muted-foreground">
             Page {currentPage} of {totalPages}
         </span>
         <div className="flex items-center gap-2">
@@ -181,7 +175,7 @@ export function VisitsTable({ data }: VisitsTableProps) {
             {paginatedData.length > 0 ? paginatedData.map((visit) => (
                 <VisitCard key={visit.id} visit={visit} />
             )) : (
-                 <div className="text-center py-10 text-slate-400">
+                 <div className="text-center py-10 text-muted-foreground">
                     No visits found.
                 </div>
             )}
@@ -191,7 +185,7 @@ export function VisitsTable({ data }: VisitsTableProps) {
   )
 
   const renderDesktopView = () => (
-    <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
+    <Card>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
             <Table>
@@ -224,11 +218,11 @@ export function VisitsTable({ data }: VisitsTableProps) {
                 </TableRow>
                 ) : (
                 paginatedData.map((visit) => (
-                    <TableRow key={visit.id} className={!visit.read ? 'bg-blue-900/20' : ''}>
+                    <TableRow key={visit.id} className={!visit.read ? 'bg-primary/5' : ''}>
                     <TableCell className="font-medium">
                         <div className="flex items-center gap-3">
-                           <div className="p-2 bg-slate-700/50 rounded-full">
-                             <User className="h-4 w-4 text-slate-300" />
+                           <div className="p-2 bg-accent rounded-full">
+                             <User className="h-4 w-4 text-muted-foreground" />
                            </div>
                            <div>
                             <div className="font-bold">{visit.name}</div>
@@ -244,7 +238,7 @@ export function VisitsTable({ data }: VisitsTableProps) {
                         {visit.status || 'Planned'}
                         </Badge>
                          {!visit.read && (
-                            <Badge variant='outline' className="ml-2 border-blue-400 text-blue-400">New</Badge>
+                            <Badge variant='outline' className="ml-2 border-primary/50 text-primary">New</Badge>
                         )}
                     </TableCell>
                     <TableCell className="text-right">

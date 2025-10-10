@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -25,7 +26,7 @@ export function SermonCard({ sermon, onEdit, onDelete }: SermonCardProps) {
 
   return (
     <Card className={cn(
-      "rounded-2xl shadow-lg overflow-hidden bg-white/10 backdrop-blur-lg border border-white/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl flex flex-col"
+      "rounded-2xl shadow-lg overflow-hidden bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl flex flex-col"
     )}>
       <div className="relative">
         <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
@@ -34,9 +35,9 @@ export function SermonCard({ sermon, onEdit, onDelete }: SermonCardProps) {
         </div>
       </div>
       <CardContent className="p-6 flex-grow flex flex-col">
-        <p className="text-sm text-gray-400 mb-1">{formattedDate}</p>
-        <h3 className="text-xl font-bold mb-1 text-white flex-grow">{sermon.title}</h3>
-        <p className="text-gray-300">{sermon.speaker}</p>
+        <p className="text-sm text-muted-foreground mb-1">{formattedDate}</p>
+        <h3 className="text-xl font-bold mb-1 text-card-foreground flex-grow">{sermon.title}</h3>
+        <p className="text-muted-foreground">{sermon.speaker}</p>
       </CardContent>
     </Card>
   );

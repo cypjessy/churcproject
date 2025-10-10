@@ -6,25 +6,25 @@
 /* ---------- Base Theme Colors ---------- */
 @layer base {
   :root {
-    --background: 222 28% 14%; /* #1a202c */
-    --foreground: 210 40% 98%; /* #fafafa */
-    --card: 220 20% 21%; /* #2d3748 */
-    --card-foreground: 210 40% 98%;
-    --popover: 222 28% 14%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 38 92% 66%; /* #f6ad55 */
-    --primary-foreground: 222 47% 11%;
-    --secondary: 220 20% 21%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 220 20% 21%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 220 20% 21%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 220 14% 28%; /* #4a5568 */
-    --input: 220 14% 28%;
-    --ring: 38 92% 66%;
+    --background: 224 71.4% 4.1%; /* #020817 - A very dark blue, almost black */
+    --foreground: 210 20% 98%; /* #fafafa - Off-white for text */
+    --card: 220 26% 14%; /* #1e293b - A slightly lighter, muted blue-gray */
+    --card-foreground: 210 20% 98%;
+    --popover: 224 71.4% 4.1%;
+    --popover-foreground: 210 20% 98%;
+    --primary: 262.1 83.3% 57.8%; /* #7c3aed - A vibrant purple */
+    --primary-foreground: 210 20% 98%;
+    --secondary: 215 28% 17%; /* #273040 - A cool, dark gray-blue */
+    --secondary-foreground: 210 20% 98%;
+    --muted: 215 28% 17%;
+    --muted-foreground: 215 20% 65.1%; /* #94a3b8 - Light gray-blue for muted text */
+    --accent: 215 28% 17%;
+    --accent-foreground: 210 20% 98%;
+    --destructive: 0 72.2% 50.6%; /* #ef4444 - A standard, clear red */
+    --destructive-foreground: 210 20% 98%;
+    --border: 217.2 32.6% 17.5%; /* #263143 - A dark border color */
+    --input: 217.2 32.6% 17.5%;
+    --ring: 262.1 83.3% 57.8%;
     --radius: 0.5rem;
   }
 }
@@ -35,18 +35,29 @@
     @apply border-border;
   }
   body {
-    background: radial-gradient(circle at top left, #0f172a, #1e1b4b);
-    color: white;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
     font-family: 'Inter', sans-serif;
+  }
+  
+  .admin-body {
+    background-color: hsl(222 47% 11%); /* A slightly different, professional dark blue for admin */
   }
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #f6ad55, #dd6b20);
+  background: hsl(var(--border));
   border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
 }
 
 /* ---------- Hero Section ---------- */

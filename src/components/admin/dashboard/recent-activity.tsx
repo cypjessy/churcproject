@@ -36,7 +36,7 @@ export function RecentActivity() {
   }, [members]);
 
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-white/20 shadow-md">
+    <Card>
       <CardHeader>
         <CardTitle>Recent Activity</CardTitle>
         <CardDescription>A live feed of recent church-wide activities.</CardDescription>
@@ -57,17 +57,17 @@ export function RecentActivity() {
             )}
             {!isLoading && combinedActivity.map((item, index) => (
               <div key={index} className="flex items-center">
-                <div className="bg-slate-100/10 dark:bg-slate-800/50 p-2 rounded-full mr-4">
-                  <item.icon className="h-5 w-5 text-slate-400" />
+                <div className="bg-accent p-2 rounded-full mr-4">
+                  <item.icon className="h-5 w-5 text-muted-foreground" />
                 </div>
                 <div className="flex-grow">
-                  <p className="text-sm text-slate-200 dark:text-slate-200">{item.description}</p>
-                  <p className="text-xs text-slate-400 dark:text-slate-400">{item.time}</p>
+                  <p className="text-sm text-foreground">{item.description}</p>
+                  <p className="text-xs text-muted-foreground">{item.time}</p>
                 </div>
               </div>
             ))}
              {!isLoading && combinedActivity.length === 0 && (
-                <div className="text-center text-slate-500 py-10">
+                <div className="text-center text-muted-foreground py-10">
                     <p>No recent activity to show.</p>
                 </div>
              )}

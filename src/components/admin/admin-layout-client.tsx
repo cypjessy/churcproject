@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -23,27 +24,20 @@ export default function AdminLayoutClient({
     isSidebarOpen, 
     setSidebarOpen, 
     refetchMembers,
-    // Add Member
     isAddMemberSheetOpen,
     setAddMemberSheetOpen,
-    // Create Event
     isCreateEventSheetOpen,
     setCreateEventSheetOpen,
-    // Upload Sermon
     isUploadSermonSheetOpen,
     setUploadSermonSheetOpen,
-    // Add Home Church
     isAddHomeChurchSheetOpen,
     setAddHomeChurchSheetOpen,
-    // Edit Home Church
     isEditHomeChurchSheetOpen,
     setEditHomeChurchSheetOpen,
     selectedHomeChurch,
-    // Edit Sermon
     isEditSermonSheetOpen,
     setEditSermonSheetOpen,
     selectedSermon,
-    // Edit Event
     isEditEventSheetOpen,
     setEditEventSheetOpen,
     selectedEvent,
@@ -51,7 +45,7 @@ export default function AdminLayoutClient({
   const isMobile = useMediaQuery('(max-width: 1023px)');
 
   return (
-    <div className="min-h-screen w-full bg-slate-100 dark:bg-slate-950">
+    <div>
       {/* Desktop Sidebar */}
       <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
         <AdminSidebar />
@@ -59,7 +53,7 @@ export default function AdminLayoutClient({
 
       {/* Mobile Sidebar */}
       <Sheet open={isSidebarOpen && isMobile} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="p-0 w-72 border-r-0">
+        <SheetContent side="left" className="p-0 w-72 border-r-0 bg-background/95 backdrop-blur-lg">
           <SheetHeader>
             <SheetTitle className="sr-only">Admin Menu</SheetTitle>
           </SheetHeader>

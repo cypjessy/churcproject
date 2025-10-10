@@ -1,7 +1,7 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
-import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Header } from '@/components/layout/header';
@@ -24,13 +24,6 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
-// This is a client component, so we can't export metadata directly.
-// We'll keep it here for reference but it won't be used.
-// export const metadata: Metadata = {
-//   title: 'Mountain of Deliverance Church Nakuru - A Place of Hope & Community',
-//   description: 'Experience God\'s love, find your purpose, and connect with a vibrant community of believers.',
-// };
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -40,10 +33,8 @@ export default function RootLayout({
   const isAdminPage = pathname.startsWith('/admin');
   const { isAppointmentSheetOpen, openAppointmentSheet, handleAppointmentSheetChange } = useAppointmentSheet();
 
-  // Call the performance monitoring hook
   usePerformanceMonitoring();
 
-  // Effect to register the service worker
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -62,11 +53,17 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn('scroll-smooth', inter.variable)}>
        <head>
+        <title>Dr. Mark Keitany - A Place of Hope & Community</title>
+        <meta name="description" content="Experience God's love, find your purpose, and connect with a vibrant community of believers at Mountain of Deliverance Church Nakuru." />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#f6ad55" />
+        <meta name="theme-color" content="#7c3aed" />
       </head>
-      <body className={cn('text-white font-sans', inter.variable)}>
+      <body className={cn(
+        'font-sans antialiased', 
+        inter.variable,
+        isAdminPage ? 'admin-body' : ''
+      )}>
         <FirebaseClientProvider>
           <ErrorBoundary>
             <AppointmentFormSheet
@@ -75,7 +72,7 @@ export default function RootLayout({
             />
             {!isAdminPage && <Header onBookAppointmentClick={openAppointmentSheet} />}
              <main>
-              <div>{children}</div>
+              {children}
             </main>
             {!isAdminPage && <Footer />}
             <SonnerToaster richColors theme="dark" />
