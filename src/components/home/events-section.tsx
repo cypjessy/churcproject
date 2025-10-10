@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -100,7 +99,7 @@ export function EventsSection() {
                         </div>
                         <div>
                         <Button asChild className="rounded-full font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105">
-                            <Link href="#">Details</Link>
+                            <Link href="/admin/events">Details</Link>
                         </Button>
                         </div>
                     </CardContent>
