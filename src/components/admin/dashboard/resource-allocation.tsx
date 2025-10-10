@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -8,7 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Users, Briefcase } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-export function ResourceAllocation({ data }: { data: { volunteers?: number; budgetUtilization?: number } }) {
+export function MinistrySnapshot({ data }: { data: { volunteers?: number; budgetUtilization?: number } }) {
   const router = useRouter();
   const volunteerGoal = 50; // Example goal
   const volunteerProgress = data?.volunteers ? (data.volunteers / volunteerGoal) * 100 : 0;
@@ -44,7 +43,7 @@ export function ResourceAllocation({ data }: { data: { volunteers?: number; budg
     >
         <Card className="h-full bg-slate-900/50 border-slate-700/50 transition-all duration-300 hover:border-slate-600">
         <CardHeader>
-            <CardTitle className="text-white">Resource Allocation</CardTitle>
+            <CardTitle className="text-white">Ministry Snapshot</CardTitle>
         </CardHeader>
         <CardContent className="space-y-8">
             {resources.map((resource) => (
