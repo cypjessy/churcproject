@@ -54,19 +54,22 @@ export default function AdminLayoutClient({
       <div className="flex h-screen bg-transparent">
         <AdminSidebar />
         <div className="flex-1 flex flex-col overflow-hidden">
-          <main className="flex-1 overflow-y-auto">
-            <div className="flex justify-between items-center h-16 p-4 md:p-8">
-              <Button variant="ghost" size="icon" className="lg:hidden" onClick={toggleSidebar}>
-                  <AnimatedHamburgerIcon open={isSidebarOpen} color="hsl(var(--foreground))"/>
-                  <span className="sr-only">Toggle Sidebar</span>
-                </Button>
-                <div className="ml-auto">
-                    <AdminHeader />
-                </div>
-            </div>
-            <div className="p-4 md:p-8">
+          <header className="flex justify-between items-center h-16 px-4 md:px-8 flex-shrink-0">
+            <Button 
+                variant="ghost" 
+                size="icon" 
+                className="lg:hidden h-10 w-10 rounded-full bg-black/20 text-white backdrop-blur-sm border border-white/10 hover:bg-black/40" 
+                onClick={toggleSidebar}
+            >
+                <AnimatedHamburgerIcon open={isSidebarOpen} color="white"/>
+                <span className="sr-only">Toggle Sidebar</span>
+              </Button>
+              <div className="ml-auto">
+                  <AdminHeader />
+              </div>
+          </header>
+          <main className="flex-1 overflow-y-auto px-4 md:px-8">
               {children}
-            </div>
           </main>
         </div>
       </div>
