@@ -1,4 +1,3 @@
-// app/admin/dashboard/page.tsx
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -21,6 +20,7 @@ import { GenderDistributionChart } from '@/components/admin/dashboard/analytics/
 import { OperationsCenter } from '@/components/admin/dashboard/operations/operations-center';
 import { useAdmin } from '@/contexts/admin-context';
 import { Plus } from 'lucide-react';
+import { WelcomeCard } from '@/components/admin/dashboard/welcome-card';
 
 // Error fallback component
 function DashboardErrorFallback({ error, resetErrorBoundary }: any) {
@@ -77,7 +77,7 @@ export default function DashboardPage() {
   const { data, isLoading, error, refetch } = useDashboardData();
   const [activeView, setActiveView] = useState<'overview' | 'analytics' | 'operations'>('overview');
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
-  const { setAddMemberSheetOpen } = useAdmin();
+  const { setAddMemberSheetOpen, user } = useAdmin();
 
   // Simulate real-time updates
   useEffect(() => {
@@ -110,6 +110,8 @@ export default function DashboardPage() {
   return (
     <ErrorBoundary FallbackComponent={DashboardErrorFallback} onReset={refetch}>
       <div className="space-y-8">
+        <WelcomeCard name={user?.displayName || 'Admin'} />
+
         {/* Premium Header with Live Metrics */}
         <motion.header
           initial={{ opacity: 0, y: -20 }}

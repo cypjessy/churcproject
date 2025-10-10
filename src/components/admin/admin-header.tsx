@@ -29,9 +29,6 @@ export function AdminHeader() {
           <Menu className="h-6 w-6" />
           <span className="sr-only">Toggle Sidebar</span>
         </Button>
-        <h1 className="text-xl font-semibold text-foreground hidden sm:block">
-           Welcome back, {user?.displayName?.split(' ')[0] || 'Admin'}
-        </h1>
       </div>
       
       <div className="flex items-center gap-2 sm:gap-4">
