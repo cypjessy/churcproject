@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -29,7 +30,7 @@ export function AnalyticsStats({ data }: { data: any }) {
   const displayStats = ['avgAttendance', 'memberGrowthRate', 'engagementScore'];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
       {displayStats.map((statKey, index) => {
         const config = statConfigs[statKey as keyof typeof statConfigs];
         if (!config) return null;
@@ -44,12 +45,12 @@ export function AnalyticsStats({ data }: { data: any }) {
             transition={{ duration: 0.5, delay: index * 0.1 }}
           >
             <Card className="bg-slate-900/50 border-slate-700/50 hover:bg-slate-800/60 transition-colors duration-200">
-              <CardContent className="p-5">
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-slate-400">{config.label}</p>
-                  <Icon className={`h-5 w-5 ${config.color}`} />
+                  <p className="text-xs sm:text-sm font-medium text-slate-400">{config.label}</p>
+                  <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${config.color}`} />
                 </div>
-                <p className="text-3xl font-bold text-white mt-2">
+                <p className="text-2xl sm:text-3xl font-bold text-white mt-2">
                   {value}{config.suffix || ''}
                 </p>
               </CardContent>

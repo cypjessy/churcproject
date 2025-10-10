@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -32,9 +33,9 @@ export function GenderDistributionChart({ data }: { data: any[] }) {
               cx="50%"
               cy="50%"
               labelLine={false}
-              outerRadius={150}
+              outerRadius={120}
               dataKey="value"
-              label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+              label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
             >
               {data.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.fill} stroke={entry.fill} />

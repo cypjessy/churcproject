@@ -50,7 +50,7 @@ const statConfigs = {
 export function DashboardStats({ data }: { data: any }) {
   if (!data) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         {[...Array(6)].map((_, i) => (
             <Skeleton key={i} className="h-28 w-full bg-slate-800" />
         ))}
@@ -68,7 +68,7 @@ export function DashboardStats({ data }: { data: any }) {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
       {displayStats.map((statKey, index) => {
         const config = statConfigs[statKey as keyof typeof statConfigs];
         if (!config) return null;
@@ -85,14 +85,14 @@ export function DashboardStats({ data }: { data: any }) {
             <Card 
               className="bg-slate-900/50 border-slate-700/50 hover:bg-slate-800/60 transition-colors duration-200"
             >
-              <CardContent className="p-5">
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-slate-400">
+                  <p className="text-xs sm:text-sm font-medium text-slate-400">
                     {config.label}
                   </p>
-                  <Icon className={`h-5 w-5 ${config.color}`} />
+                  <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${config.color}`} />
                 </div>
-                <p className="text-3xl font-bold text-white mt-2">
+                <p className="text-2xl sm:text-3xl font-bold text-white mt-2">
                   {value}
                 </p>
               </CardContent>

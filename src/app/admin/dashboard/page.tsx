@@ -1,3 +1,4 @@
+
 // app/admin/dashboard/page.tsx
 'use client';
 
@@ -20,6 +21,7 @@ import { DemographicsChart } from '@/components/admin/dashboard/analytics/demogr
 import { GenderDistributionChart } from '@/components/admin/dashboard/analytics/gender-distribution-chart';
 import { OperationsCenter } from '@/components/admin/dashboard/operations/operations-center';
 import { useAdmin } from '@/contexts/admin-context';
+import { Plus } from 'lucide-react';
 
 // Error fallback component
 function DashboardErrorFallback({ error, resetErrorBoundary }: any) {
@@ -115,7 +117,7 @@ export default function DashboardPage() {
           <div className="absolute -bottom-40 -left-32 w-80 h-80 bg-gradient-to-r from-green-200 to-cyan-200 dark:from-green-800/20 dark:to-cyan-800/20 rounded-full blur-3xl opacity-30 animate-pulse delay-1000"></div>
         </div>
 
-        <div className="relative space-y-8 p-6 max-w-7xl mx-auto">
+        <div className="relative space-y-6 sm:space-y-8 p-4 sm:p-6 max-w-7xl mx-auto">
           {/* Premium Header with Live Metrics */}
           <motion.header
             initial={{ opacity: 0, y: -20 }}
@@ -140,12 +142,12 @@ export default function DashboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.4 }}
-                className="space-y-8"
+                className="space-y-6 sm:space-y-8"
               >
                 <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
                   <DashboardStats data={data.stats} />
                 </motion.section>
-                <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8">
                   <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="xl:col-span-2">
                     <GrowthChart data={data.growth} />
                   </motion.div>
@@ -153,7 +155,7 @@ export default function DashboardPage() {
                     <PredictiveInsights data={data.insights} />
                   </motion.div>
                 </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
                     <RecentActivity data={data.activity} />
                   </motion.div>
@@ -174,10 +176,10 @@ export default function DashboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.4 }}
-                className="space-y-8"
+                className="space-y-6 sm:space-y-8"
               >
                 <AnalyticsStats data={data.analytics.stats} />
-                <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 sm:gap-8">
                     <div className="lg:col-span-3">
                         <AttendanceChart data={data.analytics.attendance} />
                     </div>
@@ -208,12 +210,10 @@ export default function DashboardPage() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setAddMemberSheetOpen(true)}
-            className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-2xl shadow-blue-500/30 flex items-center justify-center text-white z-50"
+            className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 w-14 h-14 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-2xl shadow-blue-500/30 flex items-center justify-center text-white z-50"
             aria-label="Add New Member"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
+            <Plus className="w-6 h-6" />
           </motion.button>
         </div>
       </div>

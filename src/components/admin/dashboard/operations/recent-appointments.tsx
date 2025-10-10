@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -21,15 +22,15 @@ export function RecentAppointments({ appointments }: { appointments: any[] }) {
         <div className="space-y-4">
           {appointments.length > 0 ? (
             appointments.filter(a => a.status === 'pending').map(appointment => (
-              <div key={appointment.id} className="flex items-center justify-between p-3 rounded-lg bg-slate-800/70">
+              <div key={appointment.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 rounded-lg bg-slate-800/70 gap-2">
                 <div className="flex items-center gap-3">
-                    <User className="h-5 w-5 text-slate-400" />
-                    <div>
-                        <p className="font-semibold text-slate-200">{appointment.name}</p>
-                        <p className="text-xs text-slate-500">Requested: {appointment.requestedDate}</p>
+                    <User className="h-5 w-5 text-slate-400 shrink-0" />
+                    <div className="overflow-hidden">
+                        <p className="font-semibold text-slate-200 truncate">{appointment.name}</p>
+                        <p className="text-xs text-slate-500 truncate">Requested: {appointment.requestedDate}</p>
                     </div>
                 </div>
-                <div className="text-right">
+                <div className="text-right self-end sm:self-center">
                     <Badge variant="secondary" className="capitalize mb-1 bg-amber-500/10 text-amber-400">{appointment.status}</Badge>
                     <p className="text-xs text-slate-500">
                       {formatDistanceToNow(appointment.createdAt.toDate(), { addSuffix: true })}

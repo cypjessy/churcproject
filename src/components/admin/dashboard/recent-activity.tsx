@@ -49,12 +49,12 @@ export function RecentActivity({ data }: { data: ActivityItem[] }) {
                         transition={{ duration: 0.5, delay: index * 0.1 }}
                         className="flex items-center"
                     >
-                        <div className="bg-slate-800 p-3 rounded-full mr-4">
-                        <item.icon className="h-5 w-5 text-slate-400" />
+                        <div className="bg-slate-800 p-3 rounded-full mr-4 shrink-0">
+                          <item.icon className="h-5 w-5 text-slate-400" />
                         </div>
-                        <div className="flex-grow">
-                        <p className="text-sm text-slate-200">{item.description}</p>
-                        <p className="text-xs text-slate-500">{item.time}</p>
+                        <div className="flex-grow overflow-hidden">
+                          <p className="text-sm text-slate-200 truncate">{item.description}</p>
+                          <p className="text-xs text-slate-500">{item.time}</p>
                         </div>
                     </motion.div>
                 ))

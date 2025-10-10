@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -60,10 +61,10 @@ export function QuickActions() {
           >
             <Button
               variant="outline"
-              className={`w-full h-24 text-lg justify-start p-6 border-slate-700 text-white transition-all duration-200 ${action.color}`}
+              className={`w-full h-24 text-base sm:text-lg justify-start p-4 sm:p-6 border-slate-700 text-white transition-all duration-200 ${action.color}`}
               onClick={action.onClick}
             >
-              <action.icon className="h-6 w-6 mr-4" />
+              <action.icon className="h-5 w-5 sm:h-6 sm:w-6 mr-3 sm:mr-4" />
               {action.title}
             </Button>
           </motion.div>
