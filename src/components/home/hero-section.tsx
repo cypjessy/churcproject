@@ -47,6 +47,7 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
   const isMobile = useMediaQuery('(max-width: 767px)');
   const [structuredData, setStructuredData] = useState(baseStructuredData);
   const desktopHeroImage = getImage('ministries-bg-desktop');
+  const mobileHeroImage = getImage('ministries-bg-mobile');
   
   // Performance monitoring & client-side setup
   useEffect(() => {
@@ -144,11 +145,11 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
               ) : (
                 <div className="relative h-full w-full">
                   <Image
-                      src={desktopHeroImage.imageUrl}
-                      alt={desktopHeroImage.description}
+                      src={mobileHeroImage.imageUrl}
+                      alt={mobileHeroImage.description}
                       fill
                       className="object-cover"
-                      data-ai-hint={desktopHeroImage.imageHint}
+                      data-ai-hint={mobileHeroImage.imageHint}
                       priority
                       placeholder="blur"
                       blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/8+uOAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIklEQVR4nGO49/v3////z4ADgASb+/v3gUhiY2PjPz8/AABA8gQyDB02kwAAAABJRU5ErkJggg=="
