@@ -3,11 +3,35 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------- Base Theme Colors ---------- */
+/* ---------- Base (Light Theme - Solarized) ---------- */
 @layer base {
   :root {
-    --background: 224 71.4% 4.1%; /* #020817 - A very dark blue, almost black for PUBLIC pages */
-    --foreground: 210 20% 98%; /* #fafafa - Off-white for text on PUBLIC pages */
+    --background: 47 100% 98%; /* #fdf6e3 - Solarized Light Background */
+    --foreground: 198 13% 40%; /* #586e75 - Solarized Text */
+    --card: 0 0% 100%; 
+    --card-foreground: 198 13% 40%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 198 13% 40%;
+    --primary: 204 68% 52%; /* #268bd2 - Solarized Blue */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 195 85% 41%; /* #008080 - Solarized Cyan */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 47 80% 90%; /* Lighter version of background */
+    --muted-foreground: 198 10% 55%;
+    --accent: 170 60% 45%; /* #2aa198 - Solarized Green */
+    --accent-foreground: 0 0% 100%;
+    --destructive: 350 79% 51%; /* #dc322f - Solarized Red */
+    --destructive-foreground: 0 0% 100%;
+    --border: 47 20% 85%;
+    --input: 47 20% 85%;
+    --ring: 204 68% 52%;
+    --radius: 0.5rem;
+  }
+
+  /* ---------- Dark Theme ---------- */
+  .dark {
+    --background: 224 71.4% 4.1%; /* #020817 - A very dark blue, almost black */
+    --foreground: 210 20% 98%; /* #fafafa - Off-white for text */
     --card: 220 26% 14%; 
     --card-foreground: 210 20% 98%;
     --popover: 224 71.4% 4.1%;
@@ -25,23 +49,10 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 262.1 83.3% 57.8%;
-    --radius: 0.5rem;
   }
-}
 
-/* ---------- Global Styles ---------- */
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-family: 'Inter', sans-serif;
-  }
-  
-  /* ADMIN THEME */
-  .admin-body {
+  /* ---------- Admin Theme (Same as dark for consistency) ---------- */
+  .admin-body.dark {
     --background: 222 47% 11%; /* Dark Slate Blue */
     --foreground: 210 40% 98%; /* Almost white */
     --card: 222 47% 14%; /* Slightly lighter slate */
@@ -62,6 +73,18 @@
   }
 }
 
+/* ---------- Global Styles ---------- */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: 'Inter', sans-serif;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -69,7 +92,7 @@
 ::-webkit-scrollbar-track {
   background: hsl(var(--background));
 }
-::-webkit-scrollbar-thumb {
+_::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
   border-radius: 10px;
 }

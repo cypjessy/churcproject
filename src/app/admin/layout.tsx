@@ -1,3 +1,4 @@
+
 // app/admin/layout.tsx - Premium Admin Layout
 'use client';
 
@@ -80,8 +81,8 @@ export default function AdminLayout({
       <MotionConfig reducedMotion="user">
         <ThemeProvider 
           attribute="class" 
-          defaultTheme="system" 
-          enableSystem 
+          defaultTheme="light" 
+          enableSystem
           disableTransitionOnChange={false}
         >
           <SessionProvider>
