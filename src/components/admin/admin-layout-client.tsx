@@ -12,6 +12,9 @@ import { AddHomeChurchSheet } from './home-churches/add-home-church-sheet';
 import { EditHomeChurchSheet } from './home-churches/edit-home-church-sheet';
 import { EditSermonSheet } from './sermons/edit-sermon-sheet';
 import { EditEventSheet } from './events/edit-event-sheet';
+import { useTheme } from '@/contexts/theme-context';
+import { Button } from '../ui/button';
+import { Sun, Moon } from 'lucide-react';
 
 export default function AdminLayoutClient({
   children,
@@ -39,14 +42,31 @@ export default function AdminLayoutClient({
     selectedEvent,
   } = useAdmin();
 
+  const { theme, setTheme } = useTheme();
+
   return (
-    <div className="flex h-screen bg-background">
-      <AdminSidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <AdminHeader />
-        <main className="flex-1 overflow-y-auto p-8">
-          {children}
-        </main>
+    <>
+      <div className="flex h-screen bg-transparent">
+        <AdminSidebar />
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <AdminHeader />
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+            {children}
+          </main>
+        </div>
+      </div>
+
+       <div className="fixed bottom-4 right-4 z-50">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          className="rounded-full w-12 h-12 shadow-lg bg-background/80 backdrop-blur-sm"
+        >
+          <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+          <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+          <span className="sr-only">Toggle theme</span>
+        </Button>
       </div>
 
       {/* Global Sheets */}
@@ -82,6 +102,6 @@ export default function AdminLayoutClient({
         onOpenChange={setEditEventSheetOpen}
         event={selectedEvent}
       />
-    </div>
+    </>
   );
 }
