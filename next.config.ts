@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
         hostname: 'i.postimg.cc',
       },
       {
-        protocol: 'https',  // ✅ Fixed: added missing quote and comma
+        protocol: 'https',
         hostname: 'img.youtube.com',
       },
     ],
