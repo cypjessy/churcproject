@@ -28,7 +28,7 @@ export function Footer() {
             </p>
             <p className="flex items-center">
               <FaEnvelope className="fa-fw mr-2 text-yellow-500" />
-              hello@modchurch.org
+              modnakuru@gmail.com
             </p>
           </div>
 

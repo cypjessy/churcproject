@@ -13,10 +13,10 @@ export const getCodedResponse = async (message: string): Promise<string> => {
     return `You can find us at:\n\nNakuru Nairobi Highway opposite Blankets Free Area, Nakuru, Kenya. We look forward to welcoming you!`;
   }
   if (lowerCaseMessage.includes('contact') || lowerCaseMessage.includes('phone') || lowerCaseMessage.includes('email')) {
-    return `You can reach us via:\n\n- Phone: +254 722 656906\n- Email: hello@modchurch.org\n\nWe'd love to hear from you.`;
+    return `You can reach us via:\n\n- Phone: +254 722 656906\n- Email: modnakuru@gmail.com\n\nWe'd love to hear from you.`;
   }
   if (lowerCaseMessage.includes('pastor')) {
-      return `Our lead pastor is ${ABOUT_US.pastorName}. If you need personal counseling, please contact the church office at hello@modchurch.org to inquire about his availability.`;
+      return `Our lead pastor is ${ABOUT_US.pastorName}. If you need personal counseling, please contact the church office at modnakuru@gmail.com to inquire about his availability.`;
   }
   if (lowerCaseMessage.includes('give') || lowerCaseMessage.includes('offering') || lowerCaseMessage.includes('tithe') || lowerCaseMessage.includes('partner')) {
       return `Thank you for your heart to give! You can partner with us by clicking the "Partner With Us" button on the homepage for secure online giving details.`;
@@ -34,10 +34,10 @@ export const getCodedResponse = async (message: string): Promise<string> => {
       return `Our youth ministry, Ignite Youth, is a dynamic community for teens to explore their faith and build strong friendships. Check out the "Ministries" section for more details!`;
   }
   if (lowerCaseMessage.includes('prayer')) {
-      return `We believe in the power of prayer. If you need prayer for anything, please know that our team is here for you. You can send your prayer request to our confidential email at hello@modchurch.org.`;
+      return `We believe in the power of prayer. If you need prayer for anything, please know that our team is here for you. You can send your prayer request to our confidential email at modnakuru@gmail.com.`;
   }
   if (lowerCaseMessage.includes('believe') || lowerCaseMessage.includes('beliefs')) {
       return `We are a Bible-believing church dedicated to sharing the transformative love of Jesus Christ. Our mission is to cultivate a space where people can have a life-changing encounter with God. For a deeper look at our specific beliefs, we encourage you to visit us for a service!`;
   }
-  return `Thank you for your message. You can ask me about service times, location, or how to contact us. For more detailed questions, please email us at hello@modchurch.org.`;
+  return `Thank you for your message. You can ask me about service times, location, or how to contact us. For more detailed questions, please email us at modnakuru@gmail.com.`;
 };
