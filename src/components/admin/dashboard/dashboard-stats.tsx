@@ -9,42 +9,44 @@ import {
   Calendar, 
   Home, 
   UserPlus, 
-  Church,
   TrendingUp,
-  Eye
+  Eye,
+  CheckCircle,
+  Clock,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { motion } from 'framer-motion';
 
 const statConfigs = {
   totalMembers: { 
     label: 'Total Members', 
     icon: Users, 
-    color: 'blue',
+    color: 'text-blue-400',
   },
   physicalAttendance: { 
-    label: 'Physical', 
+    label: 'Physical Members', 
     icon: Eye, 
-    color: 'purple',
+    color: 'text-purple-400',
   },
   onlineAttendance: {
-    label: 'Online', 
+    label: 'Online Members', 
     icon: TrendingUp, 
-    color: 'cyan',
+    color: 'text-cyan-400',
   },
   totalFamilies: {
     label: 'Total Families',
     icon: Home,
-    color: 'teal',
+    color: 'text-teal-400',
   },
   pendingAppointments: { 
     label: 'Pending Appointments', 
-    icon: Calendar, 
-    color: 'amber',
+    icon: Clock, 
+    color: 'text-amber-400',
   },
   unreadVisits: { 
-    label: 'Planned Visits', 
+    label: 'Unread Visits', 
     icon: UserPlus, 
-    color: 'green',
+    color: 'text-green-400',
   },
 };
 
@@ -55,11 +57,7 @@ export function DashboardStats() {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
         {[...Array(6)].map((_, i) => (
-          <Card key={i}>
-            <CardContent className="p-6">
-              <Skeleton className="h-24" />
-            </CardContent>
-          </Card>
+            <Skeleton key={i} className="h-28 w-full bg-slate-800" />
         ))}
       </div>
     );
@@ -76,33 +74,35 @@ export function DashboardStats() {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
-      {displayStats.map((statKey) => {
+      {displayStats.map((statKey, index) => {
         const config = statConfigs[statKey as keyof typeof statConfigs];
         if (!config) return null;
         const Icon = config.icon;
         const value = stats[statKey as keyof typeof stats];
         
         return (
-          <Card 
+          <motion.div
             key={statKey}
-            className="bg-card hover:bg-muted transition-colors duration-200"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: index * 0.05 }}
           >
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">
+            <Card 
+              className="bg-slate-900/50 border-slate-700/50 hover:bg-slate-800/60 transition-colors duration-200"
+            >
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-medium text-slate-400">
                     {config.label}
                   </p>
-                  <p className="text-3xl font-bold text-foreground mt-1">
-                    {value}
-                  </p>
+                  <Icon className={`h-5 w-5 ${config.color}`} />
                 </div>
-                <div className={'p-3 rounded-lg bg-background'}>
-                  <Icon className="h-6 w-6 text-muted-foreground" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                <p className="text-3xl font-bold text-white mt-2">
+                  {value}
+                </p>
+              </CardContent>
+            </Card>
+          </motion.div>
         );
       })}
     </div>
