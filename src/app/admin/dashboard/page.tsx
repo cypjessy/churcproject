@@ -1,13 +1,12 @@
 // app/admin/dashboard/page.tsx
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, 'use useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DashboardStats } from '@/components/admin/dashboard/dashboard-stats';
 import { GrowthChart } from '@/components/admin/dashboard/growth-chart';
 import { RecentActivity } from '@/components/admin/dashboard/recent-activity';
 import { QuickActions } from '@/components/admin/dashboard/quick-actions';
-import { MetricTicker } from '@/components/ui/metric-ticker';
 import { DashboardHeader } from '@/components/admin/dashboard/dashboard-header';
 import { PredictiveInsights } from '@/components/admin/dashboard/predictive-insights';
 import { ResourceAllocation } from '@/components/admin/dashboard/resource-allocation';
@@ -15,6 +14,10 @@ import { LiveMetrics } from '@/components/admin/dashboard/live-metrics';
 import { useDashboardData } from '@/hooks/use-dashboard-data';
 import { DashboardSkeleton } from '@/components/admin/dashboard/dashboard-skeleton';
 import { ErrorBoundary } from 'react-error-boundary';
+import { AnalyticsStats } from '@/components/admin/dashboard/analytics/analytics-stats';
+import { AttendanceChart } from '@/components/admin/dashboard/analytics/attendance-chart';
+import { DemographicsChart } from '@/components/admin/dashboard/analytics/demographics-chart';
+import { GenderDistributionChart } from '@/components/admin/dashboard/analytics/gender-distribution-chart';
 
 // Error fallback component
 function DashboardErrorFallback({ error, resetErrorBoundary }: any) {
@@ -136,61 +139,27 @@ export default function DashboardPage() {
                 transition={{ duration: 0.4 }}
                 className="space-y-8"
               >
-                {/* Animated Stats Grid */}
-                <motion.section
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.2 }}
-                >
+                <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
                   <DashboardStats data={data.stats} />
                 </motion.section>
-
-                {/* Charts and Predictive Insights */}
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="xl:col-span-2"
-                  >
+                  <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="xl:col-span-2">
                     <GrowthChart data={data.growth} />
                   </motion.div>
-                  
-                  <motion.div
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.4 }}
-                  >
+                  <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
                     <PredictiveInsights data={data.insights} />
                   </motion.div>
                 </div>
-
-                {/* Recent Activity and Resource Allocation */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                  >
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
                     <RecentActivity data={data.activity} />
                   </motion.div>
-                  
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 }}
-                  >
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
                     <ResourceAllocation data={data.resources} />
                   </motion.div>
                 </div>
-
-                {/* Quick Actions */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7 }}
-                >
-                  <QuickActions data={data.quickActions} />
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
+                  <QuickActions />
                 </motion.div>
               </motion.div>
             )}
@@ -202,25 +171,19 @@ export default function DashboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.4 }}
+                className="space-y-8"
               >
-                {/* Advanced Analytics View */}
-                <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-3xl border border-slate-200/60 dark:border-slate-700/60 p-8 shadow-2xl shadow-slate-500/5">
-                  <h2 className="text-2xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent mb-6">
-                    Advanced Analytics
-                  </h2>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {/* Additional analytics components would go here */}
-                    <div className="text-center py-12">
-                      <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                        <svg className="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                      </div>
-                      <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">Advanced Reports</h3>
-                      <p className="text-slate-600 dark:text-slate-300">Deep dive into your church analytics</p>
+                <AnalyticsStats data={data.analytics.stats} />
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                    <div className="lg:col-span-3">
+                        <AttendanceChart data={data.analytics.attendance} />
                     </div>
-                    {/* More analytics content... */}
-                  </div>
+                    <div className="lg:col-span-2">
+                        <DemographicsChart data={data.analytics.demographics} />
+                    </div>
+                </div>
+                <div className="grid grid-cols-1">
+                    <GenderDistributionChart data={data.analytics.gender} />
                 </div>
               </motion.div>
             )}
@@ -233,7 +196,6 @@ export default function DashboardPage() {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.4 }}
               >
-                {/* Operations Management View */}
                 <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-3xl border border-slate-200/60 dark:border-slate-700/60 p-8 shadow-2xl shadow-slate-500/5">
                   <h2 className="text-2xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent mb-6">
                     Operations Center
@@ -253,7 +215,6 @@ export default function DashboardPage() {
             )}
           </AnimatePresence>
 
-          {/* Floating Action Button */}
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}

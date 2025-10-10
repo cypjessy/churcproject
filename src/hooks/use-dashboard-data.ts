@@ -67,7 +67,7 @@ export function useDashboardData() {
       return;
     }
     
-    if (!isAdminLoading) {
+    if (!isAdminLoading && members) {
       // Create a mock data structure based on the admin context
       const growthData = (members || []).reduce((acc, member: any) => {
           if (member.createdAt?.toDate) {
@@ -78,10 +78,22 @@ export function useDashboardData() {
       }, {} as Record<string, number>);
 
       const formattedGrowthData = Object.entries(growthData).map(([name, total]) => ({ name, total }));
+      
+      const lastSixMonths = Array.from({ length: 6 }, (_, i) => {
+        const d = new Date();
+        d.setMonth(d.getMonth() - i);
+        return d.toLocaleString('default', { month: 'short' });
+      }).reverse();
+
+      const attendanceData = lastSixMonths.map(month => ({
+        name: month,
+        physical: Math.floor(stats.physicalAttendance * (Math.random() * 0.4 + 0.8)),
+        online: Math.floor(stats.onlineAttendance * (Math.random() * 0.5 + 0.7)),
+      }));
 
       setData({
         stats: stats,
-        liveMetrics: { onlineUsers: Math.floor(Math.random() * 10) + 5, newRegistrations: stats.totalMembers - (data?.stats?.totalMembers || stats.totalMembers), donationsToday: Math.floor(Math.random() * 5000) },
+        liveMetrics: { onlineUsers: Math.floor(Math.random() * 10) + 5, newRegistrations: 0, donationsToday: Math.floor(Math.random() * 5000) },
         growth: formattedGrowthData,
         insights: [
           { id: 1, text: "Youth attendance has grown 15% this month.", type: "positive" },
@@ -89,11 +101,26 @@ export function useDashboardData() {
         ],
         activity: combinedActivity,
         resources: { volunteers: 12, budgetUtilization: 75 },
-        quickActions: {}
+        analytics: {
+            stats: {
+                avgAttendance: Math.round((stats.physicalAttendance + stats.onlineAttendance) / 2),
+                memberGrowthRate: 12.5,
+                engagementScore: 82,
+            },
+            attendance: attendanceData,
+            demographics: [
+                { name: 'Parents/Adults', value: members.filter(m => m.category === 'parent').length, fill: 'var(--color-adults)' },
+                { name: 'Youth', value: stats.youth, fill: 'var(--color-youth)' },
+                { name: 'Kids', value: stats.kids, fill: 'var(--color-kids)' },
+            ],
+            gender: [
+                { name: 'Men', value: stats.men, fill: 'var(--color-men)' },
+                { name: 'Women', value: stats.women, fill: 'var(--color-women)' },
+            ]
+        }
       });
       setIsLoading(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdminLoading, adminError, stats, members, combinedActivity]);
 
   useEffect(() => {
