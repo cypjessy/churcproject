@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, updateDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import {
   Sheet,
   SheetContent,
@@ -52,11 +52,12 @@ export function EditSermonSheet({ isOpen, onOpenChange, sermon }: EditSermonShee
   
   useEffect(() => {
     if (sermon && isOpen) {
+      const dateObject = sermon.date instanceof Timestamp ? sermon.date.toDate() : sermon.date;
       form.reset({
         title: sermon.title,
         speaker: sermon.speaker,
         videoUrl: sermon.videoUrl,
-        date: sermon.date.toDate(),
+        date: dateObject,
       });
     }
   }, [sermon, form, isOpen]);

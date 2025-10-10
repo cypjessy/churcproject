@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc, Timestamp } from 'firebase/firestore';
 import {
   Sheet,
   SheetContent,
@@ -51,11 +51,12 @@ export function EditEventSheet({ isOpen, onOpenChange, event }: EditEventSheetPr
 
   useEffect(() => {
     if (event && isOpen) {
+      const dateObject = event.date instanceof Timestamp ? event.date.toDate() : event.date;
       form.reset({
         title: event.title,
         time: event.time,
         location: event.location,
-        date: event.date.toDate(),
+        date: dateObject,
       });
     }
   }, [event, form, isOpen]);
