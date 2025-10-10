@@ -1,4 +1,3 @@
-
 // next.config.ts
 import type { NextConfig } from 'next';
 
@@ -22,7 +21,7 @@ const nextConfig: NextConfig = {
         hostname: 'i.postimg.cc',
       },
       {
-        protocol: 'https
+        protocol: 'https',  // ✅ Fixed: added missing quote and comma
         hostname: 'img.youtube.com',
       },
     ],
