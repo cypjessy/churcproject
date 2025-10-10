@@ -110,140 +110,138 @@ export default function DashboardPage() {
 
   return (
     <ErrorBoundary FallbackComponent={DashboardErrorFallback} onReset={refetch}>
-      <div className="min-h-screen">
-        <div className="relative space-y-8 p-6 max-w-7xl mx-auto">
-          {/* Premium Header with Live Metrics */}
-          <motion.header
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <DashboardHeader 
-              activeView={activeView}
-              onViewChange={setActiveView}
-              lastUpdated={lastUpdated}
-            />
-            
-            {/* Live Metrics Bar */}
-            <LiveMetrics data={data.liveMetrics} />
-          </motion.header>
+      <div className="space-y-8">
+        {/* Premium Header with Live Metrics */}
+        <motion.header
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <DashboardHeader 
+            activeView={activeView}
+            onViewChange={setActiveView}
+            lastUpdated={lastUpdated}
+          />
+          
+          {/* Live Metrics Bar */}
+          <LiveMetrics data={data.liveMetrics} />
+        </motion.header>
 
-          <AnimatePresence mode="wait">
-            {activeView === 'overview' && (
-              <motion.div
-                key="overview"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.4 }}
-                className="space-y-8"
+        <AnimatePresence mode="wait">
+          {activeView === 'overview' && (
+            <motion.div
+              key="overview"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4 }}
+              className="space-y-8"
+            >
+              {/* Animated Stats Grid */}
+              <motion.section
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.2 }}
               >
-                {/* Animated Stats Grid */}
-                <motion.section
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.2 }}
+                <DashboardStats data={data.stats} />
+              </motion.section>
+
+              {/* Charts and Predictive Insights */}
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="xl:col-span-2"
                 >
-                  <DashboardStats data={data.stats} />
-                </motion.section>
+                  <GrowthChart data={data.growth} />
+                </motion.div>
+                
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.4 }}
+                >
+                  <PredictiveInsights data={data.insights} />
+                </motion.div>
+              </div>
 
-                {/* Charts and Predictive Insights */}
-                <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="xl:col-span-2"
-                  >
-                    <GrowthChart data={data.growth} />
-                  </motion.div>
-                  
-                  <motion.div
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.4 }}
-                  >
-                    <PredictiveInsights data={data.insights} />
-                  </motion.div>
-                </div>
-
-                {/* Recent Activity and Resource Allocation */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                  >
-                    <RecentActivity data={data.activity} />
-                  </motion.div>
-                  
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 }}
-                  >
-                    <MinistrySnapshot data={data.resources} />
-                  </motion.div>
-                </div>
-
-                {/* Quick Actions */}
+              {/* Recent Activity and Resource Allocation */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7 }}
+                  transition={{ delay: 0.5 }}
                 >
-                  <QuickActions />
+                  <RecentActivity data={data.activity} />
                 </motion.div>
-              </motion.div>
-            )}
+                
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                >
+                  <MinistrySnapshot data={data.resources} />
+                </motion.div>
+              </div>
 
-            {activeView === 'analytics' && (
+              {/* Quick Actions */}
               <motion.div
-                key="analytics"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.4 }}
-                className="space-y-8"
+                transition={{ delay: 0.7 }}
               >
-                <AnalyticsStats data={data.analytics.stats} />
-                <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-                    <div className="lg:col-span-3">
-                        <AttendanceChart data={data.analytics.attendance} />
-                    </div>
-                    <div className="lg:col-span-2">
-                        <DemographicsChart data={data.analytics.demographics} />
-                    </div>
-                </div>
-                <div className="grid grid-cols-1">
-                    <GenderDistributionChart data={data.analytics.gender} />
-                </div>
+                <QuickActions />
               </motion.div>
-            )}
+            </motion.div>
+          )}
 
-            {activeView === 'operations' && (
-              <motion.div
-                key="operations"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.4 }}
-              >
-                <OperationsCenter data={data} />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {activeView === 'analytics' && (
+            <motion.div
+              key="analytics"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4 }}
+              className="space-y-8"
+            >
+              <AnalyticsStats data={data.analytics.stats} />
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                  <div className="lg:col-span-3">
+                      <AttendanceChart data={data.analytics.attendance} />
+                  </div>
+                  <div className="lg:col-span-2">
+                      <DemographicsChart data={data.analytics.demographics} />
+                  </div>
+              </div>
+              <div className="grid grid-cols-1">
+                  <GenderDistributionChart data={data.analytics.gender} />
+              </div>
+            </motion.div>
+          )}
 
-          {/* Floating Action Button */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setAddMemberSheetOpen(true)}
-            className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-2xl shadow-blue-500/30 flex items-center justify-center text-white z-50"
-          >
-            <Plus className="w-6 h-6" />
-          </motion.button>
-        </div>
+          {activeView === 'operations' && (
+            <motion.div
+              key="operations"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4 }}
+            >
+              <OperationsCenter data={data} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Floating Action Button */}
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setAddMemberSheetOpen(true)}
+          className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-2xl shadow-blue-500/30 flex items-center justify-center text-white z-50"
+        >
+          <Plus className="w-6 h-6" />
+        </motion.button>
       </div>
     </ErrorBoundary>
   );
