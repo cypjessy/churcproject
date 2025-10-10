@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -63,7 +64,7 @@ export default function AdminLayoutClient({
                     <AdminHeader />
                 </div>
             </div>
-            <div className="p-4 md:p-8 pt-0">
+            <div className="px-4 md:px-8">
               {children}
             </div>
           </main>
