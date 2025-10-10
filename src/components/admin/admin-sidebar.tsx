@@ -48,10 +48,10 @@ export function AdminSidebar() {
 
   return (
     <aside className={cn(
-        "fixed inset-y-0 left-0 z-40 w-64 shrink-0 flex-col bg-card border-r border-border transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0",
+        "fixed inset-y-0 left-0 z-40 w-64 shrink-0 flex-col bg-transparent border-r border-border/20 transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0",
         isSidebarOpen ? "translate-x-0" : "-translate-x-full"
     )}>
-      <div className="flex h-16 shrink-0 items-center px-6 border-b border-border">
+      <div className="flex h-16 shrink-0 items-center px-6 border-b border-border/20">
           <h1 className="text-2xl font-bold text-foreground">
             MOD Church
           </h1>
