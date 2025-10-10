@@ -21,7 +21,6 @@ export function AboutSection() {
             fill
             className="hidden md:block object-cover object-center"
             data-ai-hint={aboutBgImage.imageHint}
-            priority
             />
             <Image
             src={aboutBgMobileImage.imageUrl}
@@ -29,7 +28,6 @@ export function AboutSection() {
             fill
             className="block md:hidden object-cover object-center"
             data-ai-hint={aboutBgMobileImage.imageHint}
-            priority
             />
             <div className="absolute inset-0 bg-black/70 z-0" />
             <div
@@ -56,6 +54,7 @@ export function AboutSection() {
                     sizes="(max-width: 768px) 100vw, 50vw"
                     placeholder="blur"
                     blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAJ0lEQVR4nGO4ePHi/3t7ewYggBj////P//Lly2BCyMTAwAAAAAD//wMAU5ACl2g5m5kAAAAASUVORK5CYII="
+                    priority
                     />
                 </div>
                 </div>

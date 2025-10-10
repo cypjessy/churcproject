@@ -60,6 +60,8 @@ export default function RootLayout({
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#7c3aed" />
+        <link rel="preconnect" href="https://i.postimg.cc" />
+        <link rel="preconnect" href="https://www.youtube.com" />
       </head>
       <body className={cn(
         'font-sans antialiased', 

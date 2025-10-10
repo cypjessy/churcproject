@@ -43,6 +43,7 @@ const baseStructuredData = {
 
 export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
+  const [playVideo, setPlayVideo] = useState(false);
   const isMobile = useMediaQuery('(max-width: 767px)');
   const [structuredData, setStructuredData] = useState(baseStructuredData);
   const desktopHeroImage = getImage('ministries-bg-desktop');
@@ -132,13 +133,37 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
         <div className="absolute inset-0 z-0">
           {isMobile ? (
             <div className="video-background">
-                <iframe
-                    src={videoUrl}
-                    title="YouTube video player"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                ></iframe>
+              {playVideo ? (
+                  <iframe
+                      src={videoUrl}
+                      title="YouTube video player"
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                  ></iframe>
+              ) : (
+                <div className="relative h-full w-full">
+                  <Image
+                      src={desktopHeroImage.imageUrl}
+                      alt={desktopHeroImage.description}
+                      fill
+                      className="object-cover"
+                      data-ai-hint={desktopHeroImage.imageHint}
+                      priority
+                      placeholder="blur"
+                      blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/8+uOAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIklEQVR4nGO49/v3////z4ADgASb+/v3gUhiY2PjPz8/AABA8gQyDB02kwAAAABJRU5ErkJggg=="
+                  />
+                  <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                    <button
+                      onClick={() => setPlayVideo(true)}
+                      className="bg-black/50 text-white p-4 rounded-full transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white"
+                      aria-label="Play background video"
+                    >
+                      <Play className="h-10 w-10" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <Image
@@ -209,7 +234,7 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
         </motion.div>
 
         {/* Mute Button */}
-       {isMobile && (
+       {isMobile && playVideo && (
           <motion.button 
               onClick={handleMuteToggle}
               onKeyPress={handleMuteKeyPress}
