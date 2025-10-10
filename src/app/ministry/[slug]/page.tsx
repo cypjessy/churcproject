@@ -1,3 +1,4 @@
+
 import { notFound } from 'next/navigation';
 import MinistryClientPage from './ministry-client-page';
 import type { Metadata } from 'next';
@@ -21,7 +22,7 @@ export function generateMetadata({ params }: Props): Metadata {
   }
 
   return {
-    title: `${ministry.title} | DrMark.k`,
+    title: `${ministry.title} | Dr. Mark Keitany`,
     description: ministry.description,
   };
 }
