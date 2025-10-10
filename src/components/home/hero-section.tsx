@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -43,11 +42,7 @@ const baseStructuredData = {
 
 export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectionProps) {
   const [isMuted, setIsMuted] = useState(true);
-  const [playVideo, setPlayVideo] = useState(false);
-  const isMobile = useMediaQuery('(max-width: 767px)');
   const [structuredData, setStructuredData] = useState(baseStructuredData);
-  const desktopHeroImage = getImage('ministries-bg-desktop');
-  const mobileHeroImage = getImage('ministries-bg-mobile');
   
   // Performance monitoring & client-side setup
   useEffect(() => {
@@ -132,50 +127,15 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
       >
         {/* Background container */}
         <div className="absolute inset-0 z-0">
-          {isMobile ? (
-            <div className="video-background">
-              {playVideo ? (
-                  <iframe
-                      src={videoUrl}
-                      title="YouTube video player"
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                  ></iframe>
-              ) : (
-                <div className="relative h-full w-full">
-                  <Image
-                      src={mobileHeroImage.imageUrl}
-                      alt={mobileHeroImage.description}
-                      fill
-                      className="object-cover"
-                      data-ai-hint={mobileHeroImage.imageHint}
-                      priority
-                      placeholder="blur"
-                      blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/8+uOAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIklEQVR4nGO49/v3////z4ADgASb+/v3gUhiY2PjPz8/AABA8gQyDB02kwAAAABJRU5ErkJggg=="
-                  />
-                  <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                    <button
-                      onClick={() => setPlayVideo(true)}
-                      className="bg-black/50 text-white p-4 rounded-full transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white"
-                      aria-label="Play background video"
-                    >
-                      <Play className="h-10 w-10" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <Image
-                src={desktopHeroImage.imageUrl}
-                alt={desktopHeroImage.description}
-                fill
-                className="object-cover"
-                data-ai-hint={desktopHeroImage.imageHint}
-                priority
-            />
-          )}
+          <div className="video-background">
+              <iframe
+                  src={videoUrl}
+                  title="YouTube video player"
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+              ></iframe>
+          </div>
         
           {/* Gradient Overlays */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
@@ -235,25 +195,23 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
         </motion.div>
 
         {/* Mute Button */}
-       {isMobile && playVideo && (
-          <motion.button 
-              onClick={handleMuteToggle}
-              onKeyPress={handleMuteKeyPress}
-              className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
-              aria-label={isMuted ? 'Unmute background video' : 'Mute background video'}
-              aria-pressed={!isMuted}
-              tabIndex={0}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 1, duration: 0.5 }}
-            >
-              {isMuted ? (
-                <VolumeX className="h-6 w-6" aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-6 w-6" aria-hidden="true" />
-              )}
-            </motion.button>
-       )}
+       <motion.button 
+          onClick={handleMuteToggle}
+          onKeyPress={handleMuteKeyPress}
+          className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
+          aria-label={isMuted ? 'Unmute background video' : 'Mute background video'}
+          aria-pressed={!isMuted}
+          tabIndex={0}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 1, duration: 0.5 }}
+        >
+          {isMuted ? (
+            <VolumeX className="h-6 w-6" aria-hidden="true" />
+          ) : (
+            <Volume2 className="h-6 w-6" aria-hidden="true" />
+          )}
+        </motion.button>
       </section>
     </>
   );
