@@ -1,12 +1,11 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { VolumeX, Volume2, Play, Calendar } from 'lucide-react';
+import { Play, Calendar } from 'lucide-react';
 import Image from 'next/image';
 import { getImage } from '@/lib/placeholder-images';
-import { useMediaQuery } from '@/hooks/use-media-query';
 import { motion } from 'framer-motion';
 
 type HeroSectionProps = {
@@ -30,19 +29,21 @@ const HERO_CONTENT = {
 const baseStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Church',
-  name: 'Your Church Name',
+  name: 'Dr. Mark Keitany - A Place of Hope & Community',
   description: HERO_CONTENT.description,
   url: '',
   sameAs: [],
   address: {
     '@type': 'PostalAddress',
-    // Add your church address here
+    streetAddress: 'Nakuru Nairobi Highway opposite Blankets Free Area',
+    addressLocality: 'Nakuru',
+    addressCountry: 'KE'
   }
 };
 
 export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectionProps) {
-  const [isMuted, setIsMuted] = useState(true);
   const [structuredData, setStructuredData] = useState(baseStructuredData);
+  const heroBgImage = getImage('ministries-bg-desktop');
   
   // Performance monitoring & client-side setup
   useEffect(() => {
@@ -56,18 +57,6 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
       performance.mark('hero-section-mounted');
     }
   }, []);
-
-  const handleMuteToggle = () => {
-    setIsMuted(!isMuted);
-    trackInteraction('mute_toggle', { muted: !isMuted });
-  };
-
-  const handleMuteKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleMuteToggle();
-    }
-  };
 
   const trackInteraction = (action: string, properties?: Record<string, unknown>) => {
     // Replace with your analytics implementation
@@ -107,10 +96,6 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
       }
     }
   };
-  
-  const videoId = "ZrQ-Blqloac";
-  const videoUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${videoId}&controls=0&showinfo=0&autohide=1&modestbranding=1&playsinline=1`;
-
 
   return (
     <>
@@ -127,15 +112,14 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
       >
         {/* Background container */}
         <div className="absolute inset-0 z-0">
-          <div className="video-background">
-              <iframe
-                  src={videoUrl}
-                  title="YouTube video player"
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-              ></iframe>
-          </div>
+          <Image
+            src={heroBgImage.imageUrl}
+            alt={heroBgImage.description}
+            fill
+            className="object-cover"
+            data-ai-hint={heroBgImage.imageHint}
+            priority
+          />
         
           {/* Gradient Overlays */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
@@ -144,7 +128,7 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
 
         {/* Text Overlay */}
         <motion.div 
-          className="absolute inset-0 flex flex-col justify-center items-center text-white p-6 md:p-16 text-center bg-black/20 translate-y-[40px] md:translate-y-0"
+          className="relative z-10 flex flex-col justify-center items-center text-white p-6 md:p-16 text-center"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
@@ -193,25 +177,6 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
             </Button>
           </motion.div>
         </motion.div>
-
-        {/* Mute Button */}
-       <motion.button 
-          onClick={handleMuteToggle}
-          onKeyPress={handleMuteKeyPress}
-          className="absolute bottom-8 right-8 z-20 bg-black/40 text-white rounded-full p-3 hover:bg-black/60 transition-all duration-200 backdrop-blur-sm border border-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
-          aria-label={isMuted ? 'Unmute background video' : 'Mute background video'}
-          aria-pressed={!isMuted}
-          tabIndex={0}
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 1, duration: 0.5 }}
-        >
-          {isMuted ? (
-            <VolumeX className="h-6 w-6" aria-hidden="true" />
-          ) : (
-            <Volume2 className="h-6 w-6" aria-hidden="true" />
-          )}
-        </motion.button>
       </section>
     </>
   );
