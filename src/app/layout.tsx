@@ -36,6 +36,8 @@ export default function RootLayout({
   usePerformanceMonitoring();
 
   useEffect(() => {
+    // This script will find and unregister any active service workers.
+    // This is a one-time operation that ensures the browser fetches the latest site content.
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker
         .getRegistrations()
