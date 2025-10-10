@@ -9,7 +9,7 @@ import { RecentActivity } from '@/components/admin/dashboard/recent-activity';
 import { QuickActions } from '@/components/admin/dashboard/quick-actions';
 import { DashboardHeader } from '@/components/admin/dashboard/dashboard-header';
 import { PredictiveInsights } from '@/components/admin/dashboard/predictive-insights';
-import { MinistrySnapshot } from '@/components/admin/dashboard/ministry-snapshot';
+import { MinistrySnapshot } from '@/components/admin/dashboard/resource-allocation';
 import { LiveMetrics } from '@/components/admin/dashboard/live-metrics';
 import { useDashboardData } from '@/hooks/use-dashboard-data';
 import { DashboardSkeleton } from '@/components/admin/dashboard/dashboard-skeleton';

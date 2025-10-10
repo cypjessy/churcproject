@@ -22,25 +22,25 @@ export function QuickActions() {
     {
       title: 'Add New Member',
       icon: UserPlus,
-      onClick: () => router.push('/admin/members'),
+      onClick: () => setAddMemberSheetOpen(true),
       color: 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-400'
     },
     {
       title: 'Create New Event',
       icon: CalendarPlus,
-      onClick: () => router.push('/admin/events'),
+      onClick: () => setCreateEventSheetOpen(true),
       color: 'bg-purple-500/10 hover:bg-purple-500/20 text-purple-400'
     },
     {
       title: 'Upload Sermon',
       icon: PlusCircle,
-      onClick: () => router.push('/admin/sermons'),
+      onClick: () => setUploadSermonSheetOpen(true),
       color: 'bg-green-500/10 hover:bg-green-500/20 text-green-400'
     },
     {
       title: 'Add Home Church',
       icon: Home,
-      onClick: () => router.push('/admin/home-churches'),
+      onClick: () => setAddHomeChurchSheetOpen(true),
       color: 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-400'
     }
   ];
