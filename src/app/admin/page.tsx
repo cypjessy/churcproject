@@ -1,4 +1,3 @@
-
 // app/admin/page.tsx - Premium Dashboard
 'use client';
 
@@ -8,7 +7,6 @@ import { DashboardStats } from '@/components/admin/dashboard/dashboard-stats';
 import { GrowthChart } from '@/components/admin/dashboard/growth-chart';
 import { RecentActivity } from '@/components/admin/dashboard/recent-activity';
 import { QuickActions } from '@/components/admin/dashboard/quick-actions';
-import { MetricTicker } from '@/components/ui/metric-ticker';
 import { DashboardHeader } from '@/components/admin/dashboard/dashboard-header';
 import { PredictiveInsights } from '@/components/admin/dashboard/predictive-insights';
 import { MinistrySnapshot } from '@/components/admin/dashboard/resource-allocation';
@@ -16,6 +14,14 @@ import { LiveMetrics } from '@/components/admin/dashboard/live-metrics';
 import { useDashboardData } from '@/hooks/use-dashboard-data';
 import { DashboardSkeleton } from '@/components/admin/dashboard/dashboard-skeleton';
 import { ErrorBoundary } from 'react-error-boundary';
+import { AnalyticsStats } from '@/components/admin/dashboard/analytics/analytics-stats';
+import { AttendanceChart } from '@/components/admin/dashboard/analytics/attendance-chart';
+import { DemographicsChart } from '@/components/admin/dashboard/analytics/demographics-chart';
+import { GenderDistributionChart } from '@/components/admin/dashboard/analytics/gender-distribution-chart';
+import { OperationsCenter } from '@/components/admin/dashboard/operations/operations-center';
+import { useAdmin } from '@/contexts/admin-context';
+import { Plus } from 'lucide-react';
+
 
 // Error fallback component
 function DashboardErrorFallback({ error, resetErrorBoundary }: any) {
@@ -72,6 +78,7 @@ export default function DashboardPage() {
   const { data, isLoading, error, refetch } = useDashboardData();
   const [activeView, setActiveView] = useState<'overview' | 'analytics' | 'operations'>('overview');
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const { setAddMemberSheetOpen } = useAdmin();
 
   // Simulate real-time updates
   useEffect(() => {
@@ -103,13 +110,7 @@ export default function DashboardPage() {
 
   return (
     <ErrorBoundary FallbackComponent={DashboardErrorFallback} onReset={refetch}>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 dark:from-slate-900 dark:via-blue-900/10 dark:to-purple-900/10">
-        {/* Animated Background Elements */}
-        <div className="fixed inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-40 -right-32 w-80 h-80 bg-gradient-to-r from-blue-200 to-purple-200 dark:from-blue-800/20 dark:to-purple-800/20 rounded-full blur-3xl opacity-30 animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-32 w-80 h-80 bg-gradient-to-r from-green-200 to-cyan-200 dark:from-green-800/20 dark:to-cyan-800/20 rounded-full blur-3xl opacity-30 animate-pulse delay-1000"></div>
-        </div>
-
+      <div className="min-h-screen">
         <div className="relative space-y-8 p-6 max-w-7xl mx-auto">
           {/* Premium Header with Live Metrics */}
           <motion.header
@@ -191,7 +192,7 @@ export default function DashboardPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.7 }}
                 >
-                  <QuickActions data={data.quickActions} />
+                  <QuickActions />
                 </motion.div>
               </motion.div>
             )}
@@ -203,25 +204,19 @@ export default function DashboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.4 }}
+                className="space-y-8"
               >
-                {/* Advanced Analytics View */}
-                <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-3xl border border-slate-200/60 dark:border-slate-700/60 p-8 shadow-2xl shadow-slate-500/5">
-                  <h2 className="text-2xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent mb-6">
-                    Advanced Analytics
-                  </h2>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {/* Additional analytics components would go here */}
-                    <div className="text-center py-12">
-                      <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                        <svg className="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                      </div>
-                      <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">Advanced Reports</h3>
-                      <p className="text-slate-600 dark:text-slate-300">Deep dive into your church analytics</p>
+                <AnalyticsStats data={data.analytics.stats} />
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                    <div className="lg:col-span-3">
+                        <AttendanceChart data={data.analytics.attendance} />
                     </div>
-                    {/* More analytics content... */}
-                  </div>
+                    <div className="lg:col-span-2">
+                        <DemographicsChart data={data.analytics.demographics} />
+                    </div>
+                </div>
+                <div className="grid grid-cols-1">
+                    <GenderDistributionChart data={data.analytics.gender} />
                 </div>
               </motion.div>
             )}
@@ -234,22 +229,7 @@ export default function DashboardPage() {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.4 }}
               >
-                {/* Operations Management View */}
-                <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-3xl border border-slate-200/60 dark:border-slate-700/60 p-8 shadow-2xl shadow-slate-500/5">
-                  <h2 className="text-2xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent mb-6">
-                    Operations Center
-                  </h2>
-                  <div className="text-center py-12">
-                    <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                      <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                    </div>
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">Management Tools</h3>
-                    <p className="text-slate-600 dark:text-slate-300">Streamline your church operations</p>
-                  </div>
-                </div>
+                <OperationsCenter data={data} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -258,11 +238,10 @@ export default function DashboardPage() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            onClick={() => setAddMemberSheetOpen(true)}
             className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-2xl shadow-blue-500/30 flex items-center justify-center text-white z-50"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
+            <Plus className="w-6 h-6" />
           </motion.button>
         </div>
       </div>

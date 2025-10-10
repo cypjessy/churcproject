@@ -9,7 +9,7 @@ import { RecentActivity } from '@/components/admin/dashboard/recent-activity';
 import { QuickActions } from '@/components/admin/dashboard/quick-actions';
 import { DashboardHeader } from '@/components/admin/dashboard/dashboard-header';
 import { PredictiveInsights } from '@/components/admin/dashboard/predictive-insights';
-import { MinistrySnapshot } from '@/components/admin/dashboard/ministry-snapshot';
+import { MinistrySnapshot } from '@/components/admin/dashboard/resource-allocation';
 import { LiveMetrics } from '@/components/admin/dashboard/live-metrics';
 import { useDashboardData } from '@/hooks/use-dashboard-data';
 import { DashboardSkeleton } from '@/components/admin/dashboard/dashboard-skeleton';
@@ -20,6 +20,7 @@ import { DemographicsChart } from '@/components/admin/dashboard/analytics/demogr
 import { GenderDistributionChart } from '@/components/admin/dashboard/analytics/gender-distribution-chart';
 import { OperationsCenter } from '@/components/admin/dashboard/operations/operations-center';
 import { useAdmin } from '@/contexts/admin-context';
+import { Plus } from 'lucide-react';
 
 // Error fallback component
 function DashboardErrorFallback({ error, resetErrorBoundary }: any) {
@@ -108,13 +109,7 @@ export default function DashboardPage() {
 
   return (
     <ErrorBoundary FallbackComponent={DashboardErrorFallback} onReset={refetch}>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 dark:from-slate-900 dark:via-blue-900/10 dark:to-purple-900/10">
-        {/* Animated Background Elements */}
-        <div className="fixed inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-40 -right-32 w-80 h-80 bg-gradient-to-r from-blue-200 to-purple-200 dark:from-blue-800/20 dark:to-purple-800/20 rounded-full blur-3xl opacity-30 animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-32 w-80 h-80 bg-gradient-to-r from-green-200 to-cyan-200 dark:from-green-800/20 dark:to-cyan-800/20 rounded-full blur-3xl opacity-30 animate-pulse delay-1000"></div>
-        </div>
-
+      <div className="min-h-screen">
         <div className="relative space-y-8 p-6 max-w-7xl mx-auto">
           {/* Premium Header with Live Metrics */}
           <motion.header
@@ -211,9 +206,7 @@ export default function DashboardPage() {
             className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-2xl shadow-blue-500/30 flex items-center justify-center text-white z-50"
             aria-label="Add New Member"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
+            <Plus className="w-6 h-6" />
           </motion.button>
         </div>
       </div>

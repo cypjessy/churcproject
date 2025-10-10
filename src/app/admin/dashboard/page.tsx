@@ -1,4 +1,3 @@
-
 // app/admin/dashboard/page.tsx
 'use client';
 
@@ -110,13 +109,7 @@ export default function DashboardPage() {
 
   return (
     <ErrorBoundary FallbackComponent={DashboardErrorFallback} onReset={refetch}>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 dark:from-slate-900 dark:via-blue-900/10 dark:to-purple-900/10">
-        {/* Animated Background Elements */}
-        <div className="fixed inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-40 -right-32 w-80 h-80 bg-gradient-to-r from-blue-200 to-purple-200 dark:from-blue-800/20 dark:to-purple-800/20 rounded-full blur-3xl opacity-30 animate-pulse"></div>
-          <div className="absolute -bottom-40 -left-32 w-80 h-80 bg-gradient-to-r from-green-200 to-cyan-200 dark:from-green-800/20 dark:to-cyan-800/20 rounded-full blur-3xl opacity-30 animate-pulse delay-1000"></div>
-        </div>
-
+      <div className="min-h-screen">
         <div className="relative space-y-6 sm:space-y-8 p-4 sm:p-6 max-w-7xl mx-auto">
           {/* Premium Header with Live Metrics */}
           <motion.header
