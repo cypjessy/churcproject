@@ -59,7 +59,7 @@ const filterCategories = [
 const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
     if (isLoading) {
         return (
-            <Card className="bg-white/10 backdrop-blur-lg border border-white/20">
+            <Card className="bg-card">
                 <CardContent className="pt-6">
                     <Skeleton className="h-24" />
                 </CardContent>
@@ -68,14 +68,14 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     }
 
     return (
-      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 transition-all duration-200 hover:scale-105">
+      <Card className="bg-card border-border transition-all duration-200 hover:scale-105 hover:shadow-lg">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-slate-300 dark:text-slate-400">
+              <p className="text-sm font-medium text-muted-foreground">
                 {title}
               </p>
-              <p className="text-2xl font-bold text-white dark:text-white mt-1">
+              <p className="text-2xl font-bold text-foreground mt-1">
                 {value}
               </p>
             </div>
@@ -160,10 +160,10 @@ export default function AppointmentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+        <h1 className="text-3xl font-bold text-foreground">
           Appointments
         </h1>
-        <p className="text-slate-600 dark:text-slate-400 mt-2">
+        <p className="text-muted-foreground mt-2">
           View and manage all user-submitted appointment requests.
         </p>
       </div>

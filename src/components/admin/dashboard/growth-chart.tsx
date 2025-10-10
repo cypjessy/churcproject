@@ -44,7 +44,7 @@ export function GrowthChart() {
   }, [members]);
 
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-white/20 shadow-md">
+    <Card className="bg-card border-border shadow-md">
       <CardHeader>
         <CardTitle>Member Growth</CardTitle>
         <CardDescription>New member registrations over the last 6 months.</CardDescription>
@@ -60,13 +60,12 @@ export function GrowthChart() {
                 <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false}/>
                 <Tooltip 
-                    cursor={{ fill: 'rgba(128,128,128,0.1)' }}
+                    cursor={{ fill: 'hsla(var(--accent))' }}
                     contentStyle={{ 
-                        background: 'rgba(50,50,50,0.8)',
-                        backdropFilter: 'blur(10px)',
-                        border: '1px solid rgba(255,255,255,0.2)',
-                        color: '#fff',
-                        borderRadius: '0.5rem'
+                        background: 'hsl(var(--background))',
+                        border: '1px solid hsl(var(--border))',
+                        color: 'hsl(var(--foreground))',
+                        borderRadius: 'var(--radius)'
                     }} 
                 />
                 <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
