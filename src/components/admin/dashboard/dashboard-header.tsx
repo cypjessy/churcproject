@@ -13,15 +13,15 @@ interface DashboardHeaderProps {
 
 export function DashboardHeader({ activeView, onViewChange, lastUpdated }: DashboardHeaderProps) {
   return (
-    <div className="flex justify-between items-center p-4 bg-transparent">
+    <div className="flex flex-col sm:flex-row justify-between sm:items-center p-4 bg-transparent gap-4">
         <div>
             <h1 className="text-2xl font-bold">Dashboard</h1>
             <p className="text-sm text-muted-foreground">Last updated: {format(lastUpdated, "PPP p")}</p>
         </div>
         <div className="flex gap-2">
-            <Button variant={activeView === 'overview' ? 'default' : 'outline'} onClick={() => onViewChange('overview')}>Overview</Button>
-            <Button variant={activeView === 'analytics' ? 'default' : 'outline'} onClick={() => onViewChange('analytics')}>Analytics</Button>
-            <Button variant={activeView === 'operations' ? 'default' : 'outline'} onClick={() => onViewChange('operations')}>Operations</Button>
+            <Button variant={activeView === 'overview' ? 'default' : 'outline'} onClick={() => onViewChange('overview')} className="flex-grow sm:flex-grow-0">Overview</Button>
+            <Button variant={activeView === 'analytics' ? 'default' : 'outline'} onClick={() => onViewChange('analytics')} className="flex-grow sm:flex-grow-0">Analytics</Button>
+            <Button variant={activeView === 'operations' ? 'default' : 'outline'} onClick={() => onViewChange('operations')} className="flex-grow sm:flex-grow-0">Operations</Button>
         </div>
     </div>
   );
