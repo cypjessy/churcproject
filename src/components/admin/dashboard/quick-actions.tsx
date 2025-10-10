@@ -39,19 +39,19 @@ export function QuickActions() {
   ];
 
   return (
-    <Card className="bg-white shadow-sm">
+    <Card className="bg-card">
       <CardHeader>
-        <CardTitle className="text-gray-800">Quick Actions</CardTitle>
+        <CardTitle className="text-foreground">Quick Actions</CardTitle>
       </CardHeader>
       <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {actions.map((action) => (
           <Button
             key={action.title}
             variant="outline"
-            className="h-20 text-lg justify-start p-6 bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700 transition-all duration-200"
+            className="h-20 text-lg justify-start p-6 bg-background hover:bg-muted border-border text-foreground transition-all duration-200"
             onClick={action.onClick}
           >
-            <action.icon className="h-6 w-6 mr-4 text-purple-600" />
+            <action.icon className="h-6 w-6 mr-4 text-primary" />
             {action.title}
           </Button>
         ))}

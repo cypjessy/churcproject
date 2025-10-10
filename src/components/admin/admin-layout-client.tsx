@@ -40,7 +40,7 @@ export default function AdminLayoutClient({
   } = useAdmin();
 
   return (
-    <div className="flex h-screen bg-[#f4f6f8]">
+    <div className="flex h-screen bg-background">
       <AdminSidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <AdminHeader />

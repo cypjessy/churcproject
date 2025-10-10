@@ -36,10 +36,10 @@ export function RecentActivity() {
   }, [members]);
 
   return (
-    <Card className="bg-white shadow-sm">
+    <Card className="bg-card">
       <CardHeader>
-        <CardTitle className="text-gray-800">Recent Activity</CardTitle>
-        <CardDescription className="text-gray-500">A live feed of recent church-wide activities.</CardDescription>
+        <CardTitle className="text-foreground">Recent Activity</CardTitle>
+        <CardDescription className="text-muted-foreground">A live feed of recent church-wide activities.</CardDescription>
       </CardHeader>
       <CardContent>
         <ScrollArea className="h-80 pr-4">
@@ -47,27 +47,27 @@ export function RecentActivity() {
             {isLoading && (
               [...Array(5)].map((_, i) => (
                 <div key={i} className="flex items-center space-x-4">
-                  <Skeleton className="h-8 w-8 rounded-full bg-gray-200" />
+                  <Skeleton className="h-8 w-8 rounded-full" />
                   <div className="space-y-2">
-                    <Skeleton className="h-4 w-48 bg-gray-200" />
-                    <Skeleton className="h-3 w-24 bg-gray-200" />
+                    <Skeleton className="h-4 w-48" />
+                    <Skeleton className="h-3 w-24" />
                   </div>
                 </div>
               ))
             )}
             {!isLoading && combinedActivity.map((item, index) => (
               <div key={index} className="flex items-center">
-                <div className="bg-gray-100 p-2 rounded-full mr-4">
-                  <item.icon className="h-5 w-5 text-gray-500" />
+                <div className="bg-muted p-2 rounded-full mr-4">
+                  <item.icon className="h-5 w-5 text-muted-foreground" />
                 </div>
                 <div className="flex-grow">
-                  <p className="text-sm text-gray-800">{item.description}</p>
-                  <p className="text-xs text-gray-500">{item.time}</p>
+                  <p className="text-sm text-foreground">{item.description}</p>
+                  <p className="text-xs text-muted-foreground">{item.time}</p>
                 </div>
               </div>
             ))}
              {!isLoading && combinedActivity.length === 0 && (
-                <div className="text-center text-gray-500 py-10">
+                <div className="text-center text-muted-foreground py-10">
                     <p>No recent activity to show.</p>
                 </div>
              )}

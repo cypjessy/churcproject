@@ -6,23 +6,23 @@
 /* ---------- Base Theme Colors ---------- */
 @layer base {
   :root {
-    --background: 224 71.4% 4.1%; /* #020817 - A very dark blue, almost black */
-    --foreground: 210 20% 98%; /* #fafafa - Off-white for text */
-    --card: 220 26% 14%; /* #1e293b - A slightly lighter, muted blue-gray */
+    --background: 224 71.4% 4.1%; /* #020817 - A very dark blue, almost black for PUBLIC pages */
+    --foreground: 210 20% 98%; /* #fafafa - Off-white for text on PUBLIC pages */
+    --card: 220 26% 14%; 
     --card-foreground: 210 20% 98%;
     --popover: 224 71.4% 4.1%;
     --popover-foreground: 210 20% 98%;
     --primary: 262.1 83.3% 57.8%; /* #7c3aed - A vibrant purple */
     --primary-foreground: 210 20% 98%;
-    --secondary: 215 28% 17%; /* #273040 - A cool, dark gray-blue */
+    --secondary: 215 28% 17%;
     --secondary-foreground: 210 20% 98%;
     --muted: 215 28% 17%;
-    --muted-foreground: 215 20% 65.1%; /* #94a3b8 - Light gray-blue for muted text */
+    --muted-foreground: 215 20% 65.1%;
     --accent: 215 28% 17%;
     --accent-foreground: 210 20% 98%;
-    --destructive: 0 72.2% 50.6%; /* #ef4444 - A standard, clear red */
+    --destructive: 0 72.2% 50.6%;
     --destructive-foreground: 210 20% 98%;
-    --border: 217.2 32.6% 17.5%; /* #263143 - A dark border color */
+    --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 262.1 83.3% 57.8%;
     --radius: 0.5rem;
@@ -40,9 +40,25 @@
     font-family: 'Inter', sans-serif;
   }
   
+  /* ADMIN THEME */
   .admin-body {
-    background-color: #f8fafc; /* Light background for admin content area */
-    color: #0f172a; /* Dark text for admin content */
+    --background: 222 47% 11%; /* Dark Slate Blue */
+    --foreground: 210 40% 98%; /* Almost white */
+    --card: 222 47% 14%; /* Slightly lighter slate */
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 262.1 83.3% 57.8%;
+    --primary-foreground: 210 20% 98%;
+    --secondary: 222 47% 18%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 47% 18%;
+    --muted-foreground: 215 20% 65.1%;
+    --accent: 222 47% 18%;
+    --accent-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 22.5%;
+    --input: 217.2 32.6% 22.5%;
+    --ring: 262.1 83.3% 57.8%;
   }
 }
 
