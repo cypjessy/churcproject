@@ -3,7 +3,6 @@
 import React from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
-import { AdminHeader } from '@/components/admin/admin-header';
 import { AddMemberSheet } from '@/components/admin/members/add-member-sheet';
 import { CreateEventSheet } from '@/components/admin/events/create-event-sheet';
 import { UploadSermonSheet } from '@/components/admin/sermons/upload-sermon-sheet';
@@ -13,8 +12,9 @@ import { EditSermonSheet } from './sermons/edit-sermon-sheet';
 import { EditEventSheet } from './events/edit-event-sheet';
 import { useTheme } from '@/contexts/theme-context';
 import { Button } from '../ui/button';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Menu } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { AdminHeader } from './admin-header';
 
 export default function AdminLayoutClient({
   children,
@@ -42,6 +42,7 @@ export default function AdminLayoutClient({
     selectedEvent,
     isSidebarOpen,
     setSidebarOpen,
+    toggleSidebar,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -51,8 +52,16 @@ export default function AdminLayoutClient({
       <div className="flex h-screen bg-transparent">
         <AdminSidebar />
         <div className="flex-1 flex flex-col overflow-hidden">
-          <AdminHeader />
           <main className="flex-1 overflow-y-auto p-4 md:p-8">
+            <div className="flex justify-between items-center mb-6">
+                <Button variant="ghost" size="icon" className="lg:hidden" onClick={toggleSidebar}>
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Toggle Sidebar</span>
+                </Button>
+                <div className="ml-auto">
+                    <AdminHeader />
+                </div>
+            </div>
             {children}
           </main>
         </div>
