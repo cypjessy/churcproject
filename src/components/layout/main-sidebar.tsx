@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { X, LogOut, CalendarCheck, UserShield } from 'lucide-react';
+import { X, LogOut, CalendarCheck, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User } from 'firebase/auth';
@@ -79,7 +79,7 @@ export function MainSidebar({
                       onClick={onAdminClick}
                       className="flex items-center space-x-3 p-3 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-all"
                     >
-                      <UserShield className="h-5 w-5" />
+                      <Shield className="h-5 w-5" />
                       <span>Admin Panel</span>
                     </a>
                 </nav>
