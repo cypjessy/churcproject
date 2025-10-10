@@ -24,25 +24,25 @@ export function AdminHeader() {
   const totalNotifications = (stats.pendingAppointments || 0) + (stats.unreadVisits || 0);
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-6">
+    <header className="flex h-16 shrink-0 items-center justify-between bg-white px-8 shadow-sm">
       <div className="flex items-center gap-4">
-        <h1 className="text-xl font-semibold text-foreground">
-          Welcome back, {user?.displayName?.split(' ')[0] || 'Admin'}
+        <h1 className="text-xl font-semibold text-gray-800">
+           Welcome back, {user?.displayName?.split(' ')[0] || 'Admin'}
         </h1>
       </div>
       
       <div className="flex items-center gap-4">
         <div className="relative hidden md:block">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
             <Input
                 placeholder="Search..."
-                className="pl-10 w-64 bg-secondary"
+                className="pl-10 w-64 bg-gray-100 border-gray-200 text-black"
             />
         </div>
 
         <DropdownMenu>
         <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative text-foreground/70 hover:text-foreground">
+            <Button variant="ghost" size="icon" className="relative text-gray-500 hover:text-gray-800">
             <Bell className="h-5 w-5" />
             {totalNotifications > 0 && (
                 <Badge 
@@ -54,7 +54,7 @@ export function AdminHeader() {
             )}
             </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-80">
+        <DropdownMenuContent align="end" className="w-80 bg-white text-black">
             <DropdownMenuLabel>Notifications</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {(stats.pendingAppointments || 0) > 0 && (
@@ -85,7 +85,7 @@ export function AdminHeader() {
         <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-9 w-9 rounded-full">
             {isUserLoading ? (
-                <Skeleton className="h-9 w-9 rounded-full" />
+                <Skeleton className="h-9 w-9 rounded-full bg-gray-200" />
             ) : (
                 <Avatar className="h-9 w-9">
                     <AvatarImage
@@ -99,13 +99,13 @@ export function AdminHeader() {
             )}
             </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56" align="end" forceMount>
+        <DropdownMenuContent className="w-56 bg-white text-black" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">
+                <p className="text-sm font-medium leading-none text-gray-900">
                 {user?.displayName ?? 'Admin User'}
                 </p>
-                <p className="text-xs leading-none text-muted-foreground">
+                <p className="text-xs leading-none text-gray-500">
                 {user?.email ?? ''}
                 </p>
             </div>
@@ -116,8 +116,8 @@ export function AdminHeader() {
             <DropdownMenuItem>Settings</DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={signOut}>
-            Sign Out
+            <DropdownMenuItem onClick={signOut} className="text-red-600 focus:text-red-600">
+              Sign Out
             </DropdownMenuItem>
         </DropdownMenuContent>
         </DropdownMenu>

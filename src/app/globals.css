@@ -41,7 +41,8 @@
   }
   
   .admin-body {
-    background-color: hsl(222 47% 11%); /* A slightly different, professional dark blue for admin */
+    background-color: #f4f6f8; /* Light background for admin content area */
+    color: #111827; /* Dark text for admin content */
   }
 }
 

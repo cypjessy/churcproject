@@ -40,14 +40,14 @@ export default function AdminLayoutClient({
   } = useAdmin();
 
   return (
-    <div className="flex h-screen bg-muted/20">
+    <div className="flex h-screen bg-[#f4f6f8]">
       <AdminSidebar />
-      <main className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <AdminHeader />
-        <div className="flex-1 overflow-y-auto p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-8">
           {children}
-        </div>
-      </main>
+        </main>
+      </div>
 
       {/* Global Sheets */}
       <AddMemberSheet 

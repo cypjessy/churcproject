@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useAdmin } from '@/contexts/admin-context';
 import { Timestamp } from 'firebase/firestore';
@@ -44,31 +44,32 @@ export function GrowthChart() {
   }, [members]);
 
   return (
-    <Card className="bg-card border-border shadow-md">
+    <Card className="bg-white shadow-sm">
       <CardHeader>
-        <CardTitle>Member Growth</CardTitle>
-        <CardDescription>New member registrations over the last 6 months.</CardDescription>
+        <CardTitle className="text-gray-800">Member Growth</CardTitle>
+        <CardDescription className="text-gray-500">New member registrations over the last 6 months.</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
             <div className="h-[300px] w-full flex items-center justify-center">
-                <Skeleton className="h-full w-full" />
+                <Skeleton className="h-full w-full bg-gray-200" />
             </div>
         ) : (
             <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chartData}>
-                <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false}/>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+                <XAxis dataKey="name" stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false}/>
                 <Tooltip 
-                    cursor={{ fill: 'hsla(var(--accent))' }}
+                    cursor={{ fill: '#f3f4f6' }}
                     contentStyle={{ 
-                        background: 'hsl(var(--background))',
-                        border: '1px solid hsl(var(--border))',
-                        color: 'hsl(var(--foreground))',
-                        borderRadius: 'var(--radius)'
+                        background: 'white',
+                        border: '1px solid #e5e7eb',
+                        color: 'black',
+                        borderRadius: '0.5rem'
                     }} 
                 />
-                <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="total" fill="#4f46e5" radius={[4, 4, 0, 0]} />
             </BarChart>
             </ResponsiveContainer>
         )}

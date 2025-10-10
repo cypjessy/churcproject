@@ -1,5 +1,5 @@
 
-// app/admin/page.tsx - Dashboard
+// app/admin/dashboard/page.tsx
 'use client';
 
 import React from 'react';
@@ -11,17 +11,7 @@ import { QuickActions } from '@/components/admin/dashboard/quick-actions';
 export default function DashboardPage() {
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">
-            Dashboard
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Welcome to your church management command center
-          </p>
-        </div>
-      </div>
+      {/* This h1 and p are removed as per the new design where the header contains the welcome message */}
       
       {/* Stats Grid */}
       <DashboardStats />
