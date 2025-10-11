@@ -90,9 +90,9 @@ export const MINISTRIES = [
     },
     {
         id: '3',
-        title: 'Women Ministry',
+        title: 'Empowered in Grace',
         slug: 'women-ministry',
-        description: 'Empowering women to grow in faith, build community, and live out their God-given purpose through fellowship, study, and service.',
+        description: 'Women coming together to pray, study, and grow — supporting one another through every season of life. Discover your strength and identity in Christ among sisters of faith.',
         imageId: 'ministry-women',
         details: {
             introduction: "Our Women's Ministry is a sisterhood of faith, dedicated to encouraging and equipping women in every season of life. We are committed to growing in our relationship with Christ, supporting one another, and making a difference in our homes and community.",
