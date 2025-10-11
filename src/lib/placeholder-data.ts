@@ -119,12 +119,12 @@ export const MINISTRIES = [
     },
     {
         id: '4',
-        title: 'City Reach',
-        slug: 'city-reach',
+        title: 'Mission and Outreach',
+        slug: 'mission-and-outreach',
         description: 'Our outreach ministry is dedicated to serving our local community in Nakuru and sharing God\'s love through practical acts of kindness and service.',
         imageId: 'ministry-outreach',
         details: {
-            introduction: "City Reach is the hands and feet of our church in the community. We believe that faith is not just something we talk about, but something we live out. Our focus is on demonstrating the love of God through practical acts of service and kindness to our neighbors in Nakuru.",
+            introduction: "Mission and Outreach is the hands and feet of our church in the community. We believe that faith is not just something we talk about, but something we live out. Our focus is on demonstrating the love of God through practical acts of service and kindness to our neighbors in Nakuru.",
             sections: [
                 {
                     title: "Our Mission",
@@ -418,3 +418,4 @@ export const TOPICS = [
     
 
     
+
