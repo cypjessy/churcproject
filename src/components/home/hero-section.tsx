@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -16,7 +15,7 @@ type HeroSectionProps = {
 const HERO_CONTENT = {
   title: "YOUR LIFE",
   highlightedTitle: "MATTERS TO GOD",
-  description: "No matter where you are in your faith journey, you have a place here. Join us this weekend and experience life-changing community.",
+  description: "No matter where you are in your faith journey, you have a place here. Experience life-changing community.",
   cta: {
     primary: "Find a Service",
     secondary: "Watch Online",
