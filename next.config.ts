@@ -1,3 +1,4 @@
+
 // next.config.ts
 import type { NextConfig } from 'next';
 
@@ -23,6 +24,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'img.youtube.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'firebasestorage.googleapis.com',
       },
     ],
   },
