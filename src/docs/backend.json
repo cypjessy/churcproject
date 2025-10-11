@@ -381,7 +381,7 @@
     ]
   },
   "firestore": {
-    "/logins/{loginId}": {
+     "/logins/{loginId}": {
       "schema": {
         "$ref": "#/entities/Login"
       },

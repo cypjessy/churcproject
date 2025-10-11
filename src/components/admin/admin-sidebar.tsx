@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -14,6 +15,7 @@ import {
   Clapperboard,
   LogOut,
   Home,
+  Shield,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +29,7 @@ const navigation = [
   { name: 'Members', href: '/admin/members', icon: Users, badge: null },
   { name: 'Events', href: '/admin/events', icon: Calendar, badge: null },
   { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null },
+  { name: 'Logins', href: '/admin/logins', icon: Shield, badge: null },
 ];
 
 export function AdminSidebar() {
@@ -60,7 +63,7 @@ export function AdminSidebar() {
       <nav className="flex flex-1 flex-col px-4 py-4">
         <ul className="flex-1 space-y-1">
             {navigation.map((item) => {
-                const isActive = item.href === '/admin/dashboard' 
+                const isActive = (item.href === '/admin/dashboard' || item.href === '/admin')
                   ? (pathname === '/admin' || pathname === '/admin/dashboard')
                   : pathname.startsWith(item.href);
 
