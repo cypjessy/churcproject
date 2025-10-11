@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useAuth, useFirestore, useUser } from '@/firebase';
+import { useAuth, useFirebase, useUser } from '@/firebase';
 import { signOut as firebaseSignOut, User } from 'firebase/auth';
 import { collection, query, onSnapshot, DocumentData, FirestoreError, orderBy, where, Timestamp, doc } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -121,8 +121,7 @@ const defaultStats: AdminStats = {
 };
 
 export function AdminProvider({ children }: { children: ReactNode }) {
-  const auth = useAuth();
-  const firestore = useFirestore();
+  const { auth, firestore } = useFirebase();
   const { user, isUserLoading: isAuthLoading } = useUser();
   const router = useRouter();
   const pathname = usePathname();

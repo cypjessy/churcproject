@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { AppointmentsTable } from '@/components/admin/appointments/appointments-table';
+import { AppointmentsTable } from '@/app/admin/appointments/appointments-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';

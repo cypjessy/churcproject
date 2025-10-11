@@ -7,8 +7,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, CalendarOff } from 'lucide-react';
 import { EventCard } from '@/components/admin/events/event-card';
-import { useFirestore } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { useFirestore, useMemoFirebase } from '@/firebase';
+import { doc, deleteDoc, collection, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { Event } from '@/contexts/admin-context';
 
@@ -38,6 +38,12 @@ export default function EventsPage() {
       toast({ title: "Error deleting event", description: e.message, variant: "destructive" });
     }
   };
+  
+    const eventsQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'events'), orderBy('date', 'asc'));
+    }, [firestore]);
+
 
   const sortedEvents = useMemo(() => {
     if (!events) return [];

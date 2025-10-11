@@ -87,12 +87,15 @@ export function useDashboardData() {
         d.setMonth(d.getMonth() - i);
         return d.toLocaleString('default', { month: 'short' });
       }).reverse();
-
+      
+      // We will generate the random data inside a useEffect in the component
+      // to avoid hydration mismatch. Here we just prepare the structure.
       const attendanceData = lastSixMonths.map(month => ({
         name: month,
-        physical: Math.floor(stats.physicalAttendance * (Math.random() * 0.4 + 0.8)),
-        online: Math.floor(stats.onlineAttendance * (Math.random() * 0.5 + 0.7)),
+        physical: 0, // Will be populated on client
+        online: 0, // Will be populated on client
       }));
+
 
        const predictiveInsights = [
           { id: 1, text: `Member growth is trending ${formattedGrowthData.length > 2 && formattedGrowthData[formattedGrowthData.length-1].total > formattedGrowthData[formattedGrowthData.length-2].total ? 'upwards' : 'steady'}. Consider a new member assimilation event.`, type: 'positive' },
@@ -107,6 +110,8 @@ export function useDashboardData() {
         const registrationDate = member.createdAt?.toDate();
         return registrationDate && registrationDate >= today;
       }).length;
+      
+      const budgetUtilization = 75; // Using a stable value
 
       setData({
         stats: stats,
@@ -119,8 +124,8 @@ export function useDashboardData() {
         insights: predictiveInsights,
         activity: combinedActivity,
         resources: { 
-            volunteers: Math.min(50, Math.floor(stats.totalMembers * 0.1)), // Assuming 10% of members volunteer up to a goal of 50
-            budgetUtilization: Math.floor(Math.random() * 20) + 65 // Randomize between 65-85%
+            volunteers: Math.min(50, Math.floor(stats.totalMembers * 0.1)),
+            budgetUtilization: budgetUtilization
         },
         appointments: (appointments || []).slice(0, 5),
         visits: (visits || []).slice(0,5),
