@@ -1,9 +1,17 @@
+
 'use client';
 
 import { toast as sonnerToast } from 'sonner';
+import { useCallback, useEffect, useRef } from 'react';
 
 export function useToast() {
-  const toast = ({ 
+  const isMounted = useRef(false);
+
+  useEffect(() => {
+    isMounted.current = true;
+  }, []);
+
+  const toast = useCallback(({ 
     title, 
     description, 
     variant = 'default',
@@ -14,6 +22,8 @@ export function useToast() {
     variant?: 'default' | 'destructive';
     duration?: number;
   }) => {
+    if (!isMounted.current) return; // ✅ Skip until mounted
+
     if (variant === 'destructive') {
       sonnerToast.error(title, {
         description,
@@ -25,7 +35,7 @@ export function useToast() {
         duration,
       });
     }
-  };
+  }, []); // Empty dependency array is correct here
 
   return { toast };
 }
