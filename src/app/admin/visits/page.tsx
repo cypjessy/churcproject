@@ -2,7 +2,7 @@
 'use client';
 
 import React from 'react';
-import { VisitsTable } from '@/components/admin/visits/visits-table';
+import { VisitsTable } from '@/app/admin/visits/visits-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
