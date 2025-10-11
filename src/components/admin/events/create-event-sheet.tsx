@@ -95,7 +95,7 @@ export function CreateEventSheet({ isOpen, onOpenChange }: CreateEventSheetProps
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-lg">
+      <SheetContent className="sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>Create New Event</SheetTitle>
           <SheetDescription>

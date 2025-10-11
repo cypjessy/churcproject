@@ -94,7 +94,7 @@ export function AddHomeChurchSheet({ isOpen, onOpenChange }: AddHomeChurchSheetP
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl flex flex-col">
+      <SheetContent className="sm:max-w-xl flex flex-col">
         <SheetHeader>
           <SheetTitle>Add New Home Church</SheetTitle>
           <SheetDescription>Fill in the details for the new group.</SheetDescription>

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -115,7 +114,7 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
             position="bottom-right"
         />
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
-            <SheetContent className="w-full sm:max-w-lg">
+            <SheetContent className="sm:max-w-lg">
                 <SheetHeader>
                     <SheetTitle>Upload New Sermon</SheetTitle>
                     <SheetDescription>

@@ -86,7 +86,7 @@ export function EditEventSheet({ isOpen, onOpenChange, event }: EditEventSheetPr
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-lg">
+      <SheetContent className="sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>Edit Event</SheetTitle>
           <SheetDescription>

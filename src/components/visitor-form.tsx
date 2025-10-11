@@ -91,7 +91,7 @@ export function VisitorForm({ open, onOpenChange }: VisitorFormProps) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-lg">
+      <SheetContent className="sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>Plan Your Visit</SheetTitle>
           <SheetDescription>

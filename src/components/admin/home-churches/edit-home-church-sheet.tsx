@@ -104,7 +104,7 @@ export function EditHomeChurchSheet({ isOpen, onOpenChange, homeChurch }: EditHo
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl flex flex-col">
+      <SheetContent className="sm:max-w-xl flex flex-col">
         <SheetHeader>
           <SheetTitle>Edit Home Church</SheetTitle>
           <SheetDescription>Update the details for the "{homeChurch?.groupName}" group.</SheetDescription>
