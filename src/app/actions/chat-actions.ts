@@ -10,7 +10,7 @@ export const getCodedResponse = async (message: string): Promise<string> => {
     return `Of course! Here are our service times:\n\n${serviceTimes}`;
   }
   if (lowerCaseMessage.includes('location') || lowerCaseMessage.includes('address') || lowerCaseMessage.includes('where')) {
-    return `You can find us at:\n\nNakuru Nairobi Highway opposite Blankets Free Area, Nakuru, Kenya. We look forward to welcoming you!`;
+    return `You can find us at:\n\nNakuru Nairobi Highway opposite Blankets Free Area, Nakuru, Kenya. We look forward to welcoming you!\n\nHere is a precise link for Google Maps: https://maps.app.goo.gl/SSU2DoJTNGSM4qfJA`;
   }
   if (lowerCaseMessage.includes('contact') || lowerCaseMessage.includes('phone') || lowerCaseMessage.includes('email')) {
     return `You can reach us via:\n\n- Phone: +254 722 656906\n- Email: modnakuru@gmail.com\n\nWe'd love to hear from you.`;

@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebookSquare, FaInstagramSquare, FaYoutubeSquare, FaTiktok } from 'react-icons/fa';
@@ -20,7 +21,9 @@ export function Footer() {
             <h3 className="text-2xl font-bold text-white mb-4">Mountain of Deliverance Church</h3>
             <p className="mb-2 flex items-start">
               <FaMapMarkerAlt className="fa-fw mr-2 mt-1 text-yellow-500 flex-shrink-0" />
-              <span className="break-words">Nakuru Nairobi Highway opposite Blankets Free Area</span>
+              <Link href="https://maps.app.goo.gl/SSU2DoJTNGSM4qfJA" target="_blank" rel="noopener noreferrer" className="break-words hover:text-yellow-400">
+                Nakuru Nairobi Highway opposite Blankets Free Area
+              </Link>
             </p>
             <p className="mb-2 flex items-center">
               <FaPhone className="fa-fw mr-2 text-yellow-500" />

@@ -30,6 +30,7 @@ const baseStructuredData = {
   name: 'Dr. Mark Keitany - A Place of Hope & Community',
   description: HERO_CONTENT.description,
   url: '',
+  map: 'https://maps.app.goo.gl/SSU2DoJTNGSM4qfJA',
   sameAs: [],
   address: {
     '@type': 'PostalAddress',
