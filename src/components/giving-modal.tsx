@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Copy } from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 
 interface GivingModalProps {
   open: boolean;
@@ -33,6 +34,16 @@ export function GivingModal({
   onCopyPaybill, 
   onCopyAccount 
 }: GivingModalProps) {
+  const [copiedPaybill, setCopiedPaybill] = useState(false);
+  const [copiedAccount, setCopiedAccount] = useState(false);
+
+  const handleCopy = (copyFn: () => void, setCopied: (isCopied: boolean) => void) => {
+    copyFn();
+    setCopied(true);
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,8 +74,8 @@ export function GivingModal({
                     <span className="font-mono text-lg">{paybill}</span>
                 </div>
             </div>
-            <Button variant="outline" size="icon" onClick={onCopyPaybill}>
-              <Copy className="h-4 w-4" />
+            <Button variant="outline" size="icon" onClick={() => handleCopy(onCopyPaybill, setCopiedPaybill)}>
+              {copiedPaybill ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
             </Button>
           </div>
           <div className="flex items-center space-x-2">
@@ -74,8 +85,8 @@ export function GivingModal({
                     <span className="font-mono text-lg">{account}</span>
                 </div>
             </div>
-            <Button variant="outline" size="icon" onClick={onCopyAccount}>
-              <Copy className="h-4 w-4" />
+            <Button variant="outline" size="icon" onClick={() => handleCopy(onCopyAccount, setCopiedAccount)}>
+              {copiedAccount ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
             </Button>
           </div>
         </div>

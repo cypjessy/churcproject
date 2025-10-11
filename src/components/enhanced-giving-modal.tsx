@@ -39,13 +39,6 @@ export function EnhancedGivingModal({
     try {
       await navigator.clipboard.writeText(text);
       trackGivingDetailsCopy(givingType, type);
-      
-      // Show success toast
-      toast({
-        title: 'Copied to clipboard!',
-        description: `${type === 'paybill' ? 'Paybill number' : 'Account number'} has been copied.`,
-        duration: 2000,
-      });
     } catch (error) {
       console.error('Failed to copy text:', error);
       toast({
