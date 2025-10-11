@@ -32,22 +32,11 @@ export default function Home() {
       account: 'MOD',
       type: 'general' as const,
     },
-    oracleTv: {
-      title: 'Support Oracle TV',
-      description: 'Your support helps us produce high-quality Christian content and expand our reach to touch more lives. Here\'s how you can give via M-Pesa.',
-      paybill: '171133',
-      account: 'ORACLETV',
-      type: 'oracle-tv' as const,
-    }
   }), []);
 
-  const handleGiveClick = useCallback((type: 'general' | 'oracle-tv') => {
+  const handleGiveClick = useCallback((type: 'general') => {
     openGivingModal(givingOptions[type]);
   }, [openGivingModal, givingOptions]);
-
-  const oracleTvProps = useMemo(() => ({
-    onSupportClick: () => handleGiveClick('oracle-tv')
-  }), [handleGiveClick]);
 
   const givingSectionProps = useMemo(() => ({
     onGiveClick: () => handleGiveClick('general')
@@ -86,7 +75,7 @@ export default function Home() {
         <EventsSection />
         <SermonsSection />
         <TopicsSection />
-        <OracleTvSection {...oracleTvProps} />
+        <OracleTvSection />
         <GivingSection {...givingSectionProps} />
       </main>
       <MinistryChatBubble />

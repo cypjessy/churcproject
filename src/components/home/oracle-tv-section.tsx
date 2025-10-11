@@ -1,15 +1,11 @@
-
 'use client';
 
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { getImage } from '@/lib/placeholder-images';
+import Link from 'next/link';
 
-type OracleTvSectionProps = {
-    onSupportClick: () => void;
-};
-
-export function OracleTvSection({ onSupportClick }: OracleTvSectionProps) {
+export function OracleTvSection() {
     const oracleTvImage = getImage('oracle-tv');
     
     return (
@@ -41,8 +37,8 @@ export function OracleTvSection({ onSupportClick }: OracleTvSectionProps) {
                 <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                     Your support can help us continue this vital work. By giving to Oracle TV, you partner with us to produce high-quality content, cover airtime costs, and expand our reach to touch even more lives with the love of Christ.
                 </p>
-                <Button size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105" onClick={onSupportClick}>
-                    Support Oracle TV
+                <Button size="lg" asChild className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105">
+                    <Link href="/oracle-tv">Support Oracle TV</Link>
                 </Button>
                 </div>
             </div>
@@ -50,5 +46,3 @@ export function OracleTvSection({ onSupportClick }: OracleTvSectionProps) {
         </section>
     );
 }
-
-    
