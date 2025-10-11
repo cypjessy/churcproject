@@ -1,21 +1,16 @@
 {
-  "name": "DrMark.k",
-  "short_name": "DrMark.k",
-  "description": "Experience God's love, find your purpose, and connect with a vibrant community of believers.",
+  "name": "Dr. Mark Keitany - A Place of Hope & Community",
+  "short_name": "Dr. Mark Keitany",
+  "description": "Experience God's love, find your purpose, and connect with a vibrant community of believers at Mountain of Deliverance Church Nakuru.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a202c",
-  "theme_color": "#f6ad55",
+  "background_color": "#020817",
+  "theme_color": "#7c3aed",
   "icons": [
     {
-      "src": "/icon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/icon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }
