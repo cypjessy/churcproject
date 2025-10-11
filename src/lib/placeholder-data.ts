@@ -90,24 +90,24 @@ export const MINISTRIES = [
     },
     {
         id: '3',
-        title: 'The Collective',
-        slug: 'the-collective',
-        description: 'Connecting young adults through vibrant community, deep worship, and meaningful service. A place to grow in faith and navigate adulthood together.',
-        imageId: 'ministry-young-adults',
+        title: 'Women Ministry',
+        slug: 'women-ministry',
+        description: 'Empowering women to grow in faith, build community, and live out their God-given purpose through fellowship, study, and service.',
+        imageId: 'ministry-women',
         details: {
-            introduction: "The Collective is our ministry for young adults (ages 18-30). Whether you're in college, starting a career, or navigating what's next, The Collective is a place to connect with others, deepen your faith, and find your purpose.",
+            introduction: "Our Women's Ministry is a sisterhood of faith, dedicated to encouraging and equipping women in every season of life. We are committed to growing in our relationship with Christ, supporting one another, and making a difference in our homes and community.",
             sections: [
                 {
                     title: "Our Purpose",
-                    content: "We exist to build a community of young adults who are passionate about Jesus and committed to living out their faith in every area of life. We focus on deep worship, authentic relationships, and making a tangible impact through service."
+                    content: "We exist to create a space where women can connect authentically, study God's Word deeply, and be empowered to live out their unique, God-given calling. We focus on spiritual growth, genuine fellowship, and impactful service."
                 },
                 {
                     title: "Gatherings",
-                    content: "We meet regularly for worship nights, Bible studies, and social events. These gatherings are designed to foster community, encourage spiritual growth, and provide a space for honest conversations about faith and life."
+                    content: "We meet regularly for Bible studies, prayer breakfasts, and special events designed to foster connection and spiritual renewal. These gatherings are a source of strength, encouragement, and lasting friendship."
                 },
                 {
                     title: "Get Involved",
-                    content: "There are many ways to get involved, from joining a small group to serving on one of our ministry teams. We believe that life is better together and that everyone has a part to play in what God is doing."
+                    content: "There are many ways to get involved, from joining a Bible study group to serving with us in outreach projects. We believe every woman has a valuable contribution to make to the body of Christ."
                 }
             ],
             contact: {
@@ -414,5 +414,7 @@ export const TOPICS = [
 
 
 
+
+    
 
     
