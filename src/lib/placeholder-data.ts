@@ -61,9 +61,9 @@ export const MINISTRIES = [
     },
     {
         id: '2',
-        title: 'Youth Ministry',
+        title: 'Ignite the Fire Within',
         slug: 'youth-ministry',
-        description: 'A dynamic community for teens to explore their faith, build strong friendships, and tackle life\'s challenges with biblical wisdom and support.',
+        description: 'A vibrant community for teens and young adults to discover purpose, build friendships, and grow deeper in Christ through worship, mentorship, and engaging activities.',
         imageId: 'ministry-youth',
         details: {
             introduction: "Youth Ministry is the vibrant teen ministry at Mountain of Deliverance. We are a community of young people dedicated to pursuing God, building authentic friendships, and making a difference in our world. We tackle real-life issues with the truth of God's Word.",
