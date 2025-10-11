@@ -10,11 +10,12 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-import { getAuth, UserRecord } from 'firebase-admin/auth';
+import { getAuth } from 'firebase-admin/auth';
 import { initializeApp, getApps, App } from 'firebase-admin/app';
 import { firebaseConfig } from '@/firebase/config';
 import { credential } from 'firebase-admin';
+import type { ListUsersOutput, DeleteUserInput } from './manage-users-types';
+import { ListUsersOutputSchema, DeleteUserInputSchema } from './manage-users-types';
 
 // Ensure Firebase Admin is initialized only once
 let adminApp: App;
@@ -34,11 +35,6 @@ if (!getApps().length) {
 }
 
 // --- List Users ---
-
-const ListUsersOutputSchema = z.array(
-  z.custom<UserRecord>()
-);
-type ListUsersOutput = z.infer<typeof ListUsersOutputSchema>;
 
 export async function listUsers(): Promise<ListUsersOutput> {
   return listUsersFlow();
@@ -64,9 +60,6 @@ const listUsersFlow = ai.defineFlow(
 
 
 // --- Delete User ---
-
-const DeleteUserInputSchema = z.string().describe("The UID of the user to delete.");
-type DeleteUserInput = z.infer<typeof DeleteUserInputSchema>;
 
 export async function deleteUserByUid(uid: DeleteUserInput): Promise<void> {
   return deleteUserFlow(uid);
