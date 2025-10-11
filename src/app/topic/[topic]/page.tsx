@@ -43,5 +43,5 @@ export default function TopicPage({ params }: Props) {
     notFound();
   }
 
-  return <TopicClientPage topic={topic} />;
+  return <TopicClientPage topic={topic} slug={topicSlug} />;
 }
