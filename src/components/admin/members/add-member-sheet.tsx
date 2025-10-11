@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -70,6 +71,8 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
     try {
       await addDoc(membersColRef, {
         ...values,
+        familyId: null,
+        familyRole: null,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -94,7 +97,7 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent className="w-full sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>Add New Member</SheetTitle>
           <SheetDescription>

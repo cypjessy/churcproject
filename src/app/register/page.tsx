@@ -102,10 +102,11 @@ export default function RegisterPage() {
       
       const primaryMemberRef = doc(membersColRef);
       
-      const familyId = values.registrationType === 'family' ? doc(collection(firestore, 'families')).id : null;
+      let familyId = null;
 
-      if (familyId) {
-        const familyRef = doc(firestore, 'families', familyId);
+      if (values.registrationType === 'family') {
+        const familyRef = doc(collection(firestore, 'families'));
+        familyId = familyRef.id;
         batch.set(familyRef, {
             familyName: `${values.name.split(' ').pop()} Household`,
             headOfHouseholdId: primaryMemberRef.id,
