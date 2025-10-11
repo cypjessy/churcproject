@@ -1,18 +1,33 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { collection, addDoc, query, orderBy, deleteDoc, doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Mail, Lock } from 'lucide-react';
+import { Loader2, UserPlus, Mail, Lock, Trash2 } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { formatDetailedDate } from '@/lib/date-utils';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -24,7 +39,15 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function LoginsPage() {
   const { toast } = useToast();
   const auth = useAuth();
+  const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const loginsQuery = useMemoFirebase(() => {
+      if (!firestore) return null;
+      return query(collection(firestore, "logins"), orderBy("createdAt", "desc"));
+  }, [firestore]);
+
+  const { data: logins, isLoading: isLoadingLogins } = useCollection(loginsQuery);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -35,30 +58,56 @@ export default function LoginsPage() {
   });
 
   const onSubmit = async (values: LoginFormValues) => {
-    if (!auth) {
+    if (!auth || !firestore) {
       toast({ variant: 'destructive', title: 'Authentication service not available.' });
       return;
     }
     setIsSubmitting(true);
     try {
-      // NOTE: This creates a user in Firebase Auth. The admin's session remains active.
-      await createUserWithEmailAndPassword(auth, values.email, values.password);
-      toast({ title: 'User Created', description: `Login for ${values.email} has been created.` });
+      // NOTE: This creates a user in Firebase Auth.
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+
+      // Now, save a record in our Firestore `logins` collection
+      await addDoc(collection(firestore, "logins"), {
+        uid: userCredential.user.uid,
+        email: values.email,
+        createdAt: new Date(),
+      });
+      
+      toast({ title: 'User Created', description: `Login for ${values.email} has been created and saved.` });
       form.reset();
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Error creating user', description: error.message });
+      let errorMessage = "An unknown error occurred.";
+      if (error.code === 'auth/email-already-in-use') {
+        errorMessage = 'This email address is already in use by another account.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      toast({ variant: 'destructive', title: 'Error creating user', description: errorMessage });
     } finally {
       setIsSubmitting(false);
     }
   };
+  
+  const handleDeleteLogin = async (loginId: string) => {
+    if (!firestore) return;
+    try {
+        await deleteDoc(doc(firestore, "logins", loginId));
+        toast({ title: "Login record deleted" });
+    } catch(e: any) {
+        toast({ variant: 'destructive', title: "Error deleting record", description: e.message });
+    }
+    // Note: This only deletes the record from the list, not the actual user from Firebase Auth.
+    // To delete the user, you must still go to the Firebase Console.
+  }
 
   return (
-    <div className="space-y-8 max-w-2xl mx-auto">
+    <div className="space-y-8">
       <Card>
         <CardHeader>
           <CardTitle>Create New Admin Login</CardTitle>
           <CardDescription>
-            Add a new user who can access this admin dashboard. To manage existing users, please use the Firebase Console.
+            Add a new user who can access this admin dashboard. This will create a user in Firebase Authentication and add them to the list below.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -95,6 +144,72 @@ export default function LoginsPage() {
               </Button>
             </form>
           </Form>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+            <CardTitle>Saved Admin Logins</CardTitle>
+            <CardDescription>
+                This is a list of admin logins created through this page. To permanently delete a user, you must do so from the Firebase Console.
+            </CardDescription>
+        </CardHeader>
+        <CardContent>
+            {isLoadingLogins ? (
+                <div className="space-y-2">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+            ) : (
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Created At</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {logins && logins.length > 0 ? logins.map((login) => (
+                           <TableRow key={login.id}>
+                                <TableCell className="font-medium">{login.email}</TableCell>
+                                <TableCell>{formatDetailedDate(login.createdAt)}</TableCell>
+                                <TableCell className="text-right">
+                                     <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button variant="ghost" size="icon">
+                                                <Trash2 className="h-4 w-4 text-destructive" />
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>Remove {login.email} from this list?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    This will only remove the login from this list view. It will NOT delete the user from Firebase Authentication. You must do that from the Firebase Console.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction
+                                                    className="bg-destructive hover:bg-destructive/90"
+                                                    onClick={() => handleDeleteLogin(login.id)}>
+                                                    Remove from list
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                </TableCell>
+                           </TableRow>
+                        )) : (
+                            <TableRow>
+                                <TableCell colSpan={3} className="h-24 text-center">
+                                    No saved logins yet. Create one above.
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            )}
         </CardContent>
       </Card>
     </div>
