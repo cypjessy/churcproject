@@ -92,7 +92,7 @@ export function ServicesSection() {
                         <Button asChild variant="link" className="text-gray-300 text-lg hover:text-primary transition px-0 h-auto">
                           <Link href="https://maps.app.goo.gl/SSU2DoJTNGSM4qfJA" target="_blank" rel="noopener noreferrer" className="flex items-center">
                             <FaMapMarkerAlt className="mr-2 text-yellow-500 flex-shrink-0" />
-                            <span className="break-words whitespace-normal">View on Google Maps</span>
+                            <span className="break-words whitespace-normal underline">View on Google Maps</span>
                           </Link>
                         </Button>
                     </div>
