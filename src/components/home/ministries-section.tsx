@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -62,6 +61,7 @@ export function MinistriesSection() {
                           />
                       </div>
                       <div className="p-6 flex flex-col flex-grow">
+                          <h4 className="text-sm font-bold uppercase tracking-wider text-primary mb-2">{ministry.heading}</h4>
                           <h3 className="text-2xl font-bold mb-2 text-white">{ministry.title}</h3>
                           <p className="text-gray-200 mb-4 flex-grow">{ministry.description}</p>
                           <Link href={`/ministry/${ministry.slug}`} className="font-semibold text-yellow-400 hover:text-yellow-500 flex items-center mt-auto">
@@ -76,7 +76,3 @@ export function MinistriesSection() {
       </section>
     );
 }
-
-    
-
-    

@@ -32,6 +32,7 @@ export const SERVICE_TIMES = [
 export const MINISTRIES = [
     {
         id: '1',
+        heading: "Children's Ministry",
         title: 'Raising Champions for Christ',
         slug: 'mod-kids',
         description: 'Our Children’s Ministry provides a fun and nurturing space where kids learn God’s Word through stories, music, and creative activities. We plant seeds of faith that grow for a lifetime.',
@@ -61,6 +62,7 @@ export const MINISTRIES = [
     },
     {
         id: '2',
+        heading: "Youth Ministry",
         title: 'Ignite the Fire Within',
         slug: 'youth-ministry',
         description: 'A vibrant community for teens and young adults to discover purpose, build friendships, and grow deeper in Christ through worship, mentorship, and engaging activities.',
@@ -90,6 +92,7 @@ export const MINISTRIES = [
     },
     {
         id: '3',
+        heading: "Women's Ministry",
         title: 'Empowered in Grace',
         slug: 'women-ministry',
         description: 'Women coming together to pray, study, and grow — supporting one another through every season of life. Discover your strength and identity in Christ among sisters of faith.',
@@ -119,6 +122,7 @@ export const MINISTRIES = [
     },
     {
         id: '4',
+        heading: "Mission & Outreach",
         title: 'Mission and Outreach',
         slug: 'mission-and-outreach',
         description: 'We reach beyond our walls to bring hope to communities in need — through missions, evangelism, and acts of compassion. Be part of a movement that changes lives and reflects the love of Christ',
@@ -148,6 +152,7 @@ export const MINISTRIES = [
     },
     {
         id: '5',
+        heading: "Men's Ministry",
         title: 'Strong in Spirit, United in Purpose',
         slug: 'men-ministry',
         description: 'Equipping men to lead with integrity, serve with humility, and walk boldly in faith. Join a brotherhood committed to building families, communities, and God’s Kingdom.',
@@ -452,3 +457,4 @@ export const TOPICS = [
 
 
     
+
