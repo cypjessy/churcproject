@@ -61,12 +61,12 @@ export const MINISTRIES = [
     },
     {
         id: '2',
-        title: 'Ignite Youth',
-        slug: 'ignite-youth',
+        title: 'Youth Ministry',
+        slug: 'youth-ministry',
         description: 'A dynamic community for teens to explore their faith, build strong friendships, and tackle life\'s challenges with biblical wisdom and support.',
         imageId: 'ministry-youth',
         details: {
-            introduction: "Ignite Youth is the vibrant teen ministry at Mountain of Deliverance. We are a community of young people dedicated to pursuing God, building authentic friendships, and making a difference in our world. We tackle real-life issues with the truth of God's Word.",
+            introduction: "Youth Ministry is the vibrant teen ministry at Mountain of Deliverance. We are a community of young people dedicated to pursuing God, building authentic friendships, and making a difference in our world. We tackle real-life issues with the truth of God's Word.",
             sections: [
                 {
                     title: "Our Mission",
@@ -413,3 +413,6 @@ export const TOPICS = [
     
 
 
+
+
+    

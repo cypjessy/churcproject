@@ -36,3 +36,5 @@ export default function MinistryPage({ params }: Props) {
 
   return <MinistryClientPage ministry={ministry} />;
 }
+
+    
