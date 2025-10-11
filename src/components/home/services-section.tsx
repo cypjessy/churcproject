@@ -60,7 +60,7 @@ export function ServicesSection() {
             <div
                 className="container mx-auto px-6 text-center relative z-10"
             >
-                <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4">Join Us This Sunday</h2>
+                <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4">Order of Our Services</h2>
                 <p className="text-lg text-gray-300 max-w-3xl mx-auto mb-12">
                     We can't wait to meet you. Our services are filled with passionate worship, inspiring messages, and a welcoming atmosphere for the whole family.
                 </p>
