@@ -32,9 +32,9 @@ export const SERVICE_TIMES = [
 export const MINISTRIES = [
     {
         id: '1',
-        title: 'MOD Kids',
+        title: 'Raising Champions for Christ',
         slug: 'mod-kids',
-        description: 'In a fun, safe, and engaging environment, we teach children the foundational truths of the Bible and help them build a personal relationship with Jesus Christ.',
+        description: 'Our Children’s Ministry provides a fun and nurturing space where kids learn God’s Word through stories, music, and creative activities. We plant seeds of faith that grow for a lifetime.',
         imageId: 'ministry-kids',
         details: {
             introduction: "Welcome to MOD Kids, where faith comes to life! Our mission is to partner with parents to lead children into a growing relationship with Jesus Christ. We create a fun, safe, and engaging environment where kids can learn about God's love for them.",
@@ -411,4 +411,5 @@ export const TOPICS = [
     
 
     
+
 
