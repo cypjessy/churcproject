@@ -1,11 +1,9 @@
-
 // app/admin/layout.tsx - Premium Admin Layout
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { AdminProvider } from '@/contexts/admin-context';
 import AdminLayoutClient from '@/components/admin/admin-layout-client';
-import { Toaster } from 'sonner';
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { CommandMenu } from '@/components/ui/command-menu';
@@ -97,42 +95,6 @@ export default function AdminLayout({
                   {/* Global Command Menu */}
                   <CommandMenu />
                   
-                  {/* Enhanced Toaster with custom styles */}
-                  <Toaster
-                    theme="system"
-                    position="top-right"
-                    duration={4000}
-                    closeButton
-                    richColors
-                    expand={false}
-                    visibleToasts={3}
-                    style={{
-                      fontFamily: 'inherit',
-                    }}
-                    toastOptions={{
-                      style: {
-                        background: 'hsl(var(--background))',
-                        color: 'hsl(var(--foreground))',
-                        border: '1px solid hsl(var(--border))',
-                        borderRadius: '12px',
-                        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)',
-                      },
-                      classNames: {
-                        toast: 'group toast-group',
-                        title: 'text-sm font-semibold',
-                        description: 'text-sm opacity-90',
-                        actionButton: 'bg-blue-600 text-white',
-                        cancelButton: 'bg-slate-200 text-slate-800',
-                        closeButton: 'text-slate-500 hover:text-slate-700',
-                        error: 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/20',
-                        success: 'border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/20',
-                        warning: 'border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-950/20',
-                        info: 'border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/20',
-                        loading: 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50',
-                      },
-                    }}
-                  />
-
                   {/* Global Background Decorations */}
                   <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
                     {/* Animated gradient orbs */}
