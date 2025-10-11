@@ -36,7 +36,7 @@ export default function Home() {
       title: 'Support Oracle TV',
       description: 'Your support helps us produce high-quality Christian content and expand our reach to touch more lives. Here\'s how you can give via M-Pesa.',
       paybill: '171133',
-      account: 'ORACLE TV',
+      account: 'ORACLETV',
       type: 'oracle-tv' as const,
     }
   }), []);
