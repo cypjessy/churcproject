@@ -145,6 +145,35 @@ export const MINISTRIES = [
                 email: "modnakuru@gmail.com"
             }
         }
+    },
+    {
+        id: '5',
+        title: 'Iron Sharpens Iron',
+        slug: 'men-ministry',
+        description: 'A brotherhood of men dedicated to spiritual growth, leadership, and accountability. We sharpen one another through fellowship, study, and service.',
+        imageId: 'ministry-men',
+        details: {
+            introduction: "Welcome to the Men's Ministry at Mountain of Deliverance. We are committed to building strong men of faith who lead their families, serve their church, and impact their communities for Christ.",
+            sections: [
+                {
+                    title: "Our Purpose",
+                    content: "Our purpose is to equip and empower men to be the spiritual leaders God has called them to be. We provide opportunities for fellowship, discipleship, and accountability to help men grow in their walk with the Lord."
+                },
+                {
+                    title: "What We Do",
+                    content: "We host regular men's breakfasts, Bible studies, and an annual men's conference. These events are designed to foster brotherhood and provide practical, biblical teaching on issues relevant to men today."
+                },
+                {
+                    title: "Join Us",
+                    content: "Whether you are a new believer or have been walking with Christ for years, there is a place for you here. Join us as we challenge each other to live lives of integrity, purpose, and passion for God."
+                }
+            ],
+            contact: {
+                name: "Dr. Mark Keitany",
+                title: "Lead Pastor",
+                email: "modnakuru@gmail.com"
+            }
+        }
     }
 ];
 
@@ -420,3 +449,6 @@ export const TOPICS = [
     
 
 
+
+
+    

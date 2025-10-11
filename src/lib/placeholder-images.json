@@ -31,6 +31,12 @@
       "imageHint": "community service"
     },
     {
+      "id": "ministry-men",
+      "description": "A group of men studying the bible together.",
+      "imageUrl": "https://images.unsplash.com/photo-1519452635265-7b1fbfd1e4e0?q=80&w=1740&auto=format&fit=crop",
+      "imageHint": "men studying"
+    },
+    {
       "id": "about-bg",
       "description": "Abstract background for the about section.",
       "imageUrl": "https://i.postimg.cc/fbPwcXzP/Screenshot-630.png",

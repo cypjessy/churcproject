@@ -43,7 +43,7 @@ export function MinistriesSection() {
                 </p>
             </div>
             <div
-                className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8"
+                className="grid sm:grid-cols-2 lg:grid-cols-5 gap-8"
             >
                 {MINISTRIES.map((ministry) => {
                 const image = getImage(ministry.imageId);
@@ -56,7 +56,7 @@ export function MinistriesSection() {
                           fill
                           className="object-cover"
                           data-ai-hint={image.imageHint}
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
                           placeholder="blur"
                           blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAFklEQVR4nGN49+7d/x+HEAD/X/8/ADLhBG/dK3U+AAAAAElFTkSuQmCC"
                           />
@@ -76,5 +76,7 @@ export function MinistriesSection() {
       </section>
     );
 }
+
+    
 
     
