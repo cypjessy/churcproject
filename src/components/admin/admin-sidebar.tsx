@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -49,11 +50,12 @@ export function AdminSidebar() {
 
   return (
     <aside className={cn(
-        "fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-background border-r border-border transition-transform duration-300 ease-in-out lg:sticky lg:translate-x-0 lg:h-screen",
+        "fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-background/80 backdrop-blur-lg border-r border-white/10 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:h-auto",
         isSidebarOpen ? "translate-x-0" : "-translate-x-full"
     )}>
-      <div className="flex h-16 shrink-0 items-center px-6 border-b border-border">
-          <h1 className="text-2xl font-bold text-foreground">
+      <div className="flex h-20 shrink-0 items-center gap-3 px-6">
+          <Church className="h-7 w-7 text-primary" />
+          <h1 className="text-2xl font-bold text-white">
             MOD Church
           </h1>
       </div>
@@ -73,10 +75,10 @@ export function AdminSidebar() {
                     href={item.href}
                     onClick={handleLinkClick}
                     className={cn(
-                        'group flex items-center gap-x-3 rounded-md p-3 text-sm font-medium transition-colors',
+                        'group flex items-center gap-x-3 rounded-lg p-3 text-sm font-medium transition-all duration-200',
                         isActive
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-foreground hover:bg-muted/50'
+                        ? 'bg-primary/10 text-primary shadow-[0_0_15px_rgba(124,58,237,0.5)]'
+                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
                     )}
                     >
                     <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -84,7 +86,7 @@ export function AdminSidebar() {
                     {badgeCount > 0 && (
                         <Badge 
                         variant={isActive ? "default" : "secondary"}
-                        className="px-2 py-0.5 text-xs"
+                        className="bg-primary/80 text-white"
                         >
                         {badgeCount}
                         </Badge>
@@ -94,10 +96,10 @@ export function AdminSidebar() {
                 );
             })}
         </ul>
-        <div className="mt-auto">
+        <div className="mt-auto px-2 pb-2">
             <Button 
             variant="ghost" 
-            className="w-full justify-start text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="w-full justify-start text-red-400 hover:bg-red-500/10 hover:text-red-300"
             onClick={handleBackToSite}
             >
             <LogOut className="h-5 w-5 mr-3" />
