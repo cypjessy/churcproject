@@ -43,7 +43,7 @@ export function RecentActivity({ data }: { data: ActivityItem[] }) {
             ) : data.length > 0 ? (
                 data.map((item, index) => (
                     <motion.div
-                        key={item.type + item.id}
+                        key={`${item.type}-${item.id}`}
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.5, delay: index * 0.1 }}
