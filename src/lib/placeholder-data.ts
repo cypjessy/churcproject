@@ -148,9 +148,9 @@ export const MINISTRIES = [
     },
     {
         id: '5',
-        title: 'Iron Sharpens Iron',
+        title: 'Strong in Spirit, United in Purpose',
         slug: 'men-ministry',
-        description: 'A brotherhood of men dedicated to spiritual growth, leadership, and accountability. We sharpen one another through fellowship, study, and service.',
+        description: 'Equipping men to lead with integrity, serve with humility, and walk boldly in faith. Join a brotherhood committed to building families, communities, and God’s Kingdom.',
         imageId: 'ministry-men',
         details: {
             introduction: "Welcome to the Men's Ministry at Mountain of Deliverance. We are committed to building strong men of faith who lead their families, serve their church, and impact their communities for Christ.",
