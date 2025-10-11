@@ -52,24 +52,7 @@ export default function LoginsPage() {
     },
   });
 
-  useEffect(() => {
-    const fetchUsers = async () => {
-      setIsLoading(true);
-      try {
-          const userList = await listUsers();
-          setUsers(userList);
-      } catch (error: any) {
-        toast({ variant: 'destructive', title: 'Error fetching users', description: error.message });
-        setUsers([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-  
-    fetchUsers();
-  }, [toast]);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setIsLoading(true);
     try {
         const userList = await listUsers();
@@ -80,7 +63,11 @@ export default function LoginsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
   const onSubmit = async (values: LoginFormValues) => {
     if (!auth) {
