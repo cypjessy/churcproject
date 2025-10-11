@@ -1,11 +1,9 @@
-
 'use client';
 
-import { useCallback } from 'react';
 import { toast as sonnerToast } from 'sonner';
 
 export function useToast() {
-  const toast = useCallback(({ 
+  const toast = ({ 
     title, 
     description, 
     variant = 'default',
@@ -27,7 +25,7 @@ export function useToast() {
         duration,
       });
     }
-  }, []);
+  };
 
   return { toast };
 }
