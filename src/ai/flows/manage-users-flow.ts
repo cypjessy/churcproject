@@ -38,7 +38,7 @@ if (!getApps().length) {
 const ListUsersOutputSchema = z.array(
   z.custom<UserRecord>()
 );
-export type ListUsersOutput = z.infer<typeof ListUsersOutputSchema>;
+type ListUsersOutput = z.infer<typeof ListUsersOutputSchema>;
 
 export async function listUsers(): Promise<ListUsersOutput> {
   return listUsersFlow();
@@ -66,7 +66,7 @@ const listUsersFlow = ai.defineFlow(
 // --- Delete User ---
 
 const DeleteUserInputSchema = z.string().describe("The UID of the user to delete.");
-export type DeleteUserInput = z.infer<typeof DeleteUserInputSchema>;
+type DeleteUserInput = z.infer<typeof DeleteUserInputSchema>;
 
 export async function deleteUserByUid(uid: DeleteUserInput): Promise<void> {
   return deleteUserFlow(uid);
