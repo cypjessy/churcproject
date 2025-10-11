@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -52,7 +52,24 @@ export default function LoginsPage() {
     },
   });
 
-  const fetchUsers = useCallback(async () => {
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setIsLoading(true);
+      try {
+          const userList = await listUsers();
+          setUsers(userList);
+      } catch (error: any) {
+        toast({ variant: 'destructive', title: 'Error fetching users', description: error.message });
+        setUsers([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+  
+    fetchUsers();
+  }, [toast]);
+
+  const fetchUsers = async () => {
     setIsLoading(true);
     try {
         const userList = await listUsers();
@@ -63,11 +80,7 @@ export default function LoginsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [toast]);
-
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+  };
 
   const onSubmit = async (values: LoginFormValues) => {
     if (!auth) {
