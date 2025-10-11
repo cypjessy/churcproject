@@ -1,11 +1,10 @@
-
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { getImage } from '@/lib/placeholder-images';
-import { ArrowLeft, Tv, HandHeart, Copy } from 'lucide-react';
+import { ArrowLeft, Tv, HandHeart, Copy, Check } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
