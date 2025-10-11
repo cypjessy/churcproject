@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -89,10 +88,10 @@ export function ServicesSection() {
                     
                     <div className="mt-8 pt-8 border-t border-white/10 text-center">
                         <h3 className="text-2xl font-bold mb-4 text-white">Our Location</h3>
-                        <Button asChild variant="link" className="text-gray-300 text-lg hover:text-primary transition px-0">
-                          <Link href="https://www.google.com/maps/place/Mountain+of+Deliverance+Church/@-0.2917997,36.1641031,17z/data=!4m6!3m5!1s0x18298dc3a704e6c7:0x39a3e36e4f3c7136!8m2!3d-0.2918051!4d36.166678!16s%2Fg%2F11vsn71q42?entry=ttu" target="_blank" rel="noopener noreferrer">
-                            <FaMapMarkerAlt className="mr-2 text-yellow-500" />
-                            Nakuru Nairobi Highway opposite Blankets Free Area
+                        <Button asChild variant="link" className="text-gray-300 text-lg hover:text-primary transition px-0 h-auto">
+                          <Link href="https://www.google.com/maps/place/Mountain+of+Deliverance+Church/@-0.2917997,36.1641031,17z/data=!4m6!3m5!1s0x18298dc3a704e6c7:0x39a3e36e4f3c7136!8m2!3d-0.2918051!4d36.166678!16s%2Fg%2F11vsn71q42?entry=ttu" target="_blank" rel="noopener noreferrer" className="flex items-center">
+                            <FaMapMarkerAlt className="mr-2 text-yellow-500 flex-shrink-0" />
+                            <span className="break-words whitespace-normal">Nakuru Nairobi Highway opposite Blankets Free Area</span>
                           </Link>
                         </Button>
                     </div>
@@ -101,5 +100,3 @@ export function ServicesSection() {
       </section>
     );
 }
-
-    

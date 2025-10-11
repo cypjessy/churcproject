@@ -18,9 +18,9 @@ export function Footer() {
           {/* Church Info */}
           <div className="mb-6 md:mb-0">
             <h3 className="text-2xl font-bold text-white mb-4">Mountain of Deliverance Church</h3>
-            <p className="mb-2 flex items-center">
-              <FaMapMarkerAlt className="fa-fw mr-2 text-yellow-500" />
-              Nakuru Nairobi Highway opposite Blankets Free Area
+            <p className="mb-2 flex items-start">
+              <FaMapMarkerAlt className="fa-fw mr-2 mt-1 text-yellow-500 flex-shrink-0" />
+              <span className="break-words">Nakuru Nairobi Highway opposite Blankets Free Area</span>
             </p>
             <p className="mb-2 flex items-center">
               <FaPhone className="fa-fw mr-2 text-yellow-500" />
