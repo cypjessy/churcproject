@@ -114,7 +114,7 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
             position="bottom-right"
         />
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
-            <SheetContent className="sm:max-w-lg">
+            <SheetContent>
                 <SheetHeader>
                     <SheetTitle>Upload New Sermon</SheetTitle>
                     <SheetDescription>

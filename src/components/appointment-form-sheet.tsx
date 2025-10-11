@@ -219,7 +219,7 @@ export function AppointmentFormSheet({ open, onOpenChange }: AppointmentFormShee
 
   return (
     <Sheet open={open} onOpenChange={handleSheetChange}>
-      <SheetContent className="sm:max-w-lg">
+      <SheetContent>
         {renderContent()}
       </SheetContent>
     </Sheet>

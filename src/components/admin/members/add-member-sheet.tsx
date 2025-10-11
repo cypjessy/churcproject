@@ -94,7 +94,7 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-lg">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>Add New Member</SheetTitle>
           <SheetDescription>

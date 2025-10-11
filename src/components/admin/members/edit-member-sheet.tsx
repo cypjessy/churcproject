@@ -104,7 +104,7 @@ export function EditMemberSheet({ isOpen, onOpenChange, member }: EditMemberShee
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-lg">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>Edit Member Details</SheetTitle>
           <SheetDescription>

@@ -92,7 +92,7 @@ export function EditSermonSheet({ isOpen, onOpenChange, sermon }: EditSermonShee
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-        <SheetContent className="sm:max-w-lg">
+        <SheetContent>
             <SheetHeader>
                 <SheetTitle>Edit Sermon</SheetTitle>
                 <SheetDescription>
