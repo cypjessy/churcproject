@@ -121,7 +121,7 @@ export const MINISTRIES = [
         id: '4',
         title: 'Mission and Outreach',
         slug: 'mission-and-outreach',
-        description: 'Our outreach ministry is dedicated to serving our local community in Nakuru and sharing God\'s love through practical acts of kindness and service.',
+        description: 'We reach beyond our walls to bring hope to communities in need — through missions, evangelism, and acts of compassion. Be part of a movement that changes lives and reflects the love of Christ',
         imageId: 'ministry-outreach',
         details: {
             introduction: "Mission and Outreach is the hands and feet of our church in the community. We believe that faith is not just something we talk about, but something we live out. Our focus is on demonstrating the love of God through practical acts of service and kindness to our neighbors in Nakuru.",
@@ -418,4 +418,5 @@ export const TOPICS = [
     
 
     
+
 
