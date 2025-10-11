@@ -175,9 +175,9 @@ export const LATEST_SERMONS = [
 export const TOPICS = [
     {
       id: '1',
-      title: 'Anxiety',
-      slug: 'anxiety',
-      imageId: 'topic-anxiety',
+      title: 'Deliverance',
+      slug: 'deliverance',
+      imageId: 'topic-deliverance',
     },
     {
       id: '2',
@@ -206,35 +206,35 @@ export const TOPICS = [
   ];
 
   export const TOPIC_CONTENT = {
-    anxiety: {
-      "title": "Finding Peace in a World of Anxiety",
-      "introduction": "Anxiety is a common human experience, but it doesn't have to control your life. As Christians, we are called to cast our anxieties on God, who cares for us deeply. This guide offers a faith-based perspective on understanding and overcoming anxiety through biblical principles and practical steps.",
+    deliverance: {
+      "title": "Walking in Freedom Through Deliverance",
+      "introduction": "Deliverance is the powerful work of God that sets us free from spiritual bondage, oppression, and strongholds. At Mountain of Deliverance, we believe that Jesus came to set the captives free (Luke 4:18), and that freedom is available for every believer today. This guide explores the biblical basis of deliverance and how you can walk in the freedom Christ has purchased for you.",
       "sections": [
         {
-          "title": "Understanding Anxiety from a Biblical Perspective",
-          "content": "Anxiety, at its core, is often rooted in fear and a focus on the 'what-ifs' of the future. The Bible acknowledges this struggle. In Matthew 6:25-34, Jesus repeatedly tells us not to worry about our lives. This isn't a dismissal of our struggles but an invitation to shift our focus from our circumstances to our sovereign and loving Father. Philippians 4:6-7 encourages us, 'Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God. And the peace of God, which transcends all understanding, will guard your hearts and your minds in Christ Jesus.'"
+          "title": "What is Deliverance?",
+          "content": "Deliverance is exercising the authority we have in Jesus Christ to overcome the influence of evil spirits. It is not about a strange or sensational experience, but about applying the victory of the Cross to our lives. Bondage can manifest in many ways, including persistent sin, irrational fears, oppressive thoughts, and unexplainable sickness. Jesus gave His followers authority over all the power of the enemy (Luke 10:19), and deliverance is simply walking in that God-given authority."
         },
         {
-          "title": "The Power of Prayer and Thanksgiving",
-          "content": "Prayer is our direct line to God. When we feel overwhelmed by anxious thoughts, we can immediately turn to Him in prayer. It's not about having the perfect words but about being honest with our feelings. Thanksgiving is a powerful antidote to anxiety. By intentionally focusing on what we are grateful for, we shift our perspective from our problems to God's provision. It reminds us of His faithfulness in the past and builds our trust for the future."
+          "title": "Your Authority as a Believer",
+          "content": "When you put your faith in Jesus, you are transferred from the kingdom of darkness into the kingdom of His Son (Colossians 1:13). You are seated with Christ in heavenly places (Ephesians 2:6), far above all principalities and powers. This is your spiritual position. It means you are not fighting for victory; you are enforcing a victory that has already been won. The enemy has no legal right to oppress a believer who knows their identity and authority in Christ."
         },
         {
-          "title": "Renewing Your Mind",
-          "content": "Anxiety often involves a battle in the mind. Romans 12:2 calls us to be 'transformed by the renewing of your mind.' This means actively replacing anxious and negative thought patterns with God's truth. We can do this by meditating on Scripture, speaking biblical affirmations, and choosing to dwell on what is true, noble, right, pure, lovely, and admirable (Philippians 4:8). It's a daily practice of surrendering our thoughts to Christ."
+          "title": "How to Walk in Freedom",
+          "content": "Walking in freedom is a daily process of renewing your mind and standing firm on God's Word. It involves repentance (turning away from sin), renouncing any involvement with the occult or false religions, forgiving those who have wronged you, and actively resisting the devil. James 4:7 says, 'Submit yourselves, then, to God. Resist the devil, and he will flee from you.' As you submit every area of your life to God's lordship, the enemy loses his foothold."
         }
       ],
       "suggestions": [
         {
-          "title": "Start a Gratitude Journal",
-          "content": "Each day, write down three to five things you are thankful for. This simple practice can help rewire your brain to focus on the positive and recognize God's blessings."
+          "title": "Conduct a Personal Spiritual Check-up",
+          "content": "Prayerfully ask God to reveal any open doors in your life that may have given the enemy access, such as unforgiveness, generational curses, or unconfessed sin."
         },
         {
-          "title": "Memorize Scripture",
-          "content": "Choose a few Bible verses that speak to you about peace and God's sovereignty (like Isaiah 26:3 or 1 Peter 5:7). Repeat them to yourself when you feel anxiety rising."
+          "title": "Use the Name of Jesus",
+          "content": "The name of Jesus holds all authority. When you face temptation or oppressive thoughts, speak the name of Jesus out loud and command the enemy to leave."
         },
         {
-          "title": "Practice Mindful Prayer",
-          "content": "Find a quiet space and take a few deep breaths. Instead of just listing requests, spend time being still and listening for God's voice. Focus on His presence and love for you."
+          "title": "Join a Deliverance Service",
+          "content": "Connect with us for our weekly Deliverance Service every Tuesday. Corporate prayer and ministry can provide the breakthrough and support you need to walk in complete freedom."
         }
       ]
     },
