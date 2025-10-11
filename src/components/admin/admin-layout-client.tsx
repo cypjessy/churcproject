@@ -52,8 +52,8 @@ export default function AdminLayoutClient({
     <>
       <div>
         <AdminSidebar />
-        <div className="lg:ml-64">
-          <header className="sticky top-0 z-20 flex justify-between items-center h-16 px-4 md:px-8 bg-background/80 backdrop-blur-sm border-b border-border">
+        <div className="lg:ml-64 transition-all duration-300 ease-in-out">
+          <header className="sticky top-0 z-20 flex justify-between items-center h-20 px-4 md:px-8 bg-background/50 backdrop-blur-xl border-b border-white/10">
             <Button 
                 variant="ghost" 
                 size="icon" 
