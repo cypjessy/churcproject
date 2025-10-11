@@ -50,9 +50,9 @@ export default function AdminLayoutClient({
 
   return (
     <>
-      <div className="lg:flex">
+      <div>
         <AdminSidebar />
-        <div className="flex-1">
+        <div className="lg:ml-64">
           <header className="sticky top-0 z-20 flex justify-between items-center h-16 px-4 md:px-8 bg-background/80 backdrop-blur-sm border-b border-border">
             <Button 
                 variant="ghost" 

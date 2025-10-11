@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -50,7 +49,7 @@ export function AdminSidebar() {
 
   return (
     <aside className={cn(
-        "fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-background/80 backdrop-blur-lg border-r border-white/10 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:h-auto",
+        "fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-background/80 backdrop-blur-lg border-r border-white/10 transition-transform duration-300 ease-in-out lg:translate-x-0",
         isSidebarOpen ? "translate-x-0" : "-translate-x-full"
     )}>
       <div className="flex h-20 shrink-0 items-center gap-3 px-6">
