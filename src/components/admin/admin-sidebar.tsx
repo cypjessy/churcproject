@@ -14,7 +14,6 @@ import {
   Clapperboard,
   LogOut,
   Home,
-  UserCog,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +27,6 @@ const navigation = [
   { name: 'Members', href: '/admin/members', icon: Users, badge: null },
   { name: 'Events', href: '/admin/events', icon: Calendar, badge: null },
   { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null },
-  { name: 'Logins', href: '/admin/logins', icon: UserCog, badge: null },
 ];
 
 export function AdminSidebar() {
