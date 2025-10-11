@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -51,24 +50,24 @@ export default function AdminLayoutClient({
 
   return (
     <>
-      <div className="flex h-screen bg-transparent">
+      <div className="lg:flex">
         <AdminSidebar />
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <header className="flex justify-between items-center h-16 px-4 md:px-8 flex-shrink-0">
+        <div className="flex-1">
+          <header className="sticky top-0 z-20 flex justify-between items-center h-16 px-4 md:px-8 bg-background/80 backdrop-blur-sm border-b border-border">
             <Button 
                 variant="ghost" 
                 size="icon" 
-                className="lg:hidden h-10 w-10 rounded-full bg-black/20 text-white backdrop-blur-sm border border-white/10 hover:bg-black/40" 
+                className="lg:hidden h-10 w-10 rounded-full" 
                 onClick={toggleSidebar}
             >
-                <AnimatedHamburgerIcon open={isSidebarOpen} color="white"/>
+                <AnimatedHamburgerIcon open={isSidebarOpen} color="currentColor"/>
                 <span className="sr-only">Toggle Sidebar</span>
               </Button>
               <div className="ml-auto">
                   <AdminHeader />
               </div>
           </header>
-          <main className="flex-1 overflow-y-auto px-4 md:px-8">
+          <main className="px-4 md:px-8 py-8">
               {children}
           </main>
         </div>

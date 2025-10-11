@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -15,6 +14,7 @@ import {
   Clapperboard,
   LogOut,
   Home,
+  UserCog,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -28,6 +28,7 @@ const navigation = [
   { name: 'Members', href: '/admin/members', icon: Users, badge: null },
   { name: 'Events', href: '/admin/events', icon: Calendar, badge: null },
   { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null },
+  { name: 'Logins', href: '/admin/logins', icon: UserCog, badge: null },
 ];
 
 export function AdminSidebar() {
@@ -48,10 +49,10 @@ export function AdminSidebar() {
 
   return (
     <aside className={cn(
-        "fixed inset-y-0 left-0 z-40 w-64 shrink-0 flex-col bg-transparent border-r border-border/20 transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0",
+        "fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-background border-r border-border transition-transform duration-300 ease-in-out lg:sticky lg:translate-x-0 lg:h-screen",
         isSidebarOpen ? "translate-x-0" : "-translate-x-full"
     )}>
-      <div className="flex h-16 shrink-0 items-center px-6 border-b border-border/20">
+      <div className="flex h-16 shrink-0 items-center px-6 border-b border-border">
           <h1 className="text-2xl font-bold text-foreground">
             MOD Church
           </h1>
