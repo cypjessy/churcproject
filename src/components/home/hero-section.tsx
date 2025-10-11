@@ -16,7 +16,7 @@ type HeroSectionProps = {
 const HERO_CONTENT = {
   title: "YOUR LIFE",
   highlightedTitle: "MATTERS TO GOD",
-  description: "No matter where you are in your faith journey, you have a place here. Experience life-changing community, powerful worship, and inspiring messages that will uplift your spirit.",
+  description: "Find belonging and spiritual renewal through our welcoming community, vibrant worship, and uplifting messages.",
   cta: {
     primary: "Find a Service",
     secondary: "Watch Online",
