@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { PopupNotification } from '@/components/PopupNotification';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const sermonSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters long.'),
@@ -114,7 +115,7 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
             position="bottom-right"
         />
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
-            <SheetContent>
+            <SheetContent className="flex flex-col">
                 <SheetHeader>
                     <SheetTitle>Upload New Sermon</SheetTitle>
                     <SheetDescription>
@@ -122,91 +123,95 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
                     </SheetDescription>
                 </SheetHeader>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-6">
-                        <FormField
-                            control={form.control}
-                            name="title"
-                            render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Sermon Title</FormLabel>
-                                <FormControl>
-                                <div className="relative">
-                                    <Clapperboard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input placeholder="e.g., The Power of Forgiveness" {...field} className="pl-9" />
-                                </div>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="speaker"
-                            render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Speaker</FormLabel>
-                                <FormControl>
-                                <div className="relative">
-                                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input placeholder="e.g., Pastor Mark Keitany" {...field} className="pl-9" />
-                                </div>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="date"
-                            render={({ field }) => (
-                            <FormItem className="flex flex-col">
-                                <FormLabel>Date Preached</FormLabel>
-                                <Popover>
-                                <PopoverTrigger asChild>
-                                    <FormControl>
-                                    <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                        "w-full pl-3 text-left font-normal",
-                                        !field.value && "text-muted-foreground"
-                                        )}
-                                    >
-                                        {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                    </Button>
-                                    </FormControl>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                    mode="single"
-                                    selected={field.value}
-                                    onSelect={field.onChange}
-                                    disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
-                                    initialFocus
-                                    />
-                                </PopoverContent>
-                                </Popover>
-                                <FormMessage />
-                            </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="videoUrl"
-                            render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>YouTube Video URL</FormLabel>
-                                <FormControl>
-                                <div className="relative">
-                                    <Video className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input placeholder="https://www.youtube.com/watch?v=..." {...field} className="pl-9" />
-                                </div>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                            )}
-                        />
-                        <SheetFooter className="pt-4 gap-2">
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow">
+                        <ScrollArea className="flex-grow pr-6 -mr-6">
+                            <div className="space-y-6 py-6">
+                                <FormField
+                                    control={form.control}
+                                    name="title"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Sermon Title</FormLabel>
+                                        <FormControl>
+                                        <div className="relative">
+                                            <Clapperboard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                            <Input placeholder="e.g., The Power of Forgiveness" {...field} className="pl-9" />
+                                        </div>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="speaker"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Speaker</FormLabel>
+                                        <FormControl>
+                                        <div className="relative">
+                                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                            <Input placeholder="e.g., Pastor Mark Keitany" {...field} className="pl-9" />
+                                        </div>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="date"
+                                    render={({ field }) => (
+                                    <FormItem className="flex flex-col">
+                                        <FormLabel>Date Preached</FormLabel>
+                                        <Popover>
+                                        <PopoverTrigger asChild>
+                                            <FormControl>
+                                            <Button
+                                                variant={"outline"}
+                                                className={cn(
+                                                "w-full pl-3 text-left font-normal",
+                                                !field.value && "text-muted-foreground"
+                                                )}
+                                            >
+                                                {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                            </Button>
+                                            </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                            mode="single"
+                                            selected={field.value}
+                                            onSelect={field.onChange}
+                                            disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                                            initialFocus
+                                            />
+                                        </PopoverContent>
+                                        </Popover>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="videoUrl"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>YouTube Video URL</FormLabel>
+                                        <FormControl>
+                                        <div className="relative">
+                                            <Video className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                            <Input placeholder="https://www.youtube.com/watch?v=..." {...field} className="pl-9" />
+                                        </div>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                            </div>
+                        </ScrollArea>
+                        <SheetFooter className="pt-4 gap-2 flex-shrink-0">
                              <Button variant="outline" type="button" onClick={handleClose}>
                                 Cancel
                             </Button>
