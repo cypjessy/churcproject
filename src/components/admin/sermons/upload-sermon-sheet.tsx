@@ -115,7 +115,7 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
             position="bottom-right"
         />
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent>
+            <DialogContent className="max-h-[90vh] flex flex-col">
                 <DialogHeader>
                     <DialogTitle>Upload New Sermon</DialogTitle>
                     <DialogDescription>
@@ -123,9 +123,9 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)}>
-                        <ScrollArea className="max-h-[70vh] p-1">
-                            <div className="space-y-6 p-5">
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex-grow overflow-hidden flex flex-col">
+                        <ScrollArea className="flex-grow pr-6 -mr-6">
+                            <div className="space-y-6 p-1">
                                 <FormField
                                     control={form.control}
                                     name="title"
@@ -211,7 +211,7 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
                                 />
                             </div>
                         </ScrollArea>
-                        <DialogFooter className="pt-4 gap-2 pr-4">
+                        <DialogFooter className="pt-4 gap-2 flex-shrink-0">
                              <Button variant="outline" type="button" onClick={handleClose}>
                                 Cancel
                             </Button>
