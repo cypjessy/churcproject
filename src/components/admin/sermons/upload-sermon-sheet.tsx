@@ -116,14 +116,14 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
         />
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
             <SheetContent className="flex flex-col">
-                <SheetHeader>
+                <SheetHeader className="flex-shrink-0">
                     <SheetTitle>Upload New Sermon</SheetTitle>
                     <SheetDescription>
                         Fill in the details below to add a new sermon to the archive.
                     </SheetDescription>
                 </SheetHeader>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow">
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow overflow-hidden">
                         <ScrollArea className="flex-grow pr-6 -mr-6">
                             <div className="space-y-6 py-6">
                                 <FormField

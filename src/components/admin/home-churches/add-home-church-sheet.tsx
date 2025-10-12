@@ -95,12 +95,12 @@ export function AddHomeChurchSheet({ isOpen, onOpenChange }: AddHomeChurchSheetP
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent className="flex flex-col">
-        <SheetHeader>
+        <SheetHeader className="flex-shrink-0">
           <SheetTitle>Add New Home Church</SheetTitle>
           <SheetDescription>Fill in the details for the new group.</SheetDescription>
         </SheetHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow overflow-hidden">
             <ScrollArea className="flex-grow pr-6 -mr-6">
               <div className="space-y-8 py-6">
                 <div className="space-y-4">

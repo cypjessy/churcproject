@@ -97,14 +97,14 @@ export function CreateEventSheet({ isOpen, onOpenChange }: CreateEventSheetProps
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent className="flex flex-col">
-        <SheetHeader>
+        <SheetHeader className="flex-shrink-0">
           <SheetTitle>Create New Event</SheetTitle>
           <SheetDescription>
             Fill in the details below to schedule a new church event.
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow overflow-hidden">
             <ScrollArea className="flex-grow pr-6 -mr-6">
                 <div className="space-y-6 py-6">
                     <FormField
