@@ -94,7 +94,7 @@ export function AddHomeChurchSheet({ isOpen, onOpenChange }: AddHomeChurchSheetP
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl flex flex-col h-full sm:h-auto max-h-[90vh]">
+      <DialogContent className="max-w-3xl h-[90vh] flex flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>Add New Home Church</DialogTitle>
           <DialogDescription>Fill in the details for the new group.</DialogDescription>
