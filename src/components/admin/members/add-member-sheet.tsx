@@ -7,13 +7,13 @@ import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-} from '@/components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -96,18 +96,18 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl flex flex-col">
-        <SheetHeader className="flex-shrink-0">
-          <SheetTitle>Add New Member</SheetTitle>
-          <SheetDescription>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Add New Member</DialogTitle>
+          <DialogDescription>
             Fill in the details for the new member. Click save when you're done.
-          </SheetDescription>
-        </SheetHeader>
+          </DialogDescription>
+        </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow overflow-hidden">
-            <ScrollArea className="flex-grow pr-6 -mr-6">
-                <div className="space-y-6 py-6">
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <ScrollArea className="max-h-[70vh] p-1">
+                <div className="space-y-6 p-5">
                     <FormField
                     control={form.control}
                     name="name"
@@ -214,7 +214,7 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
                     />
                 </div>
             </ScrollArea>
-            <SheetFooter className="pt-4 gap-2 flex-shrink-0">
+            <DialogFooter className="pt-4 gap-2 pr-4">
               <Button variant="outline" type="button" onClick={handleClose}>
                 Cancel
               </Button>
@@ -231,10 +231,10 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
                   </>
                 )}
               </Button>
-            </SheetFooter>
+            </DialogFooter>
           </form>
         </Form>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }

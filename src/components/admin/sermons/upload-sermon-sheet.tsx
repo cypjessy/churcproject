@@ -9,13 +9,13 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-} from '@/components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
@@ -114,18 +114,18 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
             icon={UploadCloud}
             position="bottom-right"
         />
-        <Sheet open={isOpen} onOpenChange={onOpenChange}>
-            <SheetContent className="flex flex-col">
-                <SheetHeader className="flex-shrink-0">
-                    <SheetTitle>Upload New Sermon</SheetTitle>
-                    <SheetDescription>
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Upload New Sermon</DialogTitle>
+                    <DialogDescription>
                         Fill in the details below to add a new sermon to the archive.
-                    </SheetDescription>
-                </SheetHeader>
+                    </DialogDescription>
+                </DialogHeader>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-grow overflow-hidden">
-                        <ScrollArea className="flex-grow pr-6 -mr-6">
-                            <div className="space-y-6 py-6">
+                    <form onSubmit={form.handleSubmit(onSubmit)}>
+                        <ScrollArea className="max-h-[70vh] p-1">
+                            <div className="space-y-6 p-5">
                                 <FormField
                                     control={form.control}
                                     name="title"
@@ -211,7 +211,7 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
                                 />
                             </div>
                         </ScrollArea>
-                        <SheetFooter className="pt-4 gap-2 flex-shrink-0">
+                        <DialogFooter className="pt-4 gap-2 pr-4">
                              <Button variant="outline" type="button" onClick={handleClose}>
                                 Cancel
                             </Button>
@@ -228,11 +228,11 @@ export function UploadSermonSheet({ isOpen, onOpenChange }: UploadSermonSheetPro
                                 </>
                                 )}
                             </Button>
-                        </SheetFooter>
+                        </DialogFooter>
                     </form>
                 </Form>
-            </SheetContent>
-        </Sheet>
+            </DialogContent>
+        </Dialog>
     </>
   );
 }
