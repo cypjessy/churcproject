@@ -1,14 +1,29 @@
-
 'use client';
 
+import * as React from 'react';
 import Image from 'next/image';
 import { ABOUT_US } from '@/lib/placeholder-data';
 import { getImage } from '@/lib/placeholder-images';
+import { Card, CardContent } from "@/components/ui/card"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
+import Autoplay from "embla-carousel-autoplay"
 
 export function AboutSection() {
-    const pastorImage = getImage('pastor');
+    const pastorImage1 = getImage('pastor');
+    const pastorImage2 = getImage('pastor-2');
     const aboutBgImage = getImage('about-bg');
     const aboutBgMobileImage = getImage('about-bg-mobile');
+    const pastorImages = [pastorImage1, pastorImage2];
+
+    const autoplayPlugin = React.useRef(
+        Autoplay({ delay: 3000, stopOnInteraction: true })
+    );
 
     return (
         <section 
@@ -44,24 +59,39 @@ export function AboutSection() {
                 </div>
                 </div>
                 <div className="order-1 md:order-2">
-                <div className="rounded-xl shadow-2xl overflow-hidden aspect-[3/4] relative">
-                    <Image
-                    src={pastorImage.imageUrl}
-                    alt={pastorImage.description}
-                    fill
-                    className="object-cover object-top"
-                    data-ai-hint={pastorImage.imageHint}
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    placeholder="blur"
-                    blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAJ0lEQVR4nGO4ePHi/3t7ewYggBj////P//Lly2BCyMTAwAAAAAD//wMAU5ACl2g5m5kAAAAASUVORK5CYII="
-                    priority
-                    />
-                </div>
+                    <Carousel
+                        plugins={[autoplayPlugin.current]}
+                        className="w-full"
+                        onMouseEnter={autoplayPlugin.current.stop}
+                        onMouseLeave={autoplayPlugin.current.reset}
+                    >
+                        <CarouselContent>
+                            {pastorImages.map((image, index) => (
+                            <CarouselItem key={index}>
+                                <div className="p-1">
+                                <Card className="rounded-xl shadow-2xl overflow-hidden aspect-[3/4] relative bg-transparent border-0">
+                                    <CardContent className="flex aspect-[3/4] items-center justify-center p-0">
+                                        <Image
+                                            src={image.imageUrl}
+                                            alt={image.description}
+                                            fill
+                                            className="object-cover object-top"
+                                            data-ai-hint={image.imageHint}
+                                            sizes="(max-width: 768px) 100vw, 50vw"
+                                            priority={index === 0}
+                                        />
+                                    </CardContent>
+                                </Card>
+                                </div>
+                            </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-white bg-black/30 hover:bg-black/50 border-none" />
+                        <CarouselNext className="absolute right-4 top-1/2 -translate-y-1/2 z-10 text-white bg-black/30 hover:bg-black/50 border-none" />
+                    </Carousel>
                 </div>
             </div>
             </div>
       </section>
     );
 }
-
-    
