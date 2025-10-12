@@ -22,7 +22,7 @@ export function AboutSection() {
     const pastorImages = [pastorImage1, pastorImage2];
 
     const autoplayPlugin = React.useRef(
-        Autoplay({ delay: 3000, stopOnInteraction: true })
+        Autoplay({ delay: 3000, stopOnInteraction: false })
     );
 
     return (
@@ -62,8 +62,6 @@ export function AboutSection() {
                     <Carousel
                         plugins={[autoplayPlugin.current]}
                         className="w-full"
-                        onMouseEnter={autoplayPlugin.current.stop}
-                        onMouseLeave={autoplayPlugin.current.reset}
                     >
                         <CarouselContent>
                             {pastorImages.map((image, index) => (
