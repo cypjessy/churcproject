@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -20,7 +21,7 @@ import { Skeleton } from '../ui/skeleton';
 
 export function AdminHeader() {
   const { user, stats, signOut, isUserLoading } = useAdmin();
-  const totalNotifications = (stats.pendingAppointments || 0) + (stats.unreadVisits || 0);
+  const totalNotifications = (stats?.pendingAppointments || 0) + (stats?.unreadVisits || 0);
   const displayName = user?.displayName || 'Dr. Mark Keitany';
 
   return (
@@ -50,7 +51,7 @@ export function AdminHeader() {
         <DropdownMenuContent align="end" className="w-80">
             <DropdownMenuLabel>Notifications</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {(stats.pendingAppointments || 0) > 0 && (
+            {(stats?.pendingAppointments || 0) > 0 && (
             <DropdownMenuItem>
                 <div className="flex items-center space-x-3 w-full">
                 <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
@@ -58,7 +59,7 @@ export function AdminHeader() {
                 </div>
             </DropdownMenuItem>
             )}
-            {(stats.unreadVisits || 0) > 0 && (
+            {(stats?.unreadVisits || 0) > 0 && (
             <DropdownMenuItem>
                 <div className="flex items-center space-x-3 w-full">
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>

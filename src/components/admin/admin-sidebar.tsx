@@ -24,8 +24,8 @@ import { Button } from '@/components/ui/button';
 const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, badge: null },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null },
-  { name: 'Appointments', href: '/admin/appointments', icon: CalendarClock, badge: 'pendingAppointments' },
-  { name: 'Planned Visits', href: '/admin/visits', icon: UserCheck, badge: 'unreadVisits' },
+  { name: 'Appointments', href: '/admin/appointments', icon: CalendarClock, badge: 'pendingAppointments' as const },
+  { name: 'Planned Visits', href: '/admin/visits', icon: UserCheck, badge: 'unreadVisits' as const },
   { name: 'Members', href: '/admin/members', icon: Users, badge: null },
   { name: 'Events', href: '/admin/events', icon: Calendar, badge: null },
   { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null },
@@ -67,7 +67,7 @@ export function AdminSidebar() {
                   ? (pathname === '/admin' || pathname === '/admin/dashboard')
                   : pathname.startsWith(item.href);
 
-                const badgeCount = item.badge ? stats[item.badge as keyof typeof stats] : 0;
+                const badgeCount = item.badge && stats ? stats[item.badge] : 0;
                 
                 return (
                 <li key={item.name}>
