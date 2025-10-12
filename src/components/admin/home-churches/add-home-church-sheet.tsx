@@ -149,9 +149,9 @@ export function AddHomeChurchSheet({ isOpen, onOpenChange }: AddHomeChurchSheetP
                     <span className="text-sm text-muted-foreground">{fields.length} / {MAX_MEMBERS}</span>
                   </div>
                   {fields.map((field, index) => (
-                    <div key={field.id} className="space-y-4 p-4 border rounded-lg bg-slate-800/50 relative">
+                    <div key={field.id} className="space-y-4 p-4 border rounded-lg bg-background relative">
                        <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)} className="absolute top-2 right-2 h-7 w-7"><Trash2 className="h-4 w-4" /></Button>
-                        <p className="font-semibold text-white">Member {index + 1}</p>
+                        <p className="font-semibold text-foreground">Member {index + 1}</p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                            <FormField control={form.control} name={`members.${index}.name`} render={({ field }) => (
                                 <FormItem><FormLabel>Member Name</FormLabel><FormControl><Input placeholder="Full Name" {...field} /></FormControl><FormMessage /></FormItem>
