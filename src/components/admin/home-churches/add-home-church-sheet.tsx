@@ -101,7 +101,7 @@ export function AddHomeChurchSheet({ isOpen, onOpenChange }: AddHomeChurchSheetP
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex-grow flex flex-col overflow-hidden">
-            <ScrollArea className="flex-grow pr-6 -mr-6">
+            <ScrollArea className="flex-grow overflow-y-auto pr-6 -mr-6">
               <div className="space-y-8 py-4">
                 <div className="space-y-4">
                   <h3 className="text-lg font-medium">Group Details</h3>
