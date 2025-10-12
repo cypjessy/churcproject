@@ -94,14 +94,14 @@ export function AddHomeChurchSheet({ isOpen, onOpenChange }: AddHomeChurchSheetP
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
+      <DialogContent className="max-w-3xl h-[90vh] flex flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>Add New Home Church</DialogTitle>
           <DialogDescription>Fill in the details for the new group.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex-grow overflow-hidden flex flex-col">
-            <ScrollArea className="flex-grow pr-6 -mr-6">
+            <ScrollArea className="flex-grow overflow-y-auto pr-6 -mr-6">
               <div className="space-y-8 py-4 p-1">
                 <div className="space-y-4">
                   <h3 className="text-lg font-medium">Group Details</h3>
