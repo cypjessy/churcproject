@@ -94,15 +94,15 @@ export function AddHomeChurchSheet({ isOpen, onOpenChange }: AddHomeChurchSheetP
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="max-w-3xl flex flex-col h-full sm:h-auto max-h-[90vh]">
         <DialogHeader>
           <DialogTitle>Add New Home Church</DialogTitle>
           <DialogDescription>Fill in the details for the new group.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <ScrollArea className="max-h-[70vh] p-1">
-              <div className="space-y-8 p-5">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex-grow flex flex-col overflow-hidden">
+            <ScrollArea className="flex-grow pr-6 -mr-6">
+              <div className="space-y-8 py-4">
                 <div className="space-y-4">
                   <h3 className="text-lg font-medium">Group Details</h3>
                   <FormField control={form.control} name="groupName" render={({ field }) => (
@@ -190,7 +190,7 @@ export function AddHomeChurchSheet({ isOpen, onOpenChange }: AddHomeChurchSheetP
                 </div>
               </div>
             </ScrollArea>
-            <DialogFooter className="pt-4 gap-2 pr-4">
+            <DialogFooter className="pt-4 gap-2 flex-shrink-0">
               <Button variant="outline" type="button" onClick={handleClose}>Cancel</Button>
               <Button type="submit" disabled={isSubmitting || !form.formState.isValid}>
                 {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save Group'}
