@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -17,14 +17,23 @@ import {
   Home,
   Shield,
   ClipboardList,
+  Briefcase,
+  ChevronDown
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 const navigation = [
-  { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, badge: null },
-  { name: 'Ushers', href: '/admin/ushering', icon: ClipboardList, badge: null },
+  { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+  { 
+    name: 'Departments', 
+    icon: Briefcase,
+    children: [
+        { name: 'Ushering', href: '/admin/ushering', icon: ClipboardList, badge: null },
+    ]
+  },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null },
   { name: 'Appointments', href: '/admin/appointments', icon: CalendarClock, badge: 'pendingAppointments' as const },
   { name: 'Planned Visits', href: '/admin/visits', icon: UserCheck, badge: 'unreadVisits' as const },
@@ -34,10 +43,40 @@ const navigation = [
   { name: 'Logins', href: '/admin/logins', icon: Shield, badge: null },
 ];
 
+const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => {
+  const badgeCount = item.badge && useAdmin().stats ? useAdmin().stats[item.badge] : 0;
+  
+  return (
+    <Link
+      href={item.href}
+      onClick={onClick}
+      className={cn(
+        'group flex items-center gap-x-3 rounded-lg p-3 text-sm font-medium transition-all duration-200',
+        isActive
+          ? 'bg-primary/10 text-primary shadow-[0_0_15px_rgba(124,58,237,0.5)]'
+          : 'text-slate-300 hover:bg-white/5 hover:text-white'
+      )}
+    >
+      <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+      <span className="flex-1">{item.name}</span>
+      {badgeCount > 0 && (
+        <Badge 
+          variant={isActive ? "default" : "secondary"}
+          className="bg-primary/80 text-white"
+        >
+          {badgeCount}
+        </Badge>
+      )}
+    </Link>
+  );
+};
+
 export function AdminSidebar() {
   const pathname = usePathname();
-  const { stats, signOut, isSidebarOpen, setSidebarOpen } = useAdmin();
-  const router = useRouter();
+  const { signOut, isSidebarOpen, setSidebarOpen } = useAdmin();
+  const [openCollapsibles, setOpenCollapsibles] = useState<Record<string, boolean>>({
+    'Departments': pathname.startsWith('/admin/ushering') // Default open if active
+  });
 
   const handleLinkClick = () => {
     // Close sidebar on navigation in mobile view
@@ -48,6 +87,10 @@ export function AdminSidebar() {
 
   const handleBackToSite = async () => {
     await signOut();
+  };
+  
+  const toggleCollapsible = (name: string) => {
+    setOpenCollapsibles(prev => ({ ...prev, [name]: !prev[name] }));
   };
 
   return (
@@ -64,39 +107,36 @@ export function AdminSidebar() {
       
       <nav className="flex flex-1 flex-col px-4 py-4">
         <ul className="flex-1 space-y-1">
-            {navigation.map((item) => {
-                const isActive = (item.href === '/admin/dashboard' || item.href === '/admin')
-                  ? (pathname === '/admin' || pathname === '/admin/dashboard')
-                  : pathname.startsWith(item.href);
-
-                const badgeCount = item.badge && stats ? stats[item.badge] : 0;
-                
-                return (
+            {navigation.map((item) => (
                 <li key={item.name}>
-                    <Link
-                    href={item.href}
-                    onClick={handleLinkClick}
-                    className={cn(
-                        'group flex items-center gap-x-3 rounded-lg p-3 text-sm font-medium transition-all duration-200',
-                        isActive
-                        ? 'bg-primary/10 text-primary shadow-[0_0_15px_rgba(124,58,237,0.5)]'
-                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    {item.children ? (
+                        <Collapsible open={openCollapsibles[item.name]} onOpenChange={() => toggleCollapsible(item.name)}>
+                            <CollapsibleTrigger className="w-full">
+                                <div
+                                    className={cn(
+                                        'group flex items-center gap-x-3 rounded-lg p-3 text-sm font-medium transition-all duration-200 w-full',
+                                        openCollapsibles[item.name] ? 'text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                                    )}
+                                >
+                                    <item.icon className="h-5 w-5 shrink-0" />
+                                    <span className="flex-1 text-left">{item.name}</span>
+                                    <ChevronDown className={cn("h-4 w-4 transition-transform", openCollapsibles[item.name] && "rotate-180")} />
+                                </div>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent className="pl-6 space-y-1 data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden">
+                                {item.children.map(child => {
+                                    const isChildActive = pathname.startsWith(child.href);
+                                    return (
+                                        <NavLink key={child.name} item={child} isActive={isChildActive} onClick={handleLinkClick} />
+                                    );
+                                })}
+                            </CollapsibleContent>
+                        </Collapsible>
+                    ) : (
+                        <NavLink item={item} isActive={pathname === item.href} onClick={handleLinkClick} />
                     )}
-                    >
-                    <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    <span className="flex-1">{item.name}</span>
-                    {badgeCount > 0 && (
-                        <Badge 
-                        variant={isActive ? "default" : "secondary"}
-                        className="bg-primary/80 text-white"
-                        >
-                        {badgeCount}
-                        </Badge>
-                    )}
-                    </Link>
                 </li>
-                );
-            })}
+            ))}
         </ul>
         <div className="mt-auto px-2 pb-2">
             <Button 
