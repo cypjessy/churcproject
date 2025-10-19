@@ -151,7 +151,7 @@ export default function PremiumBlogPage() {
                 
                 {isLoading ? (
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {[...Array(6)].map(i => <Skeleton key={i} className="h-80 w-full bg-slate-800 rounded-xl" />)}
+                        {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-80 w-full bg-slate-800 rounded-xl" />)}
                     </div>
                 ) : pagedPosts.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
