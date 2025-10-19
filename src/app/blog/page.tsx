@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection } from "@/firebase";
 import { collection, query, where, orderBy, Timestamp } from 'firebase/firestore';
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -58,13 +58,13 @@ export default function PremiumBlogPage() {
 
   const allTags = useMemo(() => {
     if (!posts) return [];
-    return Array.from(new Set(posts.flatMap((p) => p.tags)));
+    return Array.from(new Set(posts.flatMap((p) => p.tags || [])));
   }, [posts]);
 
   const filteredPosts = useMemo(() => {
     if (!posts) return [];
     return posts
-        .filter((p) => (selectedTag ? p.tags.includes(selectedTag) : true))
+        .filter((p) => (selectedTag ? (p.tags || []).includes(selectedTag) : true))
         .filter((p) => (searchQuery ? (p.title + p.excerpt + p.authorName).toLowerCase().includes(searchQuery.toLowerCase()) : true))
         .sort((a, b) => {
             if (sortBy === 'latest') return b.publishedAt.toMillis() - a.publishedAt.toMillis();
@@ -85,7 +85,7 @@ export default function PremiumBlogPage() {
   }, [filteredPosts]);
 
   const renderContent = () => {
-    if (!hasMounted || isLoading || !firestore) {
+    if (!hasMounted || isLoading) {
       return (
         <>
           <Skeleton className="h-96 w-full rounded-xl bg-slate-800"/>
@@ -127,7 +127,7 @@ export default function PremiumBlogPage() {
               <div className="flex items-center gap-3">
                 <Avatar>
                   <AvatarImage src={featuredPost.authorAvatar || "/avatar.png"} alt={featuredPost.authorName} />
-                  <AvatarFallback>{featuredPost.authorName.split(" ")[0][0]}</AvatarFallback>
+                  <AvatarFallback>{featuredPost.authorName?.split(" ")[0][0] || 'A'}</AvatarFallback>
                 </Avatar>
                 <div>
                   <div className="text-sm font-medium text-white">{featuredPost.authorName}</div>
@@ -147,7 +147,7 @@ export default function PremiumBlogPage() {
                 <div className="flex flex-col h-full">
                   <div className="flex-grow">
                     <div className="flex items-center gap-2 text-xs text-slate-500">
-                      <span className="inline-flex items-center gap-1"><Tag className="w-3 h-3" /> {p.tags.join(", ")}</span>
+                      <span className="inline-flex items-center gap-1"><Tag className="w-3 h-3" /> {(p.tags || []).join(", ")}</span>
                     </div>
                     <h3 className="text-lg font-semibold mt-2 text-white group-hover:text-primary transition">{p.title}</h3>
                   </div>
@@ -256,3 +256,5 @@ export default function PremiumBlogPage() {
     </div>
   );
 }
+
+    
