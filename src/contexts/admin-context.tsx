@@ -35,10 +35,12 @@ export interface HomeChurch extends DocumentData {
 
 export interface Usher extends DocumentData {
   id: string;
-  memberId: string;
   name: string;
   phone: string;
+  status: 'single' | 'married';
+  category: 'youth' | 'adult';
   isActive: boolean;
+  joinedAt: Timestamp;
 }
 
 export interface UsherSchedule extends DocumentData {

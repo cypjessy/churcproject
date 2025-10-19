@@ -1,9 +1,10 @@
+
 'use client';
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, User, Trash2 } from 'lucide-react';
+import { PlusCircle, User, Trash2, Heart, Briefcase } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -28,6 +29,7 @@ import {
 import { useFirestore } from '@/firebase';
 import { doc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
 
 export function UsherTeam() {
   const { ushers, isLoading, setAddUsherSheetOpen } = useAdmin();
@@ -70,6 +72,8 @@ export function UsherTeam() {
                         <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead className="hidden sm:table-cell">Phone</TableHead>
+                            <TableHead className="hidden md:table-cell">Status</TableHead>
+                            <TableHead className="hidden md:table-cell">Category</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -78,6 +82,18 @@ export function UsherTeam() {
                             <TableRow key={usher.id}>
                                 <TableCell className="font-medium">{usher.name}</TableCell>
                                 <TableCell className="hidden sm:table-cell">{usher.phone}</TableCell>
+                                <TableCell className="hidden md:table-cell capitalize">
+                                    <Badge variant={usher.status === 'married' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5">
+                                        <Heart className="h-3 w-3" />
+                                        {usher.status}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell className="hidden md:table-cell capitalize">
+                                     <Badge variant={usher.category === 'adult' ? 'outline' : 'default'} className="gap-1.5 pl-1.5">
+                                         <Briefcase className="h-3 w-3" />
+                                         {usher.category}
+                                     </Badge>
+                                </TableCell>
                                 <TableCell className="text-right">
                                     <AlertDialog>
                                         <AlertDialogTrigger asChild>
