@@ -20,6 +20,7 @@ import { AnimatedHamburgerIcon } from './AnimatedHamburgerIcon';
 import { AddUsherDialog } from './ushering/add-usher-dialog';
 import { AddSecurityMemberDialog } from './security/add-security-member-dialog';
 import { AddChoirMemberDialog } from './choir/add-choir-member-dialog';
+import { AddSanctuaryKeeperDialog } from './sanctuary-keepers/add-sanctuary-keeper-dialog';
 
 export default function AdminLayoutClient({
   children,
@@ -54,6 +55,8 @@ export default function AdminLayoutClient({
     setAddSecurityMemberDialogOpen,
     isAddChoirMemberDialogOpen,
     setAddChoirMemberDialogOpen,
+    isAddSanctuaryKeeperDialogOpen,
+    setAddSanctuaryKeeperDialogOpen,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -150,8 +153,10 @@ export default function AdminLayoutClient({
         isOpen={isAddChoirMemberDialogOpen}
         onOpenChange={setAddChoirMemberDialogOpen}
       />
+      <AddSanctuaryKeeperDialog
+        isOpen={isAddSanctuaryKeeperDialogOpen}
+        onOpenChange={setAddSanctuaryKeeperDialogOpen}
+      />
     </>
   );
 }
-
-    

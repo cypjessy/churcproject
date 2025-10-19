@@ -72,6 +72,16 @@ export interface ChoirMember extends DocumentData {
   joinedAt: Timestamp;
 }
 
+export interface SanctuaryKeeper extends DocumentData {
+  id: string;
+  name: string;
+  phone: string;
+  status: 'single' | 'married';
+  category: 'youth' | 'adult';
+  isActive: boolean;
+  joinedAt: Timestamp;
+}
+
 
 interface AdminStats {
   totalMembers: number;
@@ -112,6 +122,7 @@ interface AdminContextType {
   usherSchedules: UsherSchedule[];
   securityMembers: SecurityMember[];
   choirMembers: ChoirMember[];
+  sanctuaryKeepers: SanctuaryKeeper[];
   signOut: () => Promise<void>;
   refetchMembers: () => void;
   isSidebarOpen: boolean;
@@ -144,6 +155,8 @@ interface AdminContextType {
   setAddSecurityMemberDialogOpen: (isOpen: boolean) => void;
   isAddChoirMemberDialogOpen: boolean;
   setAddChoirMemberDialogOpen: (isOpen: boolean) => void;
+  isAddSanctuaryKeeperDialogOpen: boolean;
+  setAddSanctuaryKeeperDialogOpen: (isOpen: boolean) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -193,6 +206,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [usherSchedules, setUsherSchedules] = useState<UsherSchedule[]>([]);
   const [securityMembers, setSecurityMembers] = useState<SecurityMember[]>([]);
   const [choirMembers, setChoirMembers] = useState<ChoirMember[]>([]);
+  const [sanctuaryKeepers, setSanctuaryKeepers] = useState<SanctuaryKeeper[]>([]);
   
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
@@ -208,6 +222,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [isAddUsherDialogOpen, setAddUsherDialogOpen] = useState(false);
   const [isAddSecurityMemberDialogOpen, setAddSecurityMemberDialogOpen] = useState(false);
   const [isAddChoirMemberDialogOpen, setAddChoirMemberDialogOpen] = useState(false);
+  const [isAddSanctuaryKeeperDialogOpen, setAddSanctuaryKeeperDialogOpen] = useState(false);
 
   const [refetchNonce, setRefetchNonce] = useState(0);
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
@@ -309,6 +324,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'usherSchedules', setState: setUsherSchedules, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'securityMembers', setState: setSecurityMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'choirMembers', setState: setChoirMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
+      { name: 'sanctuaryKeepers', setState: setSanctuaryKeepers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
     ];
 
     const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
@@ -353,6 +369,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     usherSchedules,
     securityMembers,
     choirMembers,
+    sanctuaryKeepers,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,
@@ -385,6 +402,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setAddSecurityMemberDialogOpen,
     isAddChoirMemberDialogOpen,
     setAddChoirMemberDialogOpen,
+    isAddSanctuaryKeeperDialogOpen,
+    setAddSanctuaryKeeperDialogOpen,
   };
   
   if (isAuthLoading) {
