@@ -203,6 +203,7 @@ export default function PremiumBlogPage() {
                 <Button variant="outline" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>Prev</Button>
                 <Button variant="outline" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>Next</Button>
               </div>
+            </div>
         </main>
 
         {/* Sidebar */}
