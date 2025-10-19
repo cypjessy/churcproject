@@ -2,14 +2,6 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import type { DocumentData } from 'firebase/firestore';
@@ -24,8 +16,6 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { EditMemberSheet } from './edit-member-sheet';
-import { useMediaQuery } from '@/hooks/use-media-query';
-import { cn } from '@/lib/utils';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,6 +31,7 @@ import { useFirestore } from '@/firebase';
 import { doc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useAdmin } from '@/contexts/admin-context';
+import { cn } from '@/lib/utils';
 
 interface MembersTableProps {
   data: DocumentData[];
@@ -48,7 +39,7 @@ interface MembersTableProps {
 
 type SortKey = 'name' | 'category' | 'attendanceType' | 'createdAt';
 
-const ROWS_PER_PAGE = 10;
+const ROWS_PER_PAGE = 12;
 
 const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentData, onEditClick: (member: DocumentData) => void, onDeleteClick: (memberId: string) => void }) => {
   const getCategoryVariant = (category: string) => {
@@ -137,20 +128,9 @@ export function MembersTable({ data }: MembersTableProps) {
   const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<DocumentData | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const isMobile = useMediaQuery("(max-width: 768px)");
   const firestore = useFirestore();
   const { toast } = useToast();
   const { refetchMembers } = useAdmin();
-
-  const handleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortKey(key);
-      setSortDirection('desc');
-    }
-    setCurrentPage(1);
-  };
 
   const handleEditClick = (member: DocumentData) => {
     setSelectedMember(member);
@@ -166,20 +146,6 @@ export function MembersTable({ data }: MembersTableProps) {
       refetchMembers();
     } catch (error: any) {
       toast({ title: "Error Deleting Member", description: error.message, variant: "destructive" });
-    }
-  };
-
-
-  const getCategoryVariant = (category: string) => {
-    switch (category) {
-      case 'parent':
-        return 'default';
-      case 'youth':
-        return 'secondary';
-      case 'kid':
-        return 'outline';
-      default:
-        return 'secondary';
     }
   };
   
@@ -239,127 +205,21 @@ export function MembersTable({ data }: MembersTableProps) {
     </CardFooter>
   );
 
-  const renderMobileView = () => (
-    <Card className="bg-transparent border-0 shadow-none">
-        <CardContent className="p-0">
+  return (
+    <>
+      <Card className="bg-transparent border-0 shadow-none">
+        <CardContent className="p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {paginatedData.length > 0 ? paginatedData.map((member) => (
                 <MemberCard key={member.id} member={member} onEditClick={handleEditClick} onDeleteClick={handleDeleteClick} />
             )) : (
-                 <div className="text-center py-10 text-muted-foreground">
+                 <div className="text-center py-10 text-muted-foreground col-span-full">
                     No members found.
                 </div>
             )}
         </CardContent>
         {totalPages > 1 && renderPagination()}
-    </Card>
-  );
-
-  const renderDesktopView = () => (
-     <Card>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <Button variant="ghost" onClick={() => handleSort('name')}>
-                      Name <ArrowUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                  </TableHead>
-                  <TableHead className="hidden md:table-cell">Email</TableHead>
-                  <TableHead className="hidden lg:table-cell">Phone</TableHead>
-                  <TableHead className="hidden xl:table-cell">Gender</TableHead>
-                  <TableHead>
-                    <Button variant="ghost" onClick={() => handleSort('category')}>
-                      Category <ArrowUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                  </TableHead>
-                  <TableHead className="hidden md:table-cell">
-                    <Button variant="ghost" onClick={() => handleSort('attendanceType')}>
-                      Attendance <ArrowUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                  </TableHead>
-                  <TableHead className="hidden xl:table-cell">
-                    <Button variant="ghost" onClick={() => handleSort('createdAt')}>
-                      Registered On <ArrowUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                  </TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paginatedData.length > 0 ? paginatedData.map((member) => (
-                  <TableRow key={member.id}>
-                    <TableCell className="font-medium">
-                      <div className="text-foreground">{member.name}</div>
-                      <div className="text-xs text-muted-foreground md:hidden">{member.email || member.phone}</div>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">{member.email}</TableCell>
-                    <TableCell className="hidden lg:table-cell">{member.phone}</TableCell>
-                    <TableCell className="hidden xl:table-cell capitalize">{member.gender}</TableCell>
-                    <TableCell>
-                      <Badge variant={getCategoryVariant(member.category)} className="capitalize">
-                        {member.category}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell capitalize">{member.attendanceType}</TableCell>
-                    <TableCell className="hidden xl:table-cell">{formatDetailedDate(member.createdAt)}</TableCell>
-                    <TableCell>
-                       <AlertDialog>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
-                                <MoreVertical className="h-4 w-4" />
-                                <span className="sr-only">Member Actions</span>
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                              <DropdownMenuItem onClick={() => handleEditClick(member)}>
-                                <Edit className="mr-2 h-4 w-4" />
-                                Edit Member
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <AlertDialogTrigger asChild>
-                                  <DropdownMenuItem className="text-destructive focus:text-destructive">
-                                      <Trash2 className="mr-2 h-4 w-4" />
-                                      Delete
-                                  </DropdownMenuItem>
-                              </AlertDialogTrigger>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                          <AlertDialogContent>
-                              <AlertDialogHeader>
-                                  <AlertDialogTitle>Delete {member.name}?</AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                  This action cannot be undone. This will permanently delete this member's record.
-                                  </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                  <AlertDialogAction onClick={() => handleDeleteClick(member.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                              </AlertDialogFooter>
-                          </AlertDialogContent>
-                      </AlertDialog>
-                    </TableCell>
-                  </TableRow>
-                )) : (
-                     <TableRow>
-                        <TableCell colSpan={8} className="h-24 text-center">
-                            No members found for this filter.
-                        </TableCell>
-                    </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-        {totalPages > 1 && renderPagination()}
       </Card>
-  )
 
-  return (
-    <>
-      {isMobile ? renderMobileView() : renderDesktopView()}
       <EditMemberSheet 
         isOpen={isEditSheetOpen}
         onOpenChange={setIsEditSheetOpen}

@@ -1,19 +1,18 @@
 
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useAuth, useFirestore, useCollection } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { addDoc, collection, query, orderBy, serverTimestamp, getDocs, where, writeBatch, doc } from 'firebase/firestore';
+import { addDoc, collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Lock, UserPlus, RefreshCw, Trash2, ShieldCheck, Calendar } from 'lucide-react';
+import { Loader2, Mail, Lock, UserPlus, RefreshCw, Trash2, ShieldCheck, Calendar, Briefcase, User } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import {
@@ -29,6 +28,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
 
 const createUserSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -51,6 +51,62 @@ const departments = [
     { id: 'sunday-school', name: 'Sunday School' },
     { id: 'protocols', name: 'Protocols' },
 ]
+
+const LoginCard = ({ login }: { login: any }) => (
+    <Card className="bg-card border transition-shadow hover:shadow-md">
+        <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                    <div className="bg-accent p-3 rounded-full">
+                        <User className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <div>
+                        <p className="font-bold text-lg text-foreground">{login.email}</p>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Calendar className="h-3 w-3" />
+                            <span>{formatDetailedDate(login.createdAt)}</span>
+                        </div>
+                    </div>
+                </div>
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Heads Up: Manual Deletion Required</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                For security reasons, deleting admin users must be done from the official Firebase Console. This action cannot be performed from the app.
+                                <br/><br/>
+                                You will be redirected to Firebase to complete this action.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => window.open('https://console.firebase.google.com/', '_blank')}>
+                                Continue to Firebase
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </div>
+             <div className="flex items-center gap-4 pt-3 border-t border-border">
+                <Badge variant={login.role === 'superadmin' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5 capitalize">
+                    <ShieldCheck className="h-3 w-3" />
+                    {login.role}
+                </Badge>
+                 {login.department && (
+                    <Badge variant="outline" className="gap-1.5 pl-1.5 capitalize">
+                        <Briefcase className="h-3 w-3" />
+                        {login.department}
+                    </Badge>
+                 )}
+            </div>
+        </CardContent>
+    </Card>
+);
 
 export default function LoginsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -80,11 +136,9 @@ export default function LoginsPage() {
 
     setIsSubmitting(true);
     try {
-      // Create user in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      // Add a record to our 'logins' collection
       const loginsColRef = collection(firestore, 'logins');
       await addDoc(loginsColRef, {
         uid: user.uid,
@@ -221,78 +275,22 @@ export default function LoginsPage() {
           </Button>
         </CardHeader>
         <CardContent>
-           <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead className="hidden sm:table-cell">Department</TableHead>
-                  <TableHead className="hidden md:table-cell">Date Created</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center">
-                      <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
-                    </TableCell>
-                  </TableRow>
-                ) : logins && logins.length > 0 ? (
-                  logins.map((login) => (
-                    <TableRow key={login.id}>
-                      <TableCell className="font-medium">
-                        <div className="flex items-center gap-2">
-                            <ShieldCheck className="h-4 w-4 text-green-500" />
-                            <span>{login.email}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="capitalize">{login.role}</TableCell>
-                      <TableCell className="hidden sm:table-cell capitalize">{login.department || 'N/A'}</TableCell>
-                      <TableCell className="hidden md:table-cell">
-                          <div className="flex items-center gap-2">
-                             <Calendar className="h-4 w-4 text-muted-foreground" />
-                             <span>{formatDetailedDate(login.createdAt)}</span>
-                          </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                         <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                                      <Trash2 className="h-4 w-4" />
-                                  </Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Heads Up: Manual Deletion Required</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        For security reasons, deleting admin users must be done from the official Firebase Console. This action cannot be performed from the app.
-                                        <br/><br/>
-                                        You will be redirected to Firebase to complete this action.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => window.open('https://console.firebase.google.com/', '_blank')}>
-                                        Continue to Firebase
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                              </AlertDialogContent>
-                         </AlertDialog>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center">
-                      No admin logins found. Create one above to get started.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+           {isLoading ? (
+                <div className="text-center py-10">
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+            ) : logins && logins.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {logins.map((login) => (
+                        <LoginCard key={login.id} login={login} />
+                    ))}
+                </div>
+            ) : (
+                 <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
+                    <ShieldCheck className="h-12 w-12" />
+                    <p>No admin logins found. Create one above to get started.</p>
+                </div>
+            )}
         </CardContent>
       </Card>
     </div>

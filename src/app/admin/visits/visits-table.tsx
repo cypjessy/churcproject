@@ -2,35 +2,17 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { VisitActions } from './visit-actions';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, User, ChevronLeft, ChevronRight, MoreVertical, Phone, Calendar, Users as UsersIcon } from 'lucide-react';
-import { useMediaQuery } from '@/hooks/use-media-query';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
+import { User, ChevronLeft, ChevronRight, Phone, Calendar, Users as UsersIcon } from 'lucide-react';
 
 interface VisitsTableProps {
   data: DocumentData[];
 }
-
-type SortKey = 'createdAt' | 'visitDate' | 'status';
 
 const ROWS_PER_PAGE = 10;
 
@@ -52,7 +34,7 @@ const VisitCard = ({ visit }: { visit: DocumentData }) => {
   ];
 
   return (
-    <Card className="mb-4 bg-card border-border">
+    <Card className="mb-4 bg-card border-border transition-shadow hover:shadow-lg">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
           <div className="font-bold text-lg text-card-foreground flex items-center gap-3">
@@ -89,55 +71,15 @@ const VisitCard = ({ visit }: { visit: DocumentData }) => {
 
 
 export function VisitsTable({ data }: VisitsTableProps) {
-  const [sortKey, setSortKey] = useState<SortKey>('createdAt');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [currentPage, setCurrentPage] = useState(1);
-  const isMobile = useMediaQuery("(max-width: 768px)");
-
-  const getVisitStatusVariant = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return 'default';
-      case 'cancelled':
-        return 'destructive';
-      case 'planned':
-      default:
-        return 'secondary';
-    }
-  };
-
-  const handleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortKey(key);
-      setSortDirection('desc');
-    }
-    setCurrentPage(1);
-  };
 
   const sortedData = useMemo(() => {
     return [...data].sort((a, b) => {
-      const aValue = a[sortKey];
-      const bValue = b[sortKey];
-      
-      if (sortKey === 'createdAt') {
-        const aDate = aValue?.toDate ? aValue.toDate() : new Date(0);
-        const bDate = bValue?.toDate ? bValue.toDate() : new Date(0);
-        return sortDirection === 'asc' ? aDate.getTime() - bDate.getTime() : bDate.getTime() - aDate.getTime();
-      }
-      
-      if (sortKey === 'visitDate') {
-        const aDate = new Date(aValue);
-        const bDate = new Date(bValue);
-        return sortDirection === 'asc' ? aDate.getTime() - bDate.getTime() : bDate.getTime() - aDate.getTime();
-      }
-
-      if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
-      if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
-      return 0;
+        const aDate = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(0);
+        const bDate = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(0);
+        return bDate.getTime() - aDate.getTime();
     });
-  }, [data, sortKey, sortDirection]);
+  }, [data]);
 
   const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
@@ -175,13 +117,13 @@ export function VisitsTable({ data }: VisitsTableProps) {
     </CardFooter>
   );
   
-  const renderMobileView = () => (
+  return (
      <Card className="bg-transparent border-0 shadow-none">
-        <CardContent className="p-0">
+        <CardContent className="p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {paginatedData.length > 0 ? paginatedData.map((visit) => (
                 <VisitCard key={visit.id} visit={visit} />
             )) : (
-                 <div className="text-center py-10 text-muted-foreground">
+                 <div className="text-center py-10 text-muted-foreground col-span-full">
                     No visits found.
                 </div>
             )}
@@ -189,81 +131,4 @@ export function VisitsTable({ data }: VisitsTableProps) {
         {totalPages > 1 && renderPagination()}
     </Card>
   )
-
-  const renderDesktopView = () => (
-    <Card>
-      <CardContent className="p-0">
-        <div className="overflow-x-auto">
-            <Table>
-            <TableHeader>
-                <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead className="hidden sm:table-cell">Phone</TableHead>
-                <TableHead>
-                    <Button variant="ghost" onClick={() => handleSort('visitDate')}>
-                    Visit Date
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                </TableHead>
-                <TableHead className="hidden md:table-cell text-center">Visitors</TableHead>
-                <TableHead>
-                    <Button variant="ghost" onClick={() => handleSort('status')}>
-                    Status
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                </TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {paginatedData.length === 0 ? (
-                <TableRow>
-                    <TableCell colSpan={7} className="h-24 text-center">
-                    No planned visits found.
-                    </TableCell>
-                </TableRow>
-                ) : (
-                paginatedData.map((visit) => (
-                    <TableRow key={visit.id} className={!visit.read ? 'bg-primary/5' : ''}>
-                    <TableCell className="font-medium">
-                        <div className="flex items-center gap-3">
-                           <div className="p-2 bg-accent rounded-full">
-                             <User className="h-4 w-4 text-muted-foreground" />
-                           </div>
-                           <div>
-                            <div className="font-bold">{visit.name}</div>
-                            <div className="text-xs text-muted-foreground sm:hidden">{visit.phone}</div>
-                           </div>
-                        </div>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell">{visit.phone}</TableCell>
-                    <TableCell>{visit.visitDate}</TableCell>
-                    <TableCell className="hidden md:table-cell text-center">{visit.visitorCount}</TableCell>
-                    <TableCell>
-                        <Badge variant={getVisitStatusVariant(visit.status)} className="capitalize">
-                        {visit.status || 'Planned'}
-                        </Badge>
-                         {!visit.read && (
-                            <Badge variant='outline' className="ml-2 border-primary text-primary">New</Badge>
-                        )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                        <VisitActions visitId={visit.id} isRead={visit.read} currentStatus={visit.status} />
-                    </TableCell>
-                    </TableRow>
-                ))
-                )}
-            </TableBody>
-            </Table>
-        </div>
-      </CardContent>
-       {totalPages > 1 && renderPagination()}
-    </Card>
-  )
-
-  return (
-    <>
-      {isMobile ? renderMobileView() : renderDesktopView()}
-    </>
-  );
 }
