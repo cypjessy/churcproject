@@ -15,13 +15,22 @@
           "format": "email",
           "description": "The email address of the admin user."
         },
+        "role": {
+            "type": "string",
+            "enum": ["superadmin", "leader"],
+            "description": "The role of the admin user."
+        },
+        "department": {
+            "type": "string",
+            "description": "The department the user leads, if applicable."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
           "description": "Timestamp indicating when the login was created in Firestore."
         }
       },
-      "required": ["uid", "email", "createdAt"]
+      "required": ["uid", "email", "role", "createdAt"]
     },
     "Event": {
       "title": "Event",
@@ -694,6 +703,26 @@
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
+    "BlogPost": {
+        "title": "Blog Post",
+        "type": "object",
+        "description": "Represents a single blog post.",
+        "properties": {
+            "title": { "type": "string" },
+            "slug": { "type": "string" },
+            "excerpt": { "type": "string" },
+            "content": { "type": "string" },
+            "coverUrl": { "type": "string", "format": "uri" },
+            "authorId": { "type": "string" },
+            "authorName": { "type": "string" },
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "isPublished": { "type": "boolean", "default": false },
+            "publishedAt": { "type": "string", "format": "date-time" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["title", "slug", "content", "authorId", "authorName", "createdAt", "updatedAt"]
     }
   },
   "auth": {
@@ -786,6 +815,10 @@
     "/protocolMembers/{protocolMemberId}": {
       "schema": { "$ref": "#/entities/ProtocolMember" },
       "description": "Stores protocol department members."
+    },
+    "/blogPosts/{postId}": {
+        "schema": { "$ref": "#/entities/BlogPost" },
+        "description": "Stores all blog posts for the public website."
     }
   }
 }

@@ -11,6 +11,8 @@ import { AddHomeChurchSheet } from './home-churches/add-home-church-sheet';
 import { EditHomeChurchSheet } from './home-churches/edit-home-church-sheet';
 import { EditSermonSheet } from './sermons/edit-sermon-sheet';
 import { EditEventSheet } from './events/edit-event-sheet';
+import { CreatePostSheet } from './blog/create-post-sheet';
+import { EditPostSheet } from './blog/edit-post-sheet';
 import { useTheme } from '@/contexts/theme-context';
 import { Button } from '../ui/button';
 import { Sun, Moon } from 'lucide-react';
@@ -70,6 +72,11 @@ export default function AdminLayoutClient({
     setAddSundaySchoolMemberDialogOpen,
     isAddProtocolMemberDialogOpen,
     setAddProtocolMemberDialogOpen,
+    isCreatePostSheetOpen,
+    setCreatePostSheetOpen,
+    isEditPostSheetOpen,
+    setEditPostSheetOpen,
+    selectedPost,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -146,6 +153,15 @@ export default function AdminLayoutClient({
       <CreateEventSheet 
         isOpen={isCreateEventSheetOpen}
         onOpenChange={setCreateEventSheetOpen}
+      />
+       <CreatePostSheet
+        isOpen={isCreatePostSheetOpen}
+        onOpenChange={setCreatePostSheetOpen}
+      />
+      <EditPostSheet
+        isOpen={isEditPostSheetOpen}
+        onOpenChange={setEditPostSheetOpen}
+        post={selectedPost}
       />
       <UploadSermonSheet 
         isOpen={isUploadSermonSheetOpen}
