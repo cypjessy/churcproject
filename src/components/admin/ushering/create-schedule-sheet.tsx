@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
@@ -19,7 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PlusCircle, Calendar as CalendarIcon } from 'lucide-react';
+import { Loader2, PlusCircle, Trash2, Calendar as CalendarIcon } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { SERVICE_TIMES } from '@/lib/placeholder-data';
 import { Calendar } from '@/components/ui/calendar';
@@ -27,13 +27,13 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 
 const assignmentSchema = z.object({
-    service: z.string(),
-    team: z.enum(['A', 'B', 'C', 'D']),
+    service: z.string().min(1, 'Please select a service.'),
+    team: z.enum(['A', 'B', 'C', 'D'], { required_error: 'Please assign a team.'}),
 });
 
 const createScheduleSchema = z.object({
   weekStartDate: z.date({ required_error: 'A start date for the week is required.' }),
-  assignments: z.array(assignmentSchema),
+  assignments: z.array(assignmentSchema).min(1, 'Please add at least one service assignment.'),
 });
 
 type CreateScheduleFormValues = z.infer<typeof createScheduleSchema>;
@@ -51,14 +51,19 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
   const form = useForm<CreateScheduleFormValues>({
     resolver: zodResolver(createScheduleSchema),
     defaultValues: {
-      assignments: SERVICE_TIMES.map(s => ({ service: s.name, team: 'A' })),
+      assignments: [],
     },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: 'assignments',
   });
 
   const handleClose = () => {
     form.reset({
         weekStartDate: undefined,
-        assignments: SERVICE_TIMES.map(s => ({ service: s.name, team: 'A' })),
+        assignments: [],
     });
     onOpenChange(false);
   };
@@ -101,7 +106,7 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
         <DialogHeader>
           <DialogTitle>Create New Usher Schedule</DialogTitle>
           <DialogDescription>
-            Assign teams to all services for a specific week.
+            Assign teams to services for a specific week.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -142,37 +147,70 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
 
                     <div className="space-y-4">
                         <h3 className="text-md font-medium">Service Assignments</h3>
-                        {SERVICE_TIMES.map((service, index) => (
-                           <FormField
-                            key={service.name}
-                            control={form.control}
-                            name={`assignments.${index}.team`}
-                            render={({ field }) => (
-                                <FormItem className="flex flex-col sm:flex-row sm:items-center justify-between rounded-lg border p-4">
-                                    <div className="space-y-0.5 mb-2 sm:mb-0">
-                                        <FormLabel className="text-base">{service.name}</FormLabel>
-                                        <p className="text-sm text-muted-foreground">{service.time}</p>
-                                    </div>
-                                    <div className="w-full sm:w-auto">
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                            <FormControl>
-                                            <SelectTrigger className="w-full sm:w-[180px]">
-                                                <SelectValue placeholder="Select Team" />
-                                            </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                <SelectItem value="A">Team A</SelectItem>
-                                                <SelectItem value="B">Team B</SelectItem>
-                                                <SelectItem value="C">Team C</SelectItem>
-                                                <SelectItem value="D">Team D</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </div>
-                                </FormItem>
-                            )}
-                            />
+                        {fields.map((field, index) => (
+                           <div key={field.id} className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2 items-end p-4 border rounded-lg">
+                                <FormField
+                                    control={form.control}
+                                    name={`assignments.${index}.service`}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Service</FormLabel>
+                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                <FormControl>
+                                                    <SelectTrigger><SelectValue placeholder="Select a service..." /></SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    {SERVICE_TIMES.map(service => (
+                                                        <SelectItem key={service.name} value={service.name}>
+                                                            {service.name} ({service.time})
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name={`assignments.${index}.team`}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Team</FormLabel>
+                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                <FormControl>
+                                                    <SelectTrigger><SelectValue placeholder="Team" /></SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    <SelectItem value="A">Team A</SelectItem>
+                                                    <SelectItem value="B">Team B</SelectItem>
+                                                    <SelectItem value="C">Team C</SelectItem>
+                                                    <SelectItem value="D">Team D</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                               <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}>
+                                   <Trash2 className="h-4 w-4" />
+                               </Button>
+                           </div>
                         ))}
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full"
+                            onClick={() => append({ service: '', team: 'A' })}
+                        >
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Service Assignment
+                        </Button>
+                         {form.formState.errors.assignments && (
+                             <p className="text-sm font-medium text-destructive">
+                                 {form.formState.errors.assignments.message}
+                            </p>
+                        )}
                     </div>
                 </div>
             </ScrollArea>
