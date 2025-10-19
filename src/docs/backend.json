@@ -492,10 +492,15 @@
           "type": "string",
           "description": "Contact phone number."
         },
-        "team": {
+        "status": {
           "type": "string",
-          "enum": ["A", "B", "C", "D"],
-          "description": "The assigned team for the security member."
+          "enum": ["single", "married"],
+          "description": "The marital status of the security member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the security member."
         },
         "isActive": {
           "type": "boolean",
@@ -508,7 +513,7 @@
           "description": "Timestamp when the member joined the security team."
         }
       },
-      "required": ["name", "phone", "team", "isActive", "joinedAt"]
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "ChoirMember": {
       "title": "Choir Member",

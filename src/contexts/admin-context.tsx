@@ -56,7 +56,8 @@ export interface SecurityMember extends DocumentData {
   id: string;
   name: string;
   phone: string;
-  team: 'A' | 'B' | 'C' | 'D';
+  status: 'single' | 'married';
+  category: 'youth' | 'adult';
   isActive: boolean;
   joinedAt: Timestamp;
 }
