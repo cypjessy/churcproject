@@ -37,7 +37,7 @@ const navigation = [
         { name: 'Security', href: '/admin/security', icon: Shield, badge: null },
         { name: 'Choir', href: '/admin/choir', icon: Music, badge: null },
         { name: 'Sanctuary Keepers', href: '/admin/sanctuary-keepers', icon: Trash2, badge: null },
-        { name: 'Youth', href: '/admin/youth', icon: Users, badge: null },
+        { name: 'Teens', href: '/admin/teens', icon: Users, badge: null },
     ]
   },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null },
@@ -81,7 +81,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const { signOut, isSidebarOpen, setSidebarOpen } = useAdmin();
   const [openCollapsibles, setOpenCollapsibles] = useState<Record<string, boolean>>({
-    'Departments': pathname.startsWith('/admin/ushering') || pathname.startsWith('/admin/security') || pathname.startsWith('/admin/choir') || pathname.startsWith('/admin/sanctuary-keepers') || pathname.startsWith('/admin/youth')
+    'Departments': pathname.startsWith('/admin/ushering') || pathname.startsWith('/admin/security') || pathname.startsWith('/admin/choir') || pathname.startsWith('/admin/sanctuary-keepers') || pathname.startsWith('/admin/teens')
   });
 
   const handleLinkClick = () => {
@@ -158,3 +158,5 @@ export function AdminSidebar() {
     </aside>
   );
 }
+
+    

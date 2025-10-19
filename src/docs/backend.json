@@ -550,6 +550,78 @@
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
+    "SanctuaryKeeper": {
+      "title": "Sanctuary Keeper",
+      "type": "object",
+      "description": "A sanctuary keeping team member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the sanctuary keeper."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["single", "married"],
+          "description": "The marital status of the sanctuary keeper."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the sanctuary keeper."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the team."
+        }
+      },
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
+    "TeenMember": {
+      "title": "Teen Member",
+      "type": "object",
+      "description": "A teens department member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the teen member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["single", "married"],
+          "description": "The marital status of the teen member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the teen member."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the teens department."
+        }
+      },
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     }
   },
   "auth": {
@@ -626,6 +698,16 @@
     "/choirMembers/{choirMemberId}": {
       "schema": { "$ref": "#/entities/ChoirMember" },
       "description": "Stores choir team members."
+    },
+    "/sanctuaryKeepers/{sanctuaryKeeperId}": {
+      "schema": { "$ref": "#/entities/SanctuaryKeeper" },
+      "description": "Stores sanctuary keeping team members."
+    },
+    "/teenMembers/{teenMemberId}": {
+      "schema": { "$ref": "#/entities/TeenMember" },
+      "description": "Stores teen department members."
     }
   }
 }
+
+    

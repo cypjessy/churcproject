@@ -1,0 +1,23 @@
+
+'use client';
+
+import React from 'react';
+import { Users } from 'lucide-react';
+import { TeensTeam } from '@/components/admin/teens/teens-team';
+
+export default function TeensPage() {
+    return (
+        <div className="space-y-6">
+            <div className="flex items-center gap-4">
+                <Users className="h-8 w-8 text-primary" />
+                <div>
+                    <h1 className="text-3xl font-bold text-foreground">Teens Department</h1>
+                    <p className="text-muted-foreground mt-1">Manage all members of the teens department.</p>
+                </div>
+            </div>
+            <TeensTeam />
+        </div>
+    )
+}
+
+    

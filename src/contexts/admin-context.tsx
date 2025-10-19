@@ -82,7 +82,7 @@ export interface SanctuaryKeeper extends DocumentData {
   joinedAt: Timestamp;
 }
 
-export interface YouthMember extends DocumentData {
+export interface TeenMember extends DocumentData {
   id: string;
   name: string;
   phone: string;
@@ -133,7 +133,7 @@ interface AdminContextType {
   securityMembers: SecurityMember[];
   choirMembers: ChoirMember[];
   sanctuaryKeepers: SanctuaryKeeper[];
-  youthMembers: YouthMember[];
+  teenMembers: TeenMember[];
   signOut: () => Promise<void>;
   refetchMembers: () => void;
   isSidebarOpen: boolean;
@@ -168,8 +168,8 @@ interface AdminContextType {
   setAddChoirMemberDialogOpen: (isOpen: boolean) => void;
   isAddSanctuaryKeeperDialogOpen: boolean;
   setAddSanctuaryKeeperDialogOpen: (isOpen: boolean) => void;
-  isAddYouthMemberDialogOpen: boolean;
-  setAddYouthMemberDialogOpen: (isOpen: boolean) => void;
+  isAddTeenMemberDialogOpen: boolean;
+  setAddTeenMemberDialogOpen: (isOpen: boolean) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -220,7 +220,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [securityMembers, setSecurityMembers] = useState<SecurityMember[]>([]);
   const [choirMembers, setChoirMembers] = useState<ChoirMember[]>([]);
   const [sanctuaryKeepers, setSanctuaryKeepers] = useState<SanctuaryKeeper[]>([]);
-  const [youthMembers, setYouthMembers] = useState<YouthMember[]>([]);
+  const [teenMembers, setTeenMembers] = useState<TeenMember[]>([]);
   
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
@@ -237,7 +237,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [isAddSecurityMemberDialogOpen, setAddSecurityMemberDialogOpen] = useState(false);
   const [isAddChoirMemberDialogOpen, setAddChoirMemberDialogOpen] = useState(false);
   const [isAddSanctuaryKeeperDialogOpen, setAddSanctuaryKeeperDialogOpen] = useState(false);
-  const [isAddYouthMemberDialogOpen, setAddYouthMemberDialogOpen] = useState(false);
+  const [isAddTeenMemberDialogOpen, setAddTeenMemberDialogOpen] = useState(false);
 
   const [refetchNonce, setRefetchNonce] = useState(0);
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
@@ -340,7 +340,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'securityMembers', setState: setSecurityMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'choirMembers', setState: setChoirMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'sanctuaryKeepers', setState: setSanctuaryKeepers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
-      { name: 'youthMembers', setState: setYouthMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
+      { name: 'teenMembers', setState: setTeenMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
     ];
 
     const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
@@ -386,7 +386,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     securityMembers,
     choirMembers,
     sanctuaryKeepers,
-    youthMembers,
+    teenMembers,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,
@@ -421,8 +421,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setAddChoirMemberDialogOpen,
     isAddSanctuaryKeeperDialogOpen,
     setAddSanctuaryKeeperDialogOpen,
-    isAddYouthMemberDialogOpen,
-    setAddYouthMemberDialogOpen,
+    isAddTeenMemberDialogOpen,
+    setAddTeenMemberDialogOpen,
   };
   
   if (isAuthLoading) {
@@ -447,3 +447,5 @@ export function useAdmin() {
   }
   return context;
 }
+
+    
