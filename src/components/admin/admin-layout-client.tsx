@@ -21,6 +21,7 @@ import { AddUsherDialog } from './ushering/add-usher-dialog';
 import { AddSecurityMemberDialog } from './security/add-security-member-dialog';
 import { AddChoirMemberDialog } from './choir/add-choir-member-dialog';
 import { AddSanctuaryKeeperDialog } from './sanctuary-keepers/add-sanctuary-keeper-dialog';
+import { AddYouthMemberDialog } from './youth/add-youth-member-dialog';
 
 export default function AdminLayoutClient({
   children,
@@ -57,6 +58,8 @@ export default function AdminLayoutClient({
     setAddChoirMemberDialogOpen,
     isAddSanctuaryKeeperDialogOpen,
     setAddSanctuaryKeeperDialogOpen,
+    isAddYouthMemberDialogOpen,
+    setAddYouthMemberDialogOpen,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -156,6 +159,10 @@ export default function AdminLayoutClient({
       <AddSanctuaryKeeperDialog
         isOpen={isAddSanctuaryKeeperDialogOpen}
         onOpenChange={setAddSanctuaryKeeperDialogOpen}
+      />
+      <AddYouthMemberDialog
+        isOpen={isAddYouthMemberDialogOpen}
+        onOpenChange={setAddYouthMemberDialogOpen}
       />
     </>
   );

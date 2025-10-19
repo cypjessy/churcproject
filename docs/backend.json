@@ -586,6 +586,42 @@
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
+    "YouthMember": {
+      "title": "Youth Member",
+      "type": "object",
+      "description": "A youth department member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the youth member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["single", "married"],
+          "description": "The marital status of the youth member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the youth member."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the youth department."
+        }
+      },
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     }
   },
   "auth": {
@@ -666,6 +702,10 @@
     "/sanctuaryKeepers/{sanctuaryKeeperId}": {
       "schema": { "$ref": "#/entities/SanctuaryKeeper" },
       "description": "Stores sanctuary keeping team members."
+    },
+    "/youthMembers/{youthMemberId}": {
+      "schema": { "$ref": "#/entities/YouthMember" },
+      "description": "Stores youth department members."
     }
   }
 }
