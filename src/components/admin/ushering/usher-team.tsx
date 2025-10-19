@@ -32,7 +32,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 
 export function UsherTeam() {
-  const { ushers, isLoading, setAddUsherSheetOpen } = useAdmin();
+  const { ushers, isLoading, setAddUsherDialogOpen } = useAdmin();
   const firestore = useFirestore();
   const { toast } = useToast();
 
@@ -53,7 +53,7 @@ export function UsherTeam() {
                 <CardTitle>Ushering Team</CardTitle>
                 <CardDescription>Manage all members of the ushering department.</CardDescription>
             </div>
-            <Button onClick={() => setAddUsherSheetOpen(true)}>
+            <Button onClick={() => setAddUsherDialogOpen(true)}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Usher
             </Button>
@@ -129,7 +129,7 @@ export function UsherTeam() {
             <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
                 <User className="h-12 w-12" />
                 <p>No ushers have been added yet.</p>
-                <Button variant="secondary" onClick={() => setAddUsherSheetOpen(true)}>
+                <Button variant="secondary" onClick={() => setAddUsherDialogOpen(true)}>
                     <PlusCircle className="mr-2 h-4 w-4" /> Add First Usher
                 </Button>
             </div>

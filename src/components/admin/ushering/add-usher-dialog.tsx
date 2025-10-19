@@ -7,13 +7,13 @@ import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-} from '@/components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -32,12 +32,12 @@ const addUsherSchema = z.object({
 
 type AddUsherFormValues = z.infer<typeof addUsherSchema>;
 
-interface AddUsherSheetProps {
+interface AddUsherDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
-export function AddUsherSheet({ isOpen, onOpenChange }: AddUsherSheetProps) {
+export function AddUsherDialog({ isOpen, onOpenChange }: AddUsherDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -103,18 +103,18 @@ export function AddUsherSheet({ isOpen, onOpenChange }: AddUsherSheetProps) {
           icon={UserPlus}
           position="bottom-right"
       />
-      <Sheet open={isOpen} onOpenChange={handleClose}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Add New Usher</SheetTitle>
-            <SheetDescription>
+      <Dialog open={isOpen} onOpenChange={handleClose}>
+        <DialogContent className="max-h-[90vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Add New Usher</DialogTitle>
+            <DialogDescription>
               Manually enter the details for a new usher.
-            </SheetDescription>
-          </SheetHeader>
+            </DialogDescription>
+          </DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-6 h-full flex flex-col">
-              <ScrollArea className="flex-grow pr-4">
-                  <div className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 flex-grow overflow-hidden flex flex-col">
+              <ScrollArea className="flex-grow pr-4 -mr-4">
+                  <div className="space-y-6 p-1">
                     <FormField
                       control={form.control}
                       name="name"
@@ -191,7 +191,7 @@ export function AddUsherSheet({ isOpen, onOpenChange }: AddUsherSheetProps) {
                     />
                   </div>
               </ScrollArea>
-              <SheetFooter className="pt-4 flex-shrink-0">
+              <DialogFooter className="pt-4 flex-shrink-0">
                 <Button type="button" variant="outline" onClick={handleClose}>Cancel</Button>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? (
@@ -201,11 +201,11 @@ export function AddUsherSheet({ isOpen, onOpenChange }: AddUsherSheetProps) {
                   )}
                   Add Usher
                 </Button>
-              </SheetFooter>
+              </DialogFooter>
             </form>
           </Form>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

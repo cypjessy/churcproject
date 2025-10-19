@@ -115,8 +115,8 @@ interface AdminContextType {
   setEditEventSheetOpen: (isOpen: boolean) => void;
   selectedEvent: Event | null;
   setSelectedEvent: (event: Event | null) => void;
-  isAddUsherSheetOpen: boolean;
-  setAddUsherSheetOpen: (isOpen: boolean) => void;
+  isAddUsherDialogOpen: boolean;
+  setAddUsherDialogOpen: (isOpen: boolean) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -176,7 +176,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [selectedSermon, setSelectedSermon] = useState<Sermon | null>(null);
   const [isEditEventSheetOpen, setEditEventSheetOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
-  const [isAddUsherSheetOpen, setAddUsherSheetOpen] = useState(false);
+  const [isAddUsherDialogOpen, setAddUsherDialogOpen] = useState(false);
 
   const [refetchNonce, setRefetchNonce] = useState(0);
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
@@ -344,8 +344,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setEditEventSheetOpen,
     selectedEvent,
     setSelectedEvent,
-    isAddUsherSheetOpen,
-    setAddUsherSheetOpen,
+    isAddUsherDialogOpen,
+    setAddUsherDialogOpen,
   };
   
   if (isAuthLoading) {

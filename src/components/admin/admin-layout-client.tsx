@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -16,7 +17,7 @@ import { Sun, Moon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AdminHeader } from './admin-header';
 import { AnimatedHamburgerIcon } from './AnimatedHamburgerIcon';
-import { AddUsherSheet } from './ushering/add-usher-sheet';
+import { AddUsherDialog } from './ushering/add-usher-dialog';
 
 export default function AdminLayoutClient({
   children,
@@ -45,8 +46,8 @@ export default function AdminLayoutClient({
     isSidebarOpen,
     setSidebarOpen,
     toggleSidebar,
-    isAddUsherSheetOpen,
-    setAddUsherSheetOpen,
+    isAddUsherDialogOpen,
+    setAddUsherDialogOpen,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -131,9 +132,9 @@ export default function AdminLayoutClient({
         onOpenChange={setEditEventSheetOpen}
         event={selectedEvent}
       />
-      <AddUsherSheet
-        isOpen={isAddUsherSheetOpen}
-        onOpenChange={setAddUsherSheetOpen}
+      <AddUsherDialog
+        isOpen={isAddUsherDialogOpen}
+        onOpenChange={setAddUsherDialogOpen}
       />
     </>
   );
