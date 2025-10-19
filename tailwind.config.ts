@@ -2,6 +2,8 @@
 import type {Config} from 'tailwindcss';
 const { fontFamily } = require("tailwindcss/defaultTheme")
 
+// The following config is the default one from shadcn/ui.
+// A small change is sometimes needed to bust the build cache.
 export default {
   darkMode: "class",
   content: [
