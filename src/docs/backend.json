@@ -15,13 +15,22 @@
           "format": "email",
           "description": "The email address of the admin user."
         },
+        "role": {
+            "type": "string",
+            "enum": ["superadmin", "leader"],
+            "description": "The role of the admin user."
+        },
+        "department": {
+            "type": "string",
+            "description": "The department the user leads, if applicable."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
           "description": "Timestamp indicating when the login was created in Firestore."
         }
       },
-      "required": ["uid", "email", "createdAt"]
+      "required": ["uid", "email", "role", "createdAt"]
     },
     "Event": {
       "title": "Event",
@@ -622,6 +631,78 @@
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
+    "SundaySchoolMember": {
+      "title": "Sunday School Member",
+      "type": "object",
+      "description": "A Sunday School team member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["single", "married"],
+          "description": "The marital status of the member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the member."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the Sunday School."
+        }
+      },
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
+    "ProtocolMember": {
+      "title": "Protocol Member",
+      "type": "object",
+      "description": "A protocol department member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the protocol member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["single", "married"],
+          "description": "The marital status of the member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the member."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the protocol department."
+        }
+      },
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     }
   },
   "auth": {
@@ -705,9 +786,15 @@
     },
     "/teenMembers/{teenMemberId}": {
       "schema": { "$ref": "#/entities/TeenMember" },
-      "description": "Stores teen department members."
+      "description": "Stores teens department members."
+    },
+    "/sundaySchoolMembers/{sundaySchoolMemberId}": {
+      "schema": { "$ref": "#/entities/SundaySchoolMember" },
+      "description": "Stores Sunday School department members."
+    },
+    "/protocolMembers/{protocolMemberId}": {
+      "schema": { "$ref": "#/entities/ProtocolMember" },
+      "description": "Stores protocol department members."
     }
   }
 }
-
-    
