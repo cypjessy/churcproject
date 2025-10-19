@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -29,28 +29,29 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
-const navigation = [
-  { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+const allNavigation = [
+  { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, role: ['superadmin'] },
   { 
     name: 'Departments', 
     icon: Briefcase,
+    role: ['superadmin', 'leader'],
     children: [
-        { name: 'Ushering', href: '/admin/ushering', icon: ClipboardList, badge: null },
-        { name: 'Security', href: '/admin/security', icon: Shield, badge: null },
-        { name: 'Choir', href: '/admin/choir', icon: Music, badge: null },
-        { name: 'Sanctuary Keepers', href: '/admin/sanctuary-keepers', icon: Trash2, badge: null },
-        { name: 'Teens', href: '/admin/teens', icon: Users, badge: null },
-        { name: 'Sunday School', href: '/admin/sunday-school', icon: BookOpen, badge: null },
-        { name: 'Protocols', href: '/admin/protocols', icon: ClipboardCheck, badge: null },
+        { name: 'Ushering', href: '/admin/ushering', id: 'ushering', icon: ClipboardList, badge: null, role: ['superadmin', 'leader'] },
+        { name: 'Security', href: '/admin/security', id: 'security', icon: Shield, badge: null, role: ['superadmin', 'leader'] },
+        { name: 'Choir', href: '/admin/choir', id: 'choir', icon: Music, badge: null, role: ['superadmin', 'leader'] },
+        { name: 'Sanctuary Keepers', href: '/admin/sanctuary-keepers', id: 'sanctuary-keepers', icon: Trash2, badge: null, role: ['superadmin', 'leader'] },
+        { name: 'Teens', href: '/admin/teens', id: 'teens', icon: Users, badge: null, role: ['superadmin', 'leader'] },
+        { name: 'Sunday School', href: '/admin/sunday-school', id: 'sunday-school', icon: BookOpen, badge: null, role: ['superadmin', 'leader'] },
+        { name: 'Protocols', href: '/admin/protocols', id: 'protocols', icon: ClipboardCheck, badge: null, role: ['superadmin', 'leader'] },
     ]
   },
-  { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null },
-  { name: 'Appointments', href: '/admin/appointments', icon: CalendarClock, badge: 'pendingAppointments' as const },
-  { name: 'Planned Visits', href: '/admin/visits', icon: UserCheck, badge: 'unreadVisits' as const },
-  { name: 'Members', href: '/admin/members', icon: Users, badge: null },
-  { name: 'Events', href: '/admin/events', icon: Calendar, badge: null },
-  { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null },
-  { name: 'Logins', href: '/admin/logins', icon: Shield, badge: null },
+  { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null, role: ['superadmin'] },
+  { name: 'Appointments', href: '/admin/appointments', icon: CalendarClock, badge: 'pendingAppointments' as const, role: ['superadmin'] },
+  { name: 'Planned Visits', href: '/admin/visits', icon: UserCheck, badge: 'unreadVisits' as const, role: ['superadmin'] },
+  { name: 'Members', href: '/admin/members', icon: Users, badge: null, role: ['superadmin'] },
+  { name: 'Events', href: '/admin/events', icon: Calendar, badge: null, role: ['superadmin'] },
+  { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null, role: ['superadmin'] },
+  { name: 'Logins', href: '/admin/logins', icon: Shield, badge: null, role: ['superadmin'] },
 ];
 
 const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => {
@@ -83,10 +84,29 @@ const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, on
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const { signOut, isSidebarOpen, setSidebarOpen } = useAdmin();
+  const { signOut, isSidebarOpen, setSidebarOpen, currentUserRole } = useAdmin();
   const [openCollapsibles, setOpenCollapsibles] = useState<Record<string, boolean>>({
     'Departments': pathname.startsWith('/admin/ushering') || pathname.startsWith('/admin/security') || pathname.startsWith('/admin/choir') || pathname.startsWith('/admin/sanctuary-keepers') || pathname.startsWith('/admin/teens') || pathname.startsWith('/admin/sunday-school') || pathname.startsWith('/admin/protocols')
   });
+
+  const navigation = useMemo(() => {
+    if (!currentUserRole) return [];
+    if (currentUserRole.role === 'superadmin') return allNavigation;
+
+    // For leaders, filter to show only their department
+    const leaderNav = allNavigation.map(item => {
+        if (item.name === 'Departments' && item.children) {
+            const leaderDepartment = item.children.find(child => child.id === currentUserRole.department);
+            if (leaderDepartment) {
+                // Return a single, non-collapsible item for the leader's department
+                return { ...leaderDepartment, children: undefined };
+            }
+        }
+        return null;
+    }).filter(Boolean); // Filter out nulls
+
+    return leaderNav;
+  }, [currentUserRole]);
 
   const handleLinkClick = () => {
     // Close sidebar on navigation in mobile view
@@ -119,7 +139,7 @@ export function AdminSidebar() {
         <ul className="flex-1 space-y-1">
             {navigation.map((item) => (
                 <li key={item.name}>
-                    {item.children ? (
+                    {item.children && currentUserRole?.role === 'superadmin' ? (
                         <Collapsible open={openCollapsibles[item.name]} onOpenChange={() => toggleCollapsible(item.name)}>
                             <CollapsibleTrigger className="w-full">
                                 <div
@@ -143,7 +163,7 @@ export function AdminSidebar() {
                             </CollapsibleContent>
                         </Collapsible>
                     ) : (
-                        <NavLink item={item} isActive={pathname === item.href} onClick={handleLinkClick} />
+                       item.role.includes(currentUserRole?.role || '') && <NavLink item={item} isActive={pathname === item.href} onClick={handleLinkClick} />
                     )}
                 </li>
             ))}

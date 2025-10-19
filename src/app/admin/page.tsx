@@ -8,15 +8,24 @@ import ChurchLoader from '@/components/ChurchLoader';
 
 export default function AdminRootPage() {
   const router = useRouter();
-  const { isLoading } = useAdmin();
+  const { isLoading, currentUserRole } = useAdmin();
 
   useEffect(() => {
-    // Redirect to the dashboard page once context is ready.
-    if (!isLoading) {
-      router.replace('/admin/dashboard');
+    if (!isLoading && currentUserRole) {
+      if (currentUserRole.role === 'leader') {
+        const departmentPath = currentUserRole.department?.replace(/\s+/g, '-').toLowerCase();
+        if (departmentPath) {
+          router.replace(`/admin/${departmentPath}`);
+        } else {
+          // Fallback if department is not set for a leader, though this shouldn't happen with current UI
+          router.replace('/admin/dashboard'); 
+        }
+      } else {
+        router.replace('/admin/dashboard');
+      }
     }
-  }, [isLoading, router]);
+  }, [isLoading, currentUserRole, router]);
 
-  // Display a loader while the admin context initializes and redirect occurs.
+  // Display a loader while context initializes and redirect occurs.
   return <ChurchLoader message="Loading Command Center..." />;
 }

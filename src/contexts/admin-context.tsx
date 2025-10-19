@@ -9,6 +9,15 @@ import { collection, query, onSnapshot, DocumentData, FirestoreError, orderBy, w
 import { useMediaQuery } from '@/hooks/use-media-query';
 import ChurchLoader from '@/components/ChurchLoader';
 
+export interface Login extends DocumentData {
+  id: string;
+  uid: string;
+  email: string;
+  role: 'superadmin' | 'leader';
+  department?: string;
+  createdAt: Timestamp;
+}
+
 export interface Sermon extends DocumentData {
   id: string;
   title: string;
@@ -137,6 +146,7 @@ interface AdminStats {
 
 interface AdminContextType {
   user: User | null;
+  currentUserRole: Login | null;
   isLoading: boolean;
   isUserLoading: boolean;
   error: FirestoreError | null;
@@ -249,6 +259,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [teenMembers, setTeenMembers] = useState<TeenMember[]>([]);
   const [sundaySchoolMembers, setSundaySchoolMembers] = useState<SundaySchoolMember[]>([]);
   const [protocolMembers, setProtocolMembers] = useState<ProtocolMember[]>([]);
+  const [logins, setLogins] = useState<Login[]>([]);
+  const [currentUserRole, setCurrentUserRole] = useState<Login | null>(null);
   
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
@@ -285,12 +297,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const isAdminPage = pathname.startsWith('/admin');
     
-    // If user is not authenticated, redirect from admin pages.
     if (!isAuthLoading && !user && isAdminPage) {
       router.push('/');
     }
 
-    // If user is authenticated but navigates away from admin, sign them out.
     if (user && !isAdminPage) {
       handleSignOut();
     }
@@ -299,6 +309,16 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setSidebarOpen(isDesktop);
   }, [isDesktop]);
+  
+  useEffect(() => {
+    if (user && logins.length > 0) {
+      const userLoginData = logins.find(login => login.uid === user.uid) || null;
+      setCurrentUserRole(userLoginData);
+    } else {
+      setCurrentUserRole(null);
+    }
+  }, [user, logins]);
+
 
   const toggleSidebar = () => {
     setSidebarOpen(prev => !prev);
@@ -314,6 +334,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     const collections = [
+      { name: 'logins', setState: setLogins, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'members', setState: setMembers, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({
             ...prev,
@@ -402,6 +423,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const value: AdminContextType = {
     user,
+    currentUserRole,
     isLoading,
     isUserLoading: isAuthLoading,
     error,
