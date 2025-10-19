@@ -1,19 +1,12 @@
+
 'use client';
 
 import React from 'react';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, User, Trash2, Heart, Briefcase } from 'lucide-react';
+import { PlusCircle, User, Trash2, Heart, Briefcase, Phone } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +22,64 @@ import { useFirestore } from '@/firebase';
 import { doc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import type { ChoirMember } from '@/contexts/admin-context';
+
+const MemberCard = ({ member, onDelete }: { member: ChoirMember, onDelete: (id: string, name: string) => void }) => {
+    return (
+        <Card className="bg-card border transition-shadow hover:shadow-md">
+            <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                        <div className="bg-accent p-3 rounded-full">
+                            <User className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                        <div>
+                            <p className="font-bold text-lg text-foreground">{member.name}</p>
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Phone className="h-3 w-3" />
+                                <span>{member.phone}</span>
+                            </div>
+                        </div>
+                    </div>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Remove {member.name}?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Are you sure you want to remove {member.name} from the choir?
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                    onClick={() => onDelete(member.id, member.name)}
+                                    className="bg-destructive hover:bg-destructive/90"
+                                >
+                                    Remove
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+                 <div className="flex items-center gap-4 pt-3 border-t border-border">
+                    <Badge variant={member.status === 'married' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5 capitalize">
+                        <Heart className="h-3 w-3" />
+                        {member.status}
+                    </Badge>
+                     <Badge variant={member.category === 'adult' ? 'outline' : 'default'} className="gap-1.5 pl-1.5 capitalize">
+                        <Briefcase className="h-3 w-3" />
+                        {member.category}
+                    </Badge>
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
 
 export function ChoirTeam() {
   const { choirMembers, isLoading, setAddChoirMemberDialogOpen } = useAdmin();
@@ -59,70 +110,14 @@ export function ChoirTeam() {
         </CardHeader>
       <CardContent>
         {isLoading ? (
-            <div className="space-y-4">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-28 w-full" />)}
             </div>
         ) : choirMembers && choirMembers.length > 0 ? (
-            <div className="border rounded-lg">
-                 <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead className="hidden sm:table-cell">Phone</TableHead>
-                            <TableHead className="hidden md:table-cell">Status</TableHead>
-                            <TableHead className="hidden md:table-cell">Category</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {choirMembers.map(member => (
-                            <TableRow key={member.id}>
-                                <TableCell className="font-medium">{member.name}</TableCell>
-                                <TableCell className="hidden sm:table-cell">{member.phone}</TableCell>
-                                <TableCell className="hidden md:table-cell capitalize">
-                                    <Badge variant={member.status === 'married' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5">
-                                        <Heart className="h-3 w-3" />
-                                        {member.status}
-                                    </Badge>
-                                </TableCell>
-                                <TableCell className="hidden md:table-cell capitalize">
-                                     <Badge variant={member.category === 'adult' ? 'outline' : 'default'} className="gap-1.5 pl-1.5">
-                                         <Briefcase className="h-3 w-3" />
-                                         {member.category}
-                                     </Badge>
-                                </TableCell>
-                                <TableCell className="text-right">
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>Remove {member.name}?</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Are you sure you want to remove {member.name} from the choir?
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                <AlertDialogAction
-                                                    onClick={() => handleDelete(member.id, member.name)}
-                                                    className="bg-destructive hover:bg-destructive/90"
-                                                >
-                                                    Remove
-                                                </AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {choirMembers.map(member => (
+                    <MemberCard key={member.id} member={member} onDelete={handleDelete} />
+                ))}
             </div>
         ) : (
             <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
