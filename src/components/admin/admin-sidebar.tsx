@@ -16,6 +16,7 @@ import {
   LogOut,
   Home,
   Shield,
+  ClipboardList,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +24,7 @@ import { Button } from '@/components/ui/button';
 
 const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, badge: null },
+  { name: 'Ushers', href: '/admin/ushering', icon: ClipboardList, badge: null },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null },
   { name: 'Appointments', href: '/admin/appointments', icon: CalendarClock, badge: 'pendingAppointments' as const },
   { name: 'Planned Visits', href: '/admin/visits', icon: UserCheck, badge: 'unreadVisits' as const },

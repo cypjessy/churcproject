@@ -1,6 +1,28 @@
 
 {
   "entities": {
+    "Login": {
+      "title": "Login",
+      "type": "object",
+      "description": "Represents a record of a created admin login.",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The Firebase Authentication user ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The email address of the admin user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the login was created in Firestore."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
     "Event": {
       "title": "Event",
       "type": "object",
@@ -350,6 +372,104 @@
         "members",
         "createdAt"
       ]
+    },
+    "Usher": {
+      "title": "Usher",
+      "type": "object",
+      "description": "An ushering team member.",
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "description": "The ID of the member from the 'members' collection."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the usher."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "team": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D"],
+          "description": "The assigned team for the usher."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the usher is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the ushering team."
+        }
+      },
+      "required": ["memberId", "name", "phone", "team", "isActive", "joinedAt"]
+    },
+    "UsherSchedule": {
+      "title": "Usher Schedule",
+      "type": "object",
+      "description": "A weekly schedule for the ushering teams.",
+      "properties": {
+        "weekStartDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The starting date (e.g., Sunday) of the week for this schedule."
+        },
+        "assignments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "The name of the service (e.g., 'Sunday First Service')."
+              },
+              "team": {
+                "type": "string",
+                "enum": ["A", "B", "C", "D"],
+                "description": "The team assigned to this service."
+              }
+            },
+            "required": ["service", "team"]
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["weekStartDate", "assignments", "createdAt", "updatedAt"]
+    },
+    "UsherAnnouncement": {
+      "title": "Usher Announcement",
+      "type": "object",
+      "description": "An announcement for the ushering department.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the announcement."
+        },
+        "content": {
+          "type": "string",
+          "description": "The main body of the announcement."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "default": false
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "content", "createdAt"]
     }
   },
   "auth": {
@@ -359,6 +479,12 @@
     ]
   },
   "firestore": {
+    "/logins/{loginId}": {
+      "schema": {
+        "$ref": "#/entities/Login"
+      },
+      "description": "Stores a record of created admin logins."
+    },
     "/events/{eventId}": {
       "schema": {
         "$ref": "#/entities/Event"
@@ -400,6 +526,18 @@
         "$ref": "#/entities/HomeChurch"
       },
       "description": "Stores registered home church groups."
+    },
+    "/ushers/{usherId}": {
+      "schema": { "$ref": "#/entities/Usher" },
+      "description": "Stores ushering team members."
+    },
+    "/usherSchedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/UsherSchedule" },
+      "description": "Stores weekly ushering schedules."
+    },
+    "/usherAnnouncements/{announcementId}": {
+      "schema": { "$ref": "#/entities/UsherAnnouncement" },
+      "description": "Stores announcements for ushers."
     }
   }
 }
