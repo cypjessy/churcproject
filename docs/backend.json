@@ -587,14 +587,14 @@
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     },
-    "YouthMember": {
-      "title": "Youth Member",
+    "TeenMember": {
+      "title": "Teen Member",
       "type": "object",
-      "description": "A youth department member.",
+      "description": "A teens department member.",
       "properties": {
         "name": {
           "type": "string",
-          "description": "The full name of the youth member."
+          "description": "The full name of the teen member."
         },
         "phone": {
           "type": "string",
@@ -603,12 +603,12 @@
         "status": {
           "type": "string",
           "enum": ["single", "married"],
-          "description": "The marital status of the youth member."
+          "description": "The marital status of the teen member."
         },
         "category": {
           "type": "string",
           "enum": ["youth", "adult"],
-          "description": "The age category of the youth member."
+          "description": "The age category of the teen member."
         },
         "isActive": {
           "type": "boolean",
@@ -618,7 +618,43 @@
         "joinedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Timestamp when the member joined the youth department."
+          "description": "Timestamp when the member joined the teens department."
+        }
+      },
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
+    "SundaySchoolMember": {
+      "title": "Sunday School Member",
+      "type": "object",
+      "description": "A Sunday School team member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["single", "married"],
+          "description": "The marital status of the member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the member."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the Sunday School."
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
@@ -703,9 +739,13 @@
       "schema": { "$ref": "#/entities/SanctuaryKeeper" },
       "description": "Stores sanctuary keeping team members."
     },
-    "/youthMembers/{youthMemberId}": {
-      "schema": { "$ref": "#/entities/YouthMember" },
-      "description": "Stores youth department members."
+    "/teenMembers/{teenMemberId}": {
+      "schema": { "$ref": "#/entities/TeenMember" },
+      "description": "Stores teens department members."
+    },
+    "/sundaySchoolMembers/{sundaySchoolMemberId}": {
+      "schema": { "$ref": "#/entities/SundaySchoolMember" },
+      "description": "Stores Sunday School department members."
     }
   }
 }
