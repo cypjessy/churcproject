@@ -1,13 +1,11 @@
-
 'use client';
 
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ClipboardList, Users, Calendar, MessageSquare, Settings } from 'lucide-react';
+import { ClipboardList, Users, Calendar } from 'lucide-react';
 import { UsheringDashboard } from '@/components/admin/ushering/ushering-dashboard';
 import { UsherTeam } from '@/components/admin/ushering/usher-team';
 import { UsherSchedules } from '@/components/admin/ushering/usher-schedules';
-import { UsherAnnouncements } from '@/components/admin/ushering/usher-announcements';
 
 export default function UsheringPage() {
     return (
@@ -21,7 +19,7 @@ export default function UsheringPage() {
             </div>
 
             <Tabs defaultValue="dashboard" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+                <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3">
                     <TabsTrigger value="dashboard">
                         <ClipboardList className="mr-2 h-4 w-4" />
                         Dashboard
@@ -34,10 +32,6 @@ export default function UsheringPage() {
                         <Calendar className="mr-2 h-4 w-4" />
                         Schedules
                     </TabsTrigger>
-                    <TabsTrigger value="announcements">
-                        <MessageSquare className="mr-2 h-4 w-4" />
-                        Announcements
-                    </TabsTrigger>
                 </TabsList>
                 <TabsContent value="dashboard" className="mt-6">
                     <UsheringDashboard />
@@ -47,9 +41,6 @@ export default function UsheringPage() {
                 </TabsContent>
                 <TabsContent value="schedules" className="mt-6">
                     <UsherSchedules />
-                </TabsContent>
-                <TabsContent value="announcements" className="mt-6">
-                    <UsherAnnouncements />
                 </TabsContent>
             </Tabs>
         </div>
