@@ -16,6 +16,7 @@ import { Sun, Moon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AdminHeader } from './admin-header';
 import { AnimatedHamburgerIcon } from './AnimatedHamburgerIcon';
+import { AddUsherSheet } from './ushering/add-usher-sheet';
 
 export default function AdminLayoutClient({
   children,
@@ -44,6 +45,8 @@ export default function AdminLayoutClient({
     isSidebarOpen,
     setSidebarOpen,
     toggleSidebar,
+    isAddUsherSheetOpen,
+    setAddUsherSheetOpen,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -127,6 +130,10 @@ export default function AdminLayoutClient({
         isOpen={isEditEventSheetOpen}
         onOpenChange={setEditEventSheetOpen}
         event={selectedEvent}
+      />
+      <AddUsherSheet
+        isOpen={isAddUsherSheetOpen}
+        onOpenChange={setAddUsherSheetOpen}
       />
     </>
   );

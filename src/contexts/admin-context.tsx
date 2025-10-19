@@ -33,6 +33,15 @@ export interface HomeChurch extends DocumentData {
   members: { name: string; phone: string; gender: string; category: string; }[];
 }
 
+export interface Usher extends DocumentData {
+  id: string;
+  memberId: string;
+  name: string;
+  phone: string;
+  team: 'A' | 'B' | 'C' | 'D';
+  isActive: boolean;
+}
+
 interface AdminStats {
   totalMembers: number;
   men: number;
@@ -68,6 +77,7 @@ interface AdminContextType {
   events: Event[];
   sermons: Sermon[];
   families: DocumentData[];
+  ushers: Usher[];
   signOut: () => Promise<void>;
   refetchMembers: () => void;
   isSidebarOpen: boolean;
@@ -94,6 +104,8 @@ interface AdminContextType {
   setEditEventSheetOpen: (isOpen: boolean) => void;
   selectedEvent: Event | null;
   setSelectedEvent: (event: Event | null) => void;
+  isAddUsherSheetOpen: boolean;
+  setAddUsherSheetOpen: (isOpen: boolean) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -139,6 +151,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<Event[]>([]);
   const [sermons, setSermons] = useState<Sermon[]>([]);
   const [families, setFamilies] = useState<DocumentData[]>([]);
+  const [ushers, setUshers] = useState<Usher[]>([]);
   
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
@@ -151,6 +164,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [selectedSermon, setSelectedSermon] = useState<Sermon | null>(null);
   const [isEditEventSheetOpen, setEditEventSheetOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [isAddUsherSheetOpen, setAddUsherSheetOpen] = useState(false);
 
   const [refetchNonce, setRefetchNonce] = useState(0);
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
@@ -248,6 +262,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       }},
       { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
+      { name: 'ushers', setState: setUshers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
     ];
 
     const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
@@ -288,6 +303,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     events,
     sermons,
     families,
+    ushers,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,
@@ -314,6 +330,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setEditEventSheetOpen,
     selectedEvent,
     setSelectedEvent,
+    isAddUsherSheetOpen,
+    setAddUsherSheetOpen,
   };
   
   if (isAuthLoading) {
