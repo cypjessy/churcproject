@@ -52,6 +52,15 @@ export interface UsherSchedule extends DocumentData {
     }[];
 }
 
+export interface SecurityMember extends DocumentData {
+  id: string;
+  name: string;
+  phone: string;
+  team: 'A' | 'B' | 'C' | 'D';
+  isActive: boolean;
+  joinedAt: Timestamp;
+}
+
 interface AdminStats {
   totalMembers: number;
   men: number;
@@ -89,6 +98,7 @@ interface AdminContextType {
   families: DocumentData[];
   ushers: Usher[];
   usherSchedules: UsherSchedule[];
+  securityMembers: SecurityMember[];
   signOut: () => Promise<void>;
   refetchMembers: () => void;
   isSidebarOpen: boolean;
@@ -164,6 +174,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [families, setFamilies] = useState<DocumentData[]>([]);
   const [ushers, setUshers] = useState<Usher[]>([]);
   const [usherSchedules, setUsherSchedules] = useState<UsherSchedule[]>([]);
+  const [securityMembers, setSecurityMembers] = useState<SecurityMember[]>([]);
   
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
@@ -276,6 +287,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
       { name: 'ushers', setState: setUshers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'usherSchedules', setState: setUsherSchedules, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
+      { name: 'securityMembers', setState: setSecurityMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
     ];
 
     const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
@@ -318,6 +330,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     families,
     ushers,
     usherSchedules,
+    securityMembers,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,

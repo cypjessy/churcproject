@@ -32,6 +32,7 @@ const navigation = [
     icon: Briefcase,
     children: [
         { name: 'Ushering', href: '/admin/ushering', icon: ClipboardList, badge: null },
+        { name: 'Security', href: '/admin/security', icon: Shield, badge: null },
     ]
   },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null },
@@ -75,7 +76,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const { signOut, isSidebarOpen, setSidebarOpen } = useAdmin();
   const [openCollapsibles, setOpenCollapsibles] = useState<Record<string, boolean>>({
-    'Departments': pathname.startsWith('/admin/ushering') // Default open if active
+    'Departments': pathname.startsWith('/admin/ushering') || pathname.startsWith('/admin/security')
   });
 
   const handleLinkClick = () => {
