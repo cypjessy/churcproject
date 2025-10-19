@@ -102,6 +102,16 @@ export interface SundaySchoolMember extends DocumentData {
   joinedAt: Timestamp;
 }
 
+export interface ProtocolMember extends DocumentData {
+  id: string;
+  name: string;
+  phone: string;
+  status: 'single' | 'married';
+  category: 'youth' | 'adult';
+  isActive: boolean;
+  joinedAt: Timestamp;
+}
+
 
 interface AdminStats {
   totalMembers: number;
@@ -145,6 +155,7 @@ interface AdminContextType {
   sanctuaryKeepers: SanctuaryKeeper[];
   teenMembers: TeenMember[];
   sundaySchoolMembers: SundaySchoolMember[];
+  protocolMembers: ProtocolMember[];
   signOut: () => Promise<void>;
   refetchMembers: () => void;
   isSidebarOpen: boolean;
@@ -183,6 +194,8 @@ interface AdminContextType {
   setAddTeenMemberDialogOpen: (isOpen: boolean) => void;
   isAddSundaySchoolMemberDialogOpen: boolean;
   setAddSundaySchoolMemberDialogOpen: (isOpen: boolean) => void;
+  isAddProtocolMemberDialogOpen: boolean;
+  setAddProtocolMemberDialogOpen: (isOpen: boolean) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -235,6 +248,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [sanctuaryKeepers, setSanctuaryKeepers] = useState<SanctuaryKeeper[]>([]);
   const [teenMembers, setTeenMembers] = useState<TeenMember[]>([]);
   const [sundaySchoolMembers, setSundaySchoolMembers] = useState<SundaySchoolMember[]>([]);
+  const [protocolMembers, setProtocolMembers] = useState<ProtocolMember[]>([]);
   
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
@@ -253,6 +267,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [isAddSanctuaryKeeperDialogOpen, setAddSanctuaryKeeperDialogOpen] = useState(false);
   const [isAddTeenMemberDialogOpen, setAddTeenMemberDialogOpen] = useState(false);
   const [isAddSundaySchoolMemberDialogOpen, setAddSundaySchoolMemberDialogOpen] = useState(false);
+  const [isAddProtocolMemberDialogOpen, setAddProtocolMemberDialogOpen] = useState(false);
 
   const [refetchNonce, setRefetchNonce] = useState(0);
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
@@ -357,6 +372,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'sanctuaryKeepers', setState: setSanctuaryKeepers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'teenMembers', setState: setTeenMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'sundaySchoolMembers', setState: setSundaySchoolMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
+      { name: 'protocolMembers', setState: setProtocolMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
     ];
 
     const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
@@ -404,6 +420,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     sanctuaryKeepers,
     teenMembers,
     sundaySchoolMembers,
+    protocolMembers,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,
@@ -442,6 +459,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setAddTeenMemberDialogOpen,
     isAddSundaySchoolMemberDialogOpen,
     setAddSundaySchoolMemberDialogOpen,
+    isAddProtocolMemberDialogOpen,
+    setAddProtocolMemberDialogOpen,
   };
   
   if (isAuthLoading) {

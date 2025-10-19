@@ -658,6 +658,42 @@
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
+    "ProtocolMember": {
+      "title": "Protocol Member",
+      "type": "object",
+      "description": "A protocol department member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the protocol member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["single", "married"],
+          "description": "The marital status of the member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the member."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the protocol department."
+        }
+      },
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     }
   },
   "auth": {
@@ -746,6 +782,10 @@
     "/sundaySchoolMembers/{sundaySchoolMemberId}": {
       "schema": { "$ref": "#/entities/SundaySchoolMember" },
       "description": "Stores Sunday School department members."
+    },
+    "/protocolMembers/{protocolMemberId}": {
+      "schema": { "$ref": "#/entities/ProtocolMember" },
+      "description": "Stores protocol department members."
     }
   }
 }

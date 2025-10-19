@@ -23,6 +23,7 @@ import { AddChoirMemberDialog } from './choir/add-choir-member-dialog';
 import { AddSanctuaryKeeperDialog } from './sanctuary-keepers/add-sanctuary-keeper-dialog';
 import { AddTeenMemberDialog } from './teens/add-teen-member-dialog';
 import { AddSundaySchoolMemberDialog } from './sunday-school/add-sunday-school-member-dialog';
+import { AddProtocolMemberDialog } from './protocols/add-protocol-member-dialog';
 
 export default function AdminLayoutClient({
   children,
@@ -63,6 +64,8 @@ export default function AdminLayoutClient({
     setAddTeenMemberDialogOpen,
     isAddSundaySchoolMemberDialogOpen,
     setAddSundaySchoolMemberDialogOpen,
+    isAddProtocolMemberDialogOpen,
+    setAddProtocolMemberDialogOpen,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -170,6 +173,10 @@ export default function AdminLayoutClient({
       <AddSundaySchoolMemberDialog
         isOpen={isAddSundaySchoolMemberDialogOpen}
         onOpenChange={setAddSundaySchoolMemberDialogOpen}
+      />
+      <AddProtocolMemberDialog
+        isOpen={isAddProtocolMemberDialogOpen}
+        onOpenChange={setAddProtocolMemberDialogOpen}
       />
     </>
   );

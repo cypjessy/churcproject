@@ -21,7 +21,8 @@ import {
   ChevronDown,
   Music,
   Trash2,
-  BookOpen
+  BookOpen,
+  ClipboardCheck
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +41,7 @@ const navigation = [
         { name: 'Sanctuary Keepers', href: '/admin/sanctuary-keepers', icon: Trash2, badge: null },
         { name: 'Teens', href: '/admin/teens', icon: Users, badge: null },
         { name: 'Sunday School', href: '/admin/sunday-school', icon: BookOpen, badge: null },
+        { name: 'Protocols', href: '/admin/protocols', icon: ClipboardCheck, badge: null },
     ]
   },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null },
@@ -83,7 +85,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const { signOut, isSidebarOpen, setSidebarOpen } = useAdmin();
   const [openCollapsibles, setOpenCollapsibles] = useState<Record<string, boolean>>({
-    'Departments': pathname.startsWith('/admin/ushering') || pathname.startsWith('/admin/security') || pathname.startsWith('/admin/choir') || pathname.startsWith('/admin/sanctuary-keepers') || pathname.startsWith('/admin/teens') || pathname.startsWith('/admin/sunday-school')
+    'Departments': pathname.startsWith('/admin/ushering') || pathname.startsWith('/admin/security') || pathname.startsWith('/admin/choir') || pathname.startsWith('/admin/sanctuary-keepers') || pathname.startsWith('/admin/teens') || pathname.startsWith('/admin/sunday-school') || pathname.startsWith('/admin/protocols')
   });
 
   const handleLinkClick = () => {

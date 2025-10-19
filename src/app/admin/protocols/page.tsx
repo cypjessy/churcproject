@@ -1,0 +1,21 @@
+
+'use client';
+
+import React from 'react';
+import { ClipboardCheck } from 'lucide-react';
+import { ProtocolTeam } from '@/components/admin/protocols/protocol-team';
+
+export default function ProtocolsPage() {
+    return (
+        <div className="space-y-6">
+            <div className="flex items-center gap-4">
+                <ClipboardCheck className="h-8 w-8 text-primary" />
+                <div>
+                    <h1 className="text-3xl font-bold text-foreground">Protocols Department</h1>
+                    <p className="text-muted-foreground mt-1">Manage all members of the protocols department.</p>
+                </div>
+            </div>
+            <ProtocolTeam />
+        </div>
+    )
+}
