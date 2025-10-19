@@ -428,20 +428,13 @@
                 "type": "string",
                 "description": "The name of the service (e.g., 'Sunday First Service')."
               },
-              "ushers": {
-                "type": "array",
-                "description": "List of ushers assigned to this service.",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "usherId": { "type": "string" },
-                    "usherName": { "type": "string" }
-                  },
-                  "required": ["usherId", "usherName"]
-                }
+              "team": {
+                "type": "string",
+                "enum": ["A", "B", "C", "D"],
+                "description": "The team assigned to this service."
               }
             },
-            "required": ["service", "ushers"]
+            "required": ["service", "team"]
           }
         },
         "createdAt": {
