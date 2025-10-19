@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -11,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 
 // NOTE: This is a single-file premium blog page component meant as a starting point.
 // Replace mock data and `fetchPosts()` with your real API / Firebase calls.
@@ -157,38 +157,37 @@ export default function PremiumBlogPage() {
           )}
 
           {/* Post list */}
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {paged.map((p) => (
-              <article key={p.id} className="border rounded-lg p-4 hover:shadow-lg transition">
-                <div className="flex items-start gap-4">
-                  <div className="w-28 h-20 relative overflow-hidden rounded-md flex-shrink-0">
-                    <Image src={p.coverUrl || "/cover.jpg"} alt={p.title} fill style={{ objectFit: "cover" }} />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="text-lg font-semibold">{p.title}</h3>
-                        <p className="text-sm text-muted-foreground">{p.excerpt}</p>
-                        <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                          <User className="w-3 h-3" /> {p.author.name}
-                          <span className="mx-1">•</span>
-                          <Calendar className="w-3 h-3" /> {format(new Date(p.publishedAt), "MMM d, yyyy")}
-                          <span className="mx-1">•</span>
+              <Card key={p.id} className="overflow-hidden flex flex-col group">
+                <div className="relative h-48">
+                  <Image src={p.coverUrl || "/cover.jpg"} alt={p.title} fill style={{ objectFit: "cover" }} className="transition-transform duration-300 group-hover:scale-105" />
+                </div>
+                <CardContent className="flex-grow">
+                  <div className="flex flex-col h-full">
+                    <div className="flex-grow">
+                      <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                           <span className="inline-flex items-center gap-1"><Tag className="w-3 h-3" /> {p.tags.join(", ")}</span>
-                        </div>
                       </div>
-                      <div className="text-right">
-                        <div className="text-sm text-muted-foreground">{p.readTime}</div>
-                        <div className="mt-2 flex items-center gap-2">
-                          <Button variant="ghost" onClick={() => setActive(p)}>Read</Button>
-                          <Button variant="ghost" onClick={() => alert('Share dialog') }><Heart className="w-4 h-4" /></Button>
-                        </div>
-                      </div>
+                      <h3 className="text-lg font-semibold mt-2">{p.title}</h3>
+                      <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.excerpt}</p>
+                    </div>
+                    <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+                       <div className="flex items-center gap-2">
+                         <User className="w-3 h-3" /> {p.author.name}
+                       </div>
+                       <span>{format(new Date(p.publishedAt), "MMM d, yyyy")}</span>
                     </div>
                   </div>
-                </div>
-              </article>
+                </CardContent>
+                <CardFooter className="bg-muted/50 p-2">
+                    <Button variant="ghost" className="w-full justify-center" onClick={() => setActive(p)}>
+                      Read More
+                    </Button>
+                </CardFooter>
+              </Card>
             ))}
+          </div>
 
             {/* Pagination */}
             <div className="flex items-center justify-between">
@@ -198,7 +197,6 @@ export default function PremiumBlogPage() {
                 <Button variant="outline" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>Next</Button>
               </div>
             </div>
-          </div>
         </main>
 
         {/* Sidebar */}
@@ -207,9 +205,9 @@ export default function PremiumBlogPage() {
             <CardContent>
               <h4 className="font-semibold mb-2">Categories</h4>
               <div className="flex flex-wrap gap-2">
-                <button className={`px-3 py-1 rounded-full text-sm ${!selectedTag ? 'bg-primary text-white' : 'bg-muted/60'}`} onClick={() => setSelectedTag(null)}>All</button>
+                <button className={cn(`px-3 py-1 rounded-full text-sm`, !selectedTag ? 'bg-primary text-white' : 'bg-muted hover:bg-muted/80')} onClick={() => setSelectedTag(null)}>All</button>
                 {allTags.map((t) => (
-                  <button key={t} className={`px-3 py-1 rounded-full text-sm ${selectedTag === t ? 'bg-primary text-white' : 'bg-muted/60'}`} onClick={() => setSelectedTag(t)}>{t}</button>
+                  <button key={t} className={cn(`px-3 py-1 rounded-full text-sm`, selectedTag === t ? 'bg-primary text-white' : 'bg-muted hover:bg-muted/80')} onClick={() => setSelectedTag(t)}>{t}</button>
                 ))}
               </div>
             </CardContent>
