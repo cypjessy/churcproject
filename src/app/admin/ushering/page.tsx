@@ -2,10 +2,9 @@
 
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ClipboardList, Users, Calendar } from 'lucide-react';
+import { ClipboardList, Users } from 'lucide-react';
 import { UsheringDashboard } from '@/components/admin/ushering/ushering-dashboard';
 import { UsherTeam } from '@/components/admin/ushering/usher-team';
-import { UsherSchedules } from '@/components/admin/ushering/usher-schedules';
 
 export default function UsheringPage() {
     return (
@@ -14,12 +13,12 @@ export default function UsheringPage() {
                 <ClipboardList className="h-8 w-8 text-primary" />
                 <div>
                     <h1 className="text-3xl font-bold text-foreground">Ushering Department</h1>
-                    <p className="text-muted-foreground mt-1">Manage team members, schedules, and announcements.</p>
+                    <p className="text-muted-foreground mt-1">Manage team members and view department stats.</p>
                 </div>
             </div>
 
             <Tabs defaultValue="dashboard" className="w-full">
-                <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3">
+                <TabsList className="grid w-full grid-cols-1 sm:grid-cols-2">
                     <TabsTrigger value="dashboard">
                         <ClipboardList className="mr-2 h-4 w-4" />
                         Dashboard
@@ -28,19 +27,12 @@ export default function UsheringPage() {
                         <Users className="mr-2 h-4 w-4" />
                         Team
                     </TabsTrigger>
-                    <TabsTrigger value="schedules">
-                        <Calendar className="mr-2 h-4 w-4" />
-                        Schedules
-                    </TabsTrigger>
                 </TabsList>
                 <TabsContent value="dashboard" className="mt-6">
                     <UsheringDashboard />
                 </TabsContent>
                 <TabsContent value="team" className="mt-6">
                     <UsherTeam />
-                </TabsContent>
-                <TabsContent value="schedules" className="mt-6">
-                    <UsherSchedules />
                 </TabsContent>
             </Tabs>
         </div>
