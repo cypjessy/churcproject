@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -18,6 +19,7 @@ import { AdminHeader } from './admin-header';
 import { AnimatedHamburgerIcon } from './AnimatedHamburgerIcon';
 import { AddUsherDialog } from './ushering/add-usher-dialog';
 import { AddSecurityMemberDialog } from './security/add-security-member-dialog';
+import { AddChoirMemberDialog } from './choir/add-choir-member-dialog';
 
 export default function AdminLayoutClient({
   children,
@@ -50,6 +52,8 @@ export default function AdminLayoutClient({
     setAddUsherDialogOpen,
     isAddSecurityMemberDialogOpen,
     setAddSecurityMemberDialogOpen,
+    isAddChoirMemberDialogOpen,
+    setAddChoirMemberDialogOpen,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -142,6 +146,12 @@ export default function AdminLayoutClient({
         isOpen={isAddSecurityMemberDialogOpen}
         onOpenChange={setAddSecurityMemberDialogOpen}
       />
+      <AddChoirMemberDialog
+        isOpen={isAddChoirMemberDialogOpen}
+        onOpenChange={setAddChoirMemberDialogOpen}
+      />
     </>
   );
 }
+
+    

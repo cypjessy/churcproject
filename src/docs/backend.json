@@ -509,6 +509,37 @@
         }
       },
       "required": ["name", "phone", "team", "isActive", "joinedAt"]
+    },
+    "ChoirMember": {
+      "title": "Choir Member",
+      "type": "object",
+      "description": "A choir team member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the choir member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "voicePart": {
+          "type": "string",
+          "enum": ["Soprano", "Alto", "Tenor", "Bass"],
+          "description": "The member's voice part."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the choir."
+        }
+      },
+      "required": ["name", "phone", "voicePart", "isActive", "joinedAt"]
     }
   },
   "auth": {
@@ -581,6 +612,12 @@
     "/securityMembers/{securityMemberId}": {
         "schema": { "$ref": "#/entities/SecurityMember"},
         "description": "Stores security team members."
+    },
+    "/choirMembers/{choirMemberId}": {
+      "schema": { "$ref": "#/entities/ChoirMember" },
+      "description": "Stores choir team members."
     }
   }
 }
+
+    

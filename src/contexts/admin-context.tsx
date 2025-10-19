@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -60,6 +61,16 @@ export interface SecurityMember extends DocumentData {
   joinedAt: Timestamp;
 }
 
+export interface ChoirMember extends DocumentData {
+  id: string;
+  name: string;
+  phone: string;
+  voicePart: 'Soprano' | 'Alto' | 'Tenor' | 'Bass';
+  isActive: boolean;
+  joinedAt: Timestamp;
+}
+
+
 interface AdminStats {
   totalMembers: number;
   men: number;
@@ -98,6 +109,7 @@ interface AdminContextType {
   ushers: Usher[];
   usherSchedules: UsherSchedule[];
   securityMembers: SecurityMember[];
+  choirMembers: ChoirMember[];
   signOut: () => Promise<void>;
   refetchMembers: () => void;
   isSidebarOpen: boolean;
@@ -128,6 +140,8 @@ interface AdminContextType {
   setAddUsherDialogOpen: (isOpen: boolean) => void;
   isAddSecurityMemberDialogOpen: boolean;
   setAddSecurityMemberDialogOpen: (isOpen: boolean) => void;
+  isAddChoirMemberDialogOpen: boolean;
+  setAddChoirMemberDialogOpen: (isOpen: boolean) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -176,6 +190,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [ushers, setUshers] = useState<Usher[]>([]);
   const [usherSchedules, setUsherSchedules] = useState<UsherSchedule[]>([]);
   const [securityMembers, setSecurityMembers] = useState<SecurityMember[]>([]);
+  const [choirMembers, setChoirMembers] = useState<ChoirMember[]>([]);
   
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
@@ -190,6 +205,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [isAddUsherDialogOpen, setAddUsherDialogOpen] = useState(false);
   const [isAddSecurityMemberDialogOpen, setAddSecurityMemberDialogOpen] = useState(false);
+  const [isAddChoirMemberDialogOpen, setAddChoirMemberDialogOpen] = useState(false);
 
   const [refetchNonce, setRefetchNonce] = useState(0);
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
@@ -290,6 +306,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'ushers', setState: setUshers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'usherSchedules', setState: setUsherSchedules, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'securityMembers', setState: setSecurityMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
+      { name: 'choirMembers', setState: setChoirMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
     ];
 
     const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
@@ -333,6 +350,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     ushers,
     usherSchedules,
     securityMembers,
+    choirMembers,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,
@@ -363,6 +381,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setAddUsherDialogOpen,
     isAddSecurityMemberDialogOpen,
     setAddSecurityMemberDialogOpen,
+    isAddChoirMemberDialogOpen,
+    setAddChoirMemberDialogOpen,
   };
   
   if (isAuthLoading) {
@@ -387,3 +407,5 @@ export function useAdmin() {
   }
   return context;
 }
+
+    
