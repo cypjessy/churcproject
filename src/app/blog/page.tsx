@@ -207,7 +207,7 @@ export default function PremiumBlogPage() {
         </main>
 
         {/* Sidebar */}
-        <aside className="space-y-6">
+        <aside className="lg:sticky lg:top-24 space-y-6 self-start">
           <Card>
             <CardContent>
               <h4 className="font-semibold mb-2">Categories</h4>
