@@ -35,7 +35,7 @@ const assignmentSchema = z.object({
 
 const createScheduleSchema = z.object({
   weekStartDate: z.date({ required_error: 'A start date for the week is required.' }),
-  assignments: z.array(assignmentSchema).min(1, 'Please add at least one service assignment.'),
+  assignments: z.array(assignmentSchema),
 });
 
 type CreateScheduleFormValues = z.infer<typeof createScheduleSchema>;
@@ -73,6 +73,16 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
 
   const onSubmit = async (values: CreateScheduleFormValues) => {
     if (!firestore) return;
+
+    // A schedule should have at least one assignment
+    if(values.assignments.length === 0){
+      toast({
+        title: 'Empty Schedule',
+        description: 'Please add at least one service assignment.',
+        variant: 'destructive',
+      });
+      return;
+    }
 
     setIsSubmitting(true);
     try {
