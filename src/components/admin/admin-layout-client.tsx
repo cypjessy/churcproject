@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -18,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { AdminHeader } from './admin-header';
 import { AnimatedHamburgerIcon } from './AnimatedHamburgerIcon';
 import { AddUsherDialog } from './ushering/add-usher-dialog';
+import { AddSecurityMemberDialog } from './security/add-security-member-dialog';
 
 export default function AdminLayoutClient({
   children,
@@ -48,6 +48,8 @@ export default function AdminLayoutClient({
     toggleSidebar,
     isAddUsherDialogOpen,
     setAddUsherDialogOpen,
+    isAddSecurityMemberDialogOpen,
+    setAddSecurityMemberDialogOpen,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -135,6 +137,10 @@ export default function AdminLayoutClient({
       <AddUsherDialog
         isOpen={isAddUsherDialogOpen}
         onOpenChange={setAddUsherDialogOpen}
+      />
+      <AddSecurityMemberDialog
+        isOpen={isAddSecurityMemberDialogOpen}
+        onOpenChange={setAddSecurityMemberDialogOpen}
       />
     </>
   );

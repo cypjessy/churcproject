@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -127,6 +126,8 @@ interface AdminContextType {
   setSelectedEvent: (event: Event | null) => void;
   isAddUsherDialogOpen: boolean;
   setAddUsherDialogOpen: (isOpen: boolean) => void;
+  isAddSecurityMemberDialogOpen: boolean;
+  setAddSecurityMemberDialogOpen: (isOpen: boolean) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -188,6 +189,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [isEditEventSheetOpen, setEditEventSheetOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [isAddUsherDialogOpen, setAddUsherDialogOpen] = useState(false);
+  const [isAddSecurityMemberDialogOpen, setAddSecurityMemberDialogOpen] = useState(false);
 
   const [refetchNonce, setRefetchNonce] = useState(0);
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
@@ -359,6 +361,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setSelectedEvent,
     isAddUsherDialogOpen,
     setAddUsherDialogOpen,
+    isAddSecurityMemberDialogOpen,
+    setAddSecurityMemberDialogOpen,
   };
   
   if (isAuthLoading) {
