@@ -2,12 +2,12 @@
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { Users, Calendar, CheckSquare } from 'lucide-react';
+import { Users, Calendar, CheckSquare, Briefcase } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function UsheringDashboard() {
-  const { ushers, usherSchedules, isLoading } = useAdmin();
+  const { ushers, isLoading } = useAdmin();
 
   if (isLoading) {
     return (
@@ -17,17 +17,7 @@ export function UsheringDashboard() {
     )
   }
 
-  const nextSunday = new Date();
-  nextSunday.setDate(nextSunday.getDate() + (7 - nextSunday.getDay()) % 7);
-  
-  const thisWeekSchedule = usherSchedules?.find(s => {
-    const startDate = s.weekStartDate.toDate();
-    return startDate.getDate() === nextSunday.getDate() &&
-           startDate.getMonth() === nextSunday.getMonth() &&
-           startDate.getFullYear() === nextSunday.getFullYear();
-  });
-
-  const ushersOnDuty = thisWeekSchedule ? thisWeekSchedule.assignments.reduce((acc, curr) => acc + curr.ushers.length, 0) : 0;
+  const adultUshers = ushers?.filter(u => u.category === 'adult').length || 0;
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -43,12 +33,12 @@ export function UsheringDashboard() {
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Ushers on Duty (This Week)</CardTitle>
-          <CheckSquare className="h-4 w-4 text-muted-foreground" />
+          <CardTitle className="text-sm font-medium">Adult Ushers</CardTitle>
+          <Briefcase className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{ushersOnDuty}</div>
-          <p className="text-xs text-muted-foreground">assignments for this week</p>
+          <div className="text-2xl font-bold">{adultUshers}</div>
+          <p className="text-xs text-muted-foreground">members from the adult category</p>
         </CardContent>
       </Card>
     </div>
