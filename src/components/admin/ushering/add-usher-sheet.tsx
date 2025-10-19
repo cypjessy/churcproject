@@ -1,11 +1,11 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore, useAdmin } from '@/contexts/admin-context';
+import { useAdmin } from '@/contexts/admin-context';
+import { useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp, getDocs, query, where } from 'firebase/firestore';
 import {
   Dialog,
@@ -20,7 +20,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, UserPlus } from 'lucide-react';
-import { useFirebase } from '@/firebase';
 
 const addUsherSchema = z.object({
   memberId: z.string().min(1, 'Please select a member.'),
@@ -35,7 +34,7 @@ interface AddUsherSheetProps {
 
 export function AddUsherSheet({ isOpen, onOpenChange }: AddUsherSheetProps) {
   const { toast } = useToast();
-  const { firestore } = useFirebase();
+  const firestore = useFirestore();
   const { members: allMembers, ushers: allUshers } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
