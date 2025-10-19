@@ -65,7 +65,8 @@ export interface ChoirMember extends DocumentData {
   id: string;
   name: string;
   phone: string;
-  voicePart: 'Soprano' | 'Alto' | 'Tenor' | 'Bass';
+  status: 'single' | 'married';
+  category: 'youth' | 'adult';
   isActive: boolean;
   joinedAt: Timestamp;
 }
@@ -407,5 +408,3 @@ export function useAdmin() {
   }
   return context;
 }
-
-    

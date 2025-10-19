@@ -523,10 +523,15 @@
           "type": "string",
           "description": "Contact phone number."
         },
-        "voicePart": {
+        "status": {
           "type": "string",
-          "enum": ["Soprano", "Alto", "Tenor", "Bass"],
-          "description": "The member's voice part."
+          "enum": ["single", "married"],
+          "description": "The marital status of the choir member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the choir member."
         },
         "isActive": {
           "type": "boolean",
@@ -539,7 +544,7 @@
           "description": "Timestamp when the member joined the choir."
         }
       },
-      "required": ["name", "phone", "voicePart", "isActive", "joinedAt"]
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     }
   },
   "auth": {
@@ -619,5 +624,3 @@
     }
   }
 }
-
-    

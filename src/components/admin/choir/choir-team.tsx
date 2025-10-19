@@ -1,10 +1,9 @@
-
 'use client';
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, User, Trash2, Mic } from 'lucide-react';
+import { PlusCircle, User, Trash2, Heart, Briefcase } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -72,7 +71,8 @@ export function ChoirTeam() {
                         <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead className="hidden sm:table-cell">Phone</TableHead>
-                            <TableHead className="hidden md:table-cell">Voice Part</TableHead>
+                            <TableHead className="hidden md:table-cell">Status</TableHead>
+                            <TableHead className="hidden md:table-cell">Category</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -82,10 +82,16 @@ export function ChoirTeam() {
                                 <TableCell className="font-medium">{member.name}</TableCell>
                                 <TableCell className="hidden sm:table-cell">{member.phone}</TableCell>
                                 <TableCell className="hidden md:table-cell capitalize">
-                                    <Badge variant='secondary' className="gap-1.5 pl-1.5">
-                                        <Mic className="h-3 w-3" />
-                                        {member.voicePart}
+                                    <Badge variant={member.status === 'married' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5">
+                                        <Heart className="h-3 w-3" />
+                                        {member.status}
                                     </Badge>
+                                </TableCell>
+                                <TableCell className="hidden md:table-cell capitalize">
+                                     <Badge variant={member.category === 'adult' ? 'outline' : 'default'} className="gap-1.5 pl-1.5">
+                                         <Briefcase className="h-3 w-3" />
+                                         {member.category}
+                                     </Badge>
                                 </TableCell>
                                 <TableCell className="text-right">
                                     <AlertDialog>
@@ -131,5 +137,3 @@ export function ChoirTeam() {
     </Card>
   );
 }
-
-    
