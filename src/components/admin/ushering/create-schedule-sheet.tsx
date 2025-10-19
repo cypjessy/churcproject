@@ -133,7 +133,7 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
                     <div className="space-y-4">
                         <h3 className="text-md font-medium">Service Assignments</h3>
                         {fields.map((field, index) => (
-                           <div key={field.id} className="space-y-4 p-4 border rounded-lg relative">
+                           <div key={field.id} className="space-y-4 p-4 border rounded-lg relative pr-12">
                                 <FormField control={form.control} name={`assignments.${index}.service`} render={({ field }) => (
                                     <FormItem><FormLabel>Service</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl>
                                     <SelectTrigger><SelectValue placeholder="Select a service..." /></SelectTrigger></FormControl><SelectContent>
@@ -155,7 +155,7 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
                                 <Check className={cn("mr-2 h-4 w-4", field.value?.includes(usher.id) ? "opacity-100" : "opacity-0")}/>
                                 {usher.name}</CommandItem>))}</CommandGroup></Command></PopoverContent>
                                 </Popover><FormMessage /></FormItem>)}/>
-                               <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)} className="absolute top-2 right-2">
+                               <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)} className="absolute top-4 right-4 h-8 w-8">
                                    <Trash2 className="h-4 w-4" />
                                </Button>
                            </div>
