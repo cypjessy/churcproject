@@ -84,6 +84,88 @@ export default function PremiumBlogPage() {
     return filteredPosts[0];
   }, [filteredPosts]);
 
+  const renderContent = () => {
+    if (!hasMounted || isLoading) {
+      return (
+        <>
+          <Skeleton className="h-96 w-full rounded-xl bg-slate-800"/>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-80 w-full bg-slate-800 rounded-xl" />)}
+          </div>
+        </>
+      );
+    }
+
+    if (pagedPosts.length === 0) {
+      return (
+        <Card className="lg:col-span-3 text-center py-20 bg-slate-800/50 border-slate-700/50">
+          <CardContent>
+            <Newspaper className="h-16 w-16 text-slate-500 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-white">No Posts Found</h3>
+            <p className="text-slate-400 mt-2">Try adjusting your search or filter.</p>
+          </CardContent>
+        </Card>
+      );
+    }
+    
+    return (
+      <>
+        {featuredPost && (
+          <Card className="overflow-hidden bg-slate-800/50 border-slate-700/50 group cursor-pointer" onClick={() => setActivePost(featuredPost)}>
+            <div className="relative h-56 md:h-80">
+              <Image src={featuredPost.coverUrl || "/cover.jpg"} alt={featuredPost.title} fill style={{ objectFit: "cover" }} className="transition-transform duration-300 group-hover:scale-105" />
+            </div>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-3xl font-bold text-white group-hover:text-primary transition">{featuredPost.title}</h2>
+                  <p className="text-md text-slate-400 mt-2">{featuredPost.excerpt}</p>
+                </div>
+              </div>
+            </CardContent>
+            <CardFooter className="p-6 flex items-center justify-between w-full">
+              <div className="flex items-center gap-3">
+                <Avatar>
+                  <AvatarImage src={featuredPost.authorAvatar || "/avatar.png"} alt={featuredPost.authorName} />
+                  <AvatarFallback>{featuredPost.authorName.split(" ")[0][0]}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <div className="text-sm font-medium text-white">{featuredPost.authorName}</div>
+                  <div className="text-xs text-slate-500">{format(featuredPost.publishedAt.toDate(), "PPP")}</div>
+                </div>
+              </div>
+            </CardFooter>
+          </Card>
+        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {pagedPosts.map((p) => (
+            <Card key={p.id} className="overflow-hidden flex flex-col group bg-slate-800/50 border-slate-700/50" onClick={() => setActivePost(p)}>
+              <div className="relative h-48">
+                <Image src={p.coverUrl || "/cover.jpg"} alt={p.title} fill style={{ objectFit: "cover" }} className="transition-transform duration-300 group-hover:scale-105" />
+              </div>
+              <CardContent className="p-4 flex-grow">
+                <div className="flex flex-col h-full">
+                  <div className="flex-grow">
+                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <span className="inline-flex items-center gap-1"><Tag className="w-3 h-3" /> {p.tags.join(", ")}</span>
+                    </div>
+                    <h3 className="text-lg font-semibold mt-2 text-white group-hover:text-primary transition">{p.title}</h3>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+                    <div className="flex items-center gap-2">
+                      <User className="w-3 h-3" /> {p.authorName}
+                    </div>
+                    <span>{format(p.publishedAt.toDate(), "MMM d, yyyy")}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </>
+    );
+  }
+
   return (
     <div className="bg-slate-900 text-white min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pt-24">
@@ -119,75 +201,7 @@ export default function PremiumBlogPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             <main className="lg:col-span-3 space-y-6">
-                {isLoading && !featuredPost ? (
-                    <Skeleton className="h-96 w-full rounded-xl bg-slate-800"/>
-                ) : featuredPost && (
-                    <Card className="overflow-hidden bg-slate-800/50 border-slate-700/50 group cursor-pointer" onClick={() => setActivePost(featuredPost)}>
-                        <div className="relative h-56 md:h-80">
-                            <Image src={featuredPost.coverUrl || "/cover.jpg"} alt={featuredPost.title} fill style={{ objectFit: "cover" }} className="transition-transform duration-300 group-hover:scale-105" />
-                        </div>
-                        <CardContent className="p-6">
-                            <div className="flex items-center justify-between">
-                            <div>
-                                <h2 className="text-3xl font-bold text-white group-hover:text-primary transition">{featuredPost.title}</h2>
-                                <p className="text-md text-slate-400 mt-2">{featuredPost.excerpt}</p>
-                            </div>
-                            </div>
-                        </CardContent>
-                        <CardFooter className="p-6 flex items-center justify-between w-full">
-                            <div className="flex items-center gap-3">
-                                <Avatar>
-                                    <AvatarImage src={featuredPost.authorAvatar || "/avatar.png"} alt={featuredPost.authorName} />
-                                    <AvatarFallback>{featuredPost.authorName.split(" ")[0][0]}</AvatarFallback>
-                                </Avatar>
-                                <div>
-                                    <div className="text-sm font-medium text-white">{featuredPost.authorName}</div>
-                                    <div className="text-xs text-slate-500">{format(featuredPost.publishedAt.toDate(), "PPP")}</div>
-                                </div>
-                            </div>
-                        </CardFooter>
-                    </Card>
-                )}
-                
-                {isLoading ? (
-                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-80 w-full bg-slate-800 rounded-xl" />)}
-                    </div>
-                ) : pagedPosts.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {pagedPosts.map((p) => (
-                        <Card key={p.id} className="overflow-hidden flex flex-col group bg-slate-800/50 border-slate-700/50" onClick={() => setActivePost(p)}>
-                            <div className="relative h-48">
-                            <Image src={p.coverUrl || "/cover.jpg"} alt={p.title} fill style={{ objectFit: "cover" }} className="transition-transform duration-300 group-hover:scale-105" />
-                            </div>
-                            <CardContent className="p-4 flex-grow">
-                                <div className="flex flex-col h-full">
-                                    <div className="flex-grow">
-                                    <div className="flex items-center gap-2 text-xs text-slate-500">
-                                        <span className="inline-flex items-center gap-1"><Tag className="w-3 h-3" /> {p.tags.join(", ")}</span>
-                                    </div>
-                                    <h3 className="text-lg font-semibold mt-2 text-white group-hover:text-primary transition">{p.title}</h3>
-                                    </div>
-                                    <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
-                                    <div className="flex items-center gap-2">
-                                        <User className="w-3 h-3" /> {p.authorName}
-                                    </div>
-                                    <span>{format(p.publishedAt.toDate(), "MMM d, yyyy")}</span>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-                        ))}
-                    </div>
-                ) : (
-                     <Card className="lg:col-span-3 text-center py-20 bg-slate-800/50 border-slate-700/50">
-                        <CardContent>
-                            <Newspaper className="h-16 w-16 text-slate-500 mx-auto mb-4" />
-                            <h3 className="text-xl font-semibold text-white">No Posts Found</h3>
-                            <p className="text-slate-400 mt-2">Try adjusting your search or filter.</p>
-                        </CardContent>
-                    </Card>
-                )}
+                {renderContent()}
 
                 {totalPages > 1 && (
                     <div className="flex items-center justify-between mt-8">
