@@ -29,8 +29,8 @@ import { format } from 'date-fns';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
 
 const assignmentSchema = z.object({
-    service: z.string().min(1, 'Please select a service.'),
-    usherIds: z.array(z.string()).min(1, 'Please assign at least one usher.'),
+  service: z.string().min(1, 'Please select a service.'),
+  usherIds: z.array(z.string()).min(1, 'Please assign at least one usher.'),
 });
 
 const createScheduleSchema = z.object({
@@ -65,8 +65,8 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
 
   const handleClose = () => {
     form.reset({
-        weekStartDate: undefined,
-        assignments: [],
+      weekStartDate: undefined,
+      assignments: [],
     });
     onOpenChange(false);
   };
@@ -82,7 +82,7 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
         ushers: assignment.usherIds.map(id => {
           const usher = ushers.find(u => u.id === id);
           return { usherId: id, usherName: usher?.name || 'Unknown' };
-        })
+        }),
       }));
 
       await addDoc(schedulesRef, {
@@ -91,12 +91,12 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-      
+
       toast({
         title: 'Schedule Created!',
         description: `Ushering schedule for the week of ${format(values.weekStartDate, 'PPP')} has been created.`,
       });
-      
+
       handleClose();
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Error', description: error.message });
@@ -104,78 +104,193 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
       setIsSubmitting(false);
     }
   };
+  
+  const formId = React.useId();
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
-        <DialogHeader>
+        {/* Fixed Header */}
+        <DialogHeader className="flex-shrink-0 border-b pb-4">
           <DialogTitle>Create New Usher Schedule</DialogTitle>
-          <DialogDescription>Assign ushers to services for a specific week.</DialogDescription>
+          <DialogDescription>
+            Assign ushers to services for a specific week.
+          </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex-grow overflow-hidden flex flex-col">
-            <ScrollArea className="flex-grow pr-6 -mr-6">
-                <div className="space-y-6 py-4 p-1">
-                    <FormField control={form.control} name="weekStartDate" render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                        <FormLabel>Week Start Date</FormLabel>
-                        <Popover><PopoverTrigger asChild><FormControl>
-                            <Button variant={"outline"} className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}>
-                            {field.value ? format(field.value, 'PPP') : <span>Pick a start date</span>}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
-                        </FormControl></PopoverTrigger><PopoverContent className="w-auto p-0" align="start">
-                        <Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus/>
-                        </PopoverContent></Popover><FormMessage />
-                        </FormItem>
-                    )}/>
 
+        <Form {...form}>
+          <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="flex-grow overflow-hidden flex flex-col">
+            {/* Scrollable Middle Section */}
+            <ScrollArea className="flex-grow pr-6 -mr-6">
+                <div className="space-y-6 py-6 p-1">
+                    {/* Week Start Date */}
+                    <FormField
+                      control={form.control}
+                      name="weekStartDate"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <FormLabel>Week Start Date</FormLabel>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant={"outline"}
+                                  className={cn(
+                                    'w-full pl-3 text-left font-normal',
+                                    !field.value && 'text-muted-foreground'
+                                  )}
+                                >
+                                  {field.value ? format(field.value, 'PPP') : <span>Pick a start date</span>}
+                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                              <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Service Assignments */}
                     <div className="space-y-4">
-                        <h3 className="text-md font-medium">Service Assignments</h3>
-                        {fields.map((field, index) => (
-                           <div key={field.id} className="space-y-4 p-4 border rounded-lg relative">
-                                <FormField control={form.control} name={`assignments.${index}.service`} render={({ field }) => (
-                                    <FormItem><FormLabel>Service</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl>
-                                    <SelectTrigger><SelectValue placeholder="Select a service..." /></SelectTrigger></FormControl><SelectContent>
-                                    {SERVICE_TIMES.map(service => (<SelectItem key={service.name} value={service.name}>{service.name} ({service.time})</SelectItem>))}</SelectContent>
-                                    </Select><FormMessage /></FormItem>
-                                )}/>
-                                <FormField control={form.control} name={`assignments.${index}.usherIds`} render={({ field }) => (
-                                <FormItem className="flex flex-col"><FormLabel>Assign Ushers</FormLabel><Popover>
-                                <PopoverTrigger asChild><FormControl>
-                                <Button variant="outline" role="combobox" className={cn("w-full justify-between", !field.value?.length && "text-muted-foreground")}>
-                                {field.value?.length > 0 ? `${field.value.length} usher(s) selected` : "Select ushers..."}
-                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" /></Button></FormControl></PopoverTrigger>
-                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0"><Command>
-                                <CommandInput placeholder="Search ushers..." />
-                                <CommandEmpty>No ushers found.</CommandEmpty><CommandGroup>
-                                {ushers.map(usher => (<CommandItem value={usher.name} key={usher.id} onSelect={() => {
-                                const newValues = field.value?.includes(usher.id) ? field.value.filter(id => id !== usher.id) : [...(field.value || []), usher.id];
-                                field.onChange(newValues);}}>
-                                <Check className={cn("mr-2 h-4 w-4", field.value?.includes(usher.id) ? "opacity-100" : "opacity-0")}/>
-                                {usher.name}</CommandItem>))}</CommandGroup></Command></PopoverContent>
-                                </Popover><FormMessage /></FormItem>)}/>
-                               <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)} className="absolute top-2 right-2 h-8 w-8">
-                                   <Trash2 className="h-4 w-4" />
-                               </Button>
-                           </div>
-                        ))}
-                        <Button type="button" variant="outline" className="w-full" onClick={() => append({ service: '', usherIds: [] })}>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Service Assignment
-                        </Button>
-                         {form.formState.errors.assignments && (<p className="text-sm font-medium text-destructive">{form.formState.errors.assignments.root?.message}</p>)}
+                      <h3 className="text-md font-medium">Service Assignments</h3>
+
+                      {fields.map((field, index) => (
+                        <div key={field.id} className="space-y-4 p-4 border rounded-lg relative">
+                          {/* Service Field */}
+                          <FormField
+                            control={form.control}
+                            name={`assignments.${index}.service`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Service</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select a service..." />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    {SERVICE_TIMES.map(service => (
+                                      <SelectItem key={service.name} value={service.name}>
+                                        {service.name} ({service.time})
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          {/* Assign Ushers */}
+                          <FormField
+                            control={form.control}
+                            name={`assignments.${index}.usherIds`}
+                            render={({ field }) => (
+                              <FormItem className="flex flex-col">
+                                <FormLabel>Assign Ushers</FormLabel>
+                                <Popover>
+                                  <PopoverTrigger asChild>
+                                    <FormControl>
+                                      <Button
+                                        variant="outline"
+                                        role="combobox"
+                                        className={cn(
+                                          "w-full justify-between",
+                                          !field.value?.length && "text-muted-foreground"
+                                        )}
+                                      >
+                                        {field.value?.length > 0
+                                          ? `${field.value.length} usher(s) selected`
+                                          : "Select ushers..."}
+                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                      </Button>
+                                    </FormControl>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                    <Command>
+                                      <CommandInput placeholder="Search ushers..." />
+                                      <CommandEmpty>No ushers found.</CommandEmpty>
+                                      <CommandGroup>
+                                        {ushers.map(usher => (
+                                          <CommandItem
+                                            value={usher.name}
+                                            key={usher.id}
+                                            onSelect={() => {
+                                              const newValues = field.value?.includes(usher.id)
+                                                ? field.value.filter(id => id !== usher.id)
+                                                : [...(field.value || []), usher.id];
+                                              field.onChange(newValues);
+                                            }}
+                                          >
+                                            <Check
+                                              className={cn(
+                                                "mr-2 h-4 w-4",
+                                                field.value?.includes(usher.id)
+                                                  ? "opacity-100"
+                                                  : "opacity-0"
+                                              )}
+                                            />
+                                            {usher.name}
+                                          </CommandItem>
+                                        ))}
+                                      </CommandGroup>
+                                    </Command>
+                                  </PopoverContent>
+                                </Popover>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            onClick={() => remove(index)}
+                            className="absolute top-3 right-3 h-7 w-7"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => append({ service: '', usherIds: [] })}
+                      >
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Service Assignment
+                      </Button>
                     </div>
                 </div>
             </ScrollArea>
-            <DialogFooter className="pt-4 gap-2 flex-shrink-0">
-              <Button type="button" variant="outline" onClick={handleClose}>Cancel</Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? (<Loader2 className="mr-2 h-4 w-4 animate-spin" />) : (<PlusCircle className="mr-2 h-4 w-4" />)}
-                Create Schedule
-              </Button>
-            </DialogFooter>
           </form>
         </Form>
+        {/* Fixed Footer */}
+        <DialogFooter className="flex-shrink-0 border-t pt-4 gap-2">
+          <Button type="button" variant="outline" onClick={handleClose}>
+            Cancel
+          </Button>
+          <Button type="submit" form={formId} disabled={isSubmitting}>
+            {isSubmitting ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <PlusCircle className="mr-2 h-4 w-4" />
+            )}
+            Create Schedule
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
