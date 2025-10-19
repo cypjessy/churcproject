@@ -4,7 +4,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import { format } from "date-fns";
-import { Search, Tag, User, Calendar, Mail, Heart, Newspaper } from "lucide-react";
+import { Search, Tag, User, Calendar, Mail, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -38,7 +38,7 @@ export default function PremiumBlogPage() {
     setHasMounted(true);
   }, []);
   
-  const postsQuery = useMemoFirebase(() => {
+  const postsQuery = useMemo(() => {
     if (!firestore) return null;
     return query(
         collection(firestore, 'blogPosts'), 
@@ -85,7 +85,7 @@ export default function PremiumBlogPage() {
   }, [filteredPosts]);
 
   const renderContent = () => {
-    if (!hasMounted || isLoading) {
+    if (!hasMounted || isLoading || !firestore) {
       return (
         <>
           <Skeleton className="h-96 w-full rounded-xl bg-slate-800"/>
