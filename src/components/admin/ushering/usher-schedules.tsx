@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -7,7 +8,7 @@ import { PlusCircle, Calendar, Users, Trash2 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CreateScheduleSheet } from './create-schedule-sheet';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { useFirestore } from '@/firebase';
 import { doc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -97,13 +98,17 @@ export function UsherSchedules() {
                                     </AlertDialog>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <div className="space-y-4">
                                         {schedule.assignments.map((assignment: any, index: number) => (
-                                            <div key={index} className="flex items-center gap-3 p-3 bg-background rounded-lg">
-                                                <Calendar className="h-5 w-5 text-muted-foreground" />
-                                                <div>
-                                                    <p className="font-semibold text-foreground">{assignment.service}</p>
-                                                    <p className="text-sm text-primary">Team {assignment.team}</p>
+                                            <div key={index} className="p-3 bg-background rounded-lg border">
+                                                <p className="font-semibold text-foreground">{assignment.service}</p>
+                                                <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground flex-wrap">
+                                                    <Users className="h-4 w-4" />
+                                                    {assignment.ushers?.length > 0 ? (
+                                                        assignment.ushers.map((u: any) => u.usherName).join(', ')
+                                                    ) : (
+                                                        <span>No ushers assigned</span>
+                                                    )}
                                                 </div>
                                             </div>
                                         ))}

@@ -19,13 +19,11 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Shield } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Loader2, UserPlus } from 'lucide-react';
 import { useFirebase } from '@/firebase';
 
 const addUsherSchema = z.object({
   memberId: z.string().min(1, 'Please select a member.'),
-  team: z.enum(['A', 'B', 'C', 'D'], { required_error: 'Please assign a team.' }),
 });
 
 type AddUsherFormValues = z.infer<typeof addUsherSchema>;
@@ -88,14 +86,13 @@ export function AddUsherSheet({ isOpen, onOpenChange }: AddUsherSheetProps) {
         memberId: values.memberId,
         name: selectedMember.name,
         phone: selectedMember.phone,
-        team: values.team,
         isActive: true,
         joinedAt: serverTimestamp(),
       });
       
       toast({
         title: 'Usher Added!',
-        description: `${selectedMember.name} has been added to Team ${values.team}.`,
+        description: `${selectedMember.name} has been added to the ushering department.`,
       });
       
       handleClose();
@@ -116,7 +113,7 @@ export function AddUsherSheet({ isOpen, onOpenChange }: AddUsherSheetProps) {
         <DialogHeader>
           <DialogTitle>Add New Usher</DialogTitle>
           <DialogDescription>
-            Select a church member and assign them to an ushering team.
+            Select a church member to add them to the ushering department.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -149,31 +146,6 @@ export function AddUsherSheet({ isOpen, onOpenChange }: AddUsherSheetProps) {
                 </FormItem>
               )}
             />
-
-            <FormField
-              control={form.control}
-              name="team"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Assign to Team</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a team" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="A">Team A</SelectItem>
-                      <SelectItem value="B">Team B</SelectItem>
-                      <SelectItem value="C">Team C</SelectItem>
-                      <SelectItem value="D">Team D</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
             <DialogFooter className="pt-4">
               <Button type="button" variant="outline" onClick={handleClose}>Cancel</Button>
               <Button type="submit" disabled={isSubmitting || availableMembers.length === 0}>

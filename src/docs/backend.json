@@ -372,6 +372,106 @@
         "members",
         "createdAt"
       ]
+    },
+    "Usher": {
+      "title": "Usher",
+      "type": "object",
+      "description": "An ushering team member.",
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "description": "The ID of the member from the 'members' collection."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the usher."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the usher is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the ushering team."
+        }
+      },
+      "required": ["memberId", "name", "phone", "isActive", "joinedAt"]
+    },
+    "UsherSchedule": {
+      "title": "Usher Schedule",
+      "type": "object",
+      "description": "A weekly schedule for the ushering teams.",
+      "properties": {
+        "weekStartDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The starting date (e.g., Sunday) of the week for this schedule."
+        },
+        "assignments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "The name of the service (e.g., 'Sunday First Service')."
+              },
+              "ushers": {
+                "type": "array",
+                "description": "List of ushers assigned to this service.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "usherId": { "type": "string" },
+                    "usherName": { "type": "string" }
+                  },
+                  "required": ["usherId", "usherName"]
+                }
+              }
+            },
+            "required": ["service", "ushers"]
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["weekStartDate", "assignments", "createdAt", "updatedAt"]
+    },
+    "UsherAnnouncement": {
+      "title": "Usher Announcement",
+      "type": "object",
+      "description": "An announcement for the ushering department.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the announcement."
+        },
+        "content": {
+          "type": "string",
+          "description": "The main body of the announcement."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "default": false
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "content", "createdAt"]
     }
   },
   "auth": {
@@ -381,7 +481,7 @@
     ]
   },
   "firestore": {
-     "/logins/{loginId}": {
+    "/logins/{loginId}": {
       "schema": {
         "$ref": "#/entities/Login"
       },
@@ -428,6 +528,18 @@
         "$ref": "#/entities/HomeChurch"
       },
       "description": "Stores registered home church groups."
+    },
+    "/ushers/{usherId}": {
+      "schema": { "$ref": "#/entities/Usher" },
+      "description": "Stores ushering team members."
+    },
+    "/usherSchedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/UsherSchedule" },
+      "description": "Stores weekly ushering schedules."
+    },
+    "/usherAnnouncements/{announcementId}": {
+      "schema": { "$ref": "#/entities/UsherAnnouncement" },
+      "description": "Stores announcements for ushers."
     }
   }
 }

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -37,14 +38,16 @@ export interface Usher extends DocumentData {
   memberId: string;
   name: string;
   phone: string;
-  team: 'A' | 'B' | 'C' | 'D';
   isActive: boolean;
 }
 
 export interface UsherSchedule extends DocumentData {
     id: string;
     weekStartDate: Timestamp;
-    assignments: { service: string; team: string; }[];
+    assignments: { 
+        service: string; 
+        ushers: { usherId: string; usherName: string; }[];
+    }[];
 }
 
 interface AdminStats {
