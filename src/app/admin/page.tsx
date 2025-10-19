@@ -17,10 +17,10 @@ export default function AdminRootPage() {
         if (departmentPath) {
           router.replace(`/admin/${departmentPath}`);
         } else {
-          // Fallback if department is not set for a leader, though this shouldn't happen with current UI
+          // Fallback for leader with no department
           router.replace('/admin/dashboard'); 
         }
-      } else {
+      } else if (currentUserRole.role === 'superadmin') {
         router.replace('/admin/dashboard');
       }
     }

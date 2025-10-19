@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { AddMemberSheet } from '@/components/admin/members/add-member-sheet';
@@ -24,6 +24,8 @@ import { AddSanctuaryKeeperDialog } from './sanctuary-keepers/add-sanctuary-keep
 import { AddTeenMemberDialog } from './teens/add-teen-member-dialog';
 import { AddSundaySchoolMemberDialog } from './sunday-school/add-sunday-school-member-dialog';
 import { AddProtocolMemberDialog } from './protocols/add-protocol-member-dialog';
+import { useRouter, usePathname } from 'next/navigation';
+import ChurchLoader from '../ChurchLoader';
 
 export default function AdminLayoutClient({
   children,
@@ -31,6 +33,8 @@ export default function AdminLayoutClient({
   children: React.ReactNode;
 }) {
   const { 
+    currentUserRole,
+    isLoading: isContextLoading,
     refetchMembers,
     isAddMemberSheetOpen,
     setAddMemberSheetOpen,
@@ -69,6 +73,22 @@ export default function AdminLayoutClient({
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!isContextLoading && currentUserRole?.role === 'leader') {
+      const leaderPath = `/admin/${currentUserRole.department?.replace(/\s+/g, '-').toLowerCase()}`;
+      if (pathname !== leaderPath) {
+        router.replace(leaderPath);
+      }
+    }
+  }, [isContextLoading, currentUserRole, pathname, router]);
+
+  // While context is loading or during redirect, show a loader
+  if (isContextLoading || (currentUserRole?.role === 'leader' && pathname !== `/admin/${currentUserRole.department?.replace(/\s+/g, '-').toLowerCase()}`)) {
+    return <ChurchLoader message="Verifying permissions..." />;
+  }
 
   return (
     <>
