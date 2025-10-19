@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore, useAdmin } from '@/contexts/admin-context';
+import { useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import {
   Dialog,
@@ -21,7 +21,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, PlusCircle, Calendar as CalendarIcon } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useFirebase } from '@/firebase';
 import { SERVICE_TIMES } from '@/lib/placeholder-data';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
@@ -46,7 +45,7 @@ interface CreateScheduleSheetProps {
 
 export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleSheetProps) {
   const { toast } = useToast();
-  const { firestore } = useFirebase();
+  const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<CreateScheduleFormValues>({
@@ -58,6 +57,7 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
 
   const handleClose = () => {
     form.reset({
+        weekStartDate: undefined,
         assignments: SERVICE_TIMES.map(s => ({ service: s.name, team: 'A' })),
     });
     onOpenChange(false);
