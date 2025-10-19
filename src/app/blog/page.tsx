@@ -49,6 +49,11 @@ export default function PremiumBlogPage() {
   const [active, setActive] = useState<Post | null>(null);
   const [page, setPage] = useState(1);
   const perPage = 6;
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   // Replace this with real fetch from Firebase or your API
   const fetchPosts = async () => {
@@ -93,15 +98,17 @@ export default function PremiumBlogPage() {
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search posts, authors or tags" />
           </div>
 
-          <Select onValueChange={(val) => setSortBy(val)}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Sort" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="latest">Latest</SelectItem>
-              <SelectItem value="popular">Most Popular</SelectItem>
-            </SelectContent>
-          </Select>
+          {hasMounted && (
+            <Select onValueChange={(val) => setSortBy(val)}>
+              <SelectTrigger className="w-40">
+                <SelectValue placeholder="Sort" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="latest">Latest</SelectItem>
+                <SelectItem value="popular">Most Popular</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
 
           <Button onClick={() => alert("Subscribe flow — integrate your newsletter provider") }>
             <Mail className="mr-2 h-4 w-4" /> Subscribe
@@ -196,7 +203,6 @@ export default function PremiumBlogPage() {
                 <Button variant="outline" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>Prev</Button>
                 <Button variant="outline" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>Next</Button>
               </div>
-            </div>
         </main>
 
         {/* Sidebar */}
