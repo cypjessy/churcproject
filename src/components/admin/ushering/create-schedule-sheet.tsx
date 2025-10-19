@@ -57,7 +57,9 @@ export function CreateScheduleSheet({ isOpen, onOpenChange }: CreateScheduleShee
   });
 
   const handleClose = () => {
-    form.reset();
+    form.reset({
+        assignments: SERVICE_TIMES.map(s => ({ service: s.name, team: 'A' })),
+    });
     onOpenChange(false);
   };
 
