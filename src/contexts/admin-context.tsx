@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -42,6 +41,12 @@ export interface Usher extends DocumentData {
   isActive: boolean;
 }
 
+export interface UsherSchedule extends DocumentData {
+    id: string;
+    weekStartDate: Timestamp;
+    assignments: { service: string; team: string; }[];
+}
+
 interface AdminStats {
   totalMembers: number;
   men: number;
@@ -78,6 +83,7 @@ interface AdminContextType {
   sermons: Sermon[];
   families: DocumentData[];
   ushers: Usher[];
+  usherSchedules: UsherSchedule[];
   signOut: () => Promise<void>;
   refetchMembers: () => void;
   isSidebarOpen: boolean;
@@ -152,6 +158,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [sermons, setSermons] = useState<Sermon[]>([]);
   const [families, setFamilies] = useState<DocumentData[]>([]);
   const [ushers, setUshers] = useState<Usher[]>([]);
+  const [usherSchedules, setUsherSchedules] = useState<UsherSchedule[]>([]);
   
   // State for sheets
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
@@ -263,6 +270,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
       { name: 'ushers', setState: setUshers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
+      { name: 'usherSchedules', setState: setUsherSchedules, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
     ];
 
     const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
@@ -272,7 +280,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         (snapshot) => {
           const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
           setState(docs as any);
-          calculateStats(docs);
+          if (calculateStats) calculateStats(docs);
         },
         (err) => {
           console.error(`Error fetching ${name}:`, err);
@@ -304,6 +312,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     sermons,
     families,
     ushers,
+    usherSchedules,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,
