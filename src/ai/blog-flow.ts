@@ -11,13 +11,13 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-const GenerateBlogContentInputSchema = z.object({
+export const GenerateBlogContentInputSchema = z.object({
   title: z.string().describe('The title of the blog post.'),
   imageUrl: z.string().url().describe('The URL of an image related to the blog post.'),
 });
 export type GenerateBlogContentInput = z.infer<typeof GenerateBlogContentInputSchema>;
 
-const GenerateBlogContentOutputSchema = z.object({
+export const GenerateBlogContentOutputSchema = z.object({
   excerpt: z.string().describe('A short, engaging summary of the blog post (2-3 sentences).'),
   content: z.string().describe('The full content of the blog post, written in a warm, encouraging, and pastoral tone. It should be several paragraphs long.'),
   tags: z.array(z.string()).describe('An array of 3-5 relevant tags for the blog post.'),
@@ -26,7 +26,7 @@ export type GenerateBlogContentOutput = z.infer<typeof GenerateBlogContentOutput
 
 const blogPrompt = ai.definePrompt({
     name: 'blogPrompt',
-    model: 'googleai/gemini-1.5-flash',
+    model: 'googleai/gemini-pro',
     input: { schema: GenerateBlogContentInputSchema },
     output: { schema: GenerateBlogContentOutputSchema },
     prompt: `
