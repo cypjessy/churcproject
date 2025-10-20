@@ -301,7 +301,7 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     }
 
     return { 
-        response: "Thanks for your message! A member of our team will get back to you shortly. For urgent matters, please see our contact details in the website footer.",
+        response: "I can only answer questions related to the church. Please ask me something about our services, location, or how to get involved.",
         nextState: 'idle'
     };
   };
