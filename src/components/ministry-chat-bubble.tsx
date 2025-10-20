@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
@@ -8,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import { getAiChatResponse } from '@/ai/chat-flow';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -50,6 +50,10 @@ export function MinistryChatBubble() {
     scrollToBottom();
   }, [messages]);
 
+  const getCannedResponse = (input: string): string => {
+    return "Thanks for your message! A member of our team will get back to you shortly. For urgent matters, please see our contact details in the website footer.";
+  };
+
   const handleSend = async (e: FormEvent) => {
     e.preventDefault();
     if (!inputValue.trim() || isLoading) return;
@@ -59,17 +63,12 @@ export function MinistryChatBubble() {
     setInputValue('');
     setIsLoading(true);
 
-    try {
-      const assistantMessageContent = await getAiChatResponse(userMessage.content);
-      const assistantMessage: Message = { role: 'assistant', content: assistantMessageContent };
+    // Simulate thinking and provide a canned response
+    setTimeout(() => {
+      const assistantMessage: Message = { role: 'assistant', content: getCannedResponse(userMessage.content) };
       setMessages((prev) => [...prev, assistantMessage]);
-    } catch (error) {
-       console.error("Error getting AI response:", error);
-       const errorMessage: Message = { role: 'assistant', content: "I'm sorry, I encountered an error. Please try again." };
-       setMessages((prev) => [...prev, errorMessage]);
-    } finally {
-        setIsLoading(false);
-    }
+      setIsLoading(false);
+    }, 500);
   };
   
   const handleToggleOpen = (open: boolean) => {
