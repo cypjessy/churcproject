@@ -29,7 +29,7 @@ import { format } from 'date-fns';
 
 const imageUploadSchema = z.object({
   sundayDate: z.date({ required_error: 'A date is required.' }),
-  files: z.instanceof(FileList).refine(files => files.length > 0, 'At least one image is required.'),
+  files: z.custom<FileList>().refine(files => files && files.length > 0, 'At least one image is required.'),
 });
 
 type ImageUploadFormValues = z.infer<typeof imageUploadSchema>;
@@ -50,15 +50,6 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
     resolver: zodResolver(imageUploadSchema),
   });
 
-  const fileRef = form.register("files");
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) {
-      setSelectedFiles(Array.from(event.target.files));
-      form.setValue("files", event.target.files);
-    }
-  };
-
   const handleClose = () => {
     form.reset();
     setUploadProgress(0);
@@ -67,7 +58,7 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
   };
 
   const onSubmit = async (values: ImageUploadFormValues) => {
-    if (!firestore || values.files.length === 0) {
+    if (!firestore || !values.files || values.files.length === 0) {
       toast({ variant: 'destructive', title: 'Error', description: 'Please select at least one image.' });
       return;
     }
@@ -80,17 +71,17 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
     const galleryColRef = collection(firestore, 'gallery');
 
     try {
-      const totalFiles = values.files.length;
+      const filesToUpload = Array.from(values.files);
+      const totalFiles = filesToUpload.length;
       let filesUploaded = 0;
 
-      for (const file of Array.from(values.files)) {
+      for (const file of filesToUpload) {
         const storageRef = ref(storage, `gallery/${Date.now()}-${file.name}`);
         const uploadTask = uploadBytesResumable(storageRef, file);
 
         await new Promise<void>((resolve, reject) => {
            uploadTask.on('state_changed',
             (snapshot) => {
-                // This gives progress for a single file, we average it out.
                 const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
                 const overallProgress = ((filesUploaded + progress / 100) / totalFiles) * 100;
                 setUploadProgress(overallProgress);
@@ -183,11 +174,21 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
              <FormField
               control={form.control}
               name="files"
-              render={({ field }) => (
+              render={({ field: { onChange, value, ...rest } }) => (
                  <FormItem>
                     <FormLabel>Images</FormLabel>
                     <FormControl>
-                       <Input type="file" multiple {...fileRef} onChange={handleFileChange} />
+                       <Input 
+                         type="file" 
+                         multiple 
+                         {...rest}
+                         onChange={(event) => {
+                            onChange(event.target.files);
+                            if (event.target.files) {
+                                setSelectedFiles(Array.from(event.target.files));
+                            }
+                         }}
+                       />
                     </FormControl>
                     <FormMessage />
                 </FormItem>
