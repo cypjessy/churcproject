@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -139,18 +138,22 @@ export default function LoginsPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      const loginsColRef = collection(firestore, 'logins');
-      await addDoc(loginsColRef, {
-        uid: user.uid,
-        email: user.email,
-        role: values.role,
-        department: values.role === 'leader' ? values.department : null,
-        createdAt: serverTimestamp(),
-      });
+      if (values.role === 'leader') {
+          const loginsColRef = collection(firestore, 'logins');
+          await addDoc(loginsColRef, {
+            uid: user.uid,
+            email: user.email,
+            role: values.role,
+            department: values.department,
+            createdAt: serverTimestamp(),
+          });
+      }
 
       toast({ title: 'Admin User Created', description: `Successfully created admin user: ${user.email}` });
       form.reset();
-      refetch();
+      if (values.role === 'leader') {
+        refetch();
+      }
     } catch (error: any) {
        let errorMessage = error.message;
         if (error.code === 'auth/email-already-in-use') {
@@ -267,8 +270,8 @@ export default function LoginsPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Admin Logins</CardTitle>
-            <CardDescription>List of admin accounts created through this panel.</CardDescription>
+            <CardTitle>Department Leader Logins</CardTitle>
+            <CardDescription>List of department leader accounts created through this panel.</CardDescription>
           </div>
           <Button variant="ghost" size="icon" onClick={refetch} disabled={isLoading}>
             <RefreshCw className={cn("h-5 w-5", isLoading && "animate-spin")} />
@@ -288,7 +291,7 @@ export default function LoginsPage() {
             ) : (
                  <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
                     <ShieldCheck className="h-12 w-12" />
-                    <p>No admin logins found. Create one above to get started.</p>
+                    <p>No department leader logins found. Create one above to get started.</p>
                 </div>
             )}
         </CardContent>

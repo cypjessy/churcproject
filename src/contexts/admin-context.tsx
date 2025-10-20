@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -232,8 +231,6 @@ interface AdminContextType {
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
-const SUPER_ADMIN_EMAIL = 'admin@example.com'; // Replace with your actual super admin email
-
 const defaultStats: AdminStats = {
   totalMembers: 0,
   men: 0,
@@ -286,7 +283,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [sundaySchoolMembers, setSundaySchoolMembers] = useState<SundaySchoolMember[]>([]);
   const [protocolMembers, setProtocolMembers] = useState<ProtocolMember[]>([]);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
-  const [logins, setLogins] = useState<Login[]>([]);
   const [currentUserRole, setCurrentUserRole] = useState<Login | null>(null);
   
   // Sheet states
@@ -344,42 +340,30 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   
   // Effect 1: Determine user role
   useEffect(() => {
-    if (isAuthLoading) return; // Wait for Firebase Auth to be ready
+    if (isAuthLoading || !firestore) return;
 
-    if (!user) { // If no user is logged in
+    if (!user) {
       setCurrentUserRole(null);
       setIsRoleLoading(false);
       return;
     }
 
-    // Check if the user is the hardcoded super admin
-    if (user.email === SUPER_ADMIN_EMAIL) {
-      setCurrentUserRole({
-        id: user.uid,
-        uid: user.uid,
-        email: user.email,
-        role: 'superadmin',
-        createdAt: Timestamp.now(),
-      });
-      setIsRoleLoading(false);
-      return;
-    }
-    
-    // If not super admin, check the 'logins' collection for a department leader role
     setIsRoleLoading(true);
-    if (!firestore) {
-      setIsRoleLoading(false);
-      return;
-    }
-
     const loginsRef = collection(firestore, 'logins');
     const q = query(loginsRef, where('uid', '==', user.uid));
     
     const unsub = onSnapshot(q, (snapshot) => {
       if (snapshot.empty) {
-        // User is authenticated but not a leader in the database
-        setCurrentUserRole(null);
+        // If not found in logins, assume superadmin
+        setCurrentUserRole({
+            id: user.uid,
+            uid: user.uid,
+            email: user.email || 'superadmin',
+            role: 'superadmin',
+            createdAt: Timestamp.now(),
+        });
       } else {
+        // Found in logins, must be a department leader
         const userLoginData = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Login;
         setCurrentUserRole(userLoginData);
       }
