@@ -18,11 +18,13 @@ import { VisitorForm } from '@/components/visitor-form';
 import { useSocialsModal } from '@/hooks/use-socials-modal';
 import { SocialsModal } from '@/components/socials-modal';
 import { MinistryChatBubble } from '@/components/ministry-chat-bubble';
+import { useAppointmentSheet } from '@/hooks/use-appointment-sheet';
 
 export default function Home() {
   const { givingModal, openGivingModal, handleOpenChange: handleGivingModalChange } = useGivingModal();
   const { isVisitSheetOpen, openVisitSheet, handleVisitSheetChange } = useVisitSheet();
   const { isSocialsModalOpen, openSocialsModal, handleSocialsModalChange } = useSocialsModal();
+  const { openAppointmentSheet } = useAppointmentSheet();
 
   const givingOptions = useMemo(() => ({
     general: {
@@ -78,7 +80,10 @@ export default function Home() {
         <OracleTvSection />
         <GivingSection {...givingSectionProps} />
       </main>
-      <MinistryChatBubble onPlanVisitClick={openVisitSheet} />
+      <MinistryChatBubble 
+        onPlanVisitClick={openVisitSheet} 
+        onBookAppointmentClick={openAppointmentSheet} 
+      />
     </>
   );
 }

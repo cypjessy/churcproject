@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, MessageSquare, X, Bot, User, Loader2, MapPin, Calendar } from 'lucide-react';
+import { Send, MessageSquare, X, Bot, User, Loader2, MapPin, Calendar, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -20,9 +20,10 @@ type ConversationState = 'idle' | 'awaiting_service_choice';
 
 interface MinistryChatBubbleProps {
   onPlanVisitClick: () => void;
+  onBookAppointmentClick: () => void;
 }
 
-export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps) {
+export function MinistryChatBubble({ onPlanVisitClick, onBookAppointmentClick }: MinistryChatBubbleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -99,11 +100,21 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     </div>
   );
 
+  const AppointmentButton = () => (
+    <div className="mt-2">
+      <Button onClick={(e) => { e.preventDefault(); onBookAppointmentClick(); }} size="sm" className="w-full">
+        <BookOpen className="mr-2 h-4 w-4" />
+        Book an Appointment
+      </Button>
+    </div>
+  );
+
   const getCannedResponse = (input: string): { response: React.ReactNode, nextState: ConversationState } => {
     const lowercasedInput = input.toLowerCase().trim();
     const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings'];
     const locationKeywords = ['location', 'where', 'address', 'directions', 'located'];
     const serviceKeywords = ['service', 'times', 'schedule', 'when do you meet'];
+    const appointmentKeywords = ['appointment', 'meet pastor', 'book meeting', 'counseling'];
     
     if (conversationState === 'awaiting_service_choice') {
         return {
@@ -119,6 +130,18 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
 
     if (greetings.some(greeting => lowercasedInput.startsWith(greeting))) {
       return { response: "Hello! How can I help you today?", nextState: 'idle' };
+    }
+
+    if (appointmentKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return {
+            response: (
+                <>
+                    <p>I can help with that. To book an appointment with the pastor, please click the button below to fill out the request form.</p>
+                    <AppointmentButton />
+                </>
+            ),
+            nextState: 'idle'
+        }
     }
 
     if (locationKeywords.some(keyword => lowercasedInput.includes(keyword))) {
