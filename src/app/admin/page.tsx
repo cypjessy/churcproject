@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect } from 'react';
@@ -11,16 +10,14 @@ export default function AdminRootPage() {
   const { isLoading, currentUserRole } = useAdmin();
 
   useEffect(() => {
-    if (!isLoading && currentUserRole) {
-      if (currentUserRole.role === 'leader') {
-        const departmentPath = currentUserRole.department?.replace(/\s+/g, '-').toLowerCase();
-        if (departmentPath) {
-          router.replace(`/admin/${departmentPath}`);
-        } else {
-          // Fallback for leader with no department
-          router.replace('/admin/dashboard'); 
-        }
-      } else if (currentUserRole.role === 'superadmin') {
+    if (!isLoading) {
+      if (currentUserRole?.role === 'superadmin') {
+        router.replace('/admin/dashboard');
+      } else if (currentUserRole?.role === 'leader' && currentUserRole.department) {
+        const departmentPath = currentUserRole.department.replace(/\s+/g, '-').toLowerCase();
+        router.replace(`/admin/${departmentPath}`);
+      } else if (currentUserRole) {
+        // Fallback for any other authenticated role
         router.replace('/admin/dashboard');
       }
     }
