@@ -5,8 +5,6 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore, useUser } from '@/firebase';
-import { doc, updateDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import {
   Sheet,
   SheetContent,
@@ -26,7 +24,7 @@ import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
-import type { BlogPost } from '@/contexts/admin-context';
+import type { BlogPost } from '@/lib/blog-data';
 
 const postSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -49,8 +47,6 @@ interface EditPostSheetProps {
 
 export function EditPostSheet({ isOpen, onOpenChange, post }: EditPostSheetProps) {
   const { toast } = useToast();
-  const firestore = useFirestore();
-  const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<PostFormValues>({
@@ -61,13 +57,13 @@ export function EditPostSheet({ isOpen, onOpenChange, post }: EditPostSheetProps
     if (post && isOpen) {
         form.reset({
             title: post.title,
-            slug: post.slug,
+            slug: post.id, // Assuming slug is derived from id for static data
             excerpt: post.excerpt,
             content: post.content,
             coverUrl: post.coverUrl,
             tags: (post.tags || []).join(', '),
-            isPublished: post.isPublished,
-            publishedAt: post.publishedAt?.toDate() || new Date(),
+            isPublished: true, // Assuming published if in the static file
+            publishedAt: new Date(post.publishedAt),
         })
     }
   }, [post, isOpen, form]);
@@ -78,17 +74,11 @@ export function EditPostSheet({ isOpen, onOpenChange, post }: EditPostSheetProps
   };
 
   const onSubmit = async (values: PostFormValues) => {
-    if (!firestore || !user || !post) return;
+    if (!post) return;
     setIsSubmitting(true);
     try {
-        const postRef = doc(firestore, 'blogPosts', post.id);
-        await updateDoc(postRef, {
-            ...values,
-            tags: values.tags.split(',').map(tag => tag.trim()),
-            publishedAt: Timestamp.fromDate(values.publishedAt),
-            updatedAt: serverTimestamp(),
-        });
-        toast({ title: "Post updated successfully!" });
+        console.log("Updated post data:", values);
+        toast({ title: "Post Saved (Preview)", description: "In a real app, this would update the static blog-data.ts file." });
         handleClose();
     } catch (error: any) {
         toast({ title: "Error updating post", description: error.message, variant: "destructive" });

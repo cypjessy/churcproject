@@ -9,7 +9,7 @@ import Image from 'next/image';
 import { format } from 'date-fns';
 import { ALL_POSTS, type BlogPost } from '@/lib/blog-data';
 import { Badge } from '@/components/ui/badge';
-import { useAdmin } from '@/contexts/admin-context';
+import { CodeEntryDialog } from '@/components/blog/code-entry-dialog';
 
 const PostCard = ({ post }: { post: BlogPost }) => (
   <Card className="overflow-hidden bg-slate-800/50 border-slate-700 hover:border-primary/50 transition-all">
@@ -28,23 +28,44 @@ const PostCard = ({ post }: { post: BlogPost }) => (
 );
 
 export default function BlogPage() {
-  const { setCreatePostSheetOpen } = useAdmin();
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [isCodeDialogOpen, setCodeDialogOpen] = useState(false);
+
+  const handleCorrectCode = () => {
+    setIsEditMode(true);
+    setCodeDialogOpen(false);
+  };
 
   return (
     <>
+      <CodeEntryDialog
+        isOpen={isCodeDialogOpen}
+        onOpenChange={setCodeDialogOpen}
+        onCorrectCode={handleCorrectCode}
+      />
       <div className="min-h-screen bg-background text-foreground p-8">
         <div className="container mx-auto">
           <div className="flex justify-between items-center mb-8">
              <h1 className="text-3xl font-bold">Church Blog</h1>
-             <Button onClick={() => setCreatePostSheetOpen(true)}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                New Post
+             <Button onClick={() => setCodeDialogOpen(true)}>
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Page
             </Button>
           </div>
           
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {ALL_POSTS.map(post => <PostCard key={post.id} post={post} />)}
-            </div>
+            {isEditMode ? (
+              <div>
+                <h2 className="text-2xl font-semibold text-center mb-4">Edit Mode</h2>
+                <p className="text-center text-muted-foreground mb-8">In a real application, this view would allow you to reorder, edit, or delete posts.</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {ALL_POSTS.map(post => <PostCard key={post.id} post={post} />)}
+                </div>
+              </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {ALL_POSTS.map(post => <PostCard key={post.id} post={post} />)}
+              </div>
+            )}
           
            {ALL_POSTS.length === 0 && (
               <div className="text-center py-20 border-2 border-dashed border-border rounded-lg">
