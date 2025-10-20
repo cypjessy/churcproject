@@ -59,19 +59,40 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
   }, [messages]);
 
   const getServiceTimesResponse = () => {
-    const serviceList = SERVICE_TIMES.map(service => `- ${service.name}: ${service.time}`).join('\n');
+    const groupedServices = SERVICE_TIMES.reduce((acc, service) => {
+        const day = service.name.split(' ')[0];
+        if (!acc[day]) {
+            acc[day] = [];
+        }
+        acc[day].push(service);
+        return acc;
+    }, {} as Record<string, typeof SERVICE_TIMES>);
+
     return (
         <>
             <p>Here are our service times:</p>
-            <p className="mt-2 mb-2">{serviceList}</p>
-            <p className="font-semibold text-primary">Which service are you interested in attending?</p>
+            <div className="mt-2 space-y-3 text-left">
+                {Object.entries(groupedServices).map(([day, services]) => (
+                    <div key={day}>
+                        <p className="font-semibold text-white">{day}</p>
+                        <ul className="list-disc list-inside pl-2 text-slate-300">
+                            {services.map((service, index) => (
+                                <li key={index} className="text-sm">
+                                    {service.name.substring(day.length).trim()}: <span className="text-slate-400">{service.time}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+            <p className="mt-4 font-semibold text-primary">Which service are you interested in attending?</p>
         </>
     );
   };
 
   const PlanVisitButton = () => (
     <div className="mt-2">
-      <Button onClick={onPlanVisitClick} size="sm" className="w-full">
+      <Button onClick={(e) => { e.preventDefault(); onPlanVisitClick(); }} size="sm" className="w-full">
         <Calendar className="mr-2 h-4 w-4" />
         Plan a Visit
       </Button>
@@ -234,7 +255,7 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
                       )}
                       <div
                         className={cn(
-                          'max-w-[80%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap',
+                          'max-w-[80%] rounded-2xl px-4 py-2 text-sm',
                           message.role === 'user'
                             ? 'bg-primary text-primary-foreground rounded-br-none'
                             : 'bg-slate-800 text-slate-200 rounded-bl-none'
