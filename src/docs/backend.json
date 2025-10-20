@@ -703,26 +703,6 @@
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
-    },
-    "BlogPost": {
-        "title": "Blog Post",
-        "type": "object",
-        "description": "Represents a single blog post.",
-        "properties": {
-            "title": { "type": "string" },
-            "slug": { "type": "string" },
-            "excerpt": { "type": "string" },
-            "content": { "type": "string" },
-            "coverUrl": { "type": "string", "format": "uri" },
-            "authorId": { "type": "string" },
-            "authorName": { "type": "string" },
-            "tags": { "type": "array", "items": { "type": "string" } },
-            "isPublished": { "type": "boolean", "default": false },
-            "publishedAt": { "type": "string", "format": "date-time" },
-            "createdAt": { "type": "string", "format": "date-time" },
-            "updatedAt": { "type": "string", "format": "date-time" }
-        },
-        "required": ["title", "slug", "content", "authorId", "authorName", "createdAt", "updatedAt"]
     }
   },
   "auth": {
@@ -815,10 +795,6 @@
     "/protocolMembers/{protocolMemberId}": {
       "schema": { "$ref": "#/entities/ProtocolMember" },
       "description": "Stores protocol department members."
-    },
-    "/blogPosts/{postId}": {
-        "schema": { "$ref": "#/entities/BlogPost" },
-        "description": "Stores all blog posts for the public website."
     }
   }
 }

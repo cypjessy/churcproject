@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -18,7 +19,6 @@ interface MainSidebarProps {
 }
 
 const mainSiteLinks = [
-  { href: '/blog', label: 'Blog' },
   { href: '/register', label: 'Register' },
   { href: '/home-church-registration', label: 'Home Church Registration' },
 ];

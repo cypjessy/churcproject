@@ -24,8 +24,6 @@ import { AddSanctuaryKeeperDialog } from './sanctuary-keepers/add-sanctuary-keep
 import { AddTeenMemberDialog } from './teens/add-teen-member-dialog';
 import { AddSundaySchoolMemberDialog } from './sunday-school/add-sunday-school-member-dialog';
 import { AddProtocolMemberDialog } from './protocols/add-protocol-member-dialog';
-import { CreatePostSheet } from './blog/create-post-sheet';
-import { EditPostSheet } from './blog/edit-post-sheet';
 import { useRouter, usePathname } from 'next/navigation';
 import ChurchLoader from '../ChurchLoader';
 
@@ -72,11 +70,6 @@ export default function AdminLayoutClient({
     setAddSundaySchoolMemberDialogOpen,
     isAddProtocolMemberDialogOpen,
     setAddProtocolMemberDialogOpen,
-    isCreatePostSheetOpen,
-    setCreatePostSheetOpen,
-    isEditPostSheetOpen,
-    setEditPostSheetOpen,
-    selectedPost,
   } = useAdmin();
 
   const { theme, setTheme } = useTheme();
@@ -157,15 +150,6 @@ export default function AdminLayoutClient({
       <UploadSermonSheet 
         isOpen={isUploadSermonSheetOpen}
         onOpenChange={setUploadSermonSheetOpen}
-      />
-       <CreatePostSheet
-        isOpen={isCreatePostSheetOpen}
-        onOpenChange={setCreatePostSheetOpen}
-      />
-      <EditPostSheet
-        isOpen={isEditPostSheetOpen}
-        onOpenChange={setEditPostSheetOpen}
-        post={selectedPost}
       />
       <AddHomeChurchSheet
         isOpen={isAddHomeChurchSheetOpen}
