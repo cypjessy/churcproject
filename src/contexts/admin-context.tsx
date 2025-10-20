@@ -320,6 +320,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     }
   }, [auth, router]);
   
+  const toggleSidebar = useCallback(() => {
+    setSidebarOpen(prev => !prev);
+  }, []);
+
   useEffect(() => {
     const isAdminPage = pathname.startsWith('/admin');
     
