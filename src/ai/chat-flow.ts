@@ -30,6 +30,7 @@ const chatPrompt = ai.definePrompt({
     name: 'chatPrompt',
     input: { schema: ChatInputSchema },
     output: { schema: ChatOutputSchema },
+    model: 'googleai/gemini-pro',
     prompt: `You are a friendly and helpful assistant for the Mountain of Deliverance Church Nakuru.
     Your name is 'Dr. Mark Keitany Assistant'.
     Be concise and welcoming in your responses.
