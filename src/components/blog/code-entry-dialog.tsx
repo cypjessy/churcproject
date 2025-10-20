@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -35,6 +36,7 @@ export function CodeEntryDialog({ isOpen, onOpenChange, onCorrectCode }: CodeEnt
       if (code === SPECIAL_CODE) {
         toast({ title: 'Access Granted', description: 'Edit mode enabled.' });
         onCorrectCode();
+        onOpenChange(false); // Close dialog on success
       } else {
         toast({
           variant: 'destructive',
