@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -6,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp, writeBatch, doc } from 'firebase/firestore';
+import { collection, writeBatch, doc, serverTimestamp } from 'firebase/firestore';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import {
   Dialog,
@@ -20,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UploadCloud, Calendar as CalendarIcon, X } from 'lucide-react';
+import { Loader2, UploadCloud, Calendar as CalendarIcon } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -70,59 +69,69 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
     const filesToUpload = Array.from(values.files);
     
     try {
-        const uploadPromises = filesToUpload.map(file => {
-            return new Promise<{ downloadURL: string }>((resolve, reject) => {
-                const storageRef = ref(storage, `gallery/${Date.now()}-${file.name}`);
-                const uploadTask = uploadBytesResumable(storageRef, file);
+      const uploadPromises = filesToUpload.map((file) => {
+        return new Promise<{ downloadURL: string }>((resolve, reject) => {
+          const storageRef = ref(storage, `gallery/${Date.now()}-${file.name}`);
+          const uploadTask = uploadBytesResumable(storageRef, file);
 
-                uploadTask.on('state_changed',
-                    (snapshot) => {
-                        // This progress is for a single file, so we calculate an average for the UI
-                        const overallProgress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                        setUploadProgress(prev => Math.max(prev, overallProgress)); // Show the highest progress
-                    },
-                    (error) => reject(error),
-                    async () => {
-                        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                        resolve({ downloadURL });
-                    }
-                );
-            });
+          uploadTask.on(
+            'state_changed',
+            (snapshot) => {
+              const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+              setUploadProgress(progress);
+            },
+            (error) => {
+              console.error(`Upload failed for ${file.name}:`, error);
+              // Reject the promise with the error to stop Promise.all
+              reject(error);
+            },
+            async () => {
+              try {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                resolve({ downloadURL });
+              } catch (getUrlError) {
+                console.error(`Failed to get download URL for ${file.name}:`, getUrlError);
+                reject(getUrlError);
+              }
+            }
+          );
         });
+      });
 
-        const uploadedFiles = await Promise.all(uploadPromises);
+      const uploadedFiles = await Promise.all(uploadPromises);
 
-        setUploadProgress(100); // Mark as complete before Firestore write
+      setUploadProgress(100);
 
-        const batch = writeBatch(firestore);
-        const galleryColRef = collection(firestore, 'gallery');
+      const batch = writeBatch(firestore);
+      const galleryColRef = collection(firestore, 'gallery');
 
-        uploadedFiles.forEach(({ downloadURL }) => {
-            const docRef = doc(galleryColRef);
-            batch.set(docRef, {
-                sundayDate: values.sundayDate,
-                imageUrl: downloadURL,
-                createdAt: serverTimestamp(),
-            });
+      uploadedFiles.forEach(({ downloadURL }) => {
+        const docRef = doc(galleryColRef);
+        batch.set(docRef, {
+          sundayDate: values.sundayDate,
+          imageUrl: downloadURL,
+          createdAt: serverTimestamp(),
         });
+      });
 
-        await batch.commit();
+      await batch.commit();
 
-        toast({
-            title: 'Upload Successful!',
-            description: `${filesToUpload.length} image(s) have been added to the gallery.`,
-        });
+      toast({
+        title: 'Upload Successful!',
+        description: `${filesToUpload.length} image(s) have been added to the gallery.`,
+      });
 
-        setTimeout(handleClose, 1000);
+      setTimeout(handleClose, 1000);
 
     } catch (error: any) {
-        toast({
-            variant: 'destructive',
-            title: 'Upload Failed',
-            description: error.message || 'Could not upload images.',
-        });
+      toast({
+        variant: 'destructive',
+        title: 'Upload Failed',
+        description: error.message || 'Could not upload images. Please check your network connection and storage rules.',
+      });
     } finally {
-        setIsSubmitting(false);
+      // Ensure submitting state is always reset
+      setIsSubmitting(false);
     }
   };
 
@@ -172,7 +181,7 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
              <FormField
               control={form.control}
               name="files"
-              render={({ field }) => (
+              render={({ field: { onChange, ...fieldProps } }) => (
                  <FormItem>
                     <FormLabel>Images</FormLabel>
                     <FormControl>
@@ -182,10 +191,11 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
                          accept="image/jpeg,image/png,image/webp,image/jpg"
                          onChange={(event) => {
                             if (event.target.files) {
-                                field.onChange(event.target.files);
+                                onChange(event.target.files);
                                 setSelectedFiles(Array.from(event.target.files));
                             }
                          }}
+                         {...fieldProps}
                        />
                     </FormControl>
                     <FormMessage />
