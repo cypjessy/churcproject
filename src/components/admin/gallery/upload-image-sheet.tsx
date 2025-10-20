@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -47,6 +48,10 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
 
   const form = useForm<ImageUploadFormValues>({
     resolver: zodResolver(imageUploadSchema),
+    defaultValues: {
+      sundayDate: undefined,
+      files: undefined,
+    },
   });
 
   const handleClose = () => {
@@ -82,8 +87,7 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
             },
             (error) => {
               console.error(`Upload failed for ${file.name}:`, error);
-              // Reject the promise with the error to stop Promise.all
-              reject(error);
+              reject(new Error(`Upload failed for ${file.name}: ${error.message}`));
             },
             async () => {
               try {
@@ -91,7 +95,7 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
                 resolve({ downloadURL });
               } catch (getUrlError) {
                 console.error(`Failed to get download URL for ${file.name}:`, getUrlError);
-                reject(getUrlError);
+                reject(new Error(`Failed to get download URL for ${file.name}`));
               }
             }
           );
@@ -130,7 +134,6 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
         description: error.message || 'Could not upload images. Please check your network connection and storage rules.',
       });
     } finally {
-      // Ensure submitting state is always reset
       setIsSubmitting(false);
     }
   };
@@ -181,7 +184,7 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
              <FormField
               control={form.control}
               name="files"
-              render={({ field: { onChange, ...fieldProps } }) => (
+              render={({ field: { onChange, value, ...fieldProps } }) => (
                  <FormItem>
                     <FormLabel>Images</FormLabel>
                     <FormControl>
