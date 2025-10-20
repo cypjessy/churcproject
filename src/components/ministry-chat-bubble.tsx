@@ -112,10 +112,10 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
 
   const getCannedResponse = (input: string): { response: React.ReactNode, nextState: ConversationState } => {
     const lowercasedInput = input.toLowerCase().trim();
-    const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings'];
-    const locationKeywords = ['location', 'where', 'address', 'directions', 'located'];
-    const serviceKeywords = ['service', 'times', 'schedule', 'when do you meet'];
-    const appointmentKeywords = ['appointment', 'meet pastor', 'book meeting', 'counseling'];
+    const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings', 'hy', 'helo'];
+    const locationKeywords = ['location', 'where', 'address', 'directions', 'located', 'locaton', 'adres', 'direction'];
+    const serviceKeywords = ['service', 'times', 'schedule', 'when do you meet', 'servis', 'tims', 'skedule'];
+    const appointmentKeywords = ['appointment', 'meet pastor', 'book meeting', 'counseling', 'apointment', 'appontment', 'counceling'];
     
     if (conversationState === 'awaiting_service_choice') {
         return {
