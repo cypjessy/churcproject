@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { SERVICE_TIMES } from '@/lib/placeholder-data';
+import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -116,6 +116,7 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     const locationKeywords = ['location', 'where', 'address', 'directions', 'located', 'locaton', 'adres', 'direction'];
     const serviceKeywords = ['service', 'times', 'schedule', 'when do you meet', 'servis', 'tims', 'skedule'];
     const appointmentKeywords = ['appointment', 'meet pastor', 'book meeting', 'counseling', 'apointment', 'appontment', 'counceling'];
+    const leaderKeywords = ['leader', 'pastor', 'leadership', 'who is in charge', 'lead pastor'];
     
     if (conversationState === 'awaiting_service_choice') {
         return {
@@ -131,6 +132,13 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
 
     if (greetings.some(greeting => lowercasedInput.startsWith(greeting))) {
       return { response: "Hello! How can I help you today?", nextState: 'idle' };
+    }
+
+    if (leaderKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return {
+            response: `Our Lead Pastor is ${ABOUT_US.pastorName}. He is dedicated to sharing the transformative love of Jesus Christ and supporting our community's spiritual journey.`,
+            nextState: 'idle'
+        }
     }
 
     if (appointmentKeywords.some(keyword => lowercasedInput.includes(keyword))) {
