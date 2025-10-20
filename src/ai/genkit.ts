@@ -9,6 +9,8 @@
 
 import { genkit, type GenkitErrorCode } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
+import { genkitEval } from 'genkit/eval';
+import { firebase } from 'genkitx-firebase';
 
 // Initialize the Google AI plugin.
 // You can specify the model, API key, and other options here.
@@ -16,9 +18,13 @@ const googleAIPlugin = googleAI();
 
 // Initialize Genkit with the Google AI plugin.
 export const ai = genkit({
-  plugins: [googleAIPlugin],
+  plugins: [
+    googleAIPlugin,
+    firebase(),
+    genkitEval(),
+  ],
   // Where to store traces. By default, traces are stored in-memory.
-  traceStore: 'dev-local',
+  traceStore: 'firebase',
   // Allow running in a browser environment.
   allowBrowser: true,
   // Custom error handler to provide more context.
