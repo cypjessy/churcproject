@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { SERVICE_TIMES, ABOUT_US, MINISTRIES } from '@/lib/placeholder-data';
+import { useForm, useFieldArray } from 'react-hook-form';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -22,6 +23,7 @@ type ConversationState = 'idle' | 'awaiting_service_choice';
 
 interface MinistryChatBubbleProps {
   onPlanVisitClick: () => void;
+  onBookAppointmentClick: () => void;
 }
 
 const socialLinks = [
@@ -48,6 +50,36 @@ const socialLinks = [
   },
 ];
 
+const suggestions = [
+  "What are the service times?",
+  "Where is the church located?",
+  "How can I book an appointment?",
+];
+
+const SuggestionChips = ({ onSuggestionClick }: { onSuggestionClick: (suggestion: string) => void }) => {
+  return (
+    <div className="flex flex-wrap gap-2 mt-3">
+      {suggestions.map((suggestion, index) => (
+        <motion.div
+          key={index}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 + index * 0.1 }}
+        >
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full text-xs h-auto py-1.5 px-3 bg-slate-800 border-slate-700 hover:bg-slate-700 hover:text-white"
+            onClick={() => onSuggestionClick(suggestion)}
+          >
+            {suggestion}
+          </Button>
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
 const SocialLinksResponse = () => (
     <div className="space-y-2">
         <p>You can watch our services live on your favorite platform:</p>
@@ -68,7 +100,7 @@ const SocialLinksResponse = () => (
 );
 
 
-export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps) {
+export function MinistryChatBubble({ onPlanVisitClick, onBookAppointmentClick }: MinistryChatBubbleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -91,7 +123,12 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
   useEffect(() => {
     if (isOpen) {
         if (messages.length === 0) {
-             setMessages([{ role: 'assistant', content: "Hello! I'm Dr. Mark Keitany's assistant. How can I help you today?" }]);
+             setMessages([{ role: 'assistant', content: (
+                <div>
+                  <p>Hello! I'm Dr. Mark Keitany's assistant. How can I help you today?</p>
+                  <SuggestionChips onSuggestionClick={(suggestion) => handleSend(null, suggestion)} />
+                </div>
+             )}]);
         }
         if (!hasTracked) {
             setHasTracked(true);
@@ -147,11 +184,9 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
 
   const AppointmentButton = () => (
     <div className="mt-2">
-      <Button asChild size="sm" className="w-full">
-        <Link href="/book-appointment">
-          <BookOpen className="mr-2 h-4 w-4" />
-          Book an Appointment
-        </Link>
+       <Button onClick={(e) => { e.preventDefault(); onBookAppointmentClick(); }} size="sm" className="w-full">
+        <BookOpen className="mr-2 h-4 w-4" />
+        Book an Appointment
       </Button>
     </div>
   );
@@ -272,7 +307,8 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
                     <AppointmentButton />
                 </>
             ),
-            nextState: 'idle'
+            nextState: 'idle',
+            action: onBookAppointmentClick,
         }
     }
 
@@ -306,11 +342,12 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     };
   };
 
-  const handleSend = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!inputValue.trim() || isLoading) return;
+  const handleSend = async (e: FormEvent | null, suggestion: string | null = null) => {
+    e?.preventDefault();
+    const currentInput = suggestion || inputValue;
+    if (!currentInput.trim() || isLoading) return;
 
-    const userMessage: Message = { role: 'user', content: inputValue };
+    const userMessage: Message = { role: 'user', content: currentInput };
     setMessages((prev) => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
