@@ -1,21 +1,18 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Download, X, ArrowLeft } from 'lucide-react';
+import { Download, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import type { GalleryImage } from '@/contexts/admin-context';
+import { format } from 'date-fns';
 
 export default function GalleryPage() {
     const firestore = useFirestore();
@@ -23,12 +20,25 @@ export default function GalleryPage() {
 
     const galleryQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        return query(collection(firestore, 'gallery'), orderBy('createdAt', 'desc'));
+        return query(collection(firestore, 'gallery'), orderBy('sundayDate', 'desc'), orderBy('createdAt', 'desc'));
     }, [firestore]);
 
     const { data: images, isLoading } = useCollection<GalleryImage>(galleryQuery);
 
-    const handleDownload = (imageUrl: string, title: string) => {
+    const groupedImages = useMemo(() => {
+        if (!images) return {};
+        return images.reduce((acc, image) => {
+            const date = image.sundayDate instanceof Timestamp ? image.sundayDate.toDate() : new Date(image.sundayDate);
+            const dateString = format(date, 'yyyy-MM-dd');
+            if (!acc[dateString]) {
+                acc[dateString] = [];
+            }
+            acc[dateString].push(image);
+            return acc;
+        }, {} as Record<string, GalleryImage[]>);
+    }, [images]);
+
+    const handleDownload = (imageUrl: string) => {
         fetch(imageUrl)
             .then(response => response.blob())
             .then(blob => {
@@ -36,8 +46,7 @@ export default function GalleryPage() {
                 const a = document.createElement('a');
                 a.style.display = 'none';
                 a.href = url;
-                // a.download = title || 'download';
-                a.download = title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+                a.download = `gallery-image-${Date.now()}`;
                 document.body.appendChild(a);
                 a.click();
                 window.URL.revokeObjectURL(url);
@@ -65,41 +74,50 @@ export default function GalleryPage() {
             
             <div className="container mx-auto px-6 py-12 md:py-16">
                  {isLoading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        {[...Array(8)].map((_, i) => (
-                            <Skeleton key={i} className="aspect-square w-full rounded-xl bg-slate-800" />
+                    <div className="space-y-12">
+                        {[...Array(2)].map((_, i) => (
+                             <div key={i}>
+                                <Skeleton className="h-8 w-48 mb-4 bg-slate-800" />
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                {[...Array(5)].map((_, j) => (
+                                    <Skeleton key={j} className="aspect-square w-full rounded-xl bg-slate-800" />
+                                ))}
+                                </div>
+                            </div>
                         ))}
                     </div>
-                ) : images && images.length > 0 ? (
+                ) : Object.keys(groupedImages).length > 0 ? (
                     <Dialog>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                            {images.map(image => (
-                                <DialogTrigger asChild key={image.id} onClick={() => setSelectedImage(image)}>
-                                    <Card className="group relative aspect-square overflow-hidden rounded-xl cursor-pointer transition-all hover:scale-105 hover:shadow-2xl">
-                                        <Image
-                                            src={image.imageUrl}
-                                            alt={image.title}
-                                            fill
-                                            className="object-cover transition-transform duration-300 group-hover:scale-110"
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                                        <div className="absolute bottom-0 left-0 right-0 p-4">
-                                            <h3 className="font-bold text-white truncate">{image.title}</h3>
-                                        </div>
-                                    </Card>
-                                </DialogTrigger>
+                        <div className="space-y-12">
+                            {Object.entries(groupedImages).map(([date, imageGroup]) => (
+                                <div key={date}>
+                                    <h2 className="text-2xl font-bold text-primary mb-4">{format(new Date(date), 'MMMM do, yyyy')}</h2>
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                        {imageGroup.map(image => (
+                                            <DialogTrigger asChild key={image.id} onClick={() => setSelectedImage(image)}>
+                                                <Card className="group relative aspect-square overflow-hidden rounded-xl cursor-pointer transition-all hover:scale-105 hover:shadow-2xl">
+                                                    <Image
+                                                        src={image.imageUrl}
+                                                        alt={`Gallery image from ${date}`}
+                                                        fill
+                                                        className="object-cover transition-transform duration-300 group-hover:scale-110"
+                                                    />
+                                                </Card>
+                                            </DialogTrigger>
+                                        ))}
+                                    </div>
+                                </div>
                             ))}
                         </div>
                          {selectedImage && (
                              <DialogContent className="max-w-5xl h-[90vh] bg-slate-900/80 backdrop-blur-lg border-primary/30 text-white flex flex-col">
                                 <div className="relative flex-grow mt-8">
-                                    <Image src={selectedImage.imageUrl} alt={selectedImage.title} fill className="object-contain" />
+                                    <Image src={selectedImage.imageUrl} alt="Selected gallery image" fill className="object-contain" />
                                 </div>
                                 <div className="flex-shrink-0 pt-4 text-center">
-                                    <h3 className="text-xl font-bold">{selectedImage.title}</h3>
-                                    <p className="text-slate-400">{selectedImage.description}</p>
+                                    <p className="text-slate-400">Image from {selectedImage.sundayDate ? format(selectedImage.sundayDate.toDate(), 'MMMM do, yyyy') : ''}</p>
                                     <Button 
-                                        onClick={() => handleDownload(selectedImage.imageUrl, selectedImage.title)}
+                                        onClick={() => handleDownload(selectedImage.imageUrl)}
                                         className="mt-4"
                                     >
                                         <Download className="mr-2 h-4 w-4" />
@@ -118,5 +136,3 @@ export default function GalleryPage() {
         </div>
     );
 }
-
-    

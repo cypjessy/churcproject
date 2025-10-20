@@ -6,8 +6,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { collection, addDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import {
   Dialog,
   DialogContent,
@@ -18,18 +18,18 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UploadCloud, File, CheckCircle } from 'lucide-react';
+import { Loader2, UploadCloud, Calendar as CalendarIcon, X } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 
 const imageUploadSchema = z.object({
-  title: z.string().min(1, 'Title is required.'),
-  description: z.string().optional(),
-  file: z.instanceof(File, { message: 'Image is required.' })
-         .refine(file => file.size <= 5 * 1024 * 1024, `Max file size is 5MB.`)
-         .refine(file => ["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type), "Only .jpg, .png, .gif, and .webp formats are supported."),
+  sundayDate: z.date({ required_error: 'A date is required.' }),
+  files: z.instanceof(FileList).refine(files => files.length > 0, 'At least one image is required.'),
 });
 
 type ImageUploadFormValues = z.infer<typeof imageUploadSchema>;
@@ -44,22 +44,31 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
   const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
   const form = useForm<ImageUploadFormValues>({
     resolver: zodResolver(imageUploadSchema),
   });
 
-  const fileRef = form.register("file");
+  const fileRef = form.register("files");
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      setSelectedFiles(Array.from(event.target.files));
+      form.setValue("files", event.target.files);
+    }
+  };
 
   const handleClose = () => {
     form.reset();
     setUploadProgress(0);
+    setSelectedFiles([]);
     onOpenChange(false);
   };
 
   const onSubmit = async (values: ImageUploadFormValues) => {
-    if (!firestore) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Database service not available.' });
+    if (!firestore || values.files.length === 0) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Please select at least one image.' });
       return;
     }
 
@@ -67,31 +76,50 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
     setUploadProgress(0);
 
     const storage = getStorage();
-    const storageRef = ref(storage, `gallery/${Date.now()}-${values.file.name}`);
+    const batch = writeBatch(firestore);
+    const galleryColRef = collection(firestore, 'gallery');
 
     try {
-      // Simulate progress for better UX
-      const progressInterval = setInterval(() => {
-        setUploadProgress(prev => Math.min(prev + 10, 90));
-      }, 200);
+      const totalFiles = values.files.length;
+      let filesUploaded = 0;
 
-      const snapshot = await uploadBytes(storageRef, values.file);
-      const downloadURL = await getDownloadURL(snapshot.ref);
+      for (const file of Array.from(values.files)) {
+        const storageRef = ref(storage, `gallery/${Date.now()}-${file.name}`);
+        const uploadTask = uploadBytesResumable(storageRef, file);
 
-      clearInterval(progressInterval);
-      setUploadProgress(100);
+        await new Promise<void>((resolve, reject) => {
+           uploadTask.on('state_changed',
+            (snapshot) => {
+                // This gives progress for a single file, we average it out.
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                const overallProgress = ((filesUploaded + progress / 100) / totalFiles) * 100;
+                setUploadProgress(overallProgress);
+            },
+            (error) => {
+                console.error("Upload error:", error);
+                reject(error);
+            },
+            async () => {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                const docRef = doc(galleryColRef);
+                batch.set(docRef, {
+                    sundayDate: values.sundayDate,
+                    imageUrl: downloadURL,
+                    createdAt: serverTimestamp(),
+                });
+                filesUploaded++;
+                setUploadProgress((filesUploaded / totalFiles) * 100);
+                resolve();
+            }
+          );
+        });
+      }
 
-      const galleryColRef = collection(firestore, 'gallery');
-      await addDoc(galleryColRef, {
-        title: values.title,
-        description: values.description,
-        imageUrl: downloadURL,
-        createdAt: serverTimestamp(),
-      });
-      
+      await batch.commit();
+
       toast({
         title: 'Upload Successful!',
-        description: `"${values.title}" has been added to the gallery.`,
+        description: `${totalFiles} image(s) have been added to the gallery.`,
       });
 
       setTimeout(() => {
@@ -102,7 +130,7 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
       toast({
         variant: 'destructive',
         title: 'Upload Failed',
-        description: error.message || 'Could not upload the image.',
+        description: error.message || 'Could not upload images.',
       });
     } finally {
       setIsSubmitting(false);
@@ -113,58 +141,75 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Upload a New Image</DialogTitle>
+          <DialogTitle>Upload Gallery Images</DialogTitle>
           <DialogDescription>
-            Select an image file and provide a title. This will be visible in the public gallery.
+            Select a Sunday and upload multiple images for that day.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
+             <FormField
+                control={form.control}
+                name="sundayDate"
+                render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                    <FormLabel>Sunday Date</FormLabel>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <FormControl>
+                            <Button
+                            variant={'outline'}
+                            className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
+                            >
+                            {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                        </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) => date > new Date()}
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                    </FormItem>
+                )}
+             />
+             <FormField
               control={form.control}
-              name="title"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Image Title</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Sunday Service Highlights" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description (Optional)</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="A brief description of the image..." {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="file"
+              name="files"
               render={({ field }) => (
                  <FormItem>
-                    <FormLabel>Image File</FormLabel>
+                    <FormLabel>Images</FormLabel>
                     <FormControl>
-                       <Input type="file" {...fileRef} />
+                       <Input type="file" multiple {...fileRef} onChange={handleFileChange} />
                     </FormControl>
                     <FormMessage />
                 </FormItem>
               )}
             />
 
+            {selectedFiles.length > 0 && (
+                <div className="space-y-2">
+                    <p className="text-sm font-medium">Selected files ({selectedFiles.length}):</p>
+                    <div className="max-h-24 overflow-y-auto space-y-1 pr-2">
+                        {selectedFiles.map((file, i) => (
+                            <div key={i} className="text-xs text-muted-foreground bg-muted/50 p-1 rounded-sm">{file.name}</div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
             {isSubmitting && (
                 <div className="space-y-2">
                     <Progress value={uploadProgress} />
                     <p className="text-sm text-center text-muted-foreground">
-                        {uploadProgress < 100 ? 'Uploading...' : 'Finalizing...'}
+                        {uploadProgress < 100 ? `Uploading... ${Math.round(uploadProgress)}%` : 'Finalizing...'}
                     </p>
                 </div>
             )}
@@ -179,7 +224,7 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
                 ) : (
                   <UploadCloud className="mr-2 h-4 w-4" />
                 )}
-                Upload Image
+                Upload Images
               </Button>
             </DialogFooter>
           </form>
@@ -188,5 +233,3 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
     </Dialog>
   );
 }
-
-    

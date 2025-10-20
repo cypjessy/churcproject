@@ -1,18 +1,15 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { UploadCloud, Image as ImageIcon, Trash2, Download, ExternalLink } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { UploadCloud, Image as ImageIcon, Trash2, Download } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
 import {
@@ -29,10 +26,11 @@ import {
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { doc, deleteDoc, Timestamp } from 'firebase/firestore';
 import { getStorage, ref, deleteObject } from "firebase/storage";
 import { UploadImageSheet } from '@/components/admin/gallery/upload-image-sheet';
 import type { GalleryImage } from '@/contexts/admin-context';
+import { format } from 'date-fns';
 
 export default function GalleryPage() {
     const { galleryImages, isLoading } = useAdmin();
@@ -41,23 +39,32 @@ export default function GalleryPage() {
     const { toast } = useToast();
     const firestore = useFirestore();
 
+     const groupedImages = useMemo(() => {
+        if (!galleryImages) return {};
+        return galleryImages.reduce((acc, image) => {
+            const date = image.sundayDate instanceof Timestamp ? image.sundayDate.toDate() : new Date(image.sundayDate);
+            const dateString = format(date, 'yyyy-MM-dd');
+            if (!acc[dateString]) {
+                acc[dateString] = [];
+            }
+            acc[dateString].push(image);
+            return acc;
+        }, {} as Record<string, GalleryImage[]>);
+    }, [galleryImages]);
+
+
     const handleDelete = async (image: GalleryImage) => {
         if (!firestore) return;
         const storage = getStorage();
         const imageRef = ref(storage, image.imageUrl);
 
         try {
-            // Delete the image from Storage
             await deleteObject(imageRef);
-            // Delete the document from Firestore
             await deleteDoc(doc(firestore, 'gallery', image.id));
             toast({ title: 'Image Deleted', description: 'The image has been successfully removed.' });
         } catch (error: any) {
             console.error("Error deleting image: ", error);
-            // If deleting from storage fails, we might not want to delete from Firestore.
-            // Or we handle partial failures. For now, we'll show a generic error.
             if (error.code === 'storage/object-not-found') {
-                // If file doesn't exist in storage, just delete from Firestore.
                  await deleteDoc(doc(firestore, 'gallery', image.id));
                  toast({ title: 'Image record removed', description: 'The image was not found in storage, but the record was deleted.' });
             } else {
@@ -79,67 +86,78 @@ export default function GalleryPage() {
                     </div>
                     <Button onClick={() => setSheetOpen(true)} className="transition-transform hover:scale-105">
                         <UploadCloud className="mr-2 h-4 w-4" />
-                        Upload Image
+                        Upload Images
                     </Button>
                 </div>
 
                 {isLoading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                        {[...Array(8)].map((_, i) => (
-                            <Skeleton key={i} className="aspect-square w-full rounded-xl" />
+                     <div className="space-y-8">
+                        {[...Array(2)].map((_, i) => (
+                            <div key={i}>
+                                <Skeleton className="h-8 w-48 mb-4" />
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                {[...Array(5)].map((_, j) => (
+                                    <Skeleton key={j} className="aspect-square w-full rounded-xl" />
+                                ))}
+                                </div>
+                            </div>
                         ))}
                     </div>
-                ) : galleryImages && galleryImages.length > 0 ? (
+                ) : Object.keys(groupedImages).length > 0 ? (
                     <Dialog>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                            {galleryImages.map((image) => (
-                                <Card key={image.id} className="group relative overflow-hidden rounded-xl shadow-lg transition-all hover:shadow-2xl">
-                                    <DialogTrigger asChild onClick={() => setSelectedImage(image)}>
-                                        <Image
-                                            src={image.imageUrl}
-                                            alt={image.title}
-                                            width={400}
-                                            height={400}
-                                            className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-110 cursor-pointer"
-                                        />
-                                    </DialogTrigger>
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                                    <div className="absolute bottom-0 left-0 right-0 p-4">
-                                        <h3 className="text-white font-bold truncate">{image.title}</h3>
-                                        <p className="text-xs text-slate-300 truncate">{image.description}</p>
+                        <div className="space-y-8">
+                            {Object.entries(groupedImages).map(([date, imageGroup]) => (
+                                <div key={date}>
+                                    <h2 className="text-2xl font-bold text-foreground mb-4">{format(new Date(date), 'MMMM do, yyyy')}</h2>
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                        {imageGroup.map((image) => (
+                                            <Card key={image.id} className="group relative overflow-hidden rounded-xl shadow-lg transition-all hover:shadow-2xl">
+                                                <DialogTrigger asChild onClick={() => setSelectedImage(image)}>
+                                                    <Image
+                                                        src={image.imageUrl}
+                                                        alt={`Gallery image for ${date}`}
+                                                        width={400}
+                                                        height={400}
+                                                        className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-110 cursor-pointer"
+                                                    />
+                                                </DialogTrigger>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                            This action cannot be undone. This will permanently delete this image.
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDelete(image)} className="bg-destructive hover:bg-destructive/90">
+                                                                Delete Image
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </Card>
+                                        ))}
                                     </div>
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                   This action cannot be undone. This will permanently delete the image "{image.title}" from storage and the gallery.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                <AlertDialogAction onClick={() => handleDelete(image)} className="bg-destructive hover:bg-destructive/90">
-                                                    Delete Image
-                                                </AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
-                                </Card>
+                                </div>
                             ))}
                         </div>
                         {selectedImage && (
                              <DialogContent className="max-w-4xl">
                                 <DialogHeader>
-                                <DialogTitle>{selectedImage.title}</DialogTitle>
-                                <DialogDescription>{selectedImage.description}</DialogDescription>
+                                <DialogTitle>Image Preview</DialogTitle>
+                                <DialogDescription>
+                                    Uploaded on {selectedImage.createdAt ? format(selectedImage.createdAt.toDate(), 'PPP p') : 'N/A'} for the service on {selectedImage.sundayDate ? format(selectedImage.sundayDate.toDate(), 'PPP') : 'N/A'}.
+                                </DialogDescription>
                                 </DialogHeader>
                                 <div className="relative aspect-video mt-4">
-                                    <Image src={selectedImage.imageUrl} alt={selectedImage.title} fill className="object-contain rounded-md" />
+                                    <Image src={selectedImage.imageUrl} alt="Selected image" fill className="object-contain rounded-md" />
                                 </div>
                                 <div className="mt-4 flex justify-end gap-2">
                                      <Button variant="outline" asChild>
@@ -161,7 +179,7 @@ export default function GalleryPage() {
                         </p>
                         <Button onClick={() => setSheetOpen(true)}>
                             <UploadCloud className="mr-2 h-4 w-4" />
-                            Upload First Image
+                            Upload First Images
                         </Button>
                     </div>
                 )}
@@ -169,5 +187,3 @@ export default function GalleryPage() {
         </>
     );
 }
-
-    

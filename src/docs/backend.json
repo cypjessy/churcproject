@@ -632,6 +632,42 @@
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     },
+    "YouthMember": {
+      "title": "Youth Member",
+      "type": "object",
+      "description": "A youth department member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the youth member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["single", "married"],
+          "description": "The marital status of the member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the member."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the youth department."
+        }
+      },
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
     "SundaySchoolMember": {
       "title": "Sunday School Member",
       "type": "object",
@@ -703,6 +739,29 @@
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
+    "GalleryImage": {
+      "title": "Gallery Image",
+      "type": "object",
+      "description": "Represents an image in the public gallery.",
+      "properties": {
+        "sundayDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The Sunday date the images were taken."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the uploaded image in Firebase Storage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the image was uploaded."
+        }
+      },
+      "required": ["sundayDate", "imageUrl", "createdAt"]
     }
   },
   "auth": {
@@ -788,6 +847,10 @@
       "schema": { "$ref": "#/entities/TeenMember" },
       "description": "Stores teens department members."
     },
+    "/youthMembers/{youthMemberId}": {
+        "schema": { "$ref": "#/entities/YouthMember" },
+        "description": "Stores youth department members."
+    },
     "/sundaySchoolMembers/{sundaySchoolMemberId}": {
       "schema": { "$ref": "#/entities/SundaySchoolMember" },
       "description": "Stores Sunday School department members."
@@ -795,6 +858,10 @@
     "/protocolMembers/{protocolMemberId}": {
       "schema": { "$ref": "#/entities/ProtocolMember" },
       "description": "Stores protocol department members."
+    },
+    "/gallery/{imageId}": {
+        "schema": { "$ref": "#/entities/GalleryImage" },
+        "description": "Stores images for the public gallery."
     }
   }
 }
