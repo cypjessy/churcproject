@@ -11,10 +11,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { generateBlogContent, type GenerateBlogContentInput } from '@/ai/blog-flow';
+import { generateBlogContent, type GenerateBlogContentInput, type GenerateBlogContentOutput } from '@/ai/blog-flow';
 import Image from 'next/image';
 import { format } from 'date-fns';
 import { ALL_POSTS, type BlogPost } from '@/lib/blog-data';
+import { Badge } from '@/components/ui/badge';
 
 const blogSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters.'),
@@ -54,7 +55,7 @@ const Editor = () => {
     
     setIsGenerating(true);
     try {
-      const result = await generateBlogContent({ title, imageUrl: coverUrl });
+      const result: GenerateBlogContentOutput = await generateBlogContent({ title, imageUrl: coverUrl });
       form.setValue('excerpt', result.excerpt);
       form.setValue('content', result.content);
       form.setValue('tags', result.tags);
@@ -94,7 +95,7 @@ const Editor = () => {
             <div className="space-y-4 pt-4 border-t border-slate-700">
                 <Textarea {...form.register('excerpt')} placeholder="Excerpt" rows={3} />
                 <Textarea {...form.register('content')} placeholder="Main Content" rows={10} />
-                <Input value={form.getValues('tags')?.join(', ')} onChange={(e) => form.setValue('tags', e.target.value.split(',').map(t => t.trim()))} placeholder="Tags (comma-separated)" />
+                <Input value={form.getValues('tags')?.join(', ') || ''} onChange={(e) => form.setValue('tags', e.target.value.split(',').map(t => t.trim()))} placeholder="Tags (comma-separated)" />
             </div>
         )}
       </CardContent>
