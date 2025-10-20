@@ -20,7 +20,7 @@ interface CodeEntryDialogProps {
   onCorrectCode: () => void;
 }
 
-const SPECIAL_CODE = 'MOD-ADMIN-2024';
+const SPECIAL_CODE = '555333';
 
 export function CodeEntryDialog({ isOpen, onOpenChange, onCorrectCode }: CodeEntryDialogProps) {
   const [code, setCode] = useState('');
