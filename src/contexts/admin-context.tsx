@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -12,7 +13,7 @@ export interface Login extends DocumentData {
   id: string;
   uid: string;
   email: string;
-  role: 'superadmin' | 'leader';
+  role: 'superadmin' | 'leader' | 'gallery';
   department?: string;
   createdAt: Timestamp;
 }
@@ -132,8 +133,7 @@ export interface ProtocolMember extends DocumentData {
 
 export interface GalleryImage extends DocumentData {
     id: string;
-    title: string;
-    description?: string;
+    sundayDate: Timestamp;
     imageUrl: string;
     createdAt: Timestamp;
 }
@@ -571,3 +571,5 @@ export function useAdmin() {
   }
   return context;
 }
+
+    

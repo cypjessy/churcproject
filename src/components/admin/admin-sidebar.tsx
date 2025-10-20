@@ -53,7 +53,7 @@ const allNavigation = [
   { name: 'Members', href: '/admin/members', icon: Users, badge: null, role: ['superadmin'] },
   { name: 'Events', href: '/admin/events', icon: Calendar, badge: null, role: ['superadmin'] },
   { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null, role: ['superadmin'] },
-  { name: 'Gallery', href: '/admin/gallery', icon: GalleryIcon, badge: null, role: ['superadmin'] },
+  { name: 'Gallery', href: '/admin/gallery', icon: GalleryIcon, badge: null, role: ['superadmin', 'gallery'] },
   { name: 'Logins', href: '/admin/logins', icon: Shield, badge: null, role: ['superadmin'] },
 ];
 
@@ -96,19 +96,31 @@ export function AdminSidebar() {
     if (!currentUserRole) return [];
     if (currentUserRole.role === 'superadmin') return allNavigation;
 
-    // For leaders, filter to show only their department
-    const leaderNav = allNavigation.map(item => {
-        if (item.name === 'Departments' && item.children) {
-            const leaderDepartment = item.children.find(child => child.id === currentUserRole.department);
-            if (leaderDepartment) {
-                // Return a single, non-collapsible item for the leader's department
-                return { ...leaderDepartment, children: undefined };
+    return allNavigation.filter(item => {
+        if (!item.role.includes(currentUserRole.role)) return false;
+        
+        if (currentUserRole.role === 'leader') {
+            if (item.name === 'Departments' && item.children) {
+                const leaderDepartment = item.children.find(child => child.id === currentUserRole.department);
+                if (leaderDepartment) {
+                    return { ...leaderDepartment, children: undefined };
+                }
+                return false;
             }
         }
-        return null;
-    }).filter(Boolean); // Filter out nulls
+        
+        if (currentUserRole.role === 'gallery') {
+            return item.name === 'Gallery';
+        }
 
-    return leaderNav as any[];
+        return false; // Fallback for other roles if any
+    }).map(item => {
+        if (currentUserRole.role === 'leader' && item.name === 'Departments' && item.children) {
+             const leaderDepartment = item.children.find(child => child.id === currentUserRole.department);
+             return leaderDepartment ? { ...leaderDepartment, children: undefined } : null;
+        }
+        return item;
+    }).filter(Boolean);
   }, [currentUserRole]);
 
   const handleLinkClick = () => {
@@ -141,7 +153,7 @@ export function AdminSidebar() {
       <nav className="flex flex-1 flex-col px-4 py-4">
         <ul className="flex-1 space-y-1">
             {navigation.map((item) => (
-                <li key={item.name}>
+                item && <li key={item.name}>
                     {item.children && currentUserRole?.role === 'superadmin' ? (
                         <Collapsible open={openCollapsibles[item.name]} onOpenChange={() => toggleCollapsible(item.name)}>
                             <CollapsibleTrigger className="w-full">

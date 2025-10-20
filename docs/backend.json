@@ -17,7 +17,7 @@
         },
         "role": {
             "type": "string",
-            "enum": ["superadmin", "leader"],
+            "enum": ["superadmin", "leader", "gallery"],
             "description": "The role of the admin user."
         },
         "department": {
@@ -745,13 +745,10 @@
       "type": "object",
       "description": "Represents an image in the public gallery.",
       "properties": {
-        "title": {
+        "sundayDate": {
           "type": "string",
-          "description": "The title of the image."
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief description of the image."
+          "format": "date",
+          "description": "The Sunday date the images were taken."
         },
         "imageUrl": {
           "type": "string",
@@ -764,7 +761,7 @@
           "description": "Timestamp indicating when the image was uploaded."
         }
       },
-      "required": ["title", "imageUrl", "createdAt"]
+      "required": ["sundayDate", "imageUrl", "createdAt"]
     }
   },
   "auth": {

@@ -78,16 +78,22 @@ export default function AdminLayoutClient({
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!isLoading && currentUserRole?.role === 'leader') {
-      const leaderPath = `/admin/${currentUserRole.department?.replace(/\s+/g, '-').toLowerCase()}`;
-      if (pathname !== leaderPath) {
-        router.replace(leaderPath);
-      }
+    if (!isLoading) {
+        if (currentUserRole?.role === 'leader' && currentUserRole.department) {
+            const leaderPath = `/admin/${currentUserRole.department.replace(/\s+/g, '-').toLowerCase()}`;
+            if (pathname !== leaderPath) {
+                router.replace(leaderPath);
+            }
+        } else if (currentUserRole?.role === 'gallery') {
+            if (pathname !== '/admin/gallery') {
+                router.replace('/admin/gallery');
+            }
+        }
     }
   }, [isLoading, currentUserRole, pathname, router]);
 
   // While context is loading or during redirect, show a loader
-  if (isLoading || (currentUserRole?.role === 'leader' && pathname !== `/admin/${currentUserRole.department?.replace(/\s+/g, '-').toLowerCase()}`)) {
+  if (isLoading || (currentUserRole?.role === 'leader' && pathname !== `/admin/${currentUserRole.department?.replace(/\s+/g, '-').toLowerCase()}`) || (currentUserRole?.role === 'gallery' && pathname !== '/admin/gallery')) {
     return <ChurchLoader message="Verifying permissions..." />;
   }
 
@@ -209,3 +215,5 @@ export default function AdminLayoutClient({
     </>
   );
 }
+
+    

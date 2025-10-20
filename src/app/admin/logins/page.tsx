@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -11,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Lock, UserPlus, RefreshCw, Trash2, ShieldCheck, Calendar, Briefcase, User } from 'lucide-react';
+import { Loader2, Mail, Lock, UserPlus, RefreshCw, Trash2, ShieldCheck, Calendar, Briefcase, User, Image } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import {
@@ -32,10 +33,13 @@ import { Badge } from '@/components/ui/badge';
 const createUserSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters long.' }),
-  role: z.enum(['superadmin', 'leader'], { required_error: 'Role is required.'}),
+  role: z.enum(['superadmin', 'leader', 'gallery'], { required_error: 'Role is required.'}),
   department: z.string().optional(),
 }).refine(data => data.role !== 'leader' || !!data.department, {
     message: "Department is required for leaders.",
+    path: ["department"],
+}).refine(data => data.role !== 'gallery' || data.department === 'gallery', {
+    message: "Department must be 'gallery' for Gallery Manager role.",
     path: ["department"],
 });
 
@@ -49,6 +53,7 @@ const departments = [
     { id: 'teens', name: 'Teens' },
     { id: 'sunday-school', name: 'Sunday School' },
     { id: 'protocols', name: 'Protocols' },
+    { id: 'gallery', name: 'Gallery' },
 ]
 
 const LoginCard = ({ login }: { login: any }) => (
@@ -94,11 +99,11 @@ const LoginCard = ({ login }: { login: any }) => (
              <div className="flex items-center gap-4 pt-3 border-t border-border">
                 <Badge variant={login.role === 'superadmin' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5 capitalize">
                     <ShieldCheck className="h-3 w-3" />
-                    {login.role}
+                    {login.role === 'gallery' ? 'Gallery Manager' : login.role}
                 </Badge>
                  {login.department && (
                     <Badge variant="outline" className="gap-1.5 pl-1.5 capitalize">
-                        <Briefcase className="h-3 w-3" />
+                        {login.role === 'gallery' ? <Image className="h-3 w-3" /> : <Briefcase className="h-3 w-3" />}
                         {login.department}
                     </Badge>
                  )}
@@ -138,22 +143,20 @@ export default function LoginsPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      if (values.role === 'leader') {
+      if (values.role === 'leader' || values.role === 'gallery') {
           const loginsColRef = collection(firestore, 'logins');
           await addDoc(loginsColRef, {
             uid: user.uid,
             email: user.email,
             role: values.role,
-            department: values.department,
+            department: values.role === 'gallery' ? 'gallery' : values.department,
             createdAt: serverTimestamp(),
           });
       }
 
       toast({ title: 'Admin User Created', description: `Successfully created admin user: ${user.email}` });
       form.reset();
-      if (values.role === 'leader') {
-        refetch();
-      }
+      refetch();
     } catch (error: any) {
        let errorMessage = error.message;
         if (error.code === 'auth/email-already-in-use') {
@@ -225,6 +228,7 @@ export default function LoginsPage() {
                                     <SelectContent>
                                         <SelectItem value="superadmin">Super Admin</SelectItem>
                                         <SelectItem value="leader">Department Leader</SelectItem>
+                                        <SelectItem value="gallery">Gallery Manager</SelectItem>
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -245,7 +249,7 @@ export default function LoginsPage() {
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {departments.map(dep => (
+                                            {departments.filter(d => d.id !== 'gallery').map(dep => (
                                                 <SelectItem key={dep.id} value={dep.id}>{dep.name}</SelectItem>
                                             ))}
                                         </SelectContent>
@@ -270,8 +274,8 @@ export default function LoginsPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Department Leader Logins</CardTitle>
-            <CardDescription>List of department leader accounts created through this panel.</CardDescription>
+            <CardTitle>Specialized Logins</CardTitle>
+            <CardDescription>List of department leaders and other specialized role accounts.</CardDescription>
           </div>
           <Button variant="ghost" size="icon" onClick={refetch} disabled={isLoading}>
             <RefreshCw className={cn("h-5 w-5", isLoading && "animate-spin")} />
@@ -291,7 +295,7 @@ export default function LoginsPage() {
             ) : (
                  <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
                     <ShieldCheck className="h-12 w-12" />
-                    <p>No department leader logins found. Create one above to get started.</p>
+                    <p>No specialized logins found. Create one above to get started.</p>
                 </div>
             )}
         </CardContent>
@@ -299,3 +303,5 @@ export default function LoginsPage() {
     </div>
   );
 }
+
+    
