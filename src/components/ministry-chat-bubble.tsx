@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, FormEvent } from 'react';
+import { useState, useRef, useEffect, FormEvent, MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, MessageSquare, X, Bot, User, Loader2, MapPin, Calendar, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -20,9 +20,10 @@ type ConversationState = 'idle' | 'awaiting_service_choice';
 
 interface MinistryChatBubbleProps {
   onPlanVisitClick: () => void;
+  onWatchOnlineClick: () => void;
 }
 
-export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps) {
+export function MinistryChatBubble({ onPlanVisitClick, onWatchOnlineClick }: MinistryChatBubbleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -110,13 +111,14 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     </div>
   );
 
-  const getCannedResponse = (input: string): { response: React.ReactNode, nextState: ConversationState } => {
+  const getCannedResponse = (input: string): { response: React.ReactNode, nextState: ConversationState, action?: () => void } => {
     const lowercasedInput = input.toLowerCase().trim();
     const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings', 'hy', 'helo'];
     const locationKeywords = ['location', 'where', 'address', 'directions', 'located', 'locaton', 'adres', 'direction'];
     const serviceKeywords = ['service', 'times', 'schedule', 'when do you meet', 'servis', 'tims', 'skedule'];
     const appointmentKeywords = ['appointment', 'meet pastor', 'book meeting', 'counseling', 'apointment', 'appontment', 'counceling'];
     const leaderKeywords = ['leader', 'pastor', 'leadership', 'who is in charge', 'lead pastor'];
+    const watchOnlineKeywords = ['watch online', 'live stream', 'online service', 'facebook', 'youtube', 'tiktok'];
     
     if (conversationState === 'awaiting_service_choice') {
         return {
@@ -132,6 +134,14 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
 
     if (greetings.some(greeting => lowercasedInput.startsWith(greeting))) {
       return { response: "Hello! How can I help you today?", nextState: 'idle' };
+    }
+
+    if (watchOnlineKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return {
+            response: "Opening our social media channels where you can watch live...",
+            nextState: 'idle',
+            action: onWatchOnlineClick,
+        }
     }
 
     if (leaderKeywords.some(keyword => lowercasedInput.includes(keyword))) {
@@ -193,11 +203,15 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     setIsLoading(true);
 
     setTimeout(() => {
-      const { response, nextState } = getCannedResponse(userMessage.content as string);
+      const { response, nextState, action } = getCannedResponse(userMessage.content as string);
       const assistantMessage: Message = { role: 'assistant', content: response };
       setMessages((prev) => [...prev, assistantMessage]);
       setConversationState(nextState);
       setIsLoading(false);
+
+      if (action) {
+        action();
+      }
     }, 500);
   };
   
