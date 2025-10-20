@@ -1,20 +1,73 @@
-
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { format } from "date-fns";
 import { Tag, User, Calendar } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { notFound, useParams } from "next/navigation";
-import { ALL_POSTS, type BlogPost } from "@/lib/blog-data";
+import { useFirestore } from "@/firebase";
+import { collection, query, where, getDocs, limit } from "firebase/firestore";
+import type { BlogPost } from "@/contexts/admin-context";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const BlogSkeleton = () => (
+    <div className="bg-slate-900 text-white min-h-screen">
+      <Skeleton className="relative h-64 md:h-96 w-full" />
+      <div className="container mx-auto max-w-4xl px-6 py-12">
+          <Skeleton className="h-8 w-1/4 mb-4" />
+          <Skeleton className="h-12 w-3/4 mb-4" />
+          <div className="flex items-center gap-4 mt-4">
+            <Skeleton className="h-8 w-8 rounded-full" />
+            <Skeleton className="h-6 w-1/4" />
+          </div>
+          <div className="space-y-4 mt-8">
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="h-6 w-5/6" />
+          </div>
+      </div>
+    </div>
+)
 
 export default function PremiumBlogPage() {
   const params = useParams();
-  const slug = params.slug;
-  
-  const post = ALL_POSTS.find((p) => p.id === slug);
+  const slug = params.slug as string;
+  const firestore = useFirestore();
+  const [post, setPost] = useState<BlogPost | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!firestore || !slug) return;
+
+    const fetchPost = async () => {
+        setIsLoading(true);
+        const postsRef = collection(firestore, 'blogPosts');
+        const q = query(postsRef, where("slug", "==", slug), limit(1));
+        
+        try {
+            const querySnapshot = await getDocs(q);
+            if (querySnapshot.empty) {
+                setPost(null);
+            } else {
+                const docData = querySnapshot.docs[0].data() as BlogPost;
+                setPost({ ...docData, id: querySnapshot.docs[0].id });
+            }
+        } catch (error) {
+            console.error("Error fetching post:", error);
+            setPost(null);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    fetchPost();
+  }, [firestore, slug]);
+
+  if (isLoading) {
+    return <BlogSkeleton />;
+  }
 
   if (!post) {
     notFound();
@@ -52,7 +105,7 @@ export default function PremiumBlogPage() {
                 <span className="text-slate-500">•</span>
                 <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
-                    <span>{format(new Date(post.publishedAt), "PPP")}</span>
+                    <span>{post.publishedAt ? format(post.publishedAt.toDate(), "PPP") : ''}</span>
                 </div>
               </div>
             </div>
@@ -62,7 +115,7 @@ export default function PremiumBlogPage() {
       <div className="container mx-auto max-w-4xl px-6 py-12">
         <article className="prose prose-invert lg:prose-xl max-w-none text-slate-200 leading-loose">
           <p className="text-xl text-slate-300 mb-8">{post.excerpt}</p>
-          <div dangerouslySetInnerHTML={{ __html: post.content.replace(/\n/g, '<br />') }} />
+          <div dangerouslySetInnerHTML={{ __html: post.content.replace(/\\n/g, '<br />') }} />
         </article>
       </div>
 

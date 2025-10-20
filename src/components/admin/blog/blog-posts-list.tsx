@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useAdmin } from '@/contexts/admin-context';
@@ -27,36 +26,39 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
-import { ALL_POSTS, type BlogPost } from '@/lib/blog-data';
+import { useFirestore } from '@/firebase';
+import { doc, deleteDoc, updateDoc } from 'firebase/firestore';
+import type { BlogPost } from '@/contexts/admin-context';
 
 export function BlogPostsList() {
-    const { setEditPostSheetOpen, setSelectedPost } = useAdmin();
+    const { blogPosts, isLoading, setEditPostSheetOpen, setSelectedPost } = useAdmin();
     const { toast } = useToast();
-
-    // Since data is static, we don't have a loading state from the context in the same way.
-    // We can simulate it or just render immediately. For simplicity, we'll render immediately.
-    const blogPosts = ALL_POSTS;
-    const isLoading = false; // Data is now static
+    const firestore = useFirestore();
 
     const handleEdit = (post: BlogPost) => {
-        const postForAdminContext = {
-            ...post,
-            id: post.id,
-            tags: post.tags,
-            publishedAt: new Date(post.publishedAt),
-            createdAt: new Date(), // Mocking since not in static data
-            updatedAt: new Date(), // Mocking since not in static data
-        };
-        setSelectedPost(postForAdminContext);
+        setSelectedPost(post);
         setEditPostSheetOpen(true);
     }
 
     const handleDelete = async (postId: string) => {
-        toast({ title: "Action Not Implemented", description: "Deleting from static data requires a build step.", variant: "destructive" });
+        if (!firestore) return;
+        try {
+            await deleteDoc(doc(firestore, 'blogPosts', postId));
+            toast({ title: "Post Deleted", description: "The blog post has been removed." });
+        } catch (error: any) {
+            toast({ title: "Error", description: error.message, variant: "destructive" });
+        }
     }
 
     const handleTogglePublish = async (post: BlogPost) => {
-       toast({ title: "Action Not Implemented", description: "Publishing from static data requires a build step.", variant: "destructive" });
+       if (!firestore) return;
+        try {
+            const postRef = doc(firestore, 'blogPosts', post.id);
+            await updateDoc(postRef, { isPublished: !post.isPublished });
+            toast({ title: `Post ${post.isPublished ? 'Unpublished' : 'Published'}` });
+        } catch (error: any) {
+            toast({ title: "Error", description: error.message, variant: "destructive" });
+        }
     }
 
     if (isLoading) {
@@ -102,8 +104,11 @@ export function BlogPostsList() {
                                             <Edit className="mr-2 h-4 w-4" /> Edit
                                         </DropdownMenuItem>
                                         <DropdownMenuItem onSelect={() => handleTogglePublish(post)}>
-                                            <Eye className="mr-2 h-4 w-4" />
-                                            Publish
+                                            {post.isPublished ? (
+                                                <><EyeOff className="mr-2 h-4 w-4" /> Unpublish</>
+                                            ) : (
+                                                <><Eye className="mr-2 h-4 w-4" /> Publish</>
+                                            )}
                                         </DropdownMenuItem>
                                         <AlertDialogTrigger asChild>
                                             <DropdownMenuItem className="text-destructive focus:text-destructive">
@@ -131,11 +136,11 @@ export function BlogPostsList() {
                     </div>
                     <CardContent className="p-4">
                         <div className="flex justify-between items-start">
-                            <Badge variant={'default'}>
-                                Published
+                            <Badge variant={post.isPublished ? 'default' : 'secondary'}>
+                                {post.isPublished ? 'Published' : 'Draft'}
                             </Badge>
                              <div className="text-xs text-muted-foreground">
-                                {format(new Date(post.publishedAt), 'PPP')}
+                                {post.publishedAt && format(post.publishedAt.toDate(), 'PPP')}
                             </div>
                         </div>
                         <h3 className="text-lg font-bold mt-2 truncate">{post.title}</h3>

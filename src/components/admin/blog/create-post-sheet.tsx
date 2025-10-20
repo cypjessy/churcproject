@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -24,7 +23,8 @@ import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
-import { useUser } from '@/firebase';
+import { useFirestore, useUser } from '@/firebase';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 
 const postSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -47,6 +47,7 @@ interface CreatePostSheetProps {
 export function CreatePostSheet({ isOpen, onOpenChange }: CreatePostSheetProps) {
   const { toast } = useToast();
   const { user } = useUser();
+  const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<PostFormValues>({
@@ -69,21 +70,23 @@ export function CreatePostSheet({ isOpen, onOpenChange }: CreatePostSheetProps) 
   };
 
   const onSubmit = async (values: PostFormValues) => {
-    if (!user) return;
+    if (!user || !firestore) {
+        toast({ title: 'Error', description: 'User or database not available.', variant: 'destructive' });
+        return;
+    };
     setIsSubmitting(true);
     try {
-        // This is a placeholder for where you would update the static file.
-        // In a real scenario, this would involve a backend endpoint or a build-time process.
-        console.log("New post data:", {
+        const blogPostsRef = collection(firestore, 'blogPosts');
+        await addDoc(blogPostsRef, {
             ...values,
             tags: values.tags.split(',').map(tag => tag.trim()),
             authorId: user.uid,
             authorName: user.displayName || 'Admin',
-            publishedAt: values.publishedAt.toISOString(),
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
         });
-        toast({ title: "Post Saved (Preview)", description: "In a real app, this would update the static blog-data.ts file." });
+
+        toast({ title: "Post Created", description: "Your new blog post has been saved." });
         handleClose();
     } catch (error: any) {
         toast({ title: "Error creating post", description: error.message, variant: "destructive" });
