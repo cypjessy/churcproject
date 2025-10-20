@@ -166,6 +166,7 @@ interface AdminContextType {
   currentUserRole: Login | null;
   isLoading: boolean;
   isUserLoading: boolean;
+  isDataLoading: boolean;
   error: FirestoreError | null;
   stats: AdminStats;
   members: DocumentData[];
@@ -262,6 +263,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const [stats, setStats] = useState<AdminStats>(defaultStats);
+  const [isRoleLoading, setIsRoleLoading] = useState(true);
   const [isDataLoading, setIsDataLoading] = useState(true);
   const [error, setError] = useState<FirestoreError | null>(null);
 
@@ -334,31 +336,42 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setSidebarOpen(isDesktop);
   }, [isDesktop]);
   
-  useEffect(() => {
-    if (user && logins.length > 0) {
-      const userLoginData = logins.find(login => login.uid === user.uid) || null;
-      setCurrentUserRole(userLoginData);
-    } else {
-      setCurrentUserRole(null);
-    }
-  }, [user, logins]);
-
-
-  const toggleSidebar = () => {
-    setSidebarOpen(prev => !prev);
-  };
-  
+  // Effect 1: Fetch logins and determine user role
   useEffect(() => {
     if (!firestore || !user) {
-        if(!isAuthLoading) setIsDataLoading(false);
+        if (!isAuthLoading) setIsRoleLoading(false);
         return;
-    };
+    }
+    
+    setIsRoleLoading(true);
+    const loginsRef = collection(firestore, 'logins');
+    const q = query(loginsRef);
+    
+    const unsub = onSnapshot(q, (snapshot) => {
+        const loginsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Login[];
+        setLogins(loginsData);
+        const userLoginData = loginsData.find(login => login.uid === user.uid) || null;
+        setCurrentUserRole(userLoginData);
+        setIsRoleLoading(false);
+    }, (err) => {
+        console.error("Error fetching logins:", err);
+        setError(err);
+        setIsRoleLoading(false);
+    });
+
+    return () => unsub();
+  }, [firestore, user, isAuthLoading]);
+
+  // Effect 2: Fetch all other data once user role is determined
+  useEffect(() => {
+    if (isRoleLoading || !currentUserRole || !firestore) {
+        return;
+    }
 
     setIsDataLoading(true);
     setError(null);
 
     const collections = [
-      { name: 'logins', setState: setLogins, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'members', setState: setMembers, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({
             ...prev,
@@ -443,15 +456,16 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     return () => {
       unsubs.forEach(unsub => unsub());
     };
-  }, [firestore, user, isAuthLoading, router, pathname, refetchNonce]);
+  }, [isRoleLoading, currentUserRole, firestore, refetchNonce]);
 
-  const isLoading = isAuthLoading || (!!user && isDataLoading);
+  const isLoading = isAuthLoading || isRoleLoading;
 
   const value: AdminContextType = {
     user,
     currentUserRole,
     isLoading,
     isUserLoading: isAuthLoading,
+    isDataLoading,
     error,
     stats,
     members,
@@ -523,6 +537,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
      return <ChurchLoader message="Redirecting..." />;
   }
 
+  if (isLoading) {
+    return <ChurchLoader message="Verifying permissions..." />;
+  }
+
   return (
     <AdminContext.Provider value={value}>
       {children}
@@ -537,5 +555,3 @@ export function useAdmin() {
   }
   return context;
 }
-
-    

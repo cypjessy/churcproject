@@ -34,7 +34,8 @@ export default function AdminLayoutClient({
 }) {
   const { 
     currentUserRole,
-    isLoading: isContextLoading,
+    isLoading,
+    isDataLoading,
     refetchMembers,
     isAddMemberSheetOpen,
     setAddMemberSheetOpen,
@@ -77,17 +78,24 @@ export default function AdminLayoutClient({
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!isContextLoading && currentUserRole?.role === 'leader') {
+    if (!isLoading && currentUserRole?.role === 'leader') {
       const leaderPath = `/admin/${currentUserRole.department?.replace(/\s+/g, '-').toLowerCase()}`;
       if (pathname !== leaderPath) {
         router.replace(leaderPath);
       }
     }
-  }, [isContextLoading, currentUserRole, pathname, router]);
+  }, [isLoading, currentUserRole, pathname, router]);
 
   // While context is loading or during redirect, show a loader
-  if (isContextLoading || (currentUserRole?.role === 'leader' && pathname !== `/admin/${currentUserRole.department?.replace(/\s+/g, '-').toLowerCase()}`)) {
+  if (isLoading || (currentUserRole?.role === 'leader' && pathname !== `/admin/${currentUserRole.department?.replace(/\s+/g, '-').toLowerCase()}`)) {
     return <ChurchLoader message="Verifying permissions..." />;
+  }
+
+  const renderContent = () => {
+    if (isDataLoading) {
+        return <ChurchLoader message="Loading Church Data..." />;
+    }
+    return children;
   }
 
   return (
@@ -110,7 +118,7 @@ export default function AdminLayoutClient({
               </div>
           </header>
           <main className="px-4 md:px-8 py-8">
-              {children}
+              {renderContent()}
           </main>
         </div>
       </div>
