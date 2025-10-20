@@ -10,7 +10,7 @@
 import { genkit, type GenkitErrorCode } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { genkitEval } from 'genkit/eval';
-import { firebase } from 'genkitx-firebase';
+import { firebase } from '@genkit-ai/firebase';
 
 // Initialize the Google AI plugin.
 // You can specify the model, API key, and other options here.
