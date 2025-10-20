@@ -8,8 +8,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { googleAI } from '@genkit-ai/google-genai';
-import { z } from 'genkit';
+import { z } from 'zod'; // Import from zod, not genkit
 
 const GenerateBlogContentInputSchema = z.object({
   title: z.string().describe('The title of the blog post.'),
@@ -24,10 +23,9 @@ const GenerateBlogContentOutputSchema = z.object({
 });
 export type GenerateBlogContentOutput = z.infer<typeof GenerateBlogContentOutputSchema>;
 
-
 const blogPrompt = ai.definePrompt({
     name: 'blogPrompt',
-    model: googleAI('gemini-pro-vision'),
+    model: ai.model('gemini-1.5-flash'), // Use the model from your configured AI instance
     input: { schema: GenerateBlogContentInputSchema },
     output: { schema: GenerateBlogContentOutputSchema },
     prompt: `
@@ -36,7 +34,7 @@ const blogPrompt = ai.definePrompt({
         Generate a blog post based on the following title and image. The image is for thematic inspiration.
 
         Title: {{{title}}}
-        Image: {{media url=imageUrl}}
+        Image: {{imageUrl}}
 
         Create an engaging excerpt, insightful main content, and a few relevant tags.
         Ensure the content is well-structured and easy to read.
