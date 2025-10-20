@@ -51,6 +51,13 @@ export function MinistryChatBubble() {
   }, [messages]);
 
   const getCannedResponse = (input: string): string => {
+    const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings'];
+    const lowercasedInput = input.toLowerCase().trim();
+
+    if (greetings.some(greeting => lowercasedInput.startsWith(greeting))) {
+      return "Hello! How can I help you today?";
+    }
+
     return "Thanks for your message! A member of our team will get back to you shortly. For urgent matters, please see our contact details in the website footer.";
   };
 
