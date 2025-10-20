@@ -2,26 +2,32 @@
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, MessageSquare, X, Bot, User, Loader2, MapPin } from 'lucide-react';
+import { Send, MessageSquare, X, Bot, User, Loader2, MapPin, Calendar, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { SERVICE_TIMES } from '@/lib/placeholder-data';
+import { useVisitSheet } from '@/hooks/use-visit-sheet';
 
 interface Message {
   role: 'user' | 'assistant';
   content: React.ReactNode;
 }
 
+type ConversationState = 'idle' | 'awaiting_service_choice';
+
 export function MinistryChatBubble() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [conversationState, setConversationState] = useState<ConversationState>('idle');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [hasTracked, setHasTracked] = useState(false);
+  const { openVisitSheet } = useVisitSheet();
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -50,30 +56,70 @@ export function MinistryChatBubble() {
     scrollToBottom();
   }, [messages]);
 
-  const getCannedResponse = (input: string): React.ReactNode => {
+  const getServiceTimesResponse = () => {
+    const serviceList = SERVICE_TIMES.map(service => `- ${service.name}: ${service.time}`).join('\n');
+    return `Here are our service times:\n\n${serviceList}\n\nWhich service are you interested in attending?`;
+  };
+
+  const PlanVisitButton = () => (
+    <div className="mt-2">
+      <Button onClick={openVisitSheet} size="sm" className="w-full">
+        <Calendar className="mr-2 h-4 w-4" />
+        Plan a Visit
+      </Button>
+    </div>
+  );
+
+  const getCannedResponse = (input: string): { response: React.ReactNode, nextState: ConversationState } => {
+    const lowercasedInput = input.toLowerCase().trim();
     const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings'];
     const locationKeywords = ['location', 'where', 'address', 'directions', 'located'];
-    const lowercasedInput = input.toLowerCase().trim();
+    const serviceKeywords = ['service', 'times', 'schedule', 'when do you meet'];
+    
+    if (conversationState === 'awaiting_service_choice') {
+        return {
+            response: (
+                <>
+                    <p>That's wonderful! We would love to have you. You can let us know you're coming by clicking the button below.</p>
+                    <PlanVisitButton />
+                </>
+            ),
+            nextState: 'idle'
+        }
+    }
 
     if (greetings.some(greeting => lowercasedInput.startsWith(greeting))) {
-      return "Hello! How can I help you today?";
+      return { response: "Hello! How can I help you today?", nextState: 'idle' };
     }
 
     if (locationKeywords.some(keyword => lowercasedInput.includes(keyword))) {
-        return (
-            <div className="space-y-2">
-                <p>We are located on the Nakuru-Nairobi Highway, opposite Blankets, in the Free Area.</p>
-                <Button asChild size="sm" className="w-full">
-                    <Link href="https://maps.app.goo.gl/SSU2DoJTNGSM4qfJA" target="_blank" rel="noopener noreferrer">
-                        <MapPin className="mr-2 h-4 w-4" />
-                        Open Maps
-                    </Link>
-                </Button>
-            </div>
-        );
+        return {
+            response: (
+                <div className="space-y-2">
+                    <p>We are located on the Nakuru-Nairobi Highway, opposite Blankets, in the Free Area.</p>
+                    <Button asChild size="sm" className="w-full">
+                        <Link href="https://maps.app.goo.gl/SSU2DoJTNGSM4qfJA" target="_blank" rel="noopener noreferrer">
+                            <MapPin className="mr-2 h-4 w-4" />
+                            Open Maps
+                        </Link>
+                    </Button>
+                </div>
+            ),
+            nextState: 'idle'
+        };
     }
 
-    return "Thanks for your message! A member of our team will get back to you shortly. For urgent matters, please see our contact details in the website footer.";
+    if (serviceKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return {
+            response: getServiceTimesResponse(),
+            nextState: 'awaiting_service_choice'
+        };
+    }
+
+    return { 
+        response: "Thanks for your message! A member of our team will get back to you shortly. For urgent matters, please see our contact details in the website footer.",
+        nextState: 'idle'
+    };
   };
 
   const handleSend = async (e: FormEvent) => {
@@ -85,10 +131,11 @@ export function MinistryChatBubble() {
     setInputValue('');
     setIsLoading(true);
 
-    // Simulate thinking and provide a canned response
     setTimeout(() => {
-      const assistantMessage: Message = { role: 'assistant', content: getCannedResponse(userMessage.content as string) };
+      const { response, nextState } = getCannedResponse(userMessage.content as string);
+      const assistantMessage: Message = { role: 'assistant', content: response };
       setMessages((prev) => [...prev, assistantMessage]);
+      setConversationState(nextState);
       setIsLoading(false);
     }, 500);
   };
@@ -96,10 +143,10 @@ export function MinistryChatBubble() {
   const handleToggleOpen = (open: boolean) => {
     setIsOpen(open);
     if (!open) {
-      // Optional: Reset state when closing if you want conversations to be fresh each time
       setMessages([]);
       setInputValue('');
-      setHasTracked(false); // Allow tracking for the next session
+      setHasTracked(false);
+      setConversationState('idle');
     }
   };
 
