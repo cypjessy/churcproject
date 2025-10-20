@@ -1,10 +1,9 @@
-
 'use client';
 
 import * as React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { X, LogOut, CalendarCheck, Shield } from 'lucide-react';
+import { X, LogOut, CalendarCheck, Shield, Image } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User } from 'firebase/auth';
@@ -19,6 +18,7 @@ interface MainSidebarProps {
 }
 
 const mainSiteLinks = [
+  { href: '/gallery', label: 'Gallery', icon: Image },
   { href: '/register', label: 'Register' },
   { href: '/home-church-registration', label: 'Home Church Registration' },
 ];
@@ -65,13 +65,14 @@ export function MainSidebar({
                       <CalendarCheck className="h-5 w-5 text-primary" />
                       <span>Book an Appointment</span>
                   </a>
-                  {mainSiteLinks.map(({ label, href }) => (
+                  {mainSiteLinks.map(({ label, href, icon: Icon }) => (
                     <Link
                       key={label}
                       href={href}
                       onClick={() => setIsOpen(false)}
                       className="flex items-center space-x-3 p-3 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-all"
                     >
+                      {Icon && <Icon className="h-5 w-5" />}
                       <span>{label}</span>
                     </Link>
                   ))}
