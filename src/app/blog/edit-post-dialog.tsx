@@ -5,13 +5,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-} from '@/components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -40,13 +40,13 @@ const postSchema = z.object({
 
 type PostFormValues = z.infer<typeof postSchema>;
 
-interface EditPostSheetProps {
+interface EditPostDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   post: BlogPost | null;
 }
 
-export function EditPostSheet({ isOpen, onOpenChange, post }: EditPostSheetProps) {
+export function EditPostDialog({ isOpen, onOpenChange, post }: EditPostDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,12 +95,12 @@ export function EditPostSheet({ isOpen, onOpenChange, post }: EditPostSheetProps
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-2xl flex flex-col">
-        <SheetHeader>
-          <SheetTitle>Edit Post</SheetTitle>
-          <SheetDescription>Update the details for "{post?.title}".</SheetDescription>
-        </SheetHeader>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="w-full sm:max-w-2xl flex flex-col">
+        <DialogHeader>
+          <DialogTitle>Edit Post</DialogTitle>
+          <DialogDescription>Update the details for "{post?.title}".</DialogDescription>
+        </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex-grow overflow-hidden">
             <div className="space-y-4 py-4 pr-6 overflow-y-auto h-full">
@@ -142,16 +142,16 @@ export function EditPostSheet({ isOpen, onOpenChange, post }: EditPostSheetProps
                     </FormItem>
                 )} />
             </div>
-            <SheetFooter className="pt-4 flex-shrink-0">
+            <DialogFooter className="pt-4 flex-shrink-0">
                 <Button type="button" variant="outline" onClick={handleClose}>Cancel</Button>
                 <Button type="submit" disabled={isSubmitting}>
                     {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Edit className="mr-2 h-4 w-4" />}
                     Save Changes
                 </Button>
-            </SheetFooter>
+            </DialogFooter>
           </form>
         </Form>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }

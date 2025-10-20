@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -23,7 +22,6 @@ import {
   Trash2,
   BookOpen,
   ClipboardCheck,
-  Newspaper, // Added Newspaper icon
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +30,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 
 const allNavigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, role: ['superadmin'] },
-  { name: 'Blog', href: '/admin/blog', icon: Newspaper, badge: null, role: ['superadmin'] }, // Added Blog link
   { 
     name: 'Departments', 
     icon: Briefcase,
