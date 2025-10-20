@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -65,66 +64,64 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
 
     setIsSubmitting(true);
     setUploadProgress(0);
-
+    
     const storage = getStorage();
-    const batch = writeBatch(firestore);
-    const galleryColRef = collection(firestore, 'gallery');
-
+    const filesToUpload = Array.from(values.files);
+    
     try {
-      const filesToUpload = Array.from(values.files);
-      const totalFiles = filesToUpload.length;
-      let filesUploaded = 0;
+        const uploadPromises = filesToUpload.map(file => {
+            return new Promise<{ downloadURL: string }>((resolve, reject) => {
+                const storageRef = ref(storage, `gallery/${Date.now()}-${file.name}`);
+                const uploadTask = uploadBytesResumable(storageRef, file);
 
-      for (const file of filesToUpload) {
-        const storageRef = ref(storage, `gallery/${Date.now()}-${file.name}`);
-        const uploadTask = uploadBytesResumable(storageRef, file);
-
-        await new Promise<void>((resolve, reject) => {
-           uploadTask.on('state_changed',
-            (snapshot) => {
-                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                const overallProgress = ((filesUploaded + progress / 100) / totalFiles) * 100;
-                setUploadProgress(overallProgress);
-            },
-            (error) => {
-                console.error("Upload error:", error);
-                reject(error);
-            },
-            async () => {
-                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                const docRef = doc(galleryColRef);
-                batch.set(docRef, {
-                    sundayDate: values.sundayDate,
-                    imageUrl: downloadURL,
-                    createdAt: serverTimestamp(),
-                });
-                filesUploaded++;
-                setUploadProgress((filesUploaded / totalFiles) * 100);
-                resolve();
-            }
-          );
+                uploadTask.on('state_changed',
+                    (snapshot) => {
+                        // This progress is for a single file, so we calculate an average for the UI
+                        const overallProgress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                        setUploadProgress(prev => Math.max(prev, overallProgress)); // Show the highest progress
+                    },
+                    (error) => reject(error),
+                    async () => {
+                        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                        resolve({ downloadURL });
+                    }
+                );
+            });
         });
-      }
 
-      await batch.commit();
+        const uploadedFiles = await Promise.all(uploadPromises);
 
-      toast({
-        title: 'Upload Successful!',
-        description: `${totalFiles} image(s) have been added to the gallery.`,
-      });
+        setUploadProgress(100); // Mark as complete before Firestore write
 
-      setTimeout(() => {
-        handleClose();
-      }, 1000);
+        const batch = writeBatch(firestore);
+        const galleryColRef = collection(firestore, 'gallery');
+
+        uploadedFiles.forEach(({ downloadURL }) => {
+            const docRef = doc(galleryColRef);
+            batch.set(docRef, {
+                sundayDate: values.sundayDate,
+                imageUrl: downloadURL,
+                createdAt: serverTimestamp(),
+            });
+        });
+
+        await batch.commit();
+
+        toast({
+            title: 'Upload Successful!',
+            description: `${filesToUpload.length} image(s) have been added to the gallery.`,
+        });
+
+        setTimeout(handleClose, 1000);
 
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Upload Failed',
-        description: error.message || 'Could not upload images.',
-      });
+        toast({
+            variant: 'destructive',
+            title: 'Upload Failed',
+            description: error.message || 'Could not upload images.',
+        });
     } finally {
-      setIsSubmitting(false);
+        setIsSubmitting(false);
     }
   };
 
@@ -174,16 +171,15 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
              <FormField
               control={form.control}
               name="files"
-              render={({ field: { onChange, value, ...rest } }) => (
+              render={({ field }) => (
                  <FormItem>
                     <FormLabel>Images</FormLabel>
                     <FormControl>
                        <Input 
                          type="file" 
                          multiple 
-                         {...rest}
                          onChange={(event) => {
-                            onChange(event.target.files);
+                            field.onChange(event.target.files);
                             if (event.target.files) {
                                 setSelectedFiles(Array.from(event.target.files));
                             }
