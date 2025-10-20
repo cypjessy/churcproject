@@ -232,6 +232,8 @@ interface AdminContextType {
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
+const SUPER_ADMIN_EMAIL = 'admin@example.com'; // Replace with your actual super admin email
+
 const defaultStats: AdminStats = {
   totalMembers: 0,
   men: 0,
@@ -340,35 +342,61 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setSidebarOpen(isDesktop);
   }, [isDesktop]);
   
-  // Effect 1: Fetch logins and determine user role
+  // Effect 1: Determine user role
   useEffect(() => {
-    if (!firestore || !user) {
-        if (!isAuthLoading) setIsRoleLoading(false);
-        return;
+    if (isAuthLoading) return; // Wait for Firebase Auth to be ready
+
+    if (!user) { // If no user is logged in
+      setCurrentUserRole(null);
+      setIsRoleLoading(false);
+      return;
+    }
+
+    // Check if the user is the hardcoded super admin
+    if (user.email === SUPER_ADMIN_EMAIL) {
+      setCurrentUserRole({
+        id: user.uid,
+        uid: user.uid,
+        email: user.email,
+        role: 'superadmin',
+        createdAt: Timestamp.now(),
+      });
+      setIsRoleLoading(false);
+      return;
     }
     
+    // If not super admin, check the 'logins' collection for a department leader role
     setIsRoleLoading(true);
+    if (!firestore) {
+      setIsRoleLoading(false);
+      return;
+    }
+
     const loginsRef = collection(firestore, 'logins');
-    const q = query(loginsRef);
+    const q = query(loginsRef, where('uid', '==', user.uid));
     
     const unsub = onSnapshot(q, (snapshot) => {
-        const loginsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Login[];
-        setLogins(loginsData);
-        const userLoginData = loginsData.find(login => login.uid === user.uid) || null;
+      if (snapshot.empty) {
+        // User is authenticated but not a leader in the database
+        setCurrentUserRole(null);
+      } else {
+        const userLoginData = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Login;
         setCurrentUserRole(userLoginData);
-        setIsRoleLoading(false);
+      }
+      setIsRoleLoading(false);
     }, (err) => {
-        console.error("Error fetching logins:", err);
-        setError(err);
-        setIsRoleLoading(false);
+      console.error("Error fetching user role:", err);
+      setError(err);
+      setIsRoleLoading(false);
     });
 
     return () => unsub();
-  }, [firestore, user, isAuthLoading]);
+  }, [user, firestore, isAuthLoading]);
 
   // Effect 2: Fetch all other data once user role is determined
   useEffect(() => {
     if (isRoleLoading || !currentUserRole || !firestore) {
+        if (!isRoleLoading) setIsDataLoading(false);
         return;
     }
 
