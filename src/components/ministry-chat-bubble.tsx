@@ -1,18 +1,18 @@
-
 'use client';
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, MessageSquare, X, Bot, User, Loader2 } from 'lucide-react';
+import { Send, MessageSquare, X, Bot, User, Loader2, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 interface Message {
   role: 'user' | 'assistant';
-  content: string;
+  content: React.ReactNode;
 }
 
 export function MinistryChatBubble() {
@@ -50,12 +50,27 @@ export function MinistryChatBubble() {
     scrollToBottom();
   }, [messages]);
 
-  const getCannedResponse = (input: string): string => {
+  const getCannedResponse = (input: string): React.ReactNode => {
     const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings'];
+    const locationKeywords = ['location', 'where', 'address', 'directions', 'located'];
     const lowercasedInput = input.toLowerCase().trim();
 
     if (greetings.some(greeting => lowercasedInput.startsWith(greeting))) {
       return "Hello! How can I help you today?";
+    }
+
+    if (locationKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return (
+            <div className="space-y-2">
+                <p>We are located on the Nakuru-Nairobi Highway, opposite Blankets, in the Free Area.</p>
+                <Button asChild size="sm" className="w-full">
+                    <Link href="https://maps.app.goo.gl/SSU2DoJTNGSM4qfJA" target="_blank" rel="noopener noreferrer">
+                        <MapPin className="mr-2 h-4 w-4" />
+                        Open Maps
+                    </Link>
+                </Button>
+            </div>
+        );
     }
 
     return "Thanks for your message! A member of our team will get back to you shortly. For urgent matters, please see our contact details in the website footer.";
@@ -72,7 +87,7 @@ export function MinistryChatBubble() {
 
     // Simulate thinking and provide a canned response
     setTimeout(() => {
-      const assistantMessage: Message = { role: 'assistant', content: getCannedResponse(userMessage.content) };
+      const assistantMessage: Message = { role: 'assistant', content: getCannedResponse(userMessage.content as string) };
       setMessages((prev) => [...prev, assistantMessage]);
       setIsLoading(false);
     }, 500);
