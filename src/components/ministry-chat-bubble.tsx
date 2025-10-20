@@ -23,7 +23,6 @@ type ConversationState = 'idle' | 'awaiting_service_choice';
 
 interface MinistryChatBubbleProps {
   onPlanVisitClick: () => void;
-  onBookAppointmentClick: () => void;
 }
 
 const socialLinks = [
@@ -100,7 +99,7 @@ const SocialLinksResponse = () => (
 );
 
 
-export function MinistryChatBubble({ onPlanVisitClick, onBookAppointmentClick }: MinistryChatBubbleProps) {
+export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -184,14 +183,16 @@ export function MinistryChatBubble({ onPlanVisitClick, onBookAppointmentClick }:
 
   const AppointmentButton = () => (
     <div className="mt-2">
-       <Button onClick={(e) => { e.preventDefault(); onBookAppointmentClick(); }} size="sm" className="w-full">
-        <BookOpen className="mr-2 h-4 w-4" />
-        Book an Appointment
+       <Button asChild size="sm" className="w-full">
+        <Link href="/book-appointment">
+            <BookOpen className="mr-2 h-4 w-4" />
+            Book an Appointment
+        </Link>
       </Button>
     </div>
   );
 
-  const getCannedResponse = (input: string): { response: React.ReactNode, nextState: ConversationState, action?: () => void } => {
+  const getCannedResponse = (input: string): { response: React.ReactNode, nextState: ConversationState } => {
     const lowercasedInput = input.toLowerCase().trim();
     const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings', 'hy', 'helo'];
     const locationKeywords = ['location', 'where', 'address', 'directions', 'located', 'locaton', 'adres', 'direction'];
@@ -308,7 +309,6 @@ export function MinistryChatBubble({ onPlanVisitClick, onBookAppointmentClick }:
                 </>
             ),
             nextState: 'idle',
-            action: onBookAppointmentClick,
         }
     }
 
@@ -353,15 +353,12 @@ export function MinistryChatBubble({ onPlanVisitClick, onBookAppointmentClick }:
     setIsLoading(true);
 
     setTimeout(() => {
-      const { response, nextState, action } = getCannedResponse(userMessage.content as string);
+      const { response, nextState } = getCannedResponse(userMessage.content as string);
       const assistantMessage: Message = { role: 'assistant', content: response };
       setMessages((prev) => [...prev, assistantMessage]);
       setConversationState(nextState);
       setIsLoading(false);
 
-      if (action) {
-        action();
-      }
     }, 500);
   };
   

@@ -18,11 +18,13 @@ import { VisitorForm } from '@/components/visitor-form';
 import { useSocialsModal } from '@/hooks/use-socials-modal';
 import { SocialsModal } from '@/components/socials-modal';
 import { MinistryChatBubble } from '@/components/ministry-chat-bubble';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
   const { givingModal, openGivingModal, handleOpenChange: handleGivingModalChange } = useGivingModal();
   const { isVisitSheetOpen, openVisitSheet, handleVisitSheetChange } = useVisitSheet();
   const { isSocialsModalOpen, openSocialsModal, handleSocialsModalChange } = useSocialsModal();
+  const router = useRouter();
 
   const givingOptions = useMemo(() => ({
     general: {
