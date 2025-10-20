@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A flow for generating blog content.
@@ -9,6 +8,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'genkit';
 
 const GenerateBlogContentInputSchema = z.object({
@@ -27,6 +27,7 @@ export type GenerateBlogContentOutput = z.infer<typeof GenerateBlogContentOutput
 
 const blogPrompt = ai.definePrompt({
     name: 'blogPrompt',
+    model: googleAI('gemini-pro-vision'),
     input: { schema: GenerateBlogContentInputSchema },
     output: { schema: GenerateBlogContentOutputSchema },
     prompt: `
