@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -6,7 +7,7 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { useCollection, useFirestore } from '@/firebase';
 import { collection, query, where, orderBy, doc, deleteDoc } from 'firebase/firestore';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import type { BlogPost } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -27,7 +28,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 
-const PostCard = ({ post, isEditMode, onEdit, onDelete }: { post: BlogPost, isEditMode: boolean, onEdit: (post: BlogPost) => void, onDelete: (postId: string) => void }) => (
+const PostCard = ({ post, isEditMode, onEdit, onDelete }: { post: BlogPost, isEditMode: boolean, onEdit: (post: BlogPost) => void, onDelete: () => void }) => (
   <Card className="overflow-hidden bg-slate-800/50 border-slate-700 hover:border-primary/50 transition-all group">
     <div className="relative">
       <a href={`/blog/${post.slug}`} className="block">
@@ -45,7 +46,7 @@ const PostCard = ({ post, isEditMode, onEdit, onDelete }: { post: BlogPost, isEd
         <div className="absolute top-2 right-2 flex gap-2">
           <Button size="icon" variant="outline" className="h-8 w-8 bg-black/50" onClick={() => onEdit(post)}><Edit className="h-4 w-4" /></Button>
            <AlertDialogTrigger asChild>
-             <Button size="icon" variant="destructive" className="h-8 w-8 bg-black/50"><Trash className="h-4 w-4" /></Button>
+             <Button size="icon" variant="destructive" className="h-8 w-8 bg-black/50" onClick={onDelete}><Trash className="h-4 w-4" /></Button>
            </AlertDialogTrigger>
         </div>
       )}
@@ -69,6 +70,12 @@ export default function BlogPage() {
     const [isCreatePostOpen, setCreatePostOpen] = useState(false);
     const [isEditPostOpen, setEditPostOpen] = useState(false);
     const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+    const [postToDelete, setPostToDelete] = useState<BlogPost | null>(null);
+    const [hasMounted, setHasMounted] = useState(false);
+
+    useEffect(() => {
+        setHasMounted(true);
+    }, []);
 
     const blogPostsQuery = useMemo(() => {
         if (!firestore) return null;
@@ -85,16 +92,37 @@ export default function BlogPage() {
       setSelectedPost(post);
       setEditPostOpen(true);
     };
+    
+    const handleDeleteTrigger = (post: BlogPost) => {
+      setPostToDelete(post);
+    }
 
-    const handleDelete = async (postId: string) => {
-      if (!firestore) return;
+    const handleDelete = async () => {
+      if (!firestore || !postToDelete) return;
       try {
-        await deleteDoc(doc(firestore, 'blogPosts', postId));
+        await deleteDoc(doc(firestore, 'blogPosts', postToDelete.id));
         toast({ title: "Post Deleted" });
       } catch (error: any) {
         toast({ title: "Error deleting post", description: error.message, variant: 'destructive' });
+      } finally {
+        setPostToDelete(null);
       }
     };
+    
+    const renderSkeletons = () => (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {[...Array(3)].map((_, i) => (
+              <Card key={i} className="overflow-hidden bg-slate-800/50 border-slate-700">
+                  <Skeleton className="h-48 w-full" />
+                  <CardContent className="p-4 space-y-2">
+                      <Skeleton className="h-4 w-1/4" />
+                      <Skeleton className="h-6 w-3/4" />
+                      <Skeleton className="h-8 w-full" />
+                  </CardContent>
+              </Card>
+          ))}
+      </div>
+    );
     
     return (
       <>
@@ -131,56 +159,47 @@ export default function BlogPage() {
                   </Button>
               </div>
             )}
-
-            {isLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {[...Array(3)].map((_, i) => (
-                      <Card key={i} className="overflow-hidden bg-slate-800/50 border-slate-700">
-                          <Skeleton className="h-48 w-full" />
-                          <CardContent className="p-4 space-y-2">
-                              <Skeleton className="h-4 w-1/4" />
-                              <Skeleton className="h-6 w-3/4" />
-                              <Skeleton className="h-8 w-full" />
-                          </CardContent>
-                      </Card>
-                  ))}
-              </div>
-            ) : blogPosts && blogPosts.length > 0 ? (
-              <AlertDialog>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {blogPosts.map(post => (
-                       <PostCard 
-                          key={post.id} 
-                          post={post} 
-                          isEditMode={isEditMode}
-                          onEdit={handleEdit}
-                          onDelete={handleDelete}
-                        />
-                    ))}
-                </div>
-                 <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            This action cannot be undone and will permanently delete this post.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => selectedPost && handleDelete(selectedPost.id)} className="bg-destructive hover:bg-destructive/90">
-                            Delete
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            ) : (
-              <div className="text-center py-20 border-2 border-dashed border-border rounded-lg">
-                <h2 className="text-2xl font-semibold">The Blog is Coming Soon!</h2>
-                <p className="text-muted-foreground mt-2">Check back later for inspiring posts and updates.</p>
-              </div>
-            )}
+            
+            <AlertDialog>
+              {
+                !hasMounted || isLoading ? renderSkeletons() : 
+                blogPosts && blogPosts.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {blogPosts.map(post => (
+                           <PostCard 
+                              key={post.id} 
+                              post={post} 
+                              isEditMode={isEditMode}
+                              onEdit={handleEdit}
+                              onDelete={() => handleDeleteTrigger(post)}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                  <div className="text-center py-20 border-2 border-dashed border-border rounded-lg">
+                    <h2 className="text-2xl font-semibold">The Blog is Coming Soon!</h2>
+                    <p className="text-muted-foreground mt-2">Check back later for inspiring posts and updates.</p>
+                  </div>
+                )
+              }
+               <AlertDialogContent>
+                  <AlertDialogHeader>
+                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                          This action cannot be undone and will permanently delete this post.
+                      </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                      <AlertDialogCancel onClick={() => setPostToDelete(null)}>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                          Delete
+                      </AlertDialogAction>
+                  </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </>
     );
 }
+
