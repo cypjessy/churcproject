@@ -17,7 +17,7 @@
         },
         "role": {
             "type": "string",
-            "enum": ["superadmin", "leader", "gallery"],
+            "enum": ["superadmin", "leader"],
             "description": "The role of the admin user."
         },
         "department": {
@@ -739,29 +739,6 @@
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
-    },
-    "GalleryImage": {
-      "title": "Gallery Image",
-      "type": "object",
-      "description": "Represents an image in the public gallery.",
-      "properties": {
-        "sundayDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The Sunday date the images were taken."
-        },
-        "imageUrl": {
-          "type": "string",
-          "format": "uri",
-          "description": "The URL of the uploaded image in Firebase Storage."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp indicating when the image was uploaded."
-        }
-      },
-      "required": ["sundayDate", "imageUrl", "createdAt"]
     }
   },
   "auth": {
@@ -858,12 +835,6 @@
     "/protocolMembers/{protocolMemberId}": {
       "schema": { "$ref": "#/entities/ProtocolMember" },
       "description": "Stores protocol department members."
-    },
-    "/gallery/{imageId}": {
-        "schema": { "$ref": "#/entities/GalleryImage" },
-        "description": "Stores images for the public gallery."
     }
   }
 }
-
-    

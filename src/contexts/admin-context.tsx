@@ -13,7 +13,7 @@ export interface Login extends DocumentData {
   id: string;
   uid: string;
   email: string;
-  role: 'superadmin' | 'leader' | 'gallery';
+  role: 'superadmin' | 'leader';
   department?: string;
   createdAt: Timestamp;
 }
@@ -131,13 +131,6 @@ export interface ProtocolMember extends DocumentData {
   joinedAt: Timestamp;
 }
 
-export interface GalleryImage extends DocumentData {
-    id: string;
-    sundayDate: Timestamp;
-    imageUrl: string;
-    createdAt: Timestamp;
-}
-
 interface AdminStats {
   totalMembers: number;
   men: number;
@@ -184,7 +177,6 @@ interface AdminContextType {
   youthMembers: YouthMember[];
   sundaySchoolMembers: SundaySchoolMember[];
   protocolMembers: ProtocolMember[];
-  galleryImages: GalleryImage[];
   signOut: () => Promise<void>;
   refetchMembers: () => void;
   isSidebarOpen: boolean;
@@ -282,7 +274,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [youthMembers, setYouthMembers] = useState<YouthMember[]>([]);
   const [sundaySchoolMembers, setSundaySchoolMembers] = useState<SundaySchoolMember[]>([]);
   const [protocolMembers, setProtocolMembers] = useState<ProtocolMember[]>([]);
-  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
   const [currentUserRole, setCurrentUserRole] = useState<Login | null>(null);
   
   // Sheet states
@@ -448,7 +439,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'youthMembers', setState: setYouthMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'sundaySchoolMembers', setState: setSundaySchoolMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'protocolMembers', setState: setProtocolMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
-      { name: 'gallery', setState: setGalleryImages, queryBuilder: (ref: any) => query(ref, orderBy('createdAt', 'desc')), calculateStats: () => {} },
     ];
 
     const unsubs = collections.map(({ name, setState, queryBuilder, calculateStats }) => {
@@ -500,7 +490,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     youthMembers,
     sundaySchoolMembers,
     protocolMembers,
-    galleryImages,
     signOut: handleSignOut,
     refetchMembers,
     isSidebarOpen,
@@ -571,5 +560,3 @@ export function useAdmin() {
   }
   return context;
 }
-
-    

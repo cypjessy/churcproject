@@ -17,8 +17,6 @@ export default function AdminRootPage() {
       } else if (currentUserRole?.role === 'leader' && currentUserRole.department) {
         const departmentPath = currentUserRole.department.replace(/\s+/g, '-').toLowerCase();
         router.replace(`/admin/${departmentPath}`);
-      } else if (currentUserRole?.role === 'gallery') {
-        router.replace('/admin/gallery');
       } else if (currentUserRole) {
         router.replace('/admin/dashboard');
       }
@@ -31,5 +29,3 @@ export default function AdminRootPage() {
 
   return null;
 }
-
-    

@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Lock, UserPlus, RefreshCw, Trash2, ShieldCheck, Calendar, Briefcase, User, Image } from 'lucide-react';
+import { Loader2, Mail, Lock, UserPlus, RefreshCw, Trash2, ShieldCheck, Calendar, Briefcase, User } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import {
@@ -33,7 +33,7 @@ import { Badge } from '@/components/ui/badge';
 const createUserSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters long.' }),
-  role: z.enum(['superadmin', 'leader', 'gallery'], { required_error: 'Role is required.'}),
+  role: z.enum(['superadmin', 'leader'], { required_error: 'Role is required.'}),
   department: z.string().optional(),
 }).refine(data => data.role !== 'leader' || !!data.department, {
     message: "Department is required for leaders.",
@@ -50,7 +50,6 @@ const departments = [
     { id: 'teens', name: 'Teens' },
     { id: 'sunday-school', name: 'Sunday School' },
     { id: 'protocols', name: 'Protocols' },
-    { id: 'gallery', name: 'Gallery' },
 ]
 
 const LoginCard = ({ login }: { login: any }) => (
@@ -96,11 +95,11 @@ const LoginCard = ({ login }: { login: any }) => (
              <div className="flex items-center gap-4 pt-3 border-t border-border">
                 <Badge variant={login.role === 'superadmin' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5 capitalize">
                     <ShieldCheck className="h-3 w-3" />
-                    {login.role === 'gallery' ? 'Gallery Manager' : login.role}
+                    {login.role}
                 </Badge>
                  {login.department && (
                     <Badge variant="outline" className="gap-1.5 pl-1.5 capitalize">
-                        {login.role === 'gallery' ? <Image className="h-3 w-3" /> : <Briefcase className="h-3 w-3" />}
+                        <Briefcase className="h-3 w-3" />
                         {login.department}
                     </Badge>
                  )}
@@ -140,13 +139,13 @@ export default function LoginsPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      if (values.role === 'leader' || values.role === 'gallery') {
+      if (values.role === 'leader') {
           const loginsColRef = collection(firestore, 'logins');
           await addDoc(loginsColRef, {
             uid: user.uid,
             email: user.email,
             role: values.role,
-            department: values.role === 'gallery' ? 'gallery' : values.department,
+            department: values.department,
             createdAt: serverTimestamp(),
           });
       }
@@ -225,7 +224,6 @@ export default function LoginsPage() {
                                     <SelectContent>
                                         <SelectItem value="superadmin">Super Admin</SelectItem>
                                         <SelectItem value="leader">Department Leader</SelectItem>
-                                        <SelectItem value="gallery">Gallery Manager</SelectItem>
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -246,7 +244,7 @@ export default function LoginsPage() {
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {departments.filter(d => d.id !== 'gallery').map(dep => (
+                                            {departments.map(dep => (
                                                 <SelectItem key={dep.id} value={dep.id}>{dep.name}</SelectItem>
                                             ))}
                                         </SelectContent>
@@ -300,5 +298,3 @@ export default function LoginsPage() {
     </div>
   );
 }
-
-    

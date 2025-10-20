@@ -23,7 +23,6 @@ import {
   Trash2,
   BookOpen,
   ClipboardCheck,
-  Image as GalleryIcon,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -53,7 +52,6 @@ const allNavigation = [
   { name: 'Members', href: '/admin/members', icon: Users, badge: null, role: ['superadmin'] },
   { name: 'Events', href: '/admin/events', icon: Calendar, badge: null, role: ['superadmin'] },
   { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null, role: ['superadmin'] },
-  { name: 'Gallery', href: '/admin/gallery', icon: GalleryIcon, badge: null, role: ['superadmin', 'gallery'] },
   { name: 'Logins', href: '/admin/logins', icon: Shield, badge: null, role: ['superadmin'] },
 ];
 
@@ -109,10 +107,6 @@ export function AdminSidebar() {
             }
         }
         
-        if (currentUserRole.role === 'gallery') {
-            return item.name === 'Gallery';
-        }
-
         return false; // Fallback for other roles if any
     }).map(item => {
         if (currentUserRole.role === 'leader' && item.name === 'Departments' && item.children) {
@@ -197,5 +191,3 @@ export function AdminSidebar() {
     </aside>
   );
 }
-
-    
