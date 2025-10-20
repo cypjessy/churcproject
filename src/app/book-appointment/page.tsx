@@ -7,20 +7,14 @@ import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-} from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, User, Phone, Calendar, MessageSquare, CheckCircle } from 'lucide-react';
+import { Loader2, User, Phone, Calendar, MessageSquare, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import Link from 'next/link';
 
 const appointmentSchema = z.object({
   name: z.string().min(1, 'Please enter your name.'),
@@ -31,12 +25,7 @@ const appointmentSchema = z.object({
 
 type AppointmentFormValues = z.infer<typeof appointmentSchema>;
 
-interface AppointmentFormSheetProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
-
-export function AppointmentFormSheet({ open, onOpenChange }: AppointmentFormSheetProps) {
+export default function BookAppointmentPage() {
   const { toast } = useToast();
   const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -91,17 +80,6 @@ export function AppointmentFormSheet({ open, onOpenChange }: AppointmentFormShee
     }
   };
   
-  const handleSheetChange = (newOpenState: boolean) => {
-      onOpenChange(newOpenState);
-      // Reset form when sheet is closed
-      if (!newOpenState) {
-          setTimeout(() => {
-              form.reset();
-              setIsSubmitted(false);
-          }, 300); // delay to allow sheet to close
-      }
-  }
-  
   const renderContent = () => {
        if (isSubmitted) {
             return (
@@ -110,26 +88,25 @@ export function AppointmentFormSheet({ open, onOpenChange }: AppointmentFormShee
                         <CheckCircle className="w-8 h-8 text-green-400" />
                     </div>
                     <h2 className="text-2xl font-bold text-green-400 mb-2">Request Submitted!</h2>
-                    <p className="text-muted-foreground mb-6">
-                        Thank you for reaching out. We will review your request and contact you soon.
+                    <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                        Thank you for reaching out. We will review your request and contact you soon to confirm your appointment.
                     </p>
-                    <Button variant="outline" onClick={() => { setIsSubmitted(false); form.reset(); }}>
-                        Book Another
-                    </Button>
+                    <div className="flex gap-4">
+                        <Button variant="outline" onClick={() => { setIsSubmitted(false); form.reset(); }}>
+                            Book Another
+                        </Button>
+                        <Button asChild>
+                            <Link href="/">Return to Home</Link>
+                        </Button>
+                    </div>
                 </div>
             )
         }
         
         return (
             <>
-                <SheetHeader>
-                    <SheetTitle>Book an Appointment</SheetTitle>
-                    <SheetDescription>
-                        Request a meeting with the pastor. Fill out the form below.
-                    </SheetDescription>
-                </SheetHeader>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-6">
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                         <FormField
                         control={form.control}
                         name="name"
@@ -194,7 +171,7 @@ export function AppointmentFormSheet({ open, onOpenChange }: AppointmentFormShee
                             </FormItem>
                         )}
                         />
-                        <SheetFooter className="pt-4">
+                        <div className="pt-4">
                             <Button 
                             type="submit" 
                             disabled={isSubmitting || !form.formState.isValid}
@@ -210,7 +187,7 @@ export function AppointmentFormSheet({ open, onOpenChange }: AppointmentFormShee
                                 "Send Request"
                             )}
                             </Button>
-                        </SheetFooter>
+                        </div>
                     </form>
                 </Form>
             </>
@@ -218,10 +195,24 @@ export function AppointmentFormSheet({ open, onOpenChange }: AppointmentFormShee
   }
 
   return (
-    <Sheet open={open} onOpenChange={handleSheetChange}>
-      <SheetContent>
-        {renderContent()}
-      </SheetContent>
-    </Sheet>
+    <div className="min-h-screen flex items-center justify-center py-24 px-4 bg-gray-900">
+      <Card className="w-full max-w-2xl shadow-2xl bg-slate-900/50 border border-white/10 relative">
+         <Link href="/" passHref>
+            <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-10 text-white">
+                <ArrowLeft className="h-6 w-6" />
+                <span className="sr-only">Back to Home</span>
+            </Button>
+        </Link>
+        <CardHeader className="text-center pt-16">
+          <CardTitle className="text-3xl font-extrabold">Book an Appointment</CardTitle>
+          <CardDescription>
+            Request a meeting with the pastor. Fill out the form below and we'll contact you to confirm.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-6 md:p-8">
+            {renderContent()}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

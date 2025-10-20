@@ -20,10 +20,9 @@ type ConversationState = 'idle' | 'awaiting_service_choice';
 
 interface MinistryChatBubbleProps {
   onPlanVisitClick: () => void;
-  onBookAppointmentClick: () => void;
 }
 
-export function MinistryChatBubble({ onPlanVisitClick, onBookAppointmentClick }: MinistryChatBubbleProps) {
+export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -102,9 +101,11 @@ export function MinistryChatBubble({ onPlanVisitClick, onBookAppointmentClick }:
 
   const AppointmentButton = () => (
     <div className="mt-2">
-      <Button onClick={(e) => { e.preventDefault(); onBookAppointmentClick(); }} size="sm" className="w-full">
-        <BookOpen className="mr-2 h-4 w-4" />
-        Book an Appointment
+      <Button asChild size="sm" className="w-full">
+        <Link href="/book-appointment">
+          <BookOpen className="mr-2 h-4 w-4" />
+          Book an Appointment
+        </Link>
       </Button>
     </div>
   );
@@ -136,7 +137,7 @@ export function MinistryChatBubble({ onPlanVisitClick, onBookAppointmentClick }:
         return {
             response: (
                 <>
-                    <p>I can help with that. To book an appointment with the pastor, please click the button below to fill out the request form.</p>
+                    <p>I can help with that. To book an appointment with the pastor, please click the button below to go to our booking page.</p>
                     <AppointmentButton />
                 </>
             ),

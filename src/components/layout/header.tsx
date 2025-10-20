@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -12,11 +11,7 @@ import { useRouter } from 'next/navigation';
 import { AdminLoginDialog } from '@/components/admin/admin-login-dialog';
 import { MainSidebar } from './main-sidebar'; // Import the new component
 
-interface HeaderProps {
-  onBookAppointmentClick: () => void;
-}
-
-export function Header({ onBookAppointmentClick }: HeaderProps) {
+export function Header() {
   const [isOpen, setIsOpen] = React.useState(false);
   const [isLoginDialogOpen, setLoginDialogOpen] = React.useState(false);
   const { user } = useUser();
@@ -42,7 +37,7 @@ export function Header({ onBookAppointmentClick }: HeaderProps) {
 
   const handleBookAppointmentClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    onBookAppointmentClick();
+    router.push('/book-appointment');
     setIsOpen(false);
   };
 
