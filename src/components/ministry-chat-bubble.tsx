@@ -37,7 +37,7 @@ export function MinistryChatBubble() {
   useEffect(() => {
     if (isOpen) {
         if (messages.length === 0) {
-             setMessages([{ role: 'assistant', content: "Welcome! Ask me about service times, our location, or how to contact us." }]);
+             setMessages([{ role: 'assistant', content: "Hello! I'm Dr. Mark Keitany's assistant. How can I help you today?" }]);
         }
         if (!hasTracked) {
             setHasTracked(true);
@@ -133,7 +133,7 @@ export function MinistryChatBubble() {
                     <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-slate-900" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-white">Dr mark keitany assistant</h3>
+                    <h3 className="font-semibold text-white">Dr. Mark Keitany's Assistant</h3>
                     <p className="text-xs text-green-400">Online</p>
                   </div>
                 </div>
