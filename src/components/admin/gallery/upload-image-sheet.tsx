@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -5,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, writeBatch, doc } from 'firebase/firestore';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import {
   Dialog,
@@ -178,9 +179,10 @@ export function UploadImageSheet({ isOpen, onOpenChange }: UploadImageSheetProps
                        <Input 
                          type="file" 
                          multiple 
+                         accept="image/jpeg,image/png,image/webp,image/jpg"
                          onChange={(event) => {
-                            field.onChange(event.target.files);
                             if (event.target.files) {
+                                field.onChange(event.target.files);
                                 setSelectedFiles(Array.from(event.target.files));
                             }
                          }}
