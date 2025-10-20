@@ -38,9 +38,6 @@ const createUserSchema = z.object({
 }).refine(data => data.role !== 'leader' || !!data.department, {
     message: "Department is required for leaders.",
     path: ["department"],
-}).refine(data => data.role !== 'gallery' || data.department === 'gallery', {
-    message: "Department must be 'gallery' for Gallery Manager role.",
-    path: ["department"],
 });
 
 type CreateUserFormValues = z.infer<typeof createUserSchema>;
