@@ -78,7 +78,7 @@ export default function Home() {
         <OracleTvSection />
         <GivingSection {...givingSectionProps} />
       </main>
-      <MinistryChatBubble />
+      <MinistryChatBubble onPlanVisitClick={openVisitSheet} />
     </>
   );
 }

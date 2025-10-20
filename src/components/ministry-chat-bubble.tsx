@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, MessageSquare, X, Bot, User, Loader2, MapPin, Calendar, Users } from 'lucide-react';
+import { Send, MessageSquare, X, Bot, User, Loader2, MapPin, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -10,7 +10,6 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { SERVICE_TIMES } from '@/lib/placeholder-data';
-import { useVisitSheet } from '@/hooks/use-visit-sheet';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -19,7 +18,11 @@ interface Message {
 
 type ConversationState = 'idle' | 'awaiting_service_choice';
 
-export function MinistryChatBubble() {
+interface MinistryChatBubbleProps {
+  onPlanVisitClick: () => void;
+}
+
+export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -27,7 +30,6 @@ export function MinistryChatBubble() {
   const [conversationState, setConversationState] = useState<ConversationState>('idle');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [hasTracked, setHasTracked] = useState(false);
-  const { openVisitSheet } = useVisitSheet();
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -58,12 +60,18 @@ export function MinistryChatBubble() {
 
   const getServiceTimesResponse = () => {
     const serviceList = SERVICE_TIMES.map(service => `- ${service.name}: ${service.time}`).join('\n');
-    return `Here are our service times:\n\n${serviceList}\n\nWhich service are you interested in attending?`;
+    return (
+        <>
+            <p>Here are our service times:</p>
+            <p className="mt-2 mb-2">{serviceList}</p>
+            <p className="font-semibold text-primary">Which service are you interested in attending?</p>
+        </>
+    );
   };
 
   const PlanVisitButton = () => (
     <div className="mt-2">
-      <Button onClick={openVisitSheet} size="sm" className="w-full">
+      <Button onClick={onPlanVisitClick} size="sm" className="w-full">
         <Calendar className="mr-2 h-4 w-4" />
         Plan a Visit
       </Button>
