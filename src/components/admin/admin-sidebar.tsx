@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -22,6 +23,7 @@ import {
   Trash2,
   BookOpen,
   ClipboardCheck,
+  Image as GalleryIcon,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +42,7 @@ const allNavigation = [
         { name: 'Choir', href: '/admin/choir', id: 'choir', icon: Music, badge: null, role: ['superadmin', 'leader'] },
         { name: 'Sanctuary Keepers', href: '/admin/sanctuary-keepers', id: 'sanctuary-keepers', icon: Trash2, badge: null, role: ['superadmin', 'leader'] },
         { name: 'Teens', href: '/admin/teens', id: 'teens', icon: Users, badge: null, role: ['superadmin', 'leader'] },
+        { name: 'Youth', href: '/admin/youth', id: 'youth', icon: Users, badge: null, role: ['superadmin', 'leader'] },
         { name: 'Sunday School', href: '/admin/sunday-school', id: 'sunday-school', icon: BookOpen, badge: null, role: ['superadmin', 'leader'] },
         { name: 'Protocols', href: '/admin/protocols', id: 'protocols', icon: ClipboardCheck, badge: null, role: ['superadmin', 'leader'] },
     ]
@@ -50,6 +53,7 @@ const allNavigation = [
   { name: 'Members', href: '/admin/members', icon: Users, badge: null, role: ['superadmin'] },
   { name: 'Events', href: '/admin/events', icon: Calendar, badge: null, role: ['superadmin'] },
   { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null, role: ['superadmin'] },
+  { name: 'Gallery', href: '/admin/gallery', icon: GalleryIcon, badge: null, role: ['superadmin'] },
   { name: 'Logins', href: '/admin/logins', icon: Shield, badge: null, role: ['superadmin'] },
 ];
 
@@ -85,7 +89,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const { signOut, isSidebarOpen, setSidebarOpen, currentUserRole } = useAdmin();
   const [openCollapsibles, setOpenCollapsibles] = useState<Record<string, boolean>>({
-    'Departments': pathname.startsWith('/admin/ushering') || pathname.startsWith('/admin/security') || pathname.startsWith('/admin/choir') || pathname.startsWith('/admin/sanctuary-keepers') || pathname.startsWith('/admin/teens') || pathname.startsWith('/admin/sunday-school') || pathname.startsWith('/admin/protocols')
+    'Departments': pathname.startsWith('/admin/ushering') || pathname.startsWith('/admin/security') || pathname.startsWith('/admin/choir') || pathname.startsWith('/admin/sanctuary-keepers') || pathname.startsWith('/admin/teens') || pathname.startsWith('/admin/sunday-school') || pathname.startsWith('/admin/protocols') || pathname.startsWith('/admin/youth')
   });
 
   const navigation = useMemo(() => {
@@ -104,7 +108,7 @@ export function AdminSidebar() {
         return null;
     }).filter(Boolean); // Filter out nulls
 
-    return leaderNav;
+    return leaderNav as any[];
   }, [currentUserRole]);
 
   const handleLinkClick = () => {
@@ -162,7 +166,7 @@ export function AdminSidebar() {
                             </CollapsibleContent>
                         </Collapsible>
                     ) : (
-                       item.role.includes(currentUserRole?.role || '') && <NavLink item={item} isActive={pathname === item.href} onClick={handleLinkClick} />
+                       (item.role?.includes(currentUserRole?.role || '') || !item.role) && <NavLink item={item} isActive={pathname === item.href} onClick={handleLinkClick} />
                     )}
                 </li>
             ))}
@@ -181,3 +185,5 @@ export function AdminSidebar() {
     </aside>
   );
 }
+
+    

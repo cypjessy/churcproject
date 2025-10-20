@@ -6,6 +6,7 @@ export const NAV_LINKS = [
     { href: '#events', label: 'Events' },
     { href: '#sermons', label: 'Sermons' },
     { href: '#topics', label: 'Topics' },
+    { href: '/gallery', label: 'Gallery' },
     { href: '#oracle-tv', label: 'Oracle TV' },
 ];
 
@@ -459,3 +460,6 @@ export const TOPICS = [
     
 
 
+
+
+    

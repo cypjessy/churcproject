@@ -632,6 +632,42 @@
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     },
+    "YouthMember": {
+      "title": "Youth Member",
+      "type": "object",
+      "description": "A youth department member.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the youth member."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["single", "married"],
+          "description": "The marital status of the member."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["youth", "adult"],
+          "description": "The age category of the member."
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the member is currently active."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the member joined the youth department."
+        }
+      },
+      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+    },
     "SundaySchoolMember": {
       "title": "Sunday School Member",
       "type": "object",
@@ -704,25 +740,31 @@
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
     },
-    "BlogPost": {
-        "title": "Blog Post",
-        "type": "object",
-        "description": "Represents a single blog post.",
-        "properties": {
-            "title": { "type": "string" },
-            "slug": { "type": "string" },
-            "excerpt": { "type": "string" },
-            "content": { "type": "string" },
-            "coverUrl": { "type": "string", "format": "uri" },
-            "authorId": { "type": "string" },
-            "authorName": { "type": "string" },
-            "tags": { "type": "array", "items": { "type": "string" } },
-            "isPublished": { "type": "boolean", "default": false },
-            "publishedAt": { "type": "string", "format": "date-time" },
-            "createdAt": { "type": "string", "format": "date-time" },
-            "updatedAt": { "type": "string", "format": "date-time" }
+    "GalleryImage": {
+      "title": "Gallery Image",
+      "type": "object",
+      "description": "Represents an image in the public gallery.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the image."
         },
-        "required": ["title", "slug", "content", "authorId", "authorName", "createdAt", "updatedAt"]
+        "description": {
+          "type": "string",
+          "description": "A brief description of the image."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the uploaded image in Firebase Storage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the image was uploaded."
+        }
+      },
+      "required": ["title", "imageUrl", "createdAt"]
     }
   },
   "auth": {
@@ -808,6 +850,10 @@
       "schema": { "$ref": "#/entities/TeenMember" },
       "description": "Stores teens department members."
     },
+    "/youthMembers/{youthMemberId}": {
+        "schema": { "$ref": "#/entities/YouthMember" },
+        "description": "Stores youth department members."
+    },
     "/sundaySchoolMembers/{sundaySchoolMemberId}": {
       "schema": { "$ref": "#/entities/SundaySchoolMember" },
       "description": "Stores Sunday School department members."
@@ -816,9 +862,11 @@
       "schema": { "$ref": "#/entities/ProtocolMember" },
       "description": "Stores protocol department members."
     },
-    "/blogPosts/{postId}": {
-        "schema": { "$ref": "#/entities/BlogPost" },
-        "description": "Stores all blog posts for the public website."
+    "/gallery/{imageId}": {
+        "schema": { "$ref": "#/entities/GalleryImage" },
+        "description": "Stores images for the public gallery."
     }
   }
 }
+
+    
