@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import { getCodedResponse } from '@/app/actions/chat-actions';
+import { getAiChatResponse } from '@/ai/chat-flow';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -59,14 +59,17 @@ export function MinistryChatBubble() {
     setInputValue('');
     setIsLoading(true);
 
-    const assistantMessageContent = await getCodedResponse(userMessage.content);
-    const assistantMessage: Message = { role: 'assistant', content: assistantMessageContent };
-    
-    // Simulate a small delay for a more natural feel
-    setTimeout(() => {
-        setMessages((prev) => [...prev, assistantMessage]);
+    try {
+      const assistantMessageContent = await getAiChatResponse(userMessage.content);
+      const assistantMessage: Message = { role: 'assistant', content: assistantMessageContent };
+      setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error) {
+       console.error("Error getting AI response:", error);
+       const errorMessage: Message = { role: 'assistant', content: "I'm sorry, I encountered an error. Please try again." };
+       setMessages((prev) => [...prev, errorMessage]);
+    } finally {
         setIsLoading(false);
-    }, 500);
+    }
   };
   
   const handleToggleOpen = (open: boolean) => {
