@@ -80,7 +80,6 @@ export default function Home() {
       </main>
       <MinistryChatBubble 
         onPlanVisitClick={openVisitSheet} 
-        onWatchOnlineClick={openSocialsModal}
       />
     </>
   );

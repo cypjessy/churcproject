@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, FormEvent, MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, MessageSquare, X, Bot, User, Loader2, MapPin, Calendar, BookOpen } from 'lucide-react';
+import { FaFacebook, FaYoutube, FaTiktok } from 'react-icons/fa6';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -20,10 +21,53 @@ type ConversationState = 'idle' | 'awaiting_service_choice';
 
 interface MinistryChatBubbleProps {
   onPlanVisitClick: () => void;
-  onWatchOnlineClick: () => void;
 }
 
-export function MinistryChatBubble({ onPlanVisitClick, onWatchOnlineClick }: MinistryChatBubbleProps) {
+const socialLinks = [
+  {
+    name: 'Facebook',
+    href: 'https://www.facebook.com/profile.php?id=61558612450956',
+    icon: FaFacebook,
+    color: 'bg-blue-600 hover:bg-blue-700',
+    description: 'Updates and live streams.'
+  },
+  {
+    name: 'YouTube',
+    href: 'https://youtube.com/@rev.markkeitany?si=rmNeYasVnd-sklcp',
+    icon: FaYoutube,
+    color: 'bg-red-600 hover:bg-red-700',
+    description: 'Past sermons and special content.'
+  },
+  {
+    name: 'TikTok',
+    href: 'https://vm.tiktok.com/ZMH7SM1om7eL5-0wh3c/',
+    icon: FaTiktok,
+    color: 'bg-black hover:bg-gray-800',
+    description: 'Short, inspiring messages.'
+  },
+];
+
+const SocialLinksResponse = () => (
+    <div className="space-y-2">
+        <p>You can watch our services live on your favorite platform:</p>
+        {socialLinks.map((social) => {
+            const Icon = social.icon;
+            return (
+              <Link href={social.href} key={social.name} target="_blank" rel="noopener noreferrer" className="group block">
+                <div className={`flex items-center p-3 rounded-lg transition-all duration-300 ${social.color}`}>
+                  <Icon className="h-6 w-6 mr-3" />
+                  <div className="flex-grow">
+                    <h4 className="font-semibold text-base">{social.name}</h4>
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+    </div>
+);
+
+
+export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -138,9 +182,8 @@ export function MinistryChatBubble({ onPlanVisitClick, onWatchOnlineClick }: Min
 
     if (watchOnlineKeywords.some(keyword => lowercasedInput.includes(keyword))) {
         return {
-            response: "Opening our social media channels where you can watch live...",
+            response: <SocialLinksResponse />,
             nextState: 'idle',
-            action: onWatchOnlineClick,
         }
     }
 
