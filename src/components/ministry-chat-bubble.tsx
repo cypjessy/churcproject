@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect, FormEvent, MouseEvent } from 'react';
@@ -10,7 +11,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { SERVICE_TIMES, ABOUT_US } from '@/lib/placeholder-data';
+import { SERVICE_TIMES, ABOUT_US, MINISTRIES } from '@/lib/placeholder-data';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -163,6 +164,11 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     const appointmentKeywords = ['appointment', 'meet pastor', 'book meeting', 'counseling', 'apointment', 'appontment', 'counceling'];
     const leaderKeywords = ['leader', 'pastor', 'leadership', 'who is in charge', 'lead pastor'];
     const watchOnlineKeywords = ['watch online', 'live stream', 'online service', 'facebook', 'youtube', 'tiktok'];
+    const givingKeywords = ['give', 'giving', 'tithe', 'offering', 'support', 'donate', 'paybill'];
+    const ministryKeywords = ['ministry', 'ministries', 'join a group', 'get involved', 'connect'];
+    const eventsKeywords = ['events', 'what\'s happening', 'upcoming events', 'calendar'];
+    const registerKeywords = ['register', 'join the church', 'become a member', 'sign up'];
+
     
     if (conversationState === 'awaiting_service_choice') {
         return {
@@ -178,6 +184,70 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
 
     if (greetings.some(greeting => lowercasedInput.startsWith(greeting))) {
       return { response: "Hello! How can I help you today?", nextState: 'idle' };
+    }
+
+    if (registerKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return {
+            response: (
+                <div className="space-y-2">
+                    <p>We'd love for you to join our family! You can register as a member through our official registration form.</p>
+                    <Button asChild size="sm" className="w-full">
+                        <Link href="/register">
+                            Go to Registration Form
+                        </Link>
+                    </Button>
+                </div>
+            ),
+            nextState: 'idle'
+        }
+    }
+    
+    if (eventsKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return {
+            response: (
+                <div className="space-y-2">
+                    <p>You can find all our upcoming events on the events section of our website.</p>
+                    <Button asChild size="sm" className="w-full">
+                        <Link href="/#events">
+                            View Upcoming Events
+                        </Link>
+                    </Button>
+                </div>
+            ),
+            nextState: 'idle'
+        }
+    }
+
+    if (ministryKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return {
+            response: (
+                <div className="space-y-2">
+                    <p>We have vibrant ministries for every age and stage of life, including for kids, youth, men, and women. You can learn more on our ministries section!</p>
+                     <Button asChild size="sm" className="w-full">
+                        <Link href="/#ministries">
+                            Explore Ministries
+                        </Link>
+                    </Button>
+                </div>
+            ),
+            nextState: 'idle'
+        }
+    }
+
+    if (givingKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return {
+            response: (
+                <div className="space-y-2 text-left">
+                    <p>Thank you for your heart to give! Your generosity helps us spread hope and transform lives.</p>
+                    <div className="p-3 bg-slate-700/50 rounded-lg">
+                        <h4 className="font-semibold text-white">M-Pesa Details</h4>
+                        <p className="text-sm"><strong>Paybill:</strong> 843586</p>
+                        <p className="text-sm"><strong>Account:</strong> MOD</p>
+                    </div>
+                </div>
+            ),
+            nextState: 'idle'
+        }
     }
 
     if (watchOnlineKeywords.some(keyword => lowercasedInput.includes(keyword))) {
