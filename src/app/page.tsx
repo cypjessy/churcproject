@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useCallback } from 'react';
@@ -20,6 +21,7 @@ import { SocialsModal } from '@/components/socials-modal';
 import { MinistryChatBubble } from '@/components/ministry-chat-bubble';
 import { useRouter } from 'next/navigation';
 import { MotionSection } from '@/components/motion-section';
+import { GallerySection } from '@/components/home/gallery-section';
 
 export default function Home() {
   const { givingModal, openGivingModal, handleOpenChange: handleGivingModalChange } = useGivingModal();
@@ -89,6 +91,9 @@ export default function Home() {
         </MotionSection>
         <MotionSection>
           <TopicsSection />
+        </MotionSection>
+        <MotionSection>
+          <GallerySection />
         </MotionSection>
         <MotionSection>
           <OracleTvSection />
