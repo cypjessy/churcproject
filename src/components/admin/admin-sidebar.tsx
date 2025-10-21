@@ -23,6 +23,7 @@ import {
   Trash2,
   BookOpen,
   ClipboardCheck,
+  HeartHandshake,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +47,7 @@ const allNavigation = [
         { name: 'Protocols', href: '/admin/protocols', id: 'protocols', icon: ClipboardCheck, badge: null, role: ['superadmin', 'leader'] },
     ]
   },
+  { name: 'New Converts', href: '/admin/new-converts', icon: HeartHandshake, badge: 'unreadNewConverts' as const, role: ['superadmin'] },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null, role: ['superadmin'] },
   { name: 'Appointments', href: '/admin/appointments', icon: CalendarClock, badge: 'pendingAppointments' as const, role: ['superadmin'] },
   { name: 'Planned Visits', href: '/admin/visits', icon: UserCheck, badge: 'unreadVisits' as const, role: ['superadmin'] },

@@ -42,6 +42,17 @@ export interface HomeChurch extends DocumentData {
   members: { name: string; phone: string; gender: string; category: string; }[];
 }
 
+export interface NewConvert extends DocumentData {
+  id: string;
+  name: string;
+  phone: string;
+  decisionDate: Timestamp;
+  serviceAttended: string;
+  notes?: string;
+  isContacted: boolean;
+  createdAt: Timestamp;
+}
+
 export interface Usher extends DocumentData {
   id: string;
   name: string;
@@ -151,6 +162,7 @@ interface AdminStats {
   totalFamilies: number;
   totalVisits: number;
   totalVisitors: number;
+  unreadNewConverts: number;
 }
 
 interface AdminContextType {
@@ -163,6 +175,7 @@ interface AdminContextType {
   stats: AdminStats;
   members: DocumentData[];
   homeChurches: HomeChurch[];
+  newConverts: NewConvert[];
   appointments: DocumentData[];
   visits: DocumentData[];
   events: Event[];
@@ -243,6 +256,7 @@ const defaultStats: AdminStats = {
   totalFamilies: 0,
   totalVisits: 0,
   totalVisitors: 0,
+  unreadNewConverts: 0,
 };
 
 export function AdminProvider({ children }: { children: ReactNode }) {
@@ -260,6 +274,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const [members, setMembers] = useState<DocumentData[]>([]);
   const [homeChurches, setHomeChurches] = useState<HomeChurch[]>([]);
+  const [newConverts, setNewConverts] = useState<NewConvert[]>([]);
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
   const [visits, setVisits] = useState<DocumentData[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
@@ -428,6 +443,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             totalHomeChurchMembers: totalMembers,
           }));
       }},
+      { name: 'newConverts', setState: setNewConverts, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
+          setStats(prev => ({...prev, unreadNewConverts: docs.filter(d => !d.isContacted).length}));
+      }},
       { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
       { name: 'ushers', setState: setUshers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
@@ -476,6 +494,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     stats,
     members,
     homeChurches,
+    newConverts,
     appointments,
     visits,
     events,

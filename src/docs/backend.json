@@ -382,6 +382,45 @@
         "createdAt"
       ]
     },
+    "NewConvert": {
+      "title": "New Convert",
+      "type": "object",
+      "description": "Represents a new convert who has made a decision for Christ.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the new convert."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The contact phone number for follow-up."
+        },
+        "decisionDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The date they made their decision."
+        },
+        "serviceAttended": {
+          "type": "string",
+          "description": "Which service they attended (e.g., 'Sunday First Service')."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes or prayer requests."
+        },
+        "isContacted": {
+          "type": "boolean",
+          "default": false,
+          "description": "Indicates if a pastor has followed up with them."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of when the form was submitted."
+        }
+      },
+      "required": ["name", "phone", "decisionDate", "createdAt"]
+    },
     "Usher": {
       "title": "Usher",
       "type": "object",
@@ -739,29 +778,6 @@
         }
       },
       "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
-    },
-    "GalleryImage": {
-      "title": "Gallery Image",
-      "type": "object",
-      "description": "Represents an image in the public gallery.",
-      "properties": {
-        "sundayDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The Sunday date the images were taken."
-        },
-        "imageUrl": {
-          "type": "string",
-          "format": "uri",
-          "description": "The URL of the uploaded image in Firebase Storage."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp indicating when the image was uploaded."
-        }
-      },
-      "required": ["sundayDate", "imageUrl", "createdAt"]
     }
   },
   "auth": {
@@ -819,6 +835,12 @@
       },
       "description": "Stores registered home church groups."
     },
+    "/newConverts/{convertId}": {
+      "schema": {
+        "$ref": "#/entities/NewConvert"
+      },
+      "description": "Stores information about new converts for follow-up."
+    },
     "/ushers/{usherId}": {
       "schema": { "$ref": "#/entities/Usher" },
       "description": "Stores ushering team members."
@@ -858,10 +880,6 @@
     "/protocolMembers/{protocolMemberId}": {
       "schema": { "$ref": "#/entities/ProtocolMember" },
       "description": "Stores protocol department members."
-    },
-    "/gallery/{imageId}": {
-        "schema": { "$ref": "#/entities/GalleryImage" },
-        "description": "Stores images for the public gallery."
     }
   }
 }

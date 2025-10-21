@@ -3,10 +3,11 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Calendar, Volume2, VolumeX } from 'lucide-react';
+import { Play, Calendar, Volume2, VolumeX, HandHeart } from 'lucide-react';
 import Image from 'next/image';
 import { getImage } from '@/lib/placeholder-images';
 import { motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 
 type HeroSectionProps = {
   onPlanVisitClick: () => void;
@@ -44,6 +45,7 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
   const [structuredData, setStructuredData] = useState(baseStructuredData);
   const [isMuted, setIsMuted] = useState(true);
   const heroBgImage = getImage('ministries-bg-desktop');
+  const router = useRouter();
   
   useEffect(() => {
     setStructuredData(prevData => ({
@@ -158,12 +160,12 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
             variants={itemVariants}
           >
              <Button 
-              onClick={onPlanVisitClick}
+              onClick={() => router.push('/new-convert')}
               size="lg"
               className="bg-white text-black hover:bg-white/90 px-8 py-6 text-lg rounded-full font-bold transition-all duration-200 hover:scale-105 shadow-2xl focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
             >
-              <Calendar className="mr-3 h-5 w-5" />
-              {HERO_CONTENT.cta.tertiary}
+              <HandHeart className="mr-3 h-5 w-5" />
+              I've Made a Decision
             </Button>
             
             <Button 
