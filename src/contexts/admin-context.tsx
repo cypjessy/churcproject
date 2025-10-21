@@ -181,6 +181,7 @@ interface AdminContextType {
   events: Event[];
   sermons: Sermon[];
   families: DocumentData[];
+  departmentLeaders: Login[];
   ushers: Usher[];
   usherSchedules: UsherSchedule[];
   securityMembers: SecurityMember[];
@@ -273,6 +274,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<FirestoreError | null>(null);
 
   const [members, setMembers] = useState<DocumentData[]>([]);
+  const [departmentLeaders, setDepartmentLeaders] = useState<Login[]>([]);
   const [homeChurches, setHomeChurches] = useState<HomeChurch[]>([]);
   const [newConverts, setNewConverts] = useState<NewConvert[]>([]);
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
@@ -448,6 +450,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       }},
       { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
+      { name: 'logins', setState: setDepartmentLeaders, queryBuilder: (ref: any) => query(ref, where('role', '==', 'leader')), calculateStats: () => {} },
       { name: 'ushers', setState: setUshers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'usherSchedules', setState: setUsherSchedules, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'securityMembers', setState: setSecurityMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
@@ -500,6 +503,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     events,
     sermons,
     families,
+    departmentLeaders,
     ushers,
     usherSchedules,
     securityMembers,

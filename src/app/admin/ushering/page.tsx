@@ -1,8 +1,10 @@
+
 'use client';
 
 import React from 'react';
 import { ClipboardList } from 'lucide-react';
 import { UsherTeam } from '@/components/admin/ushering/usher-team';
+import { LeaderHighlight } from '@/components/admin/departments/leader-highlight';
 
 export default function UsheringPage() {
     return (
@@ -14,6 +16,7 @@ export default function UsheringPage() {
                     <p className="text-muted-foreground mt-1">Manage all members of the ushering department.</p>
                 </div>
             </div>
+            <LeaderHighlight departmentId="ushering" />
             <UsherTeam />
         </div>
     )

@@ -4,6 +4,7 @@
 import React from 'react';
 import { ClipboardCheck } from 'lucide-react';
 import { ProtocolTeam } from '@/components/admin/protocols/protocol-team';
+import { LeaderHighlight } from '@/components/admin/departments/leader-highlight';
 
 export default function ProtocolsPage() {
     return (
@@ -15,6 +16,7 @@ export default function ProtocolsPage() {
                     <p className="text-muted-foreground mt-1">Manage all members of the protocols department.</p>
                 </div>
             </div>
+            <LeaderHighlight departmentId="protocols" />
             <ProtocolTeam />
         </div>
     )

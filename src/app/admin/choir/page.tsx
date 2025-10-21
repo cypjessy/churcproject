@@ -4,6 +4,7 @@
 import React from 'react';
 import { Music } from 'lucide-react';
 import { ChoirTeam } from '@/components/admin/choir/choir-team';
+import { LeaderHighlight } from '@/components/admin/departments/leader-highlight';
 
 export default function ChoirPage() {
     return (
@@ -15,9 +16,8 @@ export default function ChoirPage() {
                     <p className="text-muted-foreground mt-1">Manage all members of the choir department.</p>
                 </div>
             </div>
+            <LeaderHighlight departmentId="choir" />
             <ChoirTeam />
         </div>
     )
 }
-
-    

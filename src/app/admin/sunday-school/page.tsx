@@ -4,6 +4,7 @@
 import React from 'react';
 import { BookOpen } from 'lucide-react';
 import { SundaySchoolTeam } from '@/components/admin/sunday-school/sunday-school-team';
+import { LeaderHighlight } from '@/components/admin/departments/leader-highlight';
 
 export default function SundaySchoolPage() {
     return (
@@ -15,6 +16,7 @@ export default function SundaySchoolPage() {
                     <p className="text-muted-foreground mt-1">Manage all members of the Sunday School department.</p>
                 </div>
             </div>
+            <LeaderHighlight departmentId="sunday-school" />
             <SundaySchoolTeam />
         </div>
     )

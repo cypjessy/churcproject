@@ -4,6 +4,7 @@
 import React from 'react';
 import { Users } from 'lucide-react';
 import { TeensTeam } from '@/components/admin/teens/teens-team';
+import { LeaderHighlight } from '@/components/admin/departments/leader-highlight';
 
 export default function TeensPage() {
     return (
@@ -15,9 +16,8 @@ export default function TeensPage() {
                     <p className="text-muted-foreground mt-1">Manage all members of the teens department.</p>
                 </div>
             </div>
+            <LeaderHighlight departmentId="teens" />
             <TeensTeam />
         </div>
     )
 }
-
-    

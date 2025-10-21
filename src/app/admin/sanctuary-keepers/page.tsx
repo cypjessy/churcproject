@@ -4,6 +4,7 @@
 import React from 'react';
 import { Trash2 } from 'lucide-react';
 import { SanctuaryKeepersTeam } from '@/components/admin/sanctuary-keepers/sanctuary-keepers-team';
+import { LeaderHighlight } from '@/components/admin/departments/leader-highlight';
 
 export default function SanctuaryKeepersPage() {
     return (
@@ -15,6 +16,7 @@ export default function SanctuaryKeepersPage() {
                     <p className="text-muted-foreground mt-1">Manage all members of the sanctuary keeping department.</p>
                 </div>
             </div>
+            <LeaderHighlight departmentId="sanctuary-keepers" />
             <SanctuaryKeepersTeam />
         </div>
     )

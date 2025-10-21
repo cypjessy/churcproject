@@ -1,8 +1,10 @@
+
 'use client';
 
 import React from 'react';
 import { SecurityTeam } from '@/components/admin/security/security-team';
 import { Shield } from 'lucide-react';
+import { LeaderHighlight } from '@/components/admin/departments/leader-highlight';
 
 export default function SecurityPage() {
     return (
@@ -14,6 +16,7 @@ export default function SecurityPage() {
                     <p className="text-muted-foreground mt-1">Manage all members of the security department.</p>
                 </div>
             </div>
+            <LeaderHighlight departmentId="security" />
             <SecurityTeam />
         </div>
     )

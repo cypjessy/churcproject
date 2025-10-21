@@ -4,6 +4,7 @@
 import React from 'react';
 import { Users } from 'lucide-react';
 import { YouthTeam } from '@/components/admin/youth/youth-team';
+import { LeaderHighlight } from '@/components/admin/departments/leader-highlight';
 
 export default function YouthPage() {
     return (
@@ -15,6 +16,7 @@ export default function YouthPage() {
                     <p className="text-muted-foreground mt-1">Manage all members of the youth department.</p>
                 </div>
             </div>
+            <LeaderHighlight departmentId="youth" />
             <YouthTeam />
         </div>
     )
