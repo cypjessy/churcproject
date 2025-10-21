@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -24,6 +23,7 @@ import {
   BookOpen,
   ClipboardCheck,
   HeartHandshake,
+  Camera,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +32,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 
 const allNavigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, role: ['superadmin'] },
+  { name: 'Gallery', href: '/admin/gallery', icon: Camera, role: ['superadmin', 'gallery'] },
   { 
     name: 'Departments', 
     icon: Briefcase,
@@ -107,6 +108,10 @@ export function AdminSidebar() {
                 }
                 return false;
             }
+        }
+
+        if(currentUserRole.role === 'gallery' && item.name === 'Gallery') {
+          return true;
         }
         
         return false; // Fallback for other roles if any
