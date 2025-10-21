@@ -7,7 +7,7 @@ export const NAV_LINKS = [
     { href: '#sermons', label: 'Sermons' },
     { href: '#topics', label: 'Topics' },
     { href: '#oracle-tv', label: 'Oracle TV' },
-    { href: 'https://your-blog-url.com', label: 'Blog' },
+    { href: 'https://drmarkkblg.blogspot.com/', label: 'Blog' },
 ];
 
 export const ABOUT_US = {
@@ -442,3 +442,5 @@ export const TOPICS = [
       ]
     }
   };
+
+    

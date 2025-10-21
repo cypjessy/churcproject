@@ -21,7 +21,7 @@ interface MainSidebarProps {
 const mainSiteLinks = [
   { href: '/register', label: 'Register' },
   { href: '/home-church-registration', label: 'Home Church Registration' },
-  { href: 'https://your-blog-url.com', label: 'Blog', isExternal: true },
+  { href: 'https://drmarkkblg.blogspot.com/', label: 'Blog', isExternal: true },
 ];
 
 export function MainSidebar({ 
@@ -104,3 +104,5 @@ export function MainSidebar({
     </AnimatePresence>
   );
 }
+
+    
