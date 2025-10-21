@@ -178,6 +178,16 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
                 {HERO_CONTENT.cta.secondary}
             </Button>
           </motion.div>
+           <motion.div variants={itemVariants} className="mt-8">
+            <Button
+              variant="link"
+              onClick={onPlanVisitClick}
+              className="text-white/80 hover:text-white underline"
+            >
+              <Calendar className="mr-2 h-4 w-4" />
+              {HERO_CONTENT.cta.tertiary}
+            </Button>
+          </motion.div>
         </motion.div>
       </section>
     </>
