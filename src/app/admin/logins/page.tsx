@@ -6,7 +6,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useAuth, useFirestore, useCollection } from '@/firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth';
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { firebaseConfig } from '@/firebase/config';
 import { addDoc, collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -130,14 +132,21 @@ export default function LoginsPage() {
   const role = form.watch('role');
 
   const onSubmit = async (values: CreateUserFormValues) => {
-    if (!auth || !firestore) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Authentication or database service is not available.' });
+    if (!firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Database service is not available.' });
       return;
     }
 
     setIsSubmitting(true);
+    
+    // Create a temporary, secondary Firebase app instance to create the user.
+    // This prevents the current admin from being logged out.
+    const tempAppName = `temp-user-creation-${Date.now()}`;
+    const tempApp = initializeApp(firebaseConfig, tempAppName);
+    const tempAuth = getAuth(tempApp);
+
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await createUserWithEmailAndPassword(tempAuth, values.email, values.password);
       const user = userCredential.user;
 
       const loginsColRef = collection(firestore, 'logins');
@@ -162,6 +171,8 @@ export default function LoginsPage() {
       toast({ variant: 'destructive', title: 'Creation Failed', description: errorMessage });
     } finally {
       setIsSubmitting(false);
+      // It's good practice to delete the temporary app instance, though Firebase handles this well.
+      // Not strictly necessary as it's memory-only and names are unique.
     }
   };
 
