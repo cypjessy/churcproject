@@ -219,7 +219,12 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     }
 
     if (greetings.some(greeting => lowercasedInput.startsWith(greeting))) {
-      return { response: "Hello! How can I help you today?", nextState: 'idle' };
+      return { response: (
+          <div>
+            <p>Hello! I'm here to help. You can ask me about our service times, location, or how to book an appointment.</p>
+            <SuggestionChips onSuggestionClick={(suggestion) => handleSend(null, suggestion)} />
+          </div>
+      ), nextState: 'idle' };
     }
 
     if (registerKeywords.some(keyword => lowercasedInput.includes(keyword))) {
@@ -295,7 +300,12 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
 
     if (leaderKeywords.some(keyword => lowercasedInput.includes(keyword))) {
         return {
-            response: `Our Lead Pastor is ${ABOUT_US.pastorName}. He is dedicated to sharing the transformative love of Jesus Christ and supporting our community's spiritual journey.`,
+            response: (
+                <div>
+                  <p>Our Lead Pastor is {ABOUT_US.pastorName}. He loves connecting with people and would be happy to meet with you.</p>
+                  <AppointmentButton />
+                </div>
+            ),
             nextState: 'idle'
         }
     }
@@ -304,7 +314,7 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
         return {
             response: (
                 <>
-                    <p>I can help with that. To book an appointment with the pastor, please click the button below to go to our booking page.</p>
+                    <p>Absolutely. To book an appointment with the pastor, please use our secure booking form by clicking the button below.</p>
                     <AppointmentButton />
                 </>
             ),
@@ -316,13 +326,8 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
         return {
             response: (
                 <div className="space-y-2">
-                    <p>We are located on the Nakuru-Nairobi Highway, opposite Blankets, in the Free Area.</p>
-                    <Button asChild size="sm" className="w-full">
-                        <Link href="https://maps.app.goo.gl/SSU2DoJTNGSM4qfJA" target="_blank" rel="noopener noreferrer">
-                            <MapPin className="mr-2 h-4 w-4" />
-                            Open Maps
-                        </Link>
-                    </Button>
+                    <p>We are located on the Nakuru-Nairobi Highway, opposite Blankets, in the Free Area. We’d love for you to join us in person!</p>
+                    <PlanVisitButton />
                 </div>
             ),
             nextState: 'idle'
@@ -337,7 +342,12 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     }
 
     return { 
-        response: "I can only answer questions related to the church. Please ask me something about our services, location, or how to get involved.",
+        response: (
+            <div>
+              <p>I can help with questions about our church. For example, you can ask about service times, our location, or how to book an appointment with the pastor.</p>
+              <SuggestionChips onSuggestionClick={(suggestion) => handleSend(null, suggestion)} />
+            </div>
+        ),
         nextState: 'idle'
     };
   };
