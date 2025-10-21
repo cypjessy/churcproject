@@ -31,6 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 
 const createUserSchema = z.object({
+  name: z.string().min(1, 'Name is required.'),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters long.' }),
   role: z.enum(['superadmin', 'leader'], { required_error: 'Role is required.'}),
@@ -61,10 +62,10 @@ const LoginCard = ({ login }: { login: any }) => (
                         <User className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                        <p className="font-bold text-lg text-foreground">{login.email}</p>
+                        <p className="font-bold text-lg text-foreground">{login.name}</p>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Calendar className="h-3 w-3" />
-                            <span>{formatDetailedDate(login.createdAt)}</span>
+                            <Mail className="h-3 w-3" />
+                            <span>{login.email}</span>
                         </div>
                     </div>
                 </div>
@@ -123,7 +124,7 @@ export default function LoginsPage() {
   
   const form = useForm<CreateUserFormValues>({
     resolver: zodResolver(createUserSchema),
-    defaultValues: { email: '', password: '', role: 'leader' },
+    defaultValues: { email: '', password: '', role: 'leader', name: '' },
   });
 
   const role = form.watch('role');
@@ -139,16 +140,16 @@ export default function LoginsPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      if (values.role === 'leader') {
-          const loginsColRef = collection(firestore, 'logins');
-          await addDoc(loginsColRef, {
-            uid: user.uid,
-            email: user.email,
-            role: values.role,
-            department: values.department,
-            createdAt: serverTimestamp(),
-          });
-      }
+      const loginsColRef = collection(firestore, 'logins');
+      await addDoc(loginsColRef, {
+        uid: user.uid,
+        name: values.name,
+        email: user.email,
+        role: values.role,
+        department: values.role === 'leader' ? values.department : null,
+        createdAt: serverTimestamp(),
+      });
+      
 
       toast({ title: 'Admin User Created', description: `Successfully created admin user: ${user.email}` });
       form.reset();
@@ -174,6 +175,22 @@ export default function LoginsPage() {
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
                 <CardContent className="space-y-6">
+                    <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Full Name</FormLabel>
+                            <FormControl>
+                                <div className="relative">
+                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input placeholder="e.g. Jane Doe" {...field} className="pl-9" />
+                                </div>
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <FormField
                             control={form.control}

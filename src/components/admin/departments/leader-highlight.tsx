@@ -39,14 +39,15 @@ export function LeaderHighlight({ departmentId }: LeaderHighlightProps) {
     return null; // Or render a placeholder if no leader is assigned
   }
 
-  const leaderInitial = leader.email?.[0].toUpperCase() ?? 'L';
+  const leaderName = leader.name || leader.email;
+  const leaderInitial = leaderName?.[0].toUpperCase() ?? 'L';
 
   return (
     <Card className="bg-gradient-to-r from-primary/10 to-background border-primary/20">
       <CardContent className="p-4">
         <div className="flex items-center gap-4">
           <Avatar className="h-16 w-16 border-2 border-primary/50">
-            <AvatarImage src={`https://api.dicebear.com/8.x/initials/svg?seed=${leader.email}`} alt={leader.email} />
+            <AvatarImage src={`https://api.dicebear.com/8.x/initials/svg?seed=${leaderName}`} alt={leaderName} />
             <AvatarFallback>{leaderInitial}</AvatarFallback>
           </Avatar>
           <div>
@@ -54,7 +55,7 @@ export function LeaderHighlight({ departmentId }: LeaderHighlightProps) {
                 <Crown className="h-5 w-5 text-yellow-400" />
                 <h3 className="text-xl font-bold text-foreground">Department Leader</h3>
             </div>
-            <p className="text-lg text-muted-foreground">{leader.email}</p>
+            <p className="text-lg text-muted-foreground">{leaderName}</p>
           </div>
         </div>
       </CardContent>

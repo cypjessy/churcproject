@@ -12,6 +12,7 @@ import ChurchLoader from '@/components/ChurchLoader';
 export interface Login extends DocumentData {
   id: string;
   uid: string;
+  name: string;
   email: string;
   role: 'superadmin' | 'leader';
   department?: string;
@@ -366,6 +367,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         setCurrentUserRole({
             id: user.uid,
             uid: user.uid,
+            name: user.displayName || 'Super Admin',
             email: user.email || 'superadmin',
             role: 'superadmin',
             createdAt: Timestamp.now(),

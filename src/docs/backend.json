@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Login": {
@@ -8,6 +9,10 @@
         "uid": {
           "type": "string",
           "description": "The Firebase Authentication user ID."
+        },
+        "name": {
+            "type": "string",
+            "description": "The full name of the admin user."
         },
         "email": {
           "type": "string",
@@ -29,7 +34,7 @@
           "description": "Timestamp indicating when the login was created in Firestore."
         }
       },
-      "required": ["uid", "email", "role", "createdAt"]
+      "required": ["uid", "name", "email", "role", "createdAt"]
     },
     "Event": {
       "title": "Event",
