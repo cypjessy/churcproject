@@ -199,7 +199,7 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
     const serviceKeywords = ['service', 'times', 'schedule', 'when do you meet', 'servis', 'tims', 'skedule'];
     const appointmentKeywords = ['appointment', 'meet pastor', 'book meeting', 'counseling', 'apointment', 'appontment', 'counceling'];
     const leaderKeywords = ['leader', 'pastor', 'leadership', 'who is in charge', 'lead pastor'];
-    const watchOnlineKeywords = ['watch online', 'live stream', 'online service', 'facebook', 'youtube', 'tiktok'];
+    const watchOnlineKeywords = ['watch online', 'live stream', 'online service', 'facebook', 'youtube', 'tiktok', 'social media', 'channels'];
     const givingKeywords = ['give', 'giving', 'tithe', 'offering', 'support', 'donate', 'paybill'];
     const ministryKeywords = ['ministry', 'ministries', 'join a group', 'get involved', 'connect'];
     const eventsKeywords = ['events', 'what\'s happening', 'upcoming events', 'calendar'];
