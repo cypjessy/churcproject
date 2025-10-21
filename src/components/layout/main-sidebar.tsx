@@ -4,7 +4,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { X, LogOut, CalendarCheck, Shield } from 'lucide-react';
+import { X, LogOut, CalendarCheck, Shield, BookOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User } from 'firebase/auth';
@@ -21,6 +21,7 @@ interface MainSidebarProps {
 const mainSiteLinks = [
   { href: '/register', label: 'Register' },
   { href: '/home-church-registration', label: 'Home Church Registration' },
+  { href: 'https://your-blog-url.com', label: 'Blog', isExternal: true },
 ];
 
 export function MainSidebar({ 
@@ -65,10 +66,12 @@ export function MainSidebar({
                       <CalendarCheck className="h-5 w-5 text-primary" />
                       <span>Book an Appointment</span>
                   </a>
-                  {mainSiteLinks.map(({ label, href }) => (
+                  {mainSiteLinks.map(({ label, href, isExternal }) => (
                     <Link
                       key={label}
                       href={href}
+                      target={isExternal ? '_blank' : '_self'}
+                      rel={isExternal ? 'noopener noreferrer' : ''}
                       onClick={() => setIsOpen(false)}
                       className="flex items-center space-x-3 p-3 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-all"
                     >
