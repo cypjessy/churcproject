@@ -19,6 +19,7 @@ import { useSocialsModal } from '@/hooks/use-socials-modal';
 import { SocialsModal } from '@/components/socials-modal';
 import { MinistryChatBubble } from '@/components/ministry-chat-bubble';
 import { useRouter } from 'next/navigation';
+import { MotionSection } from '@/components/motion-section';
 
 export default function Home() {
   const { givingModal, openGivingModal, handleOpenChange: handleGivingModalChange } = useGivingModal();
@@ -70,15 +71,33 @@ export default function Home() {
       
       <main className="min-h-screen">
         <HeroSection onPlanVisitClick={openVisitSheet} onWatchOnlineClick={openSocialsModal} />
-        <AboutSection />
-        <ServicesSection />
-        <AppointmentStatusSection />
-        <MinistriesSection />
-        <EventsSection />
-        <SermonsSection />
-        <TopicsSection />
-        <OracleTvSection />
-        <GivingSection {...givingSectionProps} />
+        <MotionSection>
+          <AboutSection />
+        </MotionSection>
+        <MotionSection>
+          <ServicesSection />
+        </MotionSection>
+        <MotionSection>
+          <AppointmentStatusSection />
+        </MotionSection>
+        <MotionSection>
+          <MinistriesSection />
+        </MotionSection>
+        <MotionSection>
+          <EventsSection />
+        </MotionSection>
+        <MotionSection>
+          <SermonsSection />
+        </MotionSection>
+        <MotionSection>
+          <TopicsSection />
+        </MotionSection>
+        <MotionSection>
+          <OracleTvSection />
+        </MotionSection>
+        <MotionSection>
+          <GivingSection {...givingSectionProps} />
+        </MotionSection>
       </main>
       <MinistryChatBubble 
         onPlanVisitClick={openVisitSheet} 
