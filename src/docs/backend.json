@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "Login": {
@@ -17,7 +16,7 @@
         },
         "role": {
             "type": "string",
-            "enum": ["superadmin", "leader", "gallery"],
+            "enum": ["superadmin", "leader"],
             "description": "The role of the admin user."
         },
         "department": {

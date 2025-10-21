@@ -23,7 +23,6 @@ import {
   BookOpen,
   ClipboardCheck,
   HeartHandshake,
-  Camera,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +31,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 
 const allNavigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, role: ['superadmin'] },
-  { name: 'Gallery', href: '/admin/gallery', icon: Camera, role: ['superadmin', 'gallery'] },
   { 
     name: 'Departments', 
     icon: Briefcase,
@@ -97,31 +95,17 @@ export function AdminSidebar() {
     if (!currentUserRole) return [];
     if (currentUserRole.role === 'superadmin') return allNavigation;
 
-    return allNavigation.filter(item => {
-        if (!item.role.includes(currentUserRole.role)) return false;
-        
-        if (currentUserRole.role === 'leader') {
-            if (item.name === 'Departments' && item.children) {
-                const leaderDepartment = item.children.find(child => child.id === currentUserRole.department);
-                if (leaderDepartment) {
-                    return { ...leaderDepartment, children: undefined };
-                }
-                return false;
-            }
-        }
+    if (currentUserRole.role === 'leader') {
+        const leaderDepartmentChild = allNavigation
+            .find(item => item.name === 'Departments')?.children
+            ?.find(child => child.id === currentUserRole.department);
 
-        if(currentUserRole.role === 'gallery' && item.name === 'Gallery') {
-          return true;
+        if (leaderDepartmentChild) {
+            return [leaderDepartmentChild];
         }
-        
-        return false; // Fallback for other roles if any
-    }).map(item => {
-        if (currentUserRole.role === 'leader' && item.name === 'Departments' && item.children) {
-             const leaderDepartment = item.children.find(child => child.id === currentUserRole.department);
-             return leaderDepartment ? { ...leaderDepartment, children: undefined } : null;
-        }
-        return item;
-    }).filter(Boolean);
+    }
+    
+    return [];
   }, [currentUserRole]);
 
   const handleLinkClick = () => {

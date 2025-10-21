@@ -1,10 +1,9 @@
-
 'use client';
 
 import * as React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { X, LogOut, CalendarCheck, Shield, BookOpen } from 'lucide-react';
+import { X, LogOut, CalendarCheck, Shield, BookOpen, Camera } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User } from 'firebase/auth';
@@ -21,7 +20,8 @@ interface MainSidebarProps {
 const mainSiteLinks = [
   { href: '/register', label: 'Register' },
   { href: '/home-church-registration', label: 'Home Church Registration' },
-  { href: 'https://drmarkkblg.blogspot.com/', label: 'Blog', isExternal: true },
+  { href: 'https://drive.google.com/drive/folders/1fsoSuHJXyhF-a5L6G5y8Q1daGJx2-1DV?usp=drive_link', label: 'Photo Gallery', isExternal: true, icon: Camera },
+  { href: 'https://drmarkkblg.blogspot.com/', label: 'Blog', isExternal: true, icon: BookOpen },
 ];
 
 export function MainSidebar({ 
@@ -66,7 +66,7 @@ export function MainSidebar({
                       <CalendarCheck className="h-5 w-5 text-primary" />
                       <span>Book an Appointment</span>
                   </a>
-                  {mainSiteLinks.map(({ label, href, isExternal }) => (
+                  {mainSiteLinks.map(({ label, href, isExternal, icon: Icon }) => (
                     <Link
                       key={label}
                       href={href}
@@ -75,6 +75,7 @@ export function MainSidebar({
                       onClick={() => setIsOpen(false)}
                       className="flex items-center space-x-3 p-3 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-all"
                     >
+                      {Icon && <Icon className="h-5 w-5" />}
                       <span>{label}</span>
                     </Link>
                   ))}
@@ -104,5 +105,3 @@ export function MainSidebar({
     </AnimatePresence>
   );
 }
-
-    
