@@ -13,6 +13,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay"
+import { motion } from 'framer-motion';
+import { useInView } from 'react-intersection-observer';
 
 export function AboutSection() {
     const pastorImage1 = getImage('pastor');
@@ -25,10 +27,39 @@ export function AboutSection() {
         Autoplay({ delay: 3000, stopOnInteraction: false })
     );
 
+    const { ref, inView } = useInView({
+        triggerOnce: true,
+        threshold: 0.2,
+    });
+
+    const containerVariants = {
+        hidden: {},
+        visible: {
+            transition: {
+                staggerChildren: 0.2,
+            },
+        },
+    };
+
+    const itemVariants = {
+        hidden: { opacity: 0, x: -50 },
+        visible: { 
+            opacity: 1, 
+            x: 0,
+            transition: {
+                duration: 0.8,
+                ease: 'easeOut'
+            }
+        },
+    };
+
     return (
-        <section 
+        <motion.section 
             id="about" 
             className="py-20 md:py-28 relative"
+            ref={ref}
+            initial="hidden"
+            animate={inView ? "visible" : "hidden"}
         >
             <Image
             src={aboutBgImage.imageUrl}
@@ -49,15 +80,18 @@ export function AboutSection() {
             className="container mx-auto px-6 relative z-10"
             >
             <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
-                <div className="order-2 md:order-1 text-white">
-                <h2 className="text-4xl font-extrabold mb-4">{ABOUT_US.title}</h2>
-                <p className="text-lg text-gray-200 mb-6">{ABOUT_US.subtitle}</p>
-                <p className="text-gray-300 mb-4 leading-relaxed">{ABOUT_US.description}</p>
-                <div className="mt-8">
-                    <h3 className="text-2xl font-bold">{ABOUT_US.pastorName}</h3>
-                    <p className="text-gray-400">{ABOUT_US.pastorTitle}</p>
-                </div>
-                </div>
+                <motion.div 
+                    className="order-2 md:order-1 text-white"
+                    variants={containerVariants}
+                >
+                    <motion.h2 className="text-4xl font-extrabold mb-4" variants={itemVariants}>{ABOUT_US.title}</motion.h2>
+                    <motion.p className="text-lg text-gray-200 mb-6" variants={itemVariants}>{ABOUT_US.subtitle}</motion.p>
+                    <motion.p className="text-gray-300 mb-4 leading-relaxed" variants={itemVariants}>{ABOUT_US.description}</motion.p>
+                    <motion.div className="mt-8" variants={itemVariants}>
+                        <h3 className="text-2xl font-bold">{ABOUT_US.pastorName}</h3>
+                        <p className="text-gray-400">{ABOUT_US.pastorTitle}</p>
+                    </motion.div>
+                </motion.div>
                 <div className="order-1 md:order-2">
                     <Carousel
                         plugins={[autoplayPlugin.current]}
@@ -90,6 +124,6 @@ export function AboutSection() {
                 </div>
             </div>
             </div>
-      </section>
+      </motion.section>
     );
 }
