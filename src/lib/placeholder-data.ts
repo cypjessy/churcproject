@@ -15,7 +15,7 @@ export const ABOUT_US = {
     subtitle: 'Mountain of Deliverance Church Nakuru is more than just a church; it\'s a home. We are a community dedicated to sharing the transformative love of Jesus Christ and supporting one another in our spiritual journeys.',
     description: 'Led by the grace of God, our mission is to cultivate a space where people from all walks of life can have a life-changing encounter with God. We are committed to sound biblical teaching, heartfelt worship, and building authentic relationships that glorify Christ. Our doors are always open to welcome you into our family.',
     pastorName: 'Dr. Mark Keitany',
-    pastorTitle: 'Lead Pastor'
+    pastorTitle: 'Seniour Pastor MOD Nakuru'
 };
 
 export const SERVICE_TIMES = [
@@ -442,5 +442,3 @@ export const TOPICS = [
       ]
     }
   };
-
-    
