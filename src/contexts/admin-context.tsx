@@ -143,6 +143,12 @@ export interface ProtocolMember extends DocumentData {
   joinedAt: Timestamp;
 }
 
+interface Department {
+    id: string;
+    name: string;
+    collectionName: string;
+}
+
 interface AdminStats {
   totalMembers: number;
   men: number;
@@ -175,6 +181,7 @@ interface AdminContextType {
   error: FirestoreError | null;
   stats: AdminStats;
   members: DocumentData[];
+  departments: Department[];
   homeChurches: HomeChurch[];
   newConverts: NewConvert[];
   appointments: DocumentData[];
@@ -260,6 +267,17 @@ const defaultStats: AdminStats = {
   totalVisitors: 0,
   unreadNewConverts: 0,
 };
+
+const departmentsList: Department[] = [
+    { id: 'ushering', name: 'Ushering', collectionName: 'ushers' },
+    { id: 'security', name: 'Security', collectionName: 'securityMembers' },
+    { id: 'choir', name: 'Choir', collectionName: 'choirMembers' },
+    { id: 'sanctuary-keepers', name: 'Sanctuary Keepers', collectionName: 'sanctuaryKeepers' },
+    { id: 'teens', name: 'Teens', collectionName: 'teenMembers' },
+    { id: 'youth', name: 'Youth', collectionName: 'youthMembers' },
+    { id: 'sunday-school', name: 'Sunday School', collectionName: 'sundaySchoolMembers' },
+    { id: 'protocols', name: 'Protocols', collectionName: 'protocolMembers' },
+];
 
 export function AdminProvider({ children }: { children: ReactNode }) {
   const { auth, firestore } = useFirebase();
@@ -498,6 +516,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     error,
     stats,
     members,
+    departments: departmentsList,
     homeChurches,
     newConverts,
     appointments,
