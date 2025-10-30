@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Check, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,24 +16,34 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { Check, ChevronsUpDown } from 'lucide-react';
 import type { Member } from '@/contexts/admin-context';
 
 interface MemberSelectProps {
-  members: Member[];
-  value: string | undefined;
-  onChange: (value: string) => void;
+  availableMembers: Member[];
+  selectedMemberId: string | undefined;
+  onMemberSelect: (memberId: string) => void;
   placeholder?: string;
   disabled?: boolean;
 }
 
 export function MemberSelect({
-  members,
-  value,
-  onChange,
-  placeholder = 'Select a member...',
-  disabled = false,
+  availableMembers,
+  selectedMemberId,
+  onMemberSelect,
+  placeholder = "Select a member...",
+  disabled = false
 }: MemberSelectProps) {
   const [open, setOpen] = React.useState(false);
+
+  const selectedMember = React.useMemo(() => {
+    return availableMembers.find(member => member.id === selectedMemberId);
+  }, [selectedMemberId, availableMembers]);
+
+  const handleSelect = (memberId: string) => {
+    onMemberSelect(memberId);
+    setOpen(false);
+  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -43,12 +52,10 @@ export function MemberSelect({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between"
+          className={cn("w-full justify-between", !selectedMemberId && "text-muted-foreground")}
           disabled={disabled}
         >
-          {value
-            ? members.find((member) => member.id === value)?.name
-            : placeholder}
+          {selectedMember ? selectedMember.name : placeholder}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -56,21 +63,18 @@ export function MemberSelect({
         <Command>
           <CommandInput placeholder="Search member..." />
           <CommandList>
-            <CommandEmpty>No member found.</CommandEmpty>
+            <CommandEmpty>No available members found.</CommandEmpty>
             <CommandGroup>
-              {members.map((member) => (
+              {availableMembers.map((member) => (
                 <CommandItem
                   key={member.id}
-                  value={member.id}
-                  onSelect={(currentValue) => {
-                    onChange(currentValue === value ? '' : currentValue);
-                    setOpen(false);
-                  }}
+                  value={member.name} // Search will use this value
+                  onSelect={() => handleSelect(member.id)} // Manual selection handling
                 >
                   <Check
                     className={cn(
-                      'mr-2 h-4 w-4',
-                      value === member.id ? 'opacity-100' : 'opacity-0'
+                      "mr-2 h-4 w-4",
+                      selectedMemberId === member.id ? "opacity-100" : "opacity-0"
                     )}
                   />
                   {member.name}

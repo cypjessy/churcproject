@@ -108,9 +108,9 @@ export function AddTeenMemberDialog({ isOpen, onOpenChange }: AddTeenMemberDialo
                 <FormItem>
                   <FormLabel>Select Member</FormLabel>
                    <MemberSelect
-                        members={availableMembers}
-                        value={field.value}
-                        onChange={field.onChange}
+                        availableMembers={availableMembers}
+                        selectedMemberId={field.value}
+                        onMemberSelect={field.onChange}
                         placeholder="Search for a member..."
                     />
                   <FormMessage />
