@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -21,6 +22,7 @@ import { OperationsCenter } from '@/components/admin/dashboard/operations/operat
 import { useAdmin } from '@/contexts/admin-context';
 import { Plus } from 'lucide-react';
 import { WelcomeCard } from '@/components/admin/dashboard/welcome-card';
+import { YouTubeStats } from '@/components/admin/dashboard/youtube-stats';
 
 // Error fallback component
 function DashboardErrorFallback({ error, resetErrorBoundary }: any) {
@@ -146,14 +148,14 @@ export default function DashboardPage() {
                   <GrowthChart data={data.growth} />
                 </motion.div>
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
-                  <PredictiveInsights data={data.insights} />
+                  <YouTubeStats data={data.youtube} isLoading={isLoading} />
                 </motion.div>
               </div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="lg:col-span-3">
                   <RecentActivity data={data.activity} />
                 </motion.div>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="lg:col-span-2">
                   <MinistrySnapshot data={data.resources} />
                 </motion.div>
               </div>

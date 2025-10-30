@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useCallback } from 'react';
@@ -18,7 +17,6 @@ import { useVisitSheet } from '@/hooks/use-visit-sheet';
 import { VisitorForm } from '@/components/visitor-form';
 import { useSocialsModal } from '@/hooks/use-socials-modal';
 import { SocialsModal } from '@/components/socials-modal';
-import { MinistryChatBubble } from '@/components/ministry-chat-bubble';
 import { useRouter } from 'next/navigation';
 import { MotionSection } from '@/components/motion-section';
 import { GallerySection } from '@/components/home/gallery-section';
@@ -102,9 +100,6 @@ export default function Home() {
           <GivingSection {...givingSectionProps} />
         </MotionSection>
       </main>
-      <MinistryChatBubble 
-        onPlanVisitClick={openVisitSheet} 
-      />
     </>
   );
 }

@@ -120,6 +120,13 @@ export function useDashboardData() {
             newRegistrations: newRegistrationsToday, 
             upcomingEvents: stats.upcomingEvents 
         },
+        youtube: {
+            liveViewers: 134,
+            streamDuration: '1:23:45',
+            totalViews: '1.2K',
+            subscribers: '10.5K',
+            likes: '345',
+        },
         growth: formattedGrowthData,
         insights: predictiveInsights,
         activity: combinedActivity,
