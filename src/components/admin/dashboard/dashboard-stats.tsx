@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -51,7 +52,7 @@ export function DashboardStats({ data }: { data: any }) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         {[...Array(6)].map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full bg-slate-800" />
+            <Skeleton key={i} className="h-28 w-full" />
         ))}
       </div>
     );
@@ -81,9 +82,7 @@ export function DashboardStats({ data }: { data: any }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: index * 0.05 }}
           >
-            <Card 
-              className="bg-card border-border transition-all duration-300 hover:scale-105 hover:shadow-lg"
-            >
+            <Card className="bg-card border-border transition-all duration-300 hover:scale-105 hover:shadow-lg">
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">

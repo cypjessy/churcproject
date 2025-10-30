@@ -32,20 +32,22 @@ function DashboardErrorFallback({ error, resetErrorBoundary }: any) {
       animate={{ opacity: 1, scale: 1 }}
       className="min-h-[400px] flex items-center justify-center"
     >
-      <div className="text-center p-8 rounded-2xl bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl shadow-red-500/5">
-        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-          <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="text-center p-8 rounded-2xl bg-gradient-to-br from-card to-background border border-destructive/50 shadow-2xl shadow-red-500/5">
+        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-destructive/10 flex items-center justify-center">
+          <svg className="w-8 h-8 text-destructive" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
           </svg>
         </div>
-        <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">Dashboard Error</h3>
-        <p className="text-slate-600 dark:text-slate-300 mb-4 max-w-md">{error.message}</p>
-        <button
+        <h3 className="text-xl font-semibold text-foreground mb-2">Dashboard Error</h3>
+        <p className="text-muted-foreground mb-4 max-w-md">{error.message}</p>
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
           onClick={resetErrorBoundary}
-          className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-xl font-medium transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg shadow-blue-500/25"
+          className="px-6 py-2.5 bg-gradient-to-r from-primary to-primary/80 text-primary-foreground rounded-xl font-medium transition-all duration-200"
         >
           Retry Dashboard
-        </button>
+        </motion.button>
       </div>
     </motion.div>
   );
@@ -59,18 +61,22 @@ function DashboardEmptyState() {
       animate={{ opacity: 1, y: 0 }}
       className="text-center py-16 px-4"
     >
-      <div className="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/20 dark:to-purple-900/20 flex items-center justify-center">
-        <svg className="w-10 h-10 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-primary/10 to-background flex items-center justify-center">
+        <svg className="w-10 h-10 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
       </div>
-      <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Welcome to Your Dashboard</h3>
-      <p className="text-slate-600 dark:text-slate-300 mb-6 max-w-md mx-auto">
+      <h3 className="text-2xl font-bold text-foreground mb-2">Welcome to Your Dashboard</h3>
+      <p className="text-muted-foreground mb-6 max-w-md mx-auto">
         Get started by adding your first members, events, or donations to see insights here.
       </p>
-      <button className="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg shadow-blue-500/25">
+      <motion.button
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        className="px-8 py-3 bg-gradient-to-r from-primary to-primary/80 text-primary-foreground rounded-xl font-semibold transition-all duration-200"
+      >
         Add First Content
-      </button>
+      </motion.button>
     </motion.div>
   );
 }
@@ -206,7 +212,7 @@ export default function DashboardPage() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => setAddMemberSheetOpen(true)}
-          className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 w-14 h-14 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-2xl shadow-blue-500/30 flex items-center justify-center text-white z-50"
+          className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 w-14 h-14 bg-gradient-to-r from-primary to-primary/80 rounded-2xl shadow-2xl shadow-primary/30 flex items-center justify-center text-white z-50"
           aria-label="Add New Member"
         >
           <Plus className="w-6 h-6" />

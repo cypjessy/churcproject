@@ -22,10 +22,10 @@ interface ActivityItem {
 export function RecentActivity({ data }: { data: ActivityItem[] }) {
 
   return (
-    <Card className="h-[450px] flex flex-col bg-slate-900/50 border-slate-700/50">
+    <Card className="h-[450px] flex flex-col bg-card border-border">
       <CardHeader>
-        <CardTitle className="text-white">Recent Activity</CardTitle>
-        <CardDescription className="text-slate-400">A live feed of recent church-wide activities.</CardDescription>
+        <CardTitle>Recent Activity</CardTitle>
+        <CardDescription>A live feed of recent church-wide activities.</CardDescription>
       </CardHeader>
       <CardContent className="flex-grow overflow-hidden">
         <ScrollArea className="h-full pr-4 -mr-4">
@@ -33,10 +33,10 @@ export function RecentActivity({ data }: { data: ActivityItem[] }) {
             {!data ? (
               [...Array(5)].map((_, i) => (
                 <div key={i} className="flex items-center space-x-4">
-                  <Skeleton className="h-10 w-10 rounded-full bg-slate-700" />
+                  <Skeleton className="h-10 w-10 rounded-full" />
                   <div className="space-y-2">
-                    <Skeleton className="h-4 w-48 bg-slate-700" />
-                    <Skeleton className="h-3 w-24 bg-slate-700" />
+                    <Skeleton className="h-4 w-48" />
+                    <Skeleton className="h-3 w-24" />
                   </div>
                 </div>
               ))
@@ -49,17 +49,17 @@ export function RecentActivity({ data }: { data: ActivityItem[] }) {
                         transition={{ duration: 0.5, delay: index * 0.1 }}
                         className="flex items-center"
                     >
-                        <div className="bg-slate-800 p-3 rounded-full mr-4 shrink-0">
-                          <item.icon className="h-5 w-5 text-slate-400" />
+                        <div className="bg-accent p-3 rounded-full mr-4 shrink-0">
+                          <item.icon className="h-5 w-5 text-muted-foreground" />
                         </div>
                         <div className="flex-grow overflow-hidden">
-                          <p className="text-sm text-slate-200 truncate">{item.description}</p>
-                          <p className="text-xs text-slate-500">{item.time}</p>
+                          <p className="text-sm text-foreground truncate">{item.description}</p>
+                          <p className="text-xs text-muted-foreground">{item.time}</p>
                         </div>
                     </motion.div>
                 ))
             ) : (
-                <div className="text-center text-slate-500 pt-10">
+                <div className="text-center text-muted-foreground pt-10">
                     <p>No recent activity to show.</p>
                 </div>
             )}

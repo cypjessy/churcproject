@@ -6,7 +6,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-8 p-6">
+    <div className="space-y-8">
+      {/* Welcome Card Skeleton */}
+      <Skeleton className="h-24 w-full" />
+      
       {/* Header Skeleton */}
       <div className="flex justify-between items-center">
         <div className="space-y-2">
@@ -21,10 +24,10 @@ export function DashboardSkeleton() {
       </div>
 
       {/* Live Metrics Skeleton */}
-      <Skeleton className="h-16 w-full" />
+      <Skeleton className="h-20 w-full" />
       
       {/* Stats Cards Skeleton */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         {[...Array(6)].map((_, i) => (
           <Skeleton key={i} className="h-28 w-full" />
         ))}
@@ -37,13 +40,13 @@ export function DashboardSkeleton() {
       </div>
 
       {/* Activity and Allocation Skeleton */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Skeleton className="h-80" />
-        <Skeleton className="h-80" />
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+         <Skeleton className="h-[450px] lg:col-span-3" />
+         <Skeleton className="h-[450px] lg:col-span-2" />
       </div>
 
       {/* Quick Actions Skeleton */}
-      <Skeleton className="h-32 w-full" />
+      <Skeleton className="h-40 w-full" />
     </div>
   );
 }

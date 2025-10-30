@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -10,7 +11,7 @@ interface WelcomeCardProps {
 
 export function WelcomeCard({ name }: WelcomeCardProps) {
   return (
-    <Card className="bg-gradient-to-r from-blue-900/50 via-purple-900/50 to-slate-900/50 border-slate-700/50">
+    <Card className="bg-gradient-to-r from-primary/10 to-background border-primary/20">
       <CardContent className="p-6">
         <div className="flex items-center gap-4">
           <motion.div
@@ -21,10 +22,10 @@ export function WelcomeCard({ name }: WelcomeCardProps) {
             👋
           </motion.div>
           <div>
-            <h2 className="text-2xl font-bold text-white">
+            <h2 className="text-2xl font-bold text-foreground">
               Welcome back, {name}!
             </h2>
-            <p className="text-slate-400">Here's what's happening in your church today.</p>
+            <p className="text-muted-foreground">Here's what's happening in your church today.</p>
           </div>
         </div>
       </CardContent>

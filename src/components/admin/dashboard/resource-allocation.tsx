@@ -42,19 +42,19 @@ export function MinistrySnapshot({ data }: { data: { volunteers?: number; budget
         onClick={handleCardClick}
         className="cursor-pointer h-full"
     >
-        <Card className="h-full bg-slate-900/50 border-slate-700/50 transition-all duration-300 hover:border-slate-600 hover:shadow-2xl hover:shadow-primary/20">
+        <Card className="h-full bg-card border-border transition-all duration-300 hover:border-border/80">
         <CardHeader>
-            <CardTitle className="text-white">Ministry Snapshot</CardTitle>
+            <CardTitle>Ministry Snapshot</CardTitle>
         </CardHeader>
         <CardContent className="space-y-8">
             {resources.map((resource) => (
             <div key={resource.label}>
                 <div className="flex justify-between items-center mb-2">
                 <div className="flex items-center gap-2">
-                    <resource.icon className="h-4 w-4 text-slate-400" />
-                    <span className="text-sm font-medium text-slate-300">{resource.label}</span>
+                    <resource.icon className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm font-medium text-muted-foreground">{resource.label}</span>
                 </div>
-                <span className="text-sm font-bold text-white">{resource.value}</span>
+                <span className="text-sm font-bold text-foreground">{resource.value}</span>
                 </div>
                 <Progress value={resource.progress} indicatorClassName={resource.color} />
             </div>

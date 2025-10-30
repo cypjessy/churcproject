@@ -24,14 +24,14 @@ const StatItem = ({ icon: Icon, label, value, color, delay }: { icon: React.Elem
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: delay }}
-        className="flex items-center gap-3 p-3 bg-slate-800/60 rounded-lg border border-slate-700/50"
+        className="flex items-center gap-3 p-3 bg-accent rounded-lg"
     >
         <div className={`p-2 rounded-md ${color} bg-opacity-10`}>
             <Icon className="h-5 w-5" />
         </div>
         <div>
-            <p className="text-sm text-slate-400">{label}</p>
-            <p className="text-lg font-bold text-white">{value}</p>
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <p className="text-lg font-bold text-foreground">{value}</p>
         </div>
     </motion.div>
 );
@@ -41,7 +41,7 @@ export function YouTubeStats({ data, isLoading }: YouTubeStatsProps) {
 
   if (isLoading || !data) {
     return (
-        <Card className="h-full bg-slate-900/50 border-slate-700/50">
+        <Card className="h-full bg-card border-border">
             <CardHeader>
                 <Skeleton className="h-6 w-1/2" />
                 <Skeleton className="h-4 w-3/4" />
@@ -61,15 +61,15 @@ export function YouTubeStats({ data, isLoading }: YouTubeStatsProps) {
   }
 
   return (
-    <Card className="bg-slate-900/50 border-slate-700/50 h-full flex flex-col">
+    <Card className="bg-card border-border h-full flex flex-col">
       <CardHeader>
         <div className="flex items-center gap-3">
             <div className="p-2 bg-red-500/10 rounded-lg border border-red-500/20">
                 <Youtube className="h-6 w-6 text-red-500" />
             </div>
             <div>
-                <CardTitle className="text-white">YouTube Live</CardTitle>
-                <CardDescription className="text-slate-400">Real-time stream performance</CardDescription>
+                <CardTitle>YouTube Live</CardTitle>
+                <CardDescription>Real-time stream performance</CardDescription>
             </div>
         </div>
       </CardHeader>
@@ -78,7 +78,7 @@ export function YouTubeStats({ data, isLoading }: YouTubeStatsProps) {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-center p-4 mb-4 rounded-lg bg-gradient-to-br from-red-500/20 to-slate-800/20 border border-red-500/30"
+            className="text-center p-4 mb-4 rounded-lg bg-gradient-to-br from-red-500/20 to-background border border-red-500/30"
         >
             <div className="flex items-center justify-center gap-2">
                 <div className="relative flex h-3 w-3">
@@ -87,8 +87,8 @@ export function YouTubeStats({ data, isLoading }: YouTubeStatsProps) {
                 </div>
                 <p className="text-sm font-medium text-red-400">LIVE</p>
             </div>
-            <p className="text-5xl font-extrabold text-white mt-1">{data.liveViewers}</p>
-            <p className="text-slate-400">Live Viewers</p>
+            <p className="text-5xl font-extrabold text-foreground mt-1">{data.liveViewers}</p>
+            <p className="text-muted-foreground">Live Viewers</p>
         </motion.div>
         
         <div className="grid grid-cols-2 gap-4">
