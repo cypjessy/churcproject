@@ -17,9 +17,9 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, UserPlus } from 'lucide-react';
-import { MemberSelect } from '@/components/admin/departments/member-select';
 
 const addChoirMemberSchema = z.object({
   memberId: z.string().min(1, 'Please select a member.'),
@@ -94,7 +94,7 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add New Choir Member</DialogTitle>
@@ -108,13 +108,22 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
               control={form.control}
               name="memberId"
               render={({ field }) => (
-                <FormItem className="flex flex-col">
+                <FormItem>
                   <FormLabel>Select Member</FormLabel>
-                   <MemberSelect 
-                    availableMembers={availableMembers}
-                    selectedMemberId={field.value}
-                    onMemberSelect={field.onChange}
-                  />
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select an available member" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {availableMembers.map((member) => (
+                        <SelectItem key={member.id} value={member.id}>
+                          {member.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
