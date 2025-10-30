@@ -78,18 +78,15 @@ const sendSmsFlow = ai.defineFlow(
       }
 
       const uniquePhoneNumbers = Array.from(phoneNumbers);
-      console.log(`Prepared to send SMS to ${uniquePhoneNumbers.length} unique numbers:`, uniquePhoneNumbers);
-      console.log(`Message: ${message}`);
-
-      // *****************************************************************
-      // TODO: Africa's Talking API Integration
-      //
-      // 1. Install the Africa's Talking SDK: `npm install africastalking`
-      // 2. Uncomment the code below.
-      // 3. Add your Africa's Talking USERNAME and API_KEY to your .env file
-      // *****************************************************************
       
-      /*
+      if (uniquePhoneNumbers.length === 0) {
+        throw new Error("No recipients found for the selected options.");
+      }
+
+      if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
+        throw new Error("Africa's Talking credentials are not configured in the environment.");
+      }
+      
       const africastalking = require('africastalking')({
         apiKey: process.env.AFRICASTALKING_API_KEY,
         username: process.env.AFRICASTALKING_USERNAME,
@@ -100,27 +97,37 @@ const sendSmsFlow = ai.defineFlow(
       const options = {
           to: uniquePhoneNumbers,
           message: message,
-          // from: 'YOUR_SENDER_ID' // Optional
+          // from: 'YOUR_SENDER_ID' // Optional: You can set a sender ID if you have one
       };
 
       const response = await sms.send(options);
-      console.log(response);
-      */
+      console.log("Africa's Talking API Response:", response);
       
       // Save message to history
       await addDoc(collection(firestore, 'messages'), {
         recipients,
         message,
         sentAt: serverTimestamp(),
-        // You might want to add status, number of recipients, etc.
         recipientCount: uniquePhoneNumbers.length,
+        status: 'Sent',
+        apiResponse: response,
       });
 
-      // Placeholder success response
       return { success: true };
 
     } catch (error: any) {
       console.error('Error in sendSmsFlow:', error);
+      
+      // Save error to history
+      await addDoc(collection(firestore, 'messages'), {
+        recipients,
+        message,
+        sentAt: serverTimestamp(),
+        recipientCount: Array.from(phoneNumbers).length,
+        status: 'Failed',
+        error: error.message || 'Failed to process SMS request.'
+      });
+
       return { success: false, error: error.message || 'Failed to process SMS request.' };
     }
   }
