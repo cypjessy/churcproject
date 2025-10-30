@@ -19,6 +19,14 @@ export interface Login extends DocumentData {
   createdAt: Timestamp;
 }
 
+export interface Member extends DocumentData {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    // ... other member properties
+}
+
 export interface Sermon extends DocumentData {
   id: string;
   title: string;

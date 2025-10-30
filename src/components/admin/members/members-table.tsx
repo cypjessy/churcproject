@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users, ChevronLeft, ChevronRight, Trash2, Eye } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,6 +32,7 @@ import { doc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useAdmin } from '@/contexts/admin-context';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 interface MembersTableProps {
   data: DocumentData[];
@@ -41,7 +42,7 @@ type SortKey = 'name' | 'category' | 'attendanceType' | 'createdAt';
 
 const ROWS_PER_PAGE = 12;
 
-const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentData, onEditClick: (member: DocumentData) => void, onDeleteClick: (memberId: string) => void }) => {
+const MemberCard = ({ member, onEditClick, onDeleteClick, onViewProfileClick }: { member: DocumentData, onEditClick: (member: DocumentData) => void, onDeleteClick: (memberId: string) => void, onViewProfileClick: (memberId: string) => void }) => {
   const getCategoryVariant = (category: string) => {
     switch (category) {
       case 'parent': return 'default';
@@ -74,6 +75,10 @@ const MemberCard = ({ member, onEditClick, onDeleteClick }: { member: DocumentDa
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => onViewProfileClick(member.id)}>
+                  <Eye className="mr-2 h-4 w-4" />
+                  View Profile
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => onEditClick(member)}>
                   <Edit className="mr-2 h-4 w-4" />
                   Edit Member
@@ -131,10 +136,15 @@ export function MembersTable({ data }: MembersTableProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const { refetchMembers } = useAdmin();
+  const router = useRouter();
 
   const handleEditClick = (member: DocumentData) => {
     setSelectedMember(member);
     setIsEditSheetOpen(true);
+  };
+
+  const handleViewProfileClick = (memberId: string) => {
+    router.push(`/admin/members/${memberId}`);
   };
   
   const handleDeleteClick = async (memberId: string) => {
@@ -210,7 +220,13 @@ export function MembersTable({ data }: MembersTableProps) {
       <Card className="bg-transparent border-0 shadow-none">
         <CardContent className="p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {paginatedData.length > 0 ? paginatedData.map((member) => (
-                <MemberCard key={member.id} member={member} onEditClick={handleEditClick} onDeleteClick={handleDeleteClick} />
+                <MemberCard 
+                    key={member.id} 
+                    member={member} 
+                    onEditClick={handleEditClick} 
+                    onDeleteClick={handleDeleteClick}
+                    onViewProfileClick={handleViewProfileClick}
+                />
             )) : (
                  <div className="text-center py-10 text-muted-foreground col-span-full">
                     No members found.
