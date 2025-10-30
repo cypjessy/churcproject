@@ -1,7 +1,6 @@
 'use client';
 
-import React from 'react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -146,10 +145,10 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
                             <CommandGroup>
                             {availableMembers.map((member) => (
                                 <CommandItem
-                                value={member.name}
+                                value={member.id}
                                 key={member.id}
-                                onSelect={() => {
-                                    form.setValue("memberId", member.id);
+                                onSelect={(currentValue) => {
+                                    form.setValue("memberId", currentValue);
                                     setOpen(false);
                                 }}
                                 >
