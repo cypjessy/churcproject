@@ -99,7 +99,7 @@ export default function HomeChurchesPage() {
             Manage and view all registered home church groups.
           </p>
         </div>
-        <Button onClick={() => setAddHomeChurchSheetOpen(true)} className="transition-transform hover:scale-105">
+        <Button onClick={() => setAddHomeChurchSheetOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-primary to-primary/80 shadow-lg hover:shadow-primary/40">
             <PlusCircle className="mr-2 h-4 w-4" />
             Add Group
         </Button>

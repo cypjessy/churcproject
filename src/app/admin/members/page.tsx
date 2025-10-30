@@ -492,7 +492,7 @@ export default function ChurchMembersPage() {
             Import
           </Button>
 
-          <Button onClick={() => setAddMemberSheetOpen(true)} className="transition-transform hover:scale-105"><PlusCircle className="mr-2 h-4 w-4" /> Add Member</Button>
+          <Button onClick={() => setAddMemberSheetOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-primary to-primary/80 shadow-lg hover:shadow-primary/40"><PlusCircle className="mr-2 h-4 w-4" /> Add Member</Button>
         </div>
       </header>
 

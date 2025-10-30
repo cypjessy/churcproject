@@ -87,7 +87,7 @@ export default function EventsPage() {
             View, create, and manage all church events.
           </p>
         </div>
-        <Button onClick={() => setCreateEventSheetOpen(true)} className="transition-transform hover:scale-105">
+        <Button onClick={() => setCreateEventSheetOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-primary to-primary/80 shadow-lg hover:shadow-primary/40">
           <PlusCircle className="mr-2 h-4 w-4" />
           Create New Event
         </Button>
@@ -122,7 +122,7 @@ export default function EventsPage() {
             <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-2 mb-6">
                 There are no scheduled events yet. Create one to get started.
             </p>
-            <Button onClick={() => setCreateEventSheetOpen(true)}>
+            <Button onClick={() => setCreateEventSheetOpen(true)} className="bg-gradient-to-r from-primary to-primary/80 shadow-lg hover:shadow-primary/40">
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Create First Event
             </Button>
