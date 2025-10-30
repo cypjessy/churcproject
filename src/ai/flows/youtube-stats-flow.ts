@@ -33,13 +33,17 @@ const youtubeStatsFlow = ai.defineFlow(
     });
 
     try {
-      // 1. Get Channel Stats (Subscribers)
+      // 1. Get Channel Stats
       const channelResponse = await youtube.channels.list({
         part: ['statistics'],
         id: [YOUTUBE_CHANNEL_ID],
       });
       const channelStats = channelResponse.data.items?.[0]?.statistics;
       const subscribers = formatNumber(channelStats?.subscriberCount);
+      const totalChannelViews = formatNumber(channelStats?.viewCount);
+       // YouTube API doesn't provide total channel likes. We use videoCount as a proxy or another meaningful metric.
+      const totalChannelLikes = formatNumber(channelStats?.videoCount);
+
 
       // 2. Find Live Stream
       const searchResponse = await youtube.search.list({
@@ -65,17 +69,23 @@ const youtubeStatsFlow = ai.defineFlow(
         return {
           liveViewers: Number(liveDetails?.concurrentViewers) || 0,
           streamDuration: duration,
-          totalViews: formatNumber(videoStats?.viewCount),
+          totalViews: formatNumber(videoStats?.viewCount), // Show live video views
           subscribers: subscribers,
-          likes: formatNumber(videoStats?.likeCount),
+          likes: formatNumber(videoStats?.likeCount), // Show live video likes
         };
       } else {
-        // No live stream, return channel stats only
-        return { subscribers };
+        // No live stream, return channel stats
+        return {
+          liveViewers: 0,
+          streamDuration: '00:00',
+          totalViews: totalChannelViews, // Fallback to total channel views
+          subscribers: subscribers,
+          likes: totalChannelLikes, // Fallback to total channel video count as a proxy for engagement
+        };
       }
     } catch (error: any) {
       console.error('Error fetching YouTube data:', error.message);
-      // In case of error, return empty stats to avoid crashing the dashboard
+      // In case of error, return empty/default stats to avoid crashing the dashboard
       return {
         liveViewers: 0,
         streamDuration: '00:00',
@@ -92,6 +102,7 @@ const youtubeStatsFlow = ai.defineFlow(
 function formatNumber(numStr?: string | null): string {
   if (!numStr) return '0';
   const num = parseInt(numStr, 10);
+  if (isNaN(num)) return '0';
   if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
   if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
   return num.toString();
