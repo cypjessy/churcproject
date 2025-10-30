@@ -107,16 +107,28 @@ export default function GivingsPage() {
     }
 
     const givingStats = useMemo(() => {
-        const typeTotals = givingTypes.map(type => {
-            const total = givings
-                .filter(g => g.givingType === type.name)
-                .reduce((sum, g) => sum + g.amount, 0);
-            return { name: type.name, total };
-        });
-        
-        const totalGivings = givings.reduce((sum, g) => sum + g.amount, 0);
+        const calculateTotalForType = (type: string) => 
+            givings.filter(g => g.givingType === type).reduce((sum, g) => sum + g.amount, 0);
 
-        return [{ name: 'Total Givings', total: totalGivings }, ...typeTotals];
+        const totalGivings = givings.reduce((sum, g) => sum + g.amount, 0);
+        const totalTithe = calculateTotalForType('Tithe');
+        const totalOffering = calculateTotalForType('Offering');
+        const totalOracleTv = calculateTotalForType('Oracle TV');
+        
+        const otherTypes = givingTypes
+            .filter(type => !['Tithe', 'Offering', 'Oracle TV'].includes(type.name))
+            .map(type => ({
+                name: type.name,
+                total: calculateTotalForType(type.name),
+            }));
+
+        return [
+            { name: 'Total Givings', total: totalGivings },
+            { name: 'Tithe', total: totalTithe },
+            { name: 'Offering', total: totalOffering },
+            { name: 'Oracle TV', total: totalOracleTv },
+            ...otherTypes,
+        ];
     }, [givings, givingTypes]);
 
     return (
@@ -133,7 +145,7 @@ export default function GivingsPage() {
                 </Button>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                  {givingStats.map(stat => (
                     <StatCard 
                         key={stat.name}
