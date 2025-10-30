@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -12,7 +11,7 @@ import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { HandCoins, Loader2, Calendar as CalendarIcon, Wallet, User, PlusCircle } from 'lucide-react';
+import { HandCoins, Loader2, Calendar as CalendarIcon, Wallet, User, PlusCircle, Check } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -257,4 +256,3 @@ export default function GivingsPage() {
         </div>
     );
 }
-
