@@ -1,8 +1,7 @@
-
 'use client';
 
 import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Users, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -10,18 +9,18 @@ const statConfigs = {
   avgAttendance: {
     label: 'Avg. Weekly Attendance',
     icon: Users,
-    color: 'text-blue-400',
+    gradient: 'from-blue-500 to-cyan-500',
   },
   memberGrowthRate: {
     label: 'Member Growth Rate',
     icon: BarChart,
-    color: 'text-green-400',
+    gradient: 'from-green-500 to-emerald-500',
     suffix: '%',
   },
   engagementScore: {
     label: 'Engagement Score',
     icon: Zap,
-    color: 'text-yellow-400',
+    gradient: 'from-yellow-500 to-orange-500',
     suffix: '/100',
   },
 };
@@ -44,13 +43,15 @@ export function AnalyticsStats({ data }: { data: any }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
           >
-            <Card className="bg-slate-900/50 border-slate-700/50 hover:bg-slate-800/60 transition-colors duration-200">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs sm:text-sm font-medium text-slate-400">{config.label}</p>
-                  <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${config.color}`} />
-                </div>
-                <p className="text-2xl sm:text-3xl font-bold text-white mt-2">
+            <Card className="bg-card border-border hover:bg-muted/50 transition-colors duration-200">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">{config.label}</CardTitle>
+                 <div className={`p-2 rounded-lg bg-gradient-to-br ${config.gradient}`}>
+                    <Icon className="h-5 w-5 text-white" />
+                 </div>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl sm:text-3xl font-bold text-foreground mt-1">
                   {value}{config.suffix || ''}
                 </p>
               </CardContent>

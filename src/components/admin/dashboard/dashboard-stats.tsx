@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -18,32 +17,32 @@ const statConfigs = {
   totalMembers: { 
     label: 'Total Members', 
     icon: Users, 
-    color: 'text-blue-400',
+    gradient: 'from-blue-500 to-cyan-500'
   },
   physicalAttendance: { 
     label: 'Physical Members', 
     icon: Eye, 
-    color: 'text-purple-400',
+    gradient: 'from-purple-500 to-violet-500'
   },
   onlineAttendance: {
     label: 'Online Members', 
     icon: TrendingUp, 
-    color: 'text-cyan-400',
+    gradient: 'from-fuchsia-500 to-pink-500'
   },
   totalFamilies: {
     label: 'Total Families',
     icon: Home,
-    color: 'text-teal-400',
+    gradient: 'from-teal-500 to-emerald-500'
   },
   pendingAppointments: { 
     label: 'Pending Appointments', 
     icon: Clock, 
-    color: 'text-amber-400',
+    gradient: 'from-amber-500 to-yellow-500'
   },
   unreadVisits: { 
     label: 'Unread Visits', 
     icon: UserPlus, 
-    color: 'text-green-400',
+    gradient: 'from-green-500 to-lime-500'
   },
 };
 
@@ -83,16 +82,18 @@ export function DashboardStats({ data }: { data: any }) {
             transition={{ duration: 0.5, delay: index * 0.05 }}
           >
             <Card 
-              className="bg-slate-900/50 border-slate-700/50 hover:bg-slate-800/60 transition-colors duration-200"
+              className="bg-card border-border transition-all duration-300 hover:scale-105 hover:shadow-lg"
             >
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs sm:text-sm font-medium text-slate-400">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">
                     {config.label}
                   </p>
-                  <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${config.color}`} />
+                   <div className={`p-2 rounded-lg bg-gradient-to-br ${config.gradient}`}>
+                      <Icon className="h-5 w-5 text-white" />
+                   </div>
                 </div>
-                <p className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                <p className="text-2xl sm:text-3xl font-bold text-foreground mt-2">
                   {value}
                 </p>
               </CardContent>

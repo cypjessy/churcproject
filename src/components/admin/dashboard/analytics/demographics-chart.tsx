@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -14,7 +13,7 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, per
   if (percent * 100 < 5) return null;
 
   return (
-    <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central" className="text-xs">
+    <text x={x} y={y} fill="hsl(var(--primary-foreground))" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central" className="text-xs font-medium">
       {`${payload.name} (${(percent * 100).toFixed(0)}%)`}
     </text>
   );
@@ -22,10 +21,10 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, per
 
 export function DemographicsChart({ data }: { data: any[] }) {
   return (
-    <Card className="bg-slate-900/50 border-slate-700/50 h-full flex flex-col">
+    <Card className="bg-card border-border h-full flex flex-col">
       <CardHeader>
-        <CardTitle className="text-white">Member Demographics</CardTitle>
-        <CardDescription className="text-slate-400">Distribution of members by category.</CardDescription>
+        <CardTitle>Member Demographics</CardTitle>
+        <CardDescription>Distribution of members by category.</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 flex items-center justify-center">
         <ResponsiveContainer width="100%" height={300}>

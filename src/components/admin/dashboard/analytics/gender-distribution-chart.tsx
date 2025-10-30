@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -7,10 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 
 export function GenderDistributionChart({ data }: { data: any[] }) {
   return (
-    <Card className="bg-slate-900/50 border-slate-700/50">
+    <Card className="bg-card border-border">
       <CardHeader>
-        <CardTitle className="text-white">Gender Distribution</CardTitle>
-        <CardDescription className="text-slate-400">Breakdown of members by gender.</CardDescription>
+        <CardTitle>Gender Distribution</CardTitle>
+        <CardDescription>Breakdown of members by gender.</CardDescription>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={350}>

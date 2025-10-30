@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -20,16 +19,16 @@ const chartConfig = {
 
 export function AttendanceChart({ data }: { data: any[] }) {
   return (
-    <Card className="bg-slate-900/50 border-slate-700/50 h-full">
+    <Card className="bg-card border-border h-full">
       <CardHeader>
-        <CardTitle className="text-white">Attendance Trends</CardTitle>
-        <CardDescription className="text-slate-400">Physical vs. Online attendance over the last 6 months.</CardDescription>
+        <CardTitle>Attendance Trends</CardTitle>
+        <CardDescription>Physical vs. Online attendance over the last 6 months.</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height={300}>
             <BarChart data={data} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsla(var(--border), 0.5)" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                 <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip 
