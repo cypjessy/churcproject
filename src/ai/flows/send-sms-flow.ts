@@ -2,7 +2,7 @@
 'use server';
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, where, addDoc, serverTimestamp } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase/server-init';
 
 const SendSmsInputSchema = z.object({
@@ -97,6 +97,15 @@ const sendSmsFlow = ai.defineFlow(
       const response = await sms.send(options);
       console.log(response);
       */
+      
+      // Save message to history
+      await addDoc(collection(firestore, 'messages'), {
+        recipients,
+        message,
+        sentAt: serverTimestamp(),
+        // You might want to add status, number of recipients, etc.
+        recipientCount: uniquePhoneNumbers.length,
+      });
 
       // Placeholder success response
       return { success: true };

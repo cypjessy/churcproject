@@ -15,6 +15,7 @@ import { Loader2, Send, MessageSquare, Users, Briefcase, Home } from 'lucide-rea
 import { MultiSelect } from '@/components/ui/multi-select';
 import { sendSms } from '@/ai/flows/send-sms-flow';
 import { Skeleton } from '@/components/ui/skeleton';
+import { MessagesHistory } from '@/components/admin/messages/messages-history';
 
 
 const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
@@ -223,6 +224,7 @@ export default function MessagesPage() {
             </form>
         </Form>
       </Card>
+      <MessagesHistory />
     </div>
   );
 }

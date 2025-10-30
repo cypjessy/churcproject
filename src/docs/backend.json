@@ -332,6 +332,28 @@
       },
       "required": ["memberId", "memberName", "amount", "givingType", "date", "recordedBy", "createdAt"]
     },
+    "Message": {
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a bulk SMS message sent to a group of recipients.",
+      "properties": {
+        "recipients": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "An array of recipient identifiers (e.g., 'all', 'department:ushering', 'member:memberId')."
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the SMS message."
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the message was sent."
+        }
+      },
+      "required": ["recipients", "message", "sentAt"]
+    },
     "Family": {
       "title": "Family",
       "type": "object",
@@ -836,6 +858,12 @@
         "$ref": "#/entities/Giving"
       },
       "description": "Stores all recorded financial contributions."
+    },
+    "/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/Message"
+      },
+      "description": "Stores a history of all sent bulk SMS messages."
     },
     "/families/{familyId}": {
       "schema": {
