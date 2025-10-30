@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "Login": {
@@ -467,13 +466,17 @@
       "type": "object",
       "description": "An ushering team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the usher."
+          "description": "The full name of the usher (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -496,7 +499,7 @@
           "description": "Timestamp when the member joined the ushering team."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "UsherSchedule": {
       "title": "Usher Schedule",
@@ -573,13 +576,17 @@
       "type": "object",
       "description": "A security team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the security member."
+          "description": "The full name of the security member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -602,20 +609,24 @@
           "description": "Timestamp when the member joined the security team."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "ChoirMember": {
       "title": "Choir Member",
       "type": "object",
       "description": "A choir team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the choir member."
+          "description": "The full name of the choir member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -638,20 +649,24 @@
           "description": "Timestamp when the member joined the choir."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "SanctuaryKeeper": {
       "title": "Sanctuary Keeper",
       "type": "object",
       "description": "A sanctuary keeping team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the sanctuary keeper."
+          "description": "The full name of the sanctuary keeper (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -674,20 +689,24 @@
           "description": "Timestamp when the member joined the team."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "TeenMember": {
       "title": "Teen Member",
       "type": "object",
       "description": "A teens department member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the teen member."
+          "description": "The full name of the teen member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -710,20 +729,24 @@
           "description": "Timestamp when the member joined the teens department."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "YouthMember": {
       "title": "Youth Member",
       "type": "object",
       "description": "A youth department member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the youth member."
+          "description": "The full name of the youth member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -746,20 +769,24 @@
           "description": "Timestamp when the member joined the youth department."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "SundaySchoolMember": {
       "title": "Sunday School Member",
       "type": "object",
       "description": "A Sunday School team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the member."
+          "description": "The full name of the member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -782,20 +809,24 @@
           "description": "Timestamp when the member joined the Sunday School."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "ProtocolMember": {
       "title": "Protocol Member",
       "type": "object",
       "description": "A protocol department member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the protocol member."
+          "description": "The full name of the protocol member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -818,7 +849,7 @@
           "description": "Timestamp when the member joined the protocol department."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     }
   },
   "auth": {
