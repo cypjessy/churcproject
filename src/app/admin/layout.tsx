@@ -66,14 +66,6 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
 
-  // Enhanced error boundary for layout
-  if (typeof window !== 'undefined') {
-    window.addEventListener('error', (event) => {
-      console.error('Admin Layout Error:', event.error);
-      // You can integrate with your error reporting service here
-    });
-  }
-
   return (
     <ClientOnly>
       <MotionConfig reducedMotion="user">
