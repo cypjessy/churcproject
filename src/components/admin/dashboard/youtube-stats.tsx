@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { Youtube, Eye, Heart, Users, Clock } from 'lucide-react';
+import { Youtube, Eye, Heart, Users, Clock, Video } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { motion } from 'framer-motion';
 
@@ -14,6 +14,7 @@ interface YouTubeStatsProps {
     totalViews: string;
     subscribers: string;
     likes: string;
+    totalVideos: string;
   } | null;
   isLoading: boolean;
 }
@@ -48,6 +49,7 @@ export function YouTubeStats({ data, isLoading }: YouTubeStatsProps) {
             <CardContent className="space-y-4">
                 <Skeleton className="h-16 w-full" />
                 <div className="grid grid-cols-2 gap-4">
+                    <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-16 w-full" />
@@ -94,6 +96,7 @@ export function YouTubeStats({ data, isLoading }: YouTubeStatsProps) {
             <StatItem icon={Users} label="Subscribers" value={data.subscribers} color="text-blue-400" delay={0.4} />
             <StatItem icon={Heart} label="Likes" value={data.likes} color="text-pink-400" delay={0.5} />
             <StatItem icon={Eye} label="Total Views" value={data.totalViews} color="text-green-400" delay={0.6} />
+            <StatItem icon={Video} label="Total Videos" value={data.totalVideos} color="text-orange-400" delay={0.7} />
         </div>
       </CardContent>
     </Card>

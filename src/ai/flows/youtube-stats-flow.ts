@@ -13,6 +13,7 @@ const YoutubeStatsOutputSchema = z.object({
   totalViews: z.string().optional(),
   subscribers: z.string().optional(),
   likes: z.string().optional(),
+  totalVideos: z.string().optional(),
 });
 
 type YoutubeStatsOutput = z.infer<typeof YoutubeStatsOutputSchema>;
@@ -41,9 +42,9 @@ const youtubeStatsFlow = ai.defineFlow(
       const channelStats = channelResponse.data.items?.[0]?.statistics;
       const subscribers = formatNumber(channelStats?.subscriberCount);
       const totalChannelViews = formatNumber(channelStats?.viewCount);
-       // YouTube API doesn't provide total channel likes. We use videoCount as a proxy or another meaningful metric.
-      const totalChannelLikes = formatNumber(channelStats?.videoCount);
-
+      const totalVideos = formatNumber(channelStats?.videoCount);
+      // YouTube API doesn't provide total channel likes. We use videoCount as a proxy or another meaningful metric.
+      const totalChannelLikes = totalVideos;
 
       // 2. Find Live Stream
       const searchResponse = await youtube.search.list({
@@ -72,6 +73,7 @@ const youtubeStatsFlow = ai.defineFlow(
           totalViews: formatNumber(videoStats?.viewCount), // Show live video views
           subscribers: subscribers,
           likes: formatNumber(videoStats?.likeCount), // Show live video likes
+          totalVideos: totalVideos,
         };
       } else {
         // No live stream, return channel stats
@@ -81,6 +83,7 @@ const youtubeStatsFlow = ai.defineFlow(
           totalViews: totalChannelViews, // Fallback to total channel views
           subscribers: subscribers,
           likes: totalChannelLikes, // Fallback to total channel video count as a proxy for engagement
+          totalVideos: totalVideos,
         };
       }
     } catch (error: any) {
@@ -92,6 +95,7 @@ const youtubeStatsFlow = ai.defineFlow(
         totalViews: 'N/A',
         subscribers: 'N/A',
         likes: 'N/A',
+        totalVideos: 'N/A',
       };
     }
   }
