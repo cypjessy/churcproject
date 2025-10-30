@@ -215,13 +215,29 @@ export default function RegisterPage() {
                         <FormMessage />
                       </FormItem>
                     )} />
-                    <FormField control={form.control} name="phone" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
-                        <FormControl><Input placeholder="e.g., +254 712 345 678" {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
+                    <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Phone Number</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g., +254 712 345 678"
+                              {...field}
+                              onChange={(e) => {
+                                if (!e.target.value.startsWith('+254')) {
+                                  field.onChange('+254');
+                                } else {
+                                  field.onChange(e.target.value);
+                                }
+                              }}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="gender" render={({ field }) => (

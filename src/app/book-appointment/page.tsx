@@ -125,20 +125,31 @@ export default function BookAppointmentPage() {
                         )}
                         />
                         <FormField
-                        control={form.control}
-                        name="phone"
-                        render={({ field }) => (
+                          control={form.control}
+                          name="phone"
+                          render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Phone Number</FormLabel>
-                            <FormControl>
+                              <FormLabel>Phone Number</FormLabel>
+                              <FormControl>
                                 <div className="relative">
-                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input placeholder="e.g., 0712345678" {...field} className="pl-9" />
+                                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                  <Input
+                                    placeholder="e.g., 0712345678"
+                                    {...field}
+                                    className="pl-9"
+                                    onChange={(e) => {
+                                      if (!e.target.value.startsWith('+254')) {
+                                        field.onChange('+254');
+                                      } else {
+                                        field.onChange(e.target.value);
+                                      }
+                                    }}
+                                  />
                                 </div>
-                            </FormControl>
-                            <FormMessage />
+                              </FormControl>
+                              <FormMessage />
                             </FormItem>
-                        )}
+                          )}
                         />
                         <FormField
                         control={form.control}
