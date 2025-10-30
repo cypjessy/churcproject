@@ -10,7 +10,7 @@ import { MessageSquare, Calendar } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 
 export function MessagesHistory() {
-  const { messages, isLoading, departments, homeChurches } = useAdmin();
+  const { messages, isLoading, departments, homeChurches, members } = useAdmin();
 
   const getRecipientLabel = (recipient: string) => {
     if (recipient === 'all') {
@@ -27,9 +27,9 @@ export function MessagesHistory() {
         return homeChurch ? homeChurch.groupName : 'Unknown Group';
     }
     if (recipient.startsWith('member:')) {
-      // For simplicity, we just show 'Individual Member'.
-      // A more complex implementation could fetch the member's name.
-      return 'Individual Member';
+      const memberId = recipient.split(':')[1];
+      const member = members.find(m => m.id === memberId);
+      return member ? member.name : 'Individual Member';
     }
     return recipient;
   };

@@ -69,11 +69,11 @@ const sendSmsFlow = ai.defineFlow(
             }
         } else if (recipient.startsWith('member:')) {
           const memberId = recipient.split(':')[1];
-          const memberDoc = await getDocs(query(collection(firestore, 'members'), where('__name__', '==', memberId)));
-          memberDoc.forEach(doc => {
-               const phone = doc.data().phone;
-               if (phone) phoneNumbers.add(phone);
-          })
+          const memberDoc = await getDoc(doc(firestore, 'members', memberId));
+          if (memberDoc.exists()) {
+              const phone = memberDoc.data().phone;
+              if (phone) phoneNumbers.add(phone);
+          }
         }
       }
 
