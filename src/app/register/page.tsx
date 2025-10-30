@@ -164,31 +164,17 @@ export default function RegisterPage() {
     }
   };
   
-  if (!firestore) {
-    return (
-      <div className="min-h-screen flex items-center justify-center py-24 px-4 bg-gray-900">
-        <Card className="w-full max-w-3xl shadow-2xl bg-slate-900/50">
-          <CardContent className="p-8">
-            <div className="text-center space-y-4">
-              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-              <h3 className="text-xl font-semibold">Initializing Registration</h3>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  const renderLoading = () => (
+    <div className="text-center space-y-4 p-8">
+        <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+        <h3 className="text-xl font-semibold">Initializing Registration</h3>
+        <p className="text-muted-foreground">Please wait a moment...</p>
+    </div>
+  )
 
-  return (
-    <div className="min-h-screen flex items-center justify-center py-24 px-4 bg-gray-900">
-      <Card className="w-full max-w-3xl shadow-2xl bg-slate-900/50 border border-white/10 relative">
-        <Link href="/" passHref>
-            <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-10 text-white">
-                <ArrowLeft className="h-6 w-6" />
-                <span className="sr-only">Back to Home</span>
-            </Button>
-        </Link>
-        <CardHeader className="text-center pt-16">
+  const renderForm = () => (
+    <>
+      <CardHeader className="text-center pt-16">
           <CardTitle className="text-3xl font-extrabold" id="registration-title">
             Join Our Community
           </CardTitle>
@@ -345,7 +331,22 @@ export default function RegisterPage() {
             </Form>
           )}
         </CardContent>
+    </>
+  )
+
+
+  return (
+    <div className="min-h-screen flex items-center justify-center py-24 px-4 bg-gray-900">
+      <Card className="w-full max-w-3xl shadow-2xl bg-slate-900/50 border border-white/10 relative">
+        <Link href="/" passHref>
+            <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-10 text-white">
+                <ArrowLeft className="h-6 w-6" />
+                <span className="sr-only">Back to Home</span>
+            </Button>
+        </Link>
+        {firestore ? renderForm() : renderLoading()}
       </Card>
     </div>
   );
 }
+
