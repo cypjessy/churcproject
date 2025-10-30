@@ -127,7 +127,7 @@ export function AddSanctuaryKeeperDialog({ isOpen, onOpenChange }: AddSanctuaryK
                             <CommandGroup>
                             {availableMembers.map((member) => (
                                 <CommandItem
-                                    value={member.name}
+                                    value={member.id}
                                     key={member.id}
                                     onSelect={() => {
                                         form.setValue("memberId", member.id);

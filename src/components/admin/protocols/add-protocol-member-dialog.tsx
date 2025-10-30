@@ -128,7 +128,7 @@ export function AddProtocolMemberDialog({ isOpen, onOpenChange }: AddProtocolMem
                             <CommandGroup>
                             {availableMembers.map((member) => (
                                 <CommandItem
-                                    value={member.name}
+                                    value={member.id}
                                     key={member.id}
                                     onSelect={() => {
                                         form.setValue("memberId", member.id);

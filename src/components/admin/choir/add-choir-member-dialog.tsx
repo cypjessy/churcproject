@@ -144,7 +144,7 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
                             <CommandGroup>
                             {availableMembers.map((member) => (
                                 <CommandItem
-                                    value={member.name}
+                                    value={member.id}
                                     key={member.id}
                                     onSelect={() => {
                                         form.setValue("memberId", member.id);
