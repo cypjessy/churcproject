@@ -107,27 +107,18 @@ export default function GivingsPage() {
     }
 
     const givingStats = useMemo(() => {
-        const calculateTotalForType = (type: string) => 
-            givings.filter(g => g.givingType === type).reduce((sum, g) => sum + g.amount, 0);
-
         const totalGivings = givings.reduce((sum, g) => sum + g.amount, 0);
-        const totalTithe = calculateTotalForType('Tithe');
-        const totalOffering = calculateTotalForType('Offering');
-        const totalOracleTv = calculateTotalForType('Oracle TV');
-        
-        const otherTypes = givingTypes
-            .filter(type => !['Tithe', 'Offering', 'Oracle TV'].includes(type.name))
-            .map(type => ({
-                name: type.name,
-                total: calculateTotalForType(type.name),
-            }));
+
+        const typeTotals = givingTypes.map(type => {
+            const total = givings
+                .filter(g => g.givingType === type.name)
+                .reduce((sum, g) => sum + g.amount, 0);
+            return { name: type.name, total };
+        });
 
         return [
             { name: 'Total Givings', total: totalGivings },
-            { name: 'Tithe', total: totalTithe },
-            { name: 'Offering', total: totalOffering },
-            { name: 'Oracle TV', total: totalOracleTv },
-            ...otherTypes,
+            ...typeTotals
         ];
     }, [givings, givingTypes]);
 
