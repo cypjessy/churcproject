@@ -2,7 +2,7 @@
 'use server';
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { collection, getDocs, query, where, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, getDocs, getDoc, query, where, addDoc, serverTimestamp, doc } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase/server-init';
 
 const SendSmsInputSchema = z.object({
@@ -58,6 +58,15 @@ const sendSmsFlow = ai.defineFlow(
                 if(phone) phoneNumbers.add(phone);
             });
           }
+        } else if (recipient.startsWith('homechurch:')) {
+            const homeChurchId = recipient.split(':')[1];
+            const hcDoc = await getDoc(doc(firestore, 'homeChurches', homeChurchId));
+            if (hcDoc.exists()) {
+                const members = hcDoc.data().members || [];
+                members.forEach((member: { phone: string; }) => {
+                    if (member.phone) phoneNumbers.add(member.phone);
+                });
+            }
         } else if (recipient.startsWith('member:')) {
           const memberId = recipient.split(':')[1];
           const memberDoc = await getDocs(query(collection(firestore, 'members'), where('__name__', '==', memberId)));

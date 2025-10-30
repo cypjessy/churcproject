@@ -69,6 +69,11 @@ export default function MessagesPage() {
         value: `department:${dep.id}`,
         label: `${dep.name} Department`,
     }));
+    
+    const homeChurchOptions = homeChurches.map(hc => ({
+        value: `homechurch:${hc.id}`,
+        label: hc.groupName,
+    }));
 
     const memberOptions = members.map(mem => ({
         value: `member:${mem.id}`,
@@ -78,10 +83,11 @@ export default function MessagesPage() {
     return [
         { value: 'all', label: 'All Members' },
         ...departmentOptions,
+        ...homeChurchOptions,
         ...memberOptions,
     ];
 
-  }, [members, departments, isLoading]);
+  }, [members, departments, homeChurches, isLoading]);
 
   const form = useForm<MessageFormValues>({
     resolver: zodResolver(messageSchema),
