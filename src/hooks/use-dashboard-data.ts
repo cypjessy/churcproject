@@ -71,7 +71,12 @@ export function useDashboardData() {
     }
     
     if (!isAdminLoading && members) {
-      // Create a mock data structure based on the admin context
+      // NOTE: To fetch real YouTube data, you would make an API call here
+      // using the environment variable, for example:
+      // const apiKey = process.env.YOUTUBE_API_KEY;
+      // const response = await fetch(`https://www.googleapis.com/youtube/v3/...&key=${apiKey}`);
+      // For now, we are using placeholder data.
+
       const growthData = (members || []).reduce((acc, member: any) => {
           if (member.createdAt?.toDate) {
               const month = member.createdAt.toDate().toLocaleString('default', { month: 'short' });
@@ -88,12 +93,10 @@ export function useDashboardData() {
         return d.toLocaleString('default', { month: 'short' });
       }).reverse();
       
-      // We will generate the random data inside a useEffect in the component
-      // to avoid hydration mismatch. Here we just prepare the structure.
       const attendanceData = lastSixMonths.map(month => ({
         name: month,
-        physical: 0, // Will be populated on client
-        online: 0, // Will be populated on client
+        physical: 0,
+        online: 0,
       }));
 
 
@@ -111,7 +114,7 @@ export function useDashboardData() {
         return registrationDate && registrationDate >= today;
       }).length;
       
-      const budgetUtilization = 75; // Using a stable value
+      const budgetUtilization = 75;
 
       setData({
         stats: stats,
@@ -160,7 +163,7 @@ export function useDashboardData() {
 
   useEffect(() => {
     setIsLoading(true);
-    const timeoutId = setTimeout(fetchData, 500); // Simulate network delay
+    const timeoutId = setTimeout(fetchData, 500);
     return () => clearTimeout(timeoutId);
   }, [fetchData]);
 
