@@ -18,10 +18,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Check, ChevronsUpDown } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { cn } from '@/lib/utils';
+import { Loader2, UserPlus } from 'lucide-react';
+import { MemberSelect } from '@/components/admin/departments/member-select';
 
 const addSanctuaryKeeperSchema = z.object({
   memberId: z.string().min(1, 'Please select a member.'),
@@ -39,7 +37,6 @@ export function AddSanctuaryKeeperDialog({ isOpen, onOpenChange }: AddSanctuaryK
   const firestore = useFirestore();
   const { members, sanctuaryKeepers } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [open, setOpen] = React.useState(false);
 
   const form = useForm<AddSanctuaryKeeperFormValues>({
     resolver: zodResolver(addSanctuaryKeeperSchema),
@@ -110,39 +107,11 @@ export function AddSanctuaryKeeperDialog({ isOpen, onOpenChange }: AddSanctuaryK
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Select Member</FormLabel>
-                  <Popover open={open} onOpenChange={setOpen}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button variant="outline" role="combobox" className={cn("w-full justify-between", !field.value && "text-muted-foreground")}>
-                          {field.value ? availableMembers.find((member) => member.id === field.value)?.name : "Select a member"}
-                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                      <Command>
-                        <CommandInput placeholder="Search member..." />
-                        <CommandList>
-                            <CommandEmpty>No members found, or all members are already in this department.</CommandEmpty>
-                            <CommandGroup>
-                            {availableMembers.map((member) => (
-                                <CommandItem
-                                    value={member.id}
-                                    key={member.id}
-                                    onSelect={() => {
-                                        form.setValue("memberId", member.id);
-                                        setOpen(false);
-                                    }}
-                                >
-                                <Check className={cn("mr-2 h-4 w-4", member.id === field.value ? "opacity-100" : "opacity-0")} />
-                                {member.name}
-                                </CommandItem>
-                            ))}
-                            </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
+                   <MemberSelect 
+                    availableMembers={availableMembers}
+                    selectedMemberId={field.value}
+                    onMemberSelect={field.onChange}
+                  />
                   <FormMessage />
                 </FormItem>
               )}
