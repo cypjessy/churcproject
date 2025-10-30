@@ -42,7 +42,7 @@ export function MinistrySnapshot({ data }: { data: { volunteers?: number; budget
         onClick={handleCardClick}
         className="cursor-pointer h-full"
     >
-        <Card className="h-full bg-slate-900/50 border-slate-700/50 transition-all duration-300 hover:border-slate-600">
+        <Card className="h-full bg-slate-900/50 border-slate-700/50 transition-all duration-300 hover:border-slate-600 hover:shadow-2xl hover:shadow-primary/20">
         <CardHeader>
             <CardTitle className="text-white">Ministry Snapshot</CardTitle>
         </CardHeader>

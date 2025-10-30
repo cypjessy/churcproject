@@ -62,7 +62,7 @@ const MemberCard = ({ member, onEditClick, onDeleteClick, onViewProfileClick }: 
   ];
 
   return (
-    <Card className="mb-4 transition-shadow hover:shadow-lg bg-card border-border">
+    <Card className="mb-4 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 bg-card border-border">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
           <div className="font-bold text-lg text-card-foreground">{member.name}</div>

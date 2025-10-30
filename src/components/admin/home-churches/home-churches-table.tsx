@@ -74,7 +74,7 @@ const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: 
     }, [homeChurch.members]);
 
     return (
-        <Card className="mb-4 bg-card border-border overflow-hidden transition-shadow hover:shadow-lg">
+        <Card className="mb-4 bg-card border-border overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20">
              <div className="flex justify-between items-center p-4">
                 <CollapsibleTrigger asChild>
                     <div className="flex items-center gap-4 cursor-pointer flex-grow">

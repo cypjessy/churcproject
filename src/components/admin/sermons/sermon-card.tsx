@@ -26,7 +26,7 @@ export function SermonCard({ sermon, onEdit, onDelete }: SermonCardProps) {
 
   return (
     <Card className={cn(
-      "rounded-2xl shadow-lg overflow-hidden bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl flex flex-col"
+      "rounded-2xl shadow-lg overflow-hidden bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 flex flex-col"
     )}>
       <div className="relative">
         <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />

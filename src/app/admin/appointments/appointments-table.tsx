@@ -47,7 +47,7 @@ const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
   ];
 
   return (
-    <Card className="mb-4 bg-card border-border transition-shadow hover:shadow-lg">
+    <Card className="mb-4 bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
           <div className="font-bold text-lg text-card-foreground flex items-center gap-3">

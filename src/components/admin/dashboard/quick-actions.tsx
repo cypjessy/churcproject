@@ -61,7 +61,7 @@ export function QuickActions() {
           >
             <Button
               variant="outline"
-              className={`w-full h-24 text-base sm:text-lg justify-start p-4 sm:p-6 border-slate-700 text-white transition-all duration-200 ${action.color}`}
+              className={`w-full h-24 text-base sm:text-lg justify-start p-4 sm:p-6 border-slate-700 text-white transition-all duration-300 hover:shadow-2xl hover:shadow-primary/20 ${action.color}`}
               onClick={action.onClick}
             >
               <action.icon className="h-5 w-5 sm:h-6 sm:w-6 mr-3 sm:mr-4" />

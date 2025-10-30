@@ -25,7 +25,7 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
 
   return (
     <Card className={cn(
-        "rounded-2xl shadow-lg overflow-hidden bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl flex flex-col",
+        "rounded-2xl shadow-lg overflow-hidden bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 flex flex-col",
         event.isUpcoming ? "border-primary/30" : "opacity-70"
     )}>
       <CardHeader className="flex flex-row items-start justify-between pb-2">
