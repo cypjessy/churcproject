@@ -58,7 +58,7 @@ const statConfigs = {
   },
   youth: { 
     label: 'Youth', 
-    icon: Users, _
+    icon: Users,
     gradient: 'from-green-500 to-emerald-500'
   },
   kids: { 
