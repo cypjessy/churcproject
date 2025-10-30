@@ -26,10 +26,22 @@ const sendSmsFlow = ai.defineFlow(
     outputSchema: SendSmsOutputSchema,
   },
   async ({ recipients, message }) => {
-    const { firestore } = initializeFirebase();
+    let firestore;
+    try {
+      firestore = initializeFirebase().firestore;
+    } catch (e: any) {
+        console.error('Firebase initialization error in sendSmsFlow:', e);
+        return { success: false, error: e.message };
+    }
+
     const phoneNumbers = new Set<string>();
 
     try {
+      // Check for Africa's Talking credentials first
+      if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
+        throw new Error("Africa's Talking API Key or Username is not configured in environment variables.");
+      }
+
       for (const recipient of recipients) {
         if (recipient === 'all') {
           const membersSnapshot = await getDocs(collection(firestore, 'members'));
@@ -39,7 +51,6 @@ const sendSmsFlow = ai.defineFlow(
           });
         } else if (recipient.startsWith('department:')) {
           const departmentId = recipient.split(':')[1];
-          // Map department ID to collection name
           const collections: Record<string, string> = {
               'ushering': 'ushers',
               'security': 'securityMembers',
@@ -80,11 +91,7 @@ const sendSmsFlow = ai.defineFlow(
       const uniquePhoneNumbers = Array.from(phoneNumbers);
       
       if (uniquePhoneNumbers.length === 0) {
-        throw new Error("No recipients found for the selected options.");
-      }
-
-      if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
-        throw new Error("Africa's Talking credentials are not configured in the environment.");
+        throw new Error("No valid recipients found for the selected options.");
       }
       
       const africastalking = require('africastalking')({
@@ -97,13 +104,11 @@ const sendSmsFlow = ai.defineFlow(
       const options = {
           to: uniquePhoneNumbers,
           message: message,
-          // from: 'YOUR_SENDER_ID' // Optional: You can set a sender ID if you have one
       };
 
       const response = await sms.send(options);
       console.log("Africa's Talking API Response:", response);
       
-      // Save message to history
       await addDoc(collection(firestore, 'messages'), {
         recipients,
         message,
@@ -118,7 +123,6 @@ const sendSmsFlow = ai.defineFlow(
     } catch (error: any) {
       console.error('Error in sendSmsFlow:', error);
       
-      // Save error to history
       await addDoc(collection(firestore, 'messages'), {
         recipients,
         message,

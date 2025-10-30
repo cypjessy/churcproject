@@ -13,16 +13,25 @@ let auth: ReturnType<typeof getAuth>;
 
 // Singleton pattern to initialize Firebase Admin SDK
 if (!getApps().length) {
-  initializeApp({
-    credential: serviceAccount ? cert(serviceAccount) : undefined,
-    // Add your databaseURL here if you have a Realtime Database
-    // databaseURL: 'https://<DATABASE_NAME>.firebaseio.com'
-  });
+    if (!serviceAccount) {
+        console.warn("Firebase Admin SDK not initialized: FIREBASE_SERVICE_ACCOUNT_KEY is not set. Server-side Firebase features will not work.");
+    } else {
+      initializeApp({
+        credential: cert(serviceAccount),
+      });
+    }
 }
 
-firestore = getFirestore();
-auth = getAuth();
+// Only get firestore and auth if the app was initialized
+if (getApps().length > 0) {
+    firestore = getFirestore();
+    auth = getAuth();
+}
+
 
 export function initializeFirebase() {
+  if (!firestore || !auth) {
+    throw new Error("Firebase Admin SDK has not been initialized. Please ensure your FIREBASE_SERVICE_ACCOUNT_KEY is set in your environment variables.");
+  }
   return { firestore, auth };
 }
