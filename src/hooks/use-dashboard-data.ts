@@ -6,6 +6,7 @@ import { useAdmin } from '@/contexts/admin-context';
 import { formatDistanceToNow } from 'date-fns';
 import { UserPlus, CalendarPlus, Home } from 'lucide-react';
 import { Timestamp } from 'firebase/firestore';
+import { getYoutubeStats } from '@/ai/flows/youtube-stats-flow';
 
 
 // This is a placeholder hook. In a real app, this would fetch data from an API.
@@ -61,7 +62,7 @@ export function useDashboardData() {
       .slice(0, 20);
   }, [members, events, homeChurches, isAdminLoading]);
 
-  const fetchData = useCallback(() => {
+  const fetchData = useCallback(async () => {
     setError(null);
     
     if (adminError) {
@@ -71,12 +72,6 @@ export function useDashboardData() {
     }
     
     if (!isAdminLoading && members) {
-      // NOTE: To fetch real YouTube data, you would make an API call here
-      // using the environment variable, for example:
-      // const apiKey = process.env.YOUTUBE_API_KEY;
-      // const response = await fetch(`https://www.googleapis.com/youtube/v3/...&key=${apiKey}`);
-      // For now, we are using placeholder data.
-
       const growthData = (members || []).reduce((acc, member: any) => {
           if (member.createdAt?.toDate) {
               const month = member.createdAt.toDate().toLocaleString('default', { month: 'short' });
@@ -116,48 +111,61 @@ export function useDashboardData() {
       
       const budgetUtilization = 75;
 
-      setData({
-        stats: stats,
-        liveMetrics: { 
-            onlineUsers: stats.onlineAttendance,
-            newRegistrations: newRegistrationsToday, 
-            upcomingEvents: stats.upcomingEvents 
-        },
-        youtube: {
-            liveViewers: 134,
-            streamDuration: '1:23:45',
-            totalViews: '1.2K',
-            subscribers: '10.5K',
-            likes: '345',
-        },
-        growth: formattedGrowthData,
-        insights: predictiveInsights,
-        activity: combinedActivity,
-        resources: { 
-            volunteers: Math.min(50, Math.floor(stats.totalMembers * 0.1)),
-            budgetUtilization: budgetUtilization
-        },
-        appointments: (appointments || []).slice(0, 5),
-        visits: (visits || []).slice(0,5),
-        analytics: {
-            stats: {
-                avgAttendance: Math.round((stats.physicalAttendance + stats.onlineAttendance) / 2),
-                memberGrowthRate: 12.5,
-                engagementScore: 82,
+       try {
+        const youtubeData = await getYoutubeStats();
+
+        setData({
+            stats: stats,
+            liveMetrics: { 
+                onlineUsers: stats.onlineAttendance,
+                newRegistrations: newRegistrationsToday, 
+                upcomingEvents: stats.upcomingEvents 
             },
-            attendance: attendanceData,
-            demographics: [
-                { name: 'Parents/Adults', value: members.filter(m => m.category === 'parent').length, fill: 'hsl(var(--primary))' },
-                { name: 'Youth', value: stats.youth, fill: 'hsl(var(--secondary))' },
-                { name: 'Kids', value: stats.kids, fill: 'hsl(var(--muted-foreground))' },
-            ],
-            gender: [
-                { name: 'Men', value: stats.men, fill: 'hsl(var(--primary))' },
-                { name: 'Women', value: stats.women, fill: 'hsl(var(--secondary))' },
-            ]
-        }
-      });
-      setIsLoading(false);
+            youtube: youtubeData,
+            growth: formattedGrowthData,
+            insights: predictiveInsights,
+            activity: combinedActivity,
+            resources: { 
+                volunteers: Math.min(50, Math.floor(stats.totalMembers * 0.1)),
+                budgetUtilization: budgetUtilization
+            },
+            appointments: (appointments || []).slice(0, 5),
+            visits: (visits || []).slice(0,5),
+            analytics: {
+                stats: {
+                    avgAttendance: Math.round((stats.physicalAttendance + stats.onlineAttendance) / 2),
+                    memberGrowthRate: 12.5,
+                    engagementScore: 82,
+                },
+                attendance: attendanceData,
+                demographics: [
+                    { name: 'Parents/Adults', value: members.filter(m => m.category === 'parent').length, fill: 'hsl(var(--primary))' },
+                    { name: 'Youth', value: stats.youth, fill: 'hsl(var(--secondary))' },
+                    { name: 'Kids', value: stats.kids, fill: 'hsl(var(--muted-foreground))' },
+                ],
+                gender: [
+                    { name: 'Men', value: stats.men, fill: 'hsl(var(--primary))' },
+                    { name: 'Women', value: stats.women, fill: 'hsl(var(--secondary))' },
+                ]
+            }
+        });
+      } catch (e: any) {
+        console.error("Failed to fetch YouTube stats:", e);
+        setError(e);
+        // Set youtube data to a placeholder/error state if needed
+        setData((prevData: any) => ({
+            ...prevData,
+            youtube: {
+                liveViewers: 'N/A',
+                streamDuration: 'N/A',
+                totalViews: 'N/A',
+                subscribers: 'N/A',
+                likes: 'N/A',
+            }
+        }));
+      } finally {
+        setIsLoading(false);
+      }
     }
   }, [isAdminLoading, adminError, stats, members, combinedActivity, appointments, visits, events, homeChurches]);
 
