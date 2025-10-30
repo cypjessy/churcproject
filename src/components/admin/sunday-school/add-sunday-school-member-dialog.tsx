@@ -127,10 +127,10 @@ export function AddSundaySchoolMemberDialog({ isOpen, onOpenChange }: AddSundayS
                             <CommandGroup>
                             {availableMembers.map((member) => (
                                 <CommandItem
-                                    value={member.id}
+                                    value={member.name}
                                     key={member.id}
-                                    onSelect={(currentValue) => {
-                                        form.setValue("memberId", currentValue);
+                                    onSelect={() => {
+                                        form.setValue("memberId", member.id);
                                         setOpen(false);
                                     }}
                                 >

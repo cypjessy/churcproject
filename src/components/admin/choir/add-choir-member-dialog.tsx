@@ -18,11 +18,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Check } from 'lucide-react';
+import { Loader2, UserPlus, Check, ChevronsUpDown } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
-import { ChevronsUpDown } from 'lucide-react';
 
 
 const addChoirMemberSchema = z.object({
@@ -145,12 +144,12 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
                             <CommandGroup>
                             {availableMembers.map((member) => (
                                 <CommandItem
-                                value={member.id}
-                                key={member.id}
-                                onSelect={(currentValue) => {
-                                    form.setValue("memberId", currentValue);
-                                    setOpen(false);
-                                }}
+                                    value={member.name}
+                                    key={member.id}
+                                    onSelect={() => {
+                                        form.setValue("memberId", member.id);
+                                        setOpen(false);
+                                    }}
                                 >
                                 <Check
                                     className={cn(
