@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore, useAdmin } from '@/firebase';
+import { useFirestore } from '@/firebase';
+import { useAdmin } from '@/contexts/admin-context';
 import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
 import {
   Dialog,
