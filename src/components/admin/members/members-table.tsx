@@ -63,18 +63,27 @@ const MemberCard = ({ member, onEditClick, onDeleteClick, onViewProfileClick }: 
 
   return (
     <Card className="mb-4 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 bg-card border-border">
-      <CardContent className="p-4">
-        <div className="flex justify-between items-start mb-4">
+      <CardContent className="p-4 relative">
+        <div 
+          onClick={() => onViewProfileClick(member.id)}
+          className="absolute inset-0 z-0 cursor-pointer"
+        />
+        <div className="flex justify-between items-start mb-4 relative z-10">
           <div className="font-bold text-lg text-card-foreground">{member.name}</div>
           <AlertDialog>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-8 w-8 -mt-2 -mr-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <MoreVertical className="h-4 w-4" />
                   <span className="sr-only">Member Actions</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent>
+              <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
                 <DropdownMenuItem onClick={() => onViewProfileClick(member.id)}>
                   <Eye className="mr-2 h-4 w-4" />
                   View Profile
@@ -92,7 +101,7 @@ const MemberCard = ({ member, onEditClick, onDeleteClick, onViewProfileClick }: 
                 </AlertDialogTrigger>
               </DropdownMenuContent>
             </DropdownMenu>
-            <AlertDialogContent>
+            <AlertDialogContent onClick={(e) => e.stopPropagation()}>
               <AlertDialogHeader>
                 <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                 <AlertDialogDescription>
@@ -106,7 +115,7 @@ const MemberCard = ({ member, onEditClick, onDeleteClick, onViewProfileClick }: 
             </AlertDialogContent>
           </AlertDialog>
         </div>
-        <div className="space-y-3">
+        <div className="space-y-3 relative z-10">
           {memberDetails.map(detail => (
             <div key={detail.label} className="flex items-center text-sm">
                 <detail.icon className="h-4 w-4 mr-3 text-muted-foreground" />
