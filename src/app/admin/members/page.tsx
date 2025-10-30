@@ -35,6 +35,7 @@ import { useToast } from '@/hooks/use-toast';
 import { writeBatch, collection, serverTimestamp, doc } from 'firebase/firestore';
 import Papa from 'papaparse';
 import * as z from 'zod';
+import { FamilyCard } from '@/components/admin/members/family-card';
 
 
 // --- PAGE SPECIFIC COMPONENTS ---
@@ -57,7 +58,7 @@ const statConfigs = {
   },
   youth: { 
     label: 'Youth', 
-    icon: Users, 
+    icon: Users, _
     gradient: 'from-green-500 to-emerald-500'
   },
   kids: { 
@@ -85,14 +86,14 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     }
 
     return (
-      <Card className="bg-white/10 backdrop-blur-lg border border-white/20 transition-all duration-200 hover:scale-105">
+      <Card className="bg-card border-border transition-all duration-200 hover:scale-105 hover:shadow-lg">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-slate-300 dark:text-slate-400">
+              <p className="text-sm font-medium text-muted-foreground">
                 {title}
               </p>
-              <p className="text-2xl font-bold text-white dark:text-white mt-1">
+              <p className="text-2xl font-bold text-foreground mt-1">
                 {value}
               </p>
             </div>
@@ -105,78 +106,13 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     );
 };
 
-const FamilyCard = ({ family, members, isExpanded, onToggle }: { family: any, members: any[], isExpanded: boolean, onToggle: () => void }) => {
-  const head = members.find(m => m.id === family.headOfHouseholdId) || members[0];
-  const familyName = family.familyName || (head ? `${head.name.split(' ').pop()} Household` : 'Unknown Family');
-
-  const getCategoryVariant = (category: string) => {
-    switch (category) {
-      case 'parent': return 'default';
-      case 'youth': return 'secondary';
-      case 'kid': return 'outline';
-      default: return 'secondary';
-    }
-  };
-
-  return (
-    <Card className="mb-4 !p-0 overflow-hidden">
-      <div
-        className="flex flex-col sm:flex-row justify-between sm:items-center p-4 cursor-pointer hover:bg-white/10 transition-colors"
-        onClick={onToggle}
-      >
-        <div className="flex items-center gap-4">
-          {isExpanded ? <ChevronDown className="h-5 w-5 text-white flex-shrink-0" /> : <ChevronRight className="h-5 w-5 text-white flex-shrink-0" />}
-          <div>
-            <h4 className="font-bold text-white">{familyName}</h4>
-            <p className="text-sm text-slate-300">
-              {head ? `Head: ${head.name}` : 'No head assigned'} • {members.length} member{members.length > 1 ? 's' : ''}
-            </p>
-          </div>
-        </div>
-        <div className="text-left sm:text-right mt-2 sm:mt-0">
-          <p className="text-sm text-slate-200">{head?.phone || family.primaryPhoneNumber}</p>
-        </div>
-      </div>
-      {isExpanded && (
-        <div className="border-t border-white/10 p-4 bg-black/20">
-          <h4 className="font-medium text-white mb-3">Family Members</h4>
-          <ul className="space-y-2">
-            {members.map(member => (
-              <li key={member.id} className="flex flex-col sm:flex-row justify-between sm:items-center text-slate-200 p-2 rounded-md hover:bg-white/5">
-                <div className="flex items-center gap-3 mb-2 sm:mb-0">
-                    <div className={`h-8 w-8 rounded-full flex items-center justify-center ${
-                        member.gender === 'male'
-                            ? 'bg-blue-100/10 text-blue-300'
-                            : 'bg-pink-100/10 text-pink-300'
-                    }`}>
-                        <User className="h-4 w-4" />
-                    </div>
-                    <div>
-                        <span className="font-semibold">{member.name}</span>
-                        <span className="text-xs text-slate-400 ml-2">({member.familyRole || 'Member'})</span>
-                    </div>
-                </div>
-                <div className="flex items-center gap-4">
-                    <Badge variant={getCategoryVariant(member.category)} className="capitalize">
-                      {member.category}
-                    </Badge>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </Card>
-  );
-};
-
 const filterCategories = [
     { value: 'all', label: 'All Members', icon: Users, color: 'bg-slate-700' },
+    { value: 'families', label: 'Families', icon: Home, color: 'bg-purple-600' },
     { value: 'men', label: 'Men', icon: User, color: 'bg-blue-600' },
     { value: 'women', label: 'Women', icon: User, color: 'bg-pink-600' },
     { value: 'youth', label: 'Youth', icon: Users, color: 'bg-green-600' },
     { value: 'kids', label: 'Kids', icon: Baby, color: 'bg-amber-600' },
-    { value: 'families', label: 'Families', icon: Home, color: 'bg-purple-600' },
 ];
 
 // Zod schema for validating imported member data
@@ -354,7 +290,7 @@ export default function ChurchMembersPage() {
           <Card className="mb-6">
               <CardContent className="pt-6">
                   <div className="relative w-full sm:w-auto flex-grow">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                           placeholder="Search by family name, member name..."
                           className="pl-10 w-full"
@@ -369,14 +305,13 @@ export default function ChurchMembersPage() {
               <FamilyCard
                   key={family.id}
                   family={family}
-                  members={family.members}
                   isExpanded={expandedFamilies.has(family.id)}
                   onToggle={() => toggleFamilyExpansion(family.id)}
               />
             ))
           ) : (
             <Card>
-                <CardContent className="pt-6 text-center text-slate-400 py-10">
+                <CardContent className="pt-6 text-center text-muted-foreground py-10">
                     No families found.
                 </CardContent>
             </Card>
@@ -391,7 +326,7 @@ export default function ChurchMembersPage() {
             <CardContent className="pt-6">
                 <div className="flex flex-col sm:flex-row gap-4 justify-between items-center">
                     <div className="relative w-full sm:w-auto flex-grow">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                             placeholder="Filter by name, email, or phone..."
                             className="pl-10 w-full"
@@ -399,7 +334,7 @@ export default function ChurchMembersPage() {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
-                    <div className="text-sm text-slate-400 whitespace-nowrap">
+                    <div className="text-sm text-muted-foreground whitespace-nowrap">
                         Showing {searchedMembers.length} results
                     </div>
                 </div>
@@ -440,14 +375,11 @@ export default function ChurchMembersPage() {
 
     return (
          <div className="flex flex-wrap gap-3">
-            {filterCategories.map(({ value, label, icon: Icon, color }) => (
+            {filterCategories.map(({ value, label, icon: Icon }) => (
                 <Button 
                     key={value}
                     onClick={() => setActiveTab(value)}
                     variant={activeTab === value ? 'default' : 'secondary'}
-                    className={`rounded-full px-4 py-2 text-sm transition-all duration-200 ${
-                        activeTab === value ? `${color} text-white shadow-md scale-105` : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
-                    }`}
                 >
                     <Icon className="mr-2 h-4 w-4" />
                     {label}
@@ -461,8 +393,8 @@ export default function ChurchMembersPage() {
     <div className="space-y-6">
       <header className="flex flex-col sm:flex-row justify-between sm:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Church Members</h1>
-          <p className="text-slate-400 mt-1">View, search, and manage all registered members by categories.</p>
+          <h1 className="text-3xl font-bold text-foreground">Church Members</h1>
+          <p className="text-muted-foreground mt-1">View, search, and manage all registered members by categories.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DropdownMenu>
