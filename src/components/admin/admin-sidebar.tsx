@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -24,6 +25,7 @@ import {
   ClipboardCheck,
   HeartHandshake,
   MessageSquare,
+  HandCoins,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -49,6 +51,7 @@ const allNavigation = [
   },
   { name: 'Messages', href: '/admin/messages', icon: MessageSquare, badge: null, role: ['superadmin'] },
   { name: 'New Converts', href: '/admin/new-converts', icon: HeartHandshake, badge: 'unreadNewConverts' as const, role: ['superadmin'] },
+  { name: 'Givings', href: '/admin/givings', icon: HandCoins, badge: null, role: ['superadmin'] },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null, role: ['superadmin'] },
   { name: 'Appointments', href: '/admin/appointments', icon: CalendarClock, badge: 'pendingAppointments' as const, role: ['superadmin'] },
   { name: 'Planned Visits', href: '/admin/visits', icon: UserCheck, badge: 'unreadVisits' as const, role: ['superadmin'] },

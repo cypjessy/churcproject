@@ -11,9 +11,43 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Send, MessageSquare } from 'lucide-react';
+import { Loader2, Send, MessageSquare, Users, Briefcase, Home } from 'lucide-react';
 import { MultiSelect } from '@/components/ui/multi-select';
 import { sendSms } from '@/ai/flows/send-sms-flow';
+import { Skeleton } from '@/components/ui/skeleton';
+
+
+const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
+    if (isLoading) {
+        return (
+            <Card>
+                <CardContent className="pt-6">
+                    <Skeleton className="h-24" />
+                </CardContent>
+            </Card>
+        )
+    }
+
+    return (
+      <Card className="bg-card border-border transition-all duration-200 hover:scale-105 hover:shadow-lg">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">
+                {title}
+              </p>
+              <p className="text-2xl font-bold text-foreground mt-1">
+                {value}
+              </p>
+            </div>
+            <div className={`p-3 rounded-xl bg-gradient-to-br ${gradient}`}>
+              <Icon className="h-6 w-6 text-white" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+};
 
 const messageSchema = z.object({
   recipients: z.array(z.string()).min(1, 'Please select at least one recipient.'),
@@ -23,7 +57,7 @@ const messageSchema = z.object({
 type MessageFormValues = z.infer<typeof messageSchema>;
 
 export default function MessagesPage() {
-  const { members, departments, isLoading } = useAdmin();
+  const { members, departments, homeChurches, isLoading, stats } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
@@ -78,6 +112,30 @@ export default function MessagesPage() {
   };
 
   const messageLength = form.watch('message')?.length || 0;
+  
+  const statItems = [
+    {
+        key: 'totalMembers',
+        label: 'Total Members',
+        icon: Users,
+        gradient: 'from-blue-500 to-cyan-500',
+        value: stats.totalMembers,
+    },
+    {
+        key: 'departments',
+        label: 'Departments',
+        icon: Briefcase,
+        gradient: 'from-purple-500 to-violet-500',
+        value: departments.length,
+    },
+    {
+        key: 'homeChurches',
+        label: 'Home Churches',
+        icon: Home,
+        gradient: 'from-amber-500 to-orange-500',
+        value: homeChurches.length,
+    }
+  ];
 
   return (
     <div className="space-y-8">
@@ -87,6 +145,19 @@ export default function MessagesPage() {
           Send SMS notifications to members, departments, or specific individuals.
         </p>
       </div>
+
+       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {statItems.map(item => (
+            <StatCard 
+                key={item.key}
+                title={item.label}
+                value={item.value}
+                icon={item.icon}
+                gradient={item.gradient}
+                isLoading={isLoading}
+            />
+        ))}
+      </section>
 
       <Card>
         <CardHeader>

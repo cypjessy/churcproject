@@ -289,6 +289,49 @@
         "updatedAt"
       ]
     },
+     "Giving": {
+      "title": "Giving",
+      "type": "object",
+      "description": "Represents a single financial contribution from a member.",
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "description": "The ID of the member from the 'members' collection who gave."
+        },
+        "memberName": {
+          "type": "string",
+          "description": "The name of the member for easy display."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of the contribution."
+        },
+        "givingType": {
+          "type": "string",
+          "enum": ["Tithe", "Offering", "Thanksgiving", "Oracle TV Partner", "Building Project", "Other"],
+          "description": "The category of the giving."
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date the contribution was made."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes about the transaction."
+        },
+        "recordedBy": {
+          "type": "string",
+          "description": "The UID of the admin user who recorded the transaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of when the record was created."
+        }
+      },
+      "required": ["memberId", "memberName", "amount", "givingType", "date", "recordedBy", "createdAt"]
+    },
     "Family": {
       "title": "Family",
       "type": "object",
@@ -787,6 +830,12 @@
         "$ref": "#/entities/Member"
       },
       "description": "Stores registered church member information."
+    },
+     "/givings/{givingId}": {
+      "schema": {
+        "$ref": "#/entities/Giving"
+      },
+      "description": "Stores all recorded financial contributions."
     },
     "/families/{familyId}": {
       "schema": {
