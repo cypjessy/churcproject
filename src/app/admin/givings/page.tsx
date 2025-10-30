@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -11,7 +12,7 @@ import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { HandCoins, Loader2, Calendar as CalendarIcon, Wallet, User, PlusCircle, Check } from 'lucide-react';
+import { HandCoins, Loader2, Calendar as CalendarIcon, Wallet, User, PlusCircle, Check, Settings } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -22,6 +23,7 @@ import { format } from 'date-fns';
 import { Textarea } from '@/components/ui/textarea';
 import { GivingsTable } from '@/components/admin/givings/givings-table';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { ManageGivingTypesDialog } from '@/components/admin/givings/manage-giving-types-dialog';
 
 const givingSchema = z.object({
   memberId: z.string().min(1, 'Please select a member.'),
@@ -32,8 +34,6 @@ const givingSchema = z.object({
 });
 
 type GivingFormValues = z.infer<typeof givingSchema>;
-
-const givingTypes = ["Tithe", "Offering", "Thanksgiving", "Oracle TV Partner", "Building Project", "Other"];
 
 const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string; value: string; icon: React.ElementType; isLoading: boolean; }) => {
     if (isLoading) {
@@ -59,8 +59,9 @@ const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string; valu
 };
 
 export default function GivingsPage() {
-    const { members, givings, stats, isLoading, user } = useAdmin();
+    const { members, givings, givingTypes, stats, isLoading, user } = useAdmin();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isManageTypesOpen, setManageTypesOpen] = useState(false);
     const { toast } = useToast();
     const firestore = useFirestore();
 
@@ -107,9 +108,16 @@ export default function GivingsPage() {
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold text-foreground">Givings & Tithes</h1>
-                <p className="text-muted-foreground mt-2">Record and manage all member contributions.</p>
+            <ManageGivingTypesDialog isOpen={isManageTypesOpen} onOpenChange={setManageTypesOpen} />
+            <div className="flex justify-between items-start">
+                <div>
+                    <h1 className="text-3xl font-bold text-foreground">Givings & Tithes</h1>
+                    <p className="text-muted-foreground mt-2">Record and manage all member contributions.</p>
+                </div>
+                <Button variant="outline" onClick={() => setManageTypesOpen(true)}>
+                    <Settings className="mr-2 h-4 w-4" />
+                    Manage Types
+                </Button>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -196,7 +204,7 @@ export default function GivingsPage() {
                                                 </FormControl>
                                                 <SelectContent>
                                                     {givingTypes.map(type => (
-                                                        <SelectItem key={type} value={type}>{type}</SelectItem>
+                                                        <SelectItem key={type.id} value={type.name}>{type.name}</SelectItem>
                                                     ))}
                                                 </SelectContent>
                                             </Select>

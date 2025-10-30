@@ -66,6 +66,11 @@ export interface Giving extends DocumentData {
     createdAt: Timestamp;
 }
 
+export interface GivingType extends DocumentData {
+  id: string;
+  name: string;
+}
+
 export interface Message extends DocumentData {
   id: string;
   recipients: string[];
@@ -212,6 +217,7 @@ interface AdminContextType {
   events: Event[];
   sermons: Sermon[];
   givings: Giving[];
+  givingTypes: GivingType[];
   messages: Message[];
   families: DocumentData[];
   departmentLeaders: Login[];
@@ -329,6 +335,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<Event[]>([]);
   const [sermons, setSermons] = useState<Sermon[]>([]);
   const [givings, setGivings] = useState<Giving[]>([]);
+  const [givingTypes, setGivingTypes] = useState<GivingType[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [families, setFamilies] = useState<DocumentData[]>([]);
   const [ushers, setUshers] = useState<Usher[]>([]);
@@ -507,6 +514,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               totalOffering: docs.filter(g => g.givingType === 'Offering').reduce((sum, g) => sum + g.amount, 0),
           }));
       }},
+      { name: 'givingTypes', setState: setGivingTypes, queryBuilder: (ref: any) => query(ref, orderBy('name', 'asc')), calculateStats: () => {} },
       { name: 'messages', setState: setMessages, queryBuilder: (ref: any) => query(ref, orderBy('sentAt', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
       { name: 'logins', setState: setDepartmentLeaders, queryBuilder: (ref: any) => query(ref, where('role', '==', 'leader')), calculateStats: () => {} },
@@ -563,6 +571,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     events,
     sermons,
     givings,
+    givingTypes,
     messages,
     families,
     departmentLeaders,

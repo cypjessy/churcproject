@@ -308,7 +308,6 @@
         },
         "givingType": {
           "type": "string",
-          "enum": ["Tithe", "Offering", "Thanksgiving", "Oracle TV Partner", "Building Project", "Other"],
           "description": "The category of the giving."
         },
         "date": {
@@ -331,6 +330,18 @@
         }
       },
       "required": ["memberId", "memberName", "amount", "givingType", "date", "recordedBy", "createdAt"]
+    },
+    "GivingType": {
+        "title": "Giving Type",
+        "type": "object",
+        "description": "Represents a category for financial contributions.",
+        "properties": {
+            "name": {
+                "type": "string",
+                "description": "The name of the giving category (e.g., 'Tithe', 'Building Project')."
+            }
+        },
+        "required": ["name"]
     },
     "Message": {
       "title": "Message",
@@ -858,6 +869,12 @@
         "$ref": "#/entities/Giving"
       },
       "description": "Stores all recorded financial contributions."
+    },
+    "/givingTypes/{givingTypeId}": {
+        "schema": {
+            "$ref": "#/entities/GivingType"
+        },
+        "description": "Stores the different categories for financial contributions."
     },
     "/messages/{messageId}": {
       "schema": {
