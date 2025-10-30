@@ -19,7 +19,7 @@ import Link from 'next/link';
 
 const appointmentSchema = z.object({
   name: z.string().min(1, 'Please enter your name.'),
-  phone: z.string().min(10, 'Please enter a valid phone number.'),
+  phone: z.string().length(13, 'Invalid number. Should be +254 followed by 9 digits.'),
   reason: z.string().min(10, 'Please provide a brief reason for your appointment.'),
   requestedDate: z.string().min(1, 'Please suggest a preferred date and time.'),
 });
@@ -134,7 +134,7 @@ export default function BookAppointmentPage() {
                                 <div className="relative">
                                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                   <Input
-                                    placeholder="e.g., 0712345678"
+                                    placeholder="e.g., +254712345678"
                                     {...field}
                                     className="pl-9"
                                     onChange={(e) => {

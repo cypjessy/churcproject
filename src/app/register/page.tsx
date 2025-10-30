@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -18,11 +18,7 @@ import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2, CheckCircle, ArrowL
 import Link from 'next/link';
 
 // Enhanced validation schemas
-const phoneSchema = z.string()
-  .min(1, 'Phone number is required')
-  .min(10, 'Phone number must be at least 10 digits')
-  .max(15, 'Phone number is too long')
-  .regex(/^\+?[\d\s-()]+$/, 'Please enter a valid phone number');
+const phoneSchema = z.string().length(13, 'Invalid number. Should be +254 followed by 9 digits.');
 
 const nameSchema = z.string()
   .min(1, 'Name is required')
@@ -64,6 +60,11 @@ export default function RegisterPage() {
   const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<MemberFormValues>({
     resolver: zodResolver(memberSchema),
@@ -223,7 +224,7 @@ export default function RegisterPage() {
                           <FormLabel>Phone Number</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="e.g., +254 712 345 678"
+                              placeholder="e.g., +254712345678"
                               {...field}
                               onChange={(e) => {
                                 if (!e.target.value.startsWith('+254')) {
@@ -360,7 +361,7 @@ export default function RegisterPage() {
                 <span className="sr-only">Back to Home</span>
             </Button>
         </Link>
-        {firestore ? renderForm() : renderLoading()}
+        {isClient && firestore ? renderForm() : renderLoading()}
       </Card>
     </div>
   );
