@@ -42,6 +42,8 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
   const firestore = useFirestore();
   const { members, choirMembers } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [open, setOpen] = React.useState(false);
+
 
   const form = useForm<AddChoirMemberFormValues>({
     resolver: zodResolver(addChoirMemberSchema),
@@ -116,7 +118,7 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Select Member</FormLabel>
-                  <Popover>
+                  <Popover open={open} onOpenChange={setOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -147,7 +149,8 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
                                 value={member.name}
                                 key={member.id}
                                 onSelect={() => {
-                                    form.setValue("memberId", member.id)
+                                    form.setValue("memberId", member.id);
+                                    setOpen(false);
                                 }}
                                 >
                                 <Check

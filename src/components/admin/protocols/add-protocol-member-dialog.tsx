@@ -40,6 +40,7 @@ export function AddProtocolMemberDialog({ isOpen, onOpenChange }: AddProtocolMem
   const firestore = useFirestore();
   const { members, protocolMembers } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [open, setOpen] = React.useState(false);
 
   const form = useForm<AddProtocolMemberFormValues>({
     resolver: zodResolver(addProtocolMemberSchema),
@@ -111,14 +112,10 @@ export function AddProtocolMemberDialog({ isOpen, onOpenChange }: AddProtocolMem
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Select Member</FormLabel>
-                  <Popover>
+                  <Popover open={open} onOpenChange={setOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          className={cn("w-full justify-between", !field.value && "text-muted-foreground")}
-                        >
+                        <Button variant="outline" role="combobox" className={cn("w-full justify-between", !field.value && "text-muted-foreground")}>
                           {field.value ? availableMembers.find((member) => member.id === field.value)?.name : "Select a member"}
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
@@ -134,7 +131,10 @@ export function AddProtocolMemberDialog({ isOpen, onOpenChange }: AddProtocolMem
                                 <CommandItem
                                     value={member.name}
                                     key={member.id}
-                                    onSelect={() => form.setValue("memberId", member.id)}
+                                    onSelect={() => {
+                                        form.setValue("memberId", member.id);
+                                        setOpen(false);
+                                    }}
                                 >
                                 <Check className={cn("mr-2 h-4 w-4", member.id === field.value ? "opacity-100" : "opacity-0")}/>
                                 {member.name}

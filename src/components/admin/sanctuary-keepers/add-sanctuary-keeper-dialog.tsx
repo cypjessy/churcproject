@@ -40,6 +40,7 @@ export function AddSanctuaryKeeperDialog({ isOpen, onOpenChange }: AddSanctuaryK
   const firestore = useFirestore();
   const { members, sanctuaryKeepers } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [open, setOpen] = React.useState(false);
 
   const form = useForm<AddSanctuaryKeeperFormValues>({
     resolver: zodResolver(addSanctuaryKeeperSchema),
@@ -110,7 +111,7 @@ export function AddSanctuaryKeeperDialog({ isOpen, onOpenChange }: AddSanctuaryK
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Select Member</FormLabel>
-                  <Popover>
+                  <Popover open={open} onOpenChange={setOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button variant="outline" role="combobox" className={cn("w-full justify-between", !field.value && "text-muted-foreground")}>
@@ -129,7 +130,10 @@ export function AddSanctuaryKeeperDialog({ isOpen, onOpenChange }: AddSanctuaryK
                                 <CommandItem
                                     value={member.name}
                                     key={member.id}
-                                    onSelect={() => form.setValue("memberId", member.id)}
+                                    onSelect={() => {
+                                        form.setValue("memberId", member.id);
+                                        setOpen(false);
+                                    }}
                                 >
                                 <Check className={cn("mr-2 h-4 w-4", member.id === field.value ? "opacity-100" : "opacity-0")} />
                                 {member.name}

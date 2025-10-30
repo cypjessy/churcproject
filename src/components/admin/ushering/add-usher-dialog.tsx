@@ -41,6 +41,7 @@ export function AddUsherDialog({ isOpen, onOpenChange }: AddUsherDialogProps) {
   const firestore = useFirestore();
   const { members, ushers } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [open, setOpen] = React.useState(false);
 
   const form = useForm<AddUsherFormValues>({
     resolver: zodResolver(addUsherSchema),
@@ -111,7 +112,7 @@ export function AddUsherDialog({ isOpen, onOpenChange }: AddUsherDialogProps) {
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Select Member</FormLabel>
-                  <Popover>
+                  <Popover open={open} onOpenChange={setOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -134,7 +135,10 @@ export function AddUsherDialog({ isOpen, onOpenChange }: AddUsherDialogProps) {
                                 <CommandItem
                                     value={member.name}
                                     key={member.id}
-                                    onSelect={() => form.setValue("memberId", member.id)}
+                                    onSelect={() => {
+                                        form.setValue("memberId", member.id);
+                                        setOpen(false);
+                                    }}
                                 >
                                 <Check className={cn("mr-2 h-4 w-4", member.id === field.value ? "opacity-100" : "opacity-0")}/>
                                 {member.name}
