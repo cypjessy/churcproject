@@ -18,7 +18,7 @@ import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2, CheckCircle, ArrowL
 import Link from 'next/link';
 
 // Enhanced validation schemas
-const phoneSchema = z.string().length(13, 'Invalid number. Should be +254 followed by 9 digits.');
+const phoneSchema = z.string().length(13, 'Invalid number. Should be 13 characters including +254.');
 
 const nameSchema = z.string()
   .min(1, 'Name is required')

@@ -19,7 +19,7 @@ import Link from 'next/link';
 
 const appointmentSchema = z.object({
   name: z.string().min(1, 'Please enter your name.'),
-  phone: z.string().length(13, 'Invalid number. Should be +254 followed by 9 digits.'),
+  phone: z.string().length(13, 'Invalid number. Should be 13 characters including +254.'),
   reason: z.string().min(10, 'Please provide a brief reason for your appointment.'),
   requestedDate: z.string().min(1, 'Please suggest a preferred date and time.'),
 });
