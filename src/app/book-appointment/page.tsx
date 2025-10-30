@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -35,7 +36,7 @@ export default function BookAppointmentPage() {
     resolver: zodResolver(appointmentSchema),
     defaultValues: {
       name: '',
-      phone: '',
+      phone: '+254',
       reason: '',
       requestedDate: '',
     },

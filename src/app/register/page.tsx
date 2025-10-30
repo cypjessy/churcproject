@@ -69,7 +69,7 @@ export default function RegisterPage() {
     resolver: zodResolver(memberSchema),
     defaultValues: {
       name: '',
-      phone: '',
+      phone: '+254',
       email: '',
       gender: undefined,
       category: undefined,
@@ -349,4 +349,3 @@ export default function RegisterPage() {
     </div>
   );
 }
-
