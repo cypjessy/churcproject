@@ -308,7 +308,7 @@
         },
         "givingType": {
           "type": "string",
-          "description": "The category of the giving."
+          "description": "The category of the giving (e.g., Tithe, Offering)."
         },
         "date": {
           "type": "string",

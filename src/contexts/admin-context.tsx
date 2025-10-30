@@ -203,9 +203,6 @@ interface AdminStats {
   totalVisits: number;
   totalVisitors: number;
   unreadNewConverts: number;
-  totalGivings: number;
-  totalTithe: number;
-  totalOffering: number;
 }
 
 interface AdminContextType {
@@ -305,9 +302,6 @@ const defaultStats: AdminStats = {
   totalVisits: 0,
   totalVisitors: 0,
   unreadNewConverts: 0,
-  totalGivings: 0,
-  totalTithe: 0,
-  totalOffering: 0,
 };
 
 const departmentsList: Department[] = [
@@ -514,14 +508,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           setStats(prev => ({...prev, unreadNewConverts: docs.filter(d => !d.isContacted).length}));
       }},
       { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
-      { name: 'givings', setState: setGivings, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: (docs: DocumentData[]) => {
-          setStats(prev => ({
-              ...prev,
-              totalGivings: docs.reduce((sum, g) => sum + g.amount, 0),
-              totalTithe: docs.filter(g => g.givingType === 'Tithe').reduce((sum, g) => sum + g.amount, 0),
-              totalOffering: docs.filter(g => g.givingType === 'Offering').reduce((sum, g) => sum + g.amount, 0),
-          }));
-      }},
+      { name: 'givings', setState: setGivings, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'givingTypes', setState: setGivingTypes, queryBuilder: (ref: any) => query(ref, orderBy('name', 'asc')), calculateStats: () => {} },
       { name: 'messages', setState: setMessages, queryBuilder: (ref: any) => query(ref, orderBy('sentAt', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },

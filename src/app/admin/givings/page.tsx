@@ -106,6 +106,19 @@ export default function GivingsPage() {
         return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'KES' }).format(amount);
     }
 
+    const givingStats = useMemo(() => {
+        const typeTotals = givingTypes.map(type => {
+            const total = givings
+                .filter(g => g.givingType === type.name)
+                .reduce((sum, g) => sum + g.amount, 0);
+            return { name: type.name, total };
+        });
+        
+        const totalGivings = givings.reduce((sum, g) => sum + g.amount, 0);
+
+        return [{ name: 'Total Givings', total: totalGivings }, ...typeTotals];
+    }, [givings, givingTypes]);
+
     return (
         <div className="space-y-6">
             <ManageGivingTypesDialog isOpen={isManageTypesOpen} onOpenChange={setManageTypesOpen} />
@@ -121,9 +134,15 @@ export default function GivingsPage() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <StatCard title="Total Givings" value={formatCurrency(stats.totalGivings)} icon={Wallet} isLoading={isLoading} />
-                <StatCard title="Total Tithe" value={formatCurrency(stats.totalTithe)} icon={HandCoins} isLoading={isLoading} />
-                <StatCard title="Total Offering" value={formatCurrency(stats.totalOffering)} icon={HandCoins} isLoading={isLoading} />
+                 {givingStats.map(stat => (
+                    <StatCard 
+                        key={stat.name}
+                        title={stat.name} 
+                        value={formatCurrency(stat.total)} 
+                        icon={stat.name === 'Total Givings' ? Wallet : HandCoins} 
+                        isLoading={isLoading} 
+                    />
+                ))}
             </div>
 
             <Card>
