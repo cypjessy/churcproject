@@ -46,6 +46,7 @@ export function AddSecurityMemberDialog({ isOpen, onOpenChange }: AddSecurityMem
   });
 
   const availableMembers = React.useMemo(() => {
+    if (!securityMembers || !members) return [];
     const assignedMemberIds = new Set(securityMembers.map(sm => sm.memberId));
     return members.filter(m => !assignedMemberIds.has(m.id));
   }, [members, securityMembers]);

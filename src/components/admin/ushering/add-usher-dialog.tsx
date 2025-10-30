@@ -47,6 +47,7 @@ export function AddUsherDialog({ isOpen, onOpenChange }: AddUsherDialogProps) {
   });
 
   const availableMembers = React.useMemo(() => {
+    if (!ushers || !members) return [];
     const assignedMemberIds = new Set(ushers.map(u => u.memberId));
     return members.filter(m => !assignedMemberIds.has(m.id));
   }, [members, ushers]);

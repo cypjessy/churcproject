@@ -48,6 +48,7 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
   });
 
   const availableMembers = React.useMemo(() => {
+    if (!choirMembers || !members) return [];
     const assignedMemberIds = new Set(choirMembers.map(cm => cm.memberId));
     return members.filter(m => !assignedMemberIds.has(m.id));
   }, [members, choirMembers]);

@@ -46,6 +46,7 @@ export function AddProtocolMemberDialog({ isOpen, onOpenChange }: AddProtocolMem
   });
   
   const availableMembers = React.useMemo(() => {
+    if (!protocolMembers || !members) return [];
     const assignedMemberIds = new Set(protocolMembers.map(pm => pm.memberId));
     return members.filter(m => !assignedMemberIds.has(m.id));
   }, [members, protocolMembers]);

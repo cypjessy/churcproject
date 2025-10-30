@@ -46,6 +46,7 @@ export function AddSundaySchoolMemberDialog({ isOpen, onOpenChange }: AddSundayS
   });
 
   const availableMembers = React.useMemo(() => {
+    if (!sundaySchoolMembers || !members) return [];
     const assignedMemberIds = new Set(sundaySchoolMembers.map(sm => sm.memberId));
     return members.filter(m => !assignedMemberIds.has(m.id));
   }, [members, sundaySchoolMembers]);

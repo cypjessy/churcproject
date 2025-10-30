@@ -46,6 +46,7 @@ export function AddYouthMemberDialog({ isOpen, onOpenChange }: AddYouthMemberDia
   });
   
   const availableMembers = React.useMemo(() => {
+    if (!youthMembers || !members) return [];
     const assignedMemberIds = new Set(youthMembers.map(ym => ym.memberId));
     return members.filter(m => !assignedMemberIds.has(m.id));
   }, [members, youthMembers]);
