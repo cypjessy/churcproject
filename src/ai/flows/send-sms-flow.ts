@@ -3,7 +3,7 @@
 import 'dotenv/config';
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { collection, getDocs, getDoc, query, where, addDoc, serverTimestamp, doc, Firestore } from 'firebase/firestore';
+import { collection, getDocs, getDoc, query, where, addDoc, serverTimestamp, doc } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase/server-init';
 
 const SendSmsInputSchema = z.object({
@@ -27,27 +27,21 @@ const sendSmsFlow = ai.defineFlow(
     outputSchema: SendSmsOutputSchema,
   },
   async ({ recipients, message }) => {
-    let firestore: Firestore;
+    // Correctly initialize Firebase Admin SDK at the start.
+    // This will throw a clear error if the service key is not configured, stopping the flow.
+    const { firestore } = initializeFirebase();
+
+    // Now, we can safely proceed, knowing 'firestore' is a valid instance.
     try {
-      firestore = initializeFirebase().firestore;
-    } catch (e: any) {
-      const errorMessage = `Firebase initialization failed: ${e.message}. Please ensure your FIREBASE_SERVICE_ACCOUNT_KEY is set correctly.`;
-      console.error(errorMessage);
-      return { success: false, error: errorMessage };
-    }
+      if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
+        throw new Error("Africa's Talking API Key or Username is not configured in environment variables.");
+      }
+      
+      const phoneNumbers = new Set<string>();
 
-    if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
-      const errorMessage = "Africa's Talking API Key or Username is not configured in .env.local.";
-      console.error(errorMessage);
-      return { success: false, error: errorMessage };
-    }
-
-    const phoneNumbers = new Set<string>();
-
-    try {
       for (const recipient of recipients) {
         if (recipient.startsWith('+')) {
-            phoneNumbers.add(recipient);
+          phoneNumbers.add(recipient);
         } else if (recipient === 'all') {
           const membersSnapshot = await getDocs(collection(firestore, 'members'));
           membersSnapshot.forEach(doc => {
@@ -59,34 +53,34 @@ const sendSmsFlow = ai.defineFlow(
           const q = query(collection(firestore, 'members'), where('department', '==', departmentId));
           const membersSnapshot = await getDocs(q);
           membersSnapshot.forEach(doc => {
-              const phone = doc.data().phone;
-              if(phone) phoneNumbers.add(phone);
+            const phone = doc.data().phone;
+            if (phone) phoneNumbers.add(phone);
           });
         } else if (recipient.startsWith('homechurch:')) {
-            const homeChurchId = recipient.split(':')[1];
-            const hcDoc = await getDoc(doc(firestore, 'homeChurches', homeChurchId));
-            if (hcDoc.exists()) {
-                const members = hcDoc.data().members || [];
-                members.forEach((member: { phone: string; }) => {
-                    if (member.phone) phoneNumbers.add(member.phone);
-                });
-            }
+          const homeChurchId = recipient.split(':')[1];
+          const hcDoc = await getDoc(doc(firestore, 'homeChurches', homeChurchId));
+          if (hcDoc.exists()) {
+            const members = hcDoc.data().members || [];
+            members.forEach((member: { phone: string; }) => {
+              if (member.phone) phoneNumbers.add(member.phone);
+            });
+          }
         } else if (recipient.startsWith('member:')) {
           const memberId = recipient.split(':')[1];
           const memberDoc = await getDoc(doc(firestore, 'members', memberId));
           if (memberDoc.exists()) {
-              const phone = memberDoc.data().phone;
-              if (phone) phoneNumbers.add(phone);
+            const phone = memberDoc.data().phone;
+            if (phone) phoneNumbers.add(phone);
           }
         }
       }
 
       const uniquePhoneNumbers = Array.from(phoneNumbers);
-      
+
       if (uniquePhoneNumbers.length === 0) {
         throw new Error("No valid phone numbers found for the selected recipients.");
       }
-      
+
       const africastalking = require('africastalking')({
         apiKey: process.env.AFRICASTALKING_API_KEY,
         username: process.env.AFRICASTALKING_USERNAME,
@@ -94,12 +88,12 @@ const sendSmsFlow = ai.defineFlow(
 
       const sms = africastalking.SMS;
       const options = {
-          to: uniquePhoneNumbers,
-          message: message,
+        to: uniquePhoneNumbers,
+        message: message,
       };
 
       const response = await sms.send(options);
-      
+
       await addDoc(collection(firestore, 'messages'), {
         recipients,
         message,
