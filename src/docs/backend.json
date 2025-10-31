@@ -287,7 +287,7 @@
         },
         "department": {
           "type": "string",
-          "description": "The ID of the department the member belongs to (e.g., 'ushering', 'choir')."
+          "description": "The ID of the department or home church the member belongs to."
         },
         "createdAt": {
           "type": "string",
@@ -446,43 +446,6 @@
           "type": "string",
           "description": "The physical location or area of the home church."
         },
-        "members": {
-          "type": "array",
-          "description": "A list of members in the home church.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "phone": {
-                "type": "string"
-              },
-              "gender": {
-                "type": "string",
-                "enum": [
-                  "male",
-                  "female",
-                  "other"
-                ]
-              },
-              "category": {
-                "type": "string",
-                "enum": [
-                  "kid",
-                  "youth",
-                  "parent"
-                ]
-              }
-            },
-            "required": [
-              "name",
-              "phone",
-              "gender",
-              "category"
-            ]
-          }
-        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -493,7 +456,6 @@
         "groupName",
         "leaderName",
         "location",
-        "members",
         "createdAt"
       ]
     },

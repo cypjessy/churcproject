@@ -25,16 +25,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-
-interface HomeChurch {
-  id: string;
-  groupName: string;
-  leaderName: string;
-  location: string;
-  members: { name: string; phone: string; gender: string; category: string; }[];
-}
-
+} from "@/components/ui/alert-dialog";
+import { useAdmin } from '@/contexts/admin-context';
+import type { HomeChurch } from '@/contexts/admin-context';
 
 interface HomeChurchesListProps {
   data: HomeChurch[];
@@ -63,18 +56,17 @@ const MiniStatCard = ({ title, value, icon: Icon }: { title: string, value: numb
     </div>
 )
 
-const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: HomeChurch, isOpen: boolean, onEdit: (church: HomeChurch) => void, onDelete: (churchId: string) => void }) => {
+const HomeChurchCard = ({ homeChurch, members, isOpen, onEdit, onDelete }: { homeChurch: HomeChurch, members: any[], isOpen: boolean, onEdit: (church: HomeChurch) => void, onDelete: (churchId: string) => void }) => {
     
     const stats = useMemo(() => {
-        const members = homeChurch.members || [];
         const men = members.filter((m: any) => m.gender === 'male').length;
         const women = members.filter((m: any) => m.gender === 'female').length;
         const youthAndKids = members.filter((m: any) => m.category === 'youth' || m.category === 'kid').length;
         return { men, women, youthAndKids };
-    }, [homeChurch.members]);
+    }, [members]);
 
     return (
-        <Card className="mb-4 bg-card border-border overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20">
+        <Card className="mb-4 bg-card border-border overflow-hidden transition-all duration-300 hover:scale-[1.01] hover:shadow-xl">
              <div className="flex justify-between items-center p-4">
                 <CollapsibleTrigger asChild>
                     <div className="flex items-center gap-4 cursor-pointer flex-grow">
@@ -83,7 +75,7 @@ const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: 
                          </div>
                          <div>
                             <h4 className="font-bold text-foreground text-lg">{homeChurch.groupName}</h4>
-                            <p className="text-sm text-muted-foreground">{homeChurch.members?.length || 0} Members</p>
+                            <p className="text-sm text-muted-foreground">{members.length || 0} Members</p>
                          </div>
                     </div>
                 </CollapsibleTrigger>
@@ -122,7 +114,7 @@ const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: 
                           <AlertDialogHeader>
                               <AlertDialogTitle>Delete {homeChurch.groupName}?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                  This action cannot be undone and will permanently delete this home church group.
+                                  This action cannot be undone and will permanently delete this home church group. Any members will be marked as unassigned.
                               </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -151,8 +143,8 @@ const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: 
 
                     <h4 className="font-medium text-foreground mb-3 text-md border-t border-border pt-4">Member List</h4>
                     <div className="space-y-2">
-                        {homeChurch.members && homeChurch.members.length > 0 ? (
-                            homeChurch.members.map((member: any, index: number) => (
+                        {members && members.length > 0 ? (
+                            members.map((member: any, index: number) => (
                                 <div key={index} className="flex flex-col sm:flex-row justify-between sm:items-center p-3 rounded-lg hover:bg-accent">
                                     <div className="flex items-center gap-3">
                                         <div className={`h-8 w-8 rounded-full flex items-center justify-center ${
@@ -179,7 +171,7 @@ const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: 
                                 </div>
                             ))
                         ) : (
-                            <p className="text-center text-muted-foreground py-4">This group has no members listed.</p>
+                            <p className="text-center text-muted-foreground py-4">This group has no members yet.</p>
                         )}
                     </div>
                  </div>
@@ -191,10 +183,15 @@ const HomeChurchCard = ({ homeChurch, isOpen, onEdit, onDelete }: { homeChurch: 
 
 export function HomeChurchesTable({ data, onEdit, onDelete }: HomeChurchesListProps) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const { members } = useAdmin();
 
   const handleToggle = (id: string) => {
     setOpenId(prevId => (prevId === id ? null : id));
   };
+  
+  const getMembersForChurch = (churchId: string) => {
+    return members.filter(m => m.department === `homechurch:${churchId}`);
+  }
 
   return (
     <div>
@@ -211,6 +208,7 @@ export function HomeChurchesTable({ data, onEdit, onDelete }: HomeChurchesListPr
                 <Collapsible key={homeChurch.id} open={openId === homeChurch.id} onOpenChange={() => handleToggle(homeChurch.id)}>
                     <HomeChurchCard
                         homeChurch={homeChurch}
+                        members={getMembersForChurch(homeChurch.id)}
                         isOpen={openId === homeChurch.id}
                         onEdit={onEdit}
                         onDelete={onDelete}
