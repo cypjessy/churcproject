@@ -20,6 +20,7 @@ import { SocialsModal } from '@/components/socials-modal';
 import { useRouter } from 'next/navigation';
 import { MotionSection } from '@/components/motion-section';
 import { GallerySection } from '@/components/home/gallery-section';
+import { MinistryChatBubble } from '@/components/ministry-chat-bubble';
 
 export default function Home() {
   const { givingModal, openGivingModal, handleOpenChange: handleGivingModalChange } = useGivingModal();
@@ -68,6 +69,8 @@ export default function Home() {
         open={isSocialsModalOpen}
         onOpenChange={handleSocialsModalChange}
       />
+
+      <MinistryChatBubble onPlanVisitClick={openVisitSheet} />
       
       <main className="min-h-screen">
         <HeroSection onPlanVisitClick={openVisitSheet} onWatchOnlineClick={openSocialsModal} />
