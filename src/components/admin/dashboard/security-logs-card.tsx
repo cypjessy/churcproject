@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -18,16 +19,32 @@ export function SecurityLogsCard() {
       return null;
     }
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const recentLogs = logs.filter(log => log.type === 'auth' && (log.action === 'login' || log.action === 'failed-login'));
     
-    const successfulLogins = recentLogs.filter(log => log.action === 'login' && log.timestamp && log.timestamp.toDate() >= twentyFourHoursAgo);
-    const failedLogins = recentLogs.filter(log => log.action === 'failed-login' && log.timestamp && log.timestamp.toDate() >= twentyFourHoursAgo);
+    const recentAuthLogs = logs.filter(log => 
+        log.type === 'auth' && 
+        (log.action === 'login' || log.action === 'failed-login')
+    );
+    
+    const successfulLogins = recentAuthLogs.filter(log => 
+        log.action === 'login' && 
+        log.timestamp && 
+        log.timestamp.toDate() >= twentyFourHoursAgo
+    );
+    
+    const failedLoginsLast24h = recentAuthLogs.filter(log => 
+        log.action === 'failed-login' && 
+        log.timestamp && 
+        log.timestamp.toDate() >= twentyFourHoursAgo
+    );
+
+    const recentFailedLogins = logs.filter(log => 
+        log.type === 'auth' && log.action === 'failed-login'
+    ).slice(0, 10);
 
     return {
-      logins: successfulLogins,
-      failedLogins: failedLogins,
-      risks: 0, 
-      allSecurityEvents: recentLogs
+      successfulLogins,
+      failedLoginsLast24h,
+      recentFailedLogins
     };
   }, [logs, isDataLoading]);
 
@@ -47,7 +64,7 @@ export function SecurityLogsCard() {
     );
   }
 
-  const { logins, failedLogins, risks, allSecurityEvents } = securityData;
+  const { successfulLogins, failedLoginsLast24h, recentFailedLogins } = securityData;
 
   return (
     <Card className="bg-card border-border h-full flex flex-col">
@@ -62,42 +79,36 @@ export function SecurityLogsCard() {
                     <ShieldCheck className="h-4 w-4" />
                     <span>Successful Logins (24h)</span>
                 </div>
-                <p className="text-2xl font-bold mt-1">{logins?.length || 0}</p>
+                <p className="text-2xl font-bold mt-1">{successfulLogins?.length || 0}</p>
             </div>
             <div className="bg-destructive/10 border border-destructive/20 p-4 rounded-lg">
                 <div className="flex items-center gap-2 text-sm text-destructive">
                     <AlertTriangle className="h-4 w-4" />
                     <span>Failed Logins (24h)</span>
                 </div>
-                 <p className="text-2xl font-bold mt-1 text-destructive">{failedLogins.length + risks}</p>
+                 <p className="text-2xl font-bold mt-1 text-destructive">{failedLoginsLast24h.length}</p>
             </div>
         </div>
 
-        <h4 className="text-sm font-medium text-muted-foreground mb-2">Recent Security Events</h4>
+        <h4 className="text-sm font-medium text-muted-foreground mb-2">Recent Failed Login Attempts</h4>
         <ScrollArea className="flex-grow pr-4 -mr-4 h-48">
           <div className="space-y-4">
-            {allSecurityEvents && allSecurityEvents.length > 0 ? (
-              allSecurityEvents.slice(0, 10).map((log) => {
-                const isFailed = log.action === 'failed-login';
-                return (
-                  <div key={log.id} className={cn("flex items-center gap-3 p-2 rounded-md", isFailed && "bg-destructive/10")}>
-                    {isFailed ? (
-                        <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0" />
-                    ) : (
-                        <ShieldCheck className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                    )}
+            {recentFailedLogins && recentFailedLogins.length > 0 ? (
+              recentFailedLogins.map((log) => (
+                  <div key={log.id} className="flex items-center gap-3 p-2 rounded-md bg-destructive/10">
+                    <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0" />
                     <div className="flex-grow overflow-hidden">
-                      <p className={cn("text-sm font-medium truncate", isFailed ? "text-destructive" : "text-foreground")}>{log.description}</p>
+                      <p className="text-sm font-medium truncate text-destructive">{log.description}</p>
                       <p className="text-xs text-muted-foreground">
                         {log.timestamp ? formatDistanceToNow(log.timestamp.toDate(), { addSuffix: true }) : 'a while ago'}
                       </p>
                     </div>
                   </div>
                 )
-              })
+              )
             ) : (
               <div className="text-center text-sm text-muted-foreground py-8">
-                No recent security events.
+                No failed login attempts recently.
               </div>
             )}
           </div>
@@ -106,3 +117,4 @@ export function SecurityLogsCard() {
     </Card>
   );
 }
+
