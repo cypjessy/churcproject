@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo, useState } from 'react';
@@ -9,6 +10,7 @@ import { FileText, Calendar, User, GitBranch, ArrowRight, Shield, HandCoins, Hom
 import { formatDetailedDate } from '@/lib/date-utils';
 import type { Log } from '@/contexts/admin-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from '@/lib/utils';
 
 const logTypeConfig = {
     auth: { icon: Shield, label: 'Auth' },
@@ -33,6 +35,7 @@ const getLogActionVariant = (action: string) => {
         case 'create': return 'default';
         case 'update': return 'secondary';
         case 'delete': return 'destructive';
+        case 'failed-login': return 'destructive';
         case 'login':
         case 'sms_sent':
         default: return 'outline';
@@ -110,14 +113,21 @@ export default function LogsPage() {
                         <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
                             {filteredLogs.map((log) => {
                                 const LogIcon = getLogIcon(log.type);
+                                const isFailedLogin = log.action === 'failed-login';
                                 return (
-                                    <div key={log.id} className="border p-4 rounded-lg bg-background flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                    <div 
+                                        key={log.id} 
+                                        className={cn(
+                                            "border p-4 rounded-lg bg-background flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3",
+                                            isFailedLogin && "border-destructive/30 bg-destructive/5"
+                                        )}
+                                    >
                                         <div className="flex items-center gap-4">
                                             <div className="bg-accent p-3 rounded-full">
-                                                <LogIcon className="h-5 w-5 text-muted-foreground" />
+                                                <LogIcon className={cn("h-5 w-5 text-muted-foreground", isFailedLogin && "text-destructive")} />
                                             </div>
                                             <div>
-                                                <p className="text-foreground font-medium">{log.description}</p>
+                                                <p className={cn("text-foreground font-medium", isFailedLogin && "text-destructive")}>{log.description}</p>
                                                 <div className="text-xs text-muted-foreground flex items-center gap-2 mt-1 flex-wrap">
                                                     <Calendar className="h-3 w-3" />
                                                     <span>{formatDetailedDate(log.timestamp)}</span>
