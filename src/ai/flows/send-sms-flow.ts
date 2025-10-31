@@ -2,7 +2,7 @@
 import 'dotenv/config';
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { collection, getDocs, getDoc, query, where, addDoc, serverTimestamp, doc } from 'firebase/firestore';
+import { collection, getDocs, getDoc, query, where, addDoc, serverTimestamp, doc, Firestore } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase/server-init';
 
 const SendSmsInputSchema = z.object({
@@ -26,13 +26,14 @@ const sendSmsFlow = ai.defineFlow(
     outputSchema: SendSmsOutputSchema,
   },
   async ({ recipients, message }) => {
-    let firestore;
+    let firestore: Firestore;
     try {
+      // Attempt to initialize Firebase Admin SDK
       firestore = initializeFirebase().firestore;
     } catch (e: any) {
-        const errorMessage = `Firebase initialization failed: ${e.message}. Please ensure your FIREBASE_SERVICE_ACCOUNT_KEY is set correctly in .env.local.`;
-        console.error(errorMessage);
-        return { success: false, error: errorMessage };
+      const errorMessage = `Firebase initialization failed: ${e.message}. Please ensure your FIREBASE_SERVICE_ACCOUNT_KEY is set correctly in your environment variables.`;
+      console.error(errorMessage);
+      return { success: false, error: errorMessage };
     }
 
     const phoneNumbers = new Set<string>();
@@ -40,7 +41,7 @@ const sendSmsFlow = ai.defineFlow(
     try {
       // Check for Africa's Talking credentials first
       if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
-        throw new Error("Africa's Talking API Key or Username is not configured in environment variables.");
+        throw new Error("Africa's Talking API Key or Username is not configured in your environment variables.");
       }
 
       for (const recipient of recipients) {
@@ -125,18 +126,20 @@ const sendSmsFlow = ai.defineFlow(
       console.error('Error in sendSmsFlow:', error);
       const errorMessage = error.message || 'An unknown error occurred while sending SMS.';
       
-      // Log failure to Firestore
-      try {
-        await addDoc(collection(firestore, 'messages'), {
-          recipients,
-          message,
-          sentAt: serverTimestamp(),
-          recipientCount: Array.from(phoneNumbers).length,
-          status: 'Failed',
-          error: errorMessage,
-        });
-      } catch (loggingError: any) {
-        console.error("Failed to log error to Firestore:", loggingError);
+      // Log failure to Firestore, now safely using the initialized firestore instance
+      if (firestore) {
+        try {
+          await addDoc(collection(firestore, 'messages'), {
+            recipients,
+            message,
+            sentAt: serverTimestamp(),
+            recipientCount: Array.from(phoneNumbers).length,
+            status: 'Failed',
+            error: errorMessage,
+          });
+        } catch (loggingError: any) {
+          console.error("Failed to log error to Firestore:", loggingError);
+        }
       }
 
       return { success: false, error: errorMessage };
