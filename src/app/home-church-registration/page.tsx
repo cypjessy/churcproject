@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, User, Home, CheckCircle, Users, Phone, MapPin, ArrowLeft, Mail } from 'lucide-react';
+import { Loader2, User, Home, CheckCircle, Users, Phone, MapPin, ArrowLeft, Mail, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { HomeChurch } from '@/contexts/admin-context';
