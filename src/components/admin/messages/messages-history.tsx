@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -58,21 +59,21 @@ export function MessagesHistory() {
   const renderMessageList = (messageList: any[]) => {
     if (isLoading) {
       return (
-        <div className="space-y-4">
-          {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-48 w-full" />)}
         </div>
       );
     }
     if (messageList && messageList.length > 0) {
       return (
-        <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {messageList.map((msg) => {
             return (
-              <Card key={msg.id} className="bg-background">
-                <CardContent className="p-4">
+              <Card key={msg.id} className="bg-background flex flex-col">
+                <CardContent className="p-4 flex-grow">
                   <div className="flex justify-between items-start mb-3">
-                    <p className="text-muted-foreground italic text-sm max-w-[80%]">"{msg.message}"</p>
-                    <Badge variant={msg.status === 'Sent' ? 'default' : 'destructive'} className="capitalize">{msg.status}</Badge>
+                    <p className="text-muted-foreground italic text-sm">"{msg.message}"</p>
+                    <Badge variant={msg.status === 'Sent' ? 'default' : 'destructive'} className="capitalize shrink-0">{msg.status}</Badge>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap border-t border-border pt-3">
                     <span className="text-xs font-semibold text-muted-foreground">To:</span>
@@ -87,7 +88,7 @@ export function MessagesHistory() {
                     })}
                   </div>
                 </CardContent>
-                <CardFooter className="p-4 pt-0 text-xs text-muted-foreground flex justify-end items-center gap-2">
+                <CardFooter className="p-4 pt-0 text-xs text-muted-foreground flex justify-end items-center gap-2 mt-auto">
                   <Calendar className="h-3 w-3" />
                   <span>{formatDetailedDate(msg.sentAt)}</span>
                 </CardFooter>
@@ -113,7 +114,7 @@ export function MessagesHistory() {
       </CardHeader>
       <CardContent>
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 mb-4">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5 mb-4">
             <TabsTrigger value="all">All</TabsTrigger>
             <TabsTrigger value="broadcast">Broadcast</TabsTrigger>
             <TabsTrigger value="departments">Departments</TabsTrigger>
