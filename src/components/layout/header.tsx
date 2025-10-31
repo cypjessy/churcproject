@@ -8,12 +8,10 @@ import { cn } from '@/lib/utils';
 import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { AdminLoginDialog } from '@/components/admin/admin-login-dialog';
 import { MainSidebar } from './main-sidebar'; // Import the new component
 
 export function Header() {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [isLoginDialogOpen, setLoginDialogOpen] = React.useState(false);
   const { user } = useUser();
   const auth = useAuth();
   const router = useRouter();
@@ -23,7 +21,7 @@ export function Header() {
     if (user) {
       router.push('/admin');
     } else {
-      setLoginDialogOpen(true);
+      router.push('/admin/login');
     }
     setIsOpen(false);
   };
@@ -43,10 +41,6 @@ export function Header() {
 
   return (
     <>
-      <AdminLoginDialog
-        open={isLoginDialogOpen}
-        onOpenChange={setLoginDialogOpen}
-      />
       <header
         className={cn(
           'fixed w-full top-0 z-50 transition-all duration-300 bg-transparent border-b-transparent'

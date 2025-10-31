@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -395,7 +394,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         userId: user.uid
       });
       await firebaseSignOut(auth);
-      router.push('/');
+      router.push('/admin/login');
     } catch (error) {
       console.error('Error signing out:', error);
     }
@@ -404,18 +403,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const toggleSidebar = useCallback(() => {
     setSidebarOpen(prev => !prev);
   }, []);
-
-  useEffect(() => {
-    const isAdminPage = pathname.startsWith('/admin');
-    
-    if (!isAuthLoading && !user && isAdminPage) {
-      router.push('/');
-    }
-
-    if (user && !isAdminPage) {
-      handleSignOut();
-    }
-  }, [user, isAuthLoading, pathname, router, handleSignOut]);
 
   useEffect(() => {
     setSidebarOpen(isDesktop);
@@ -648,15 +635,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setAddProtocolMemberDialogOpen,
   };
   
-  if (isAuthLoading) {
+  const isLoginPage = pathname === '/admin/login';
+  
+  if (isAuthLoading && !isLoginPage) {
     return <ChurchLoader message="Authenticating..." />;
   }
 
-  if (!user && pathname.startsWith('/admin')) {
-     return <ChurchLoader message="Redirecting..." />;
-  }
-
-  if (isLoading) {
+  // No loader on login page
+  if (isLoading && !isLoginPage) {
     return <ChurchLoader message="Verifying permissions..." />;
   }
 

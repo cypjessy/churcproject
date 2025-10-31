@@ -9,6 +9,9 @@ import { ThemeProvider } from '@/contexts/theme-context';
 import { CommandMenu } from '@/components/ui/command-menu';
 import { SessionProvider } from '@/contexts/session-context';
 import { AnalyticsProvider } from '@/contexts/analytics-context';
+import { useUser } from '@/firebase';
+import { useRouter, usePathname } from 'next/navigation';
+import ChurchLoader from '@/components/ChurchLoader';
 
 // Loading component for initial suspense
 function AdminLayoutLoading() {
@@ -47,12 +50,30 @@ function AdminLayoutLoading() {
 // Client-only wrapper to prevent hydration mismatch from ThemeProvider
 function ClientOnly({ children }: { children: React.ReactNode }) {
   const [hasMounted, setHasMounted] = useState(false);
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
 
-  if (!hasMounted) {
+  useEffect(() => {
+    if (hasMounted && !isUserLoading && !user && pathname !== '/admin/login') {
+      router.replace('/admin/login');
+    }
+  }, [hasMounted, isUserLoading, user, pathname, router]);
+
+  if (!hasMounted || (isUserLoading && pathname !== '/admin/login')) {
+    return <AdminLayoutLoading />;
+  }
+
+  if (!user && pathname !== '/admin/login') {
+    return <AdminLayoutLoading />;
+  }
+
+  if (user && pathname === '/admin/login') {
+    router.replace('/admin/dashboard');
     return <AdminLayoutLoading />;
   }
 
@@ -65,6 +86,8 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const isLoginPage = pathname === '/admin/login';
 
   return (
     <ClientOnly>
@@ -75,53 +98,57 @@ export default function AdminLayout({
           enableSystem
           disableTransitionOnChange={false}
         >
-          <SessionProvider>
-            <AnalyticsProvider>
-              <AdminProvider>
-                {/* Global background with premium gradient */}
-                <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 dark:from-slate-900 dark:via-blue-950/30 dark:to-purple-950/20">
-                  <AdminLayoutClient>
-                    {children}
-                  </AdminLayoutClient>
-                  
-                  {/* Global Command Menu */}
-                  <CommandMenu />
-                  
-                  {/* Global Background Decorations */}
-                  <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-                    {/* Animated gradient orbs */}
-                    <div className="absolute -top-40 -right-32 w-96 h-96 bg-gradient-to-r from-blue-200/40 to-purple-200/40 dark:from-blue-800/10 dark:to-purple-800/10 rounded-full blur-3xl animate-pulse-slow"></div>
-                    <div className="absolute -bottom-40 -left-32 w-96 h-96 bg-gradient-to-r from-green-200/40 to-cyan-200/40 dark:from-green-800/10 dark:to-cyan-800/10 rounded-full blur-3xl animate-pulse-slow delay-1000"></div>
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-slate-200/20 to-slate-300/20 dark:from-slate-700/10 dark:to-slate-600/10 rounded-full blur-3xl"></div>
-                    
-                    {/* Grid pattern overlay */}
-                    <div 
-                      className="absolute inset-0 opacity-20 dark:opacity-10"
-                      style={{
-                        backgroundImage: `
-                          linear-gradient(rgba(100, 100, 100, 0.1) 1px, transparent 1px),
-                          linear-gradient(90deg, rgba(100, 100, 100, 0.1) 1px, transparent 1px)
-                        `,
-                        backgroundSize: '50px 50px',
-                      }}
-                    ></div>
-                  </div>
-
-                  {/* Performance Monitoring */}
-                  {process.env.NODE_ENV === 'development' && (
-                    <div className="fixed bottom-4 left-4 z-50">
-                      <div className="bg-black/80 text-white text-xs px-2 py-1 rounded-lg backdrop-blur-sm">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                          <span>Admin Panel</span>
-                        </div>
+           {isLoginPage ? (
+              children
+            ) : (
+              <SessionProvider>
+                <AnalyticsProvider>
+                  <AdminProvider>
+                    {/* Global background with premium gradient */}
+                    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 dark:from-slate-900 dark:via-blue-950/30 dark:to-purple-950/20">
+                      <AdminLayoutClient>
+                        {children}
+                      </AdminLayoutClient>
+                      
+                      {/* Global Command Menu */}
+                      <CommandMenu />
+                      
+                      {/* Global Background Decorations */}
+                      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+                        {/* Animated gradient orbs */}
+                        <div className="absolute -top-40 -right-32 w-96 h-96 bg-gradient-to-r from-blue-200/40 to-purple-200/40 dark:from-blue-800/10 dark:to-purple-800/10 rounded-full blur-3xl animate-pulse-slow"></div>
+                        <div className="absolute -bottom-40 -left-32 w-96 h-96 bg-gradient-to-r from-green-200/40 to-cyan-200/40 dark:from-green-800/10 dark:to-cyan-800/10 rounded-full blur-3xl animate-pulse-slow delay-1000"></div>
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-slate-200/20 to-slate-300/20 dark:from-slate-700/10 dark:to-slate-600/10 rounded-full blur-3xl"></div>
+                        
+                        {/* Grid pattern overlay */}
+                        <div 
+                          className="absolute inset-0 opacity-20 dark:opacity-10"
+                          style={{
+                            backgroundImage: `
+                              linear-gradient(rgba(100, 100, 100, 0.1) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(100, 100, 100, 0.1) 1px, transparent 1px)
+                            `,
+                            backgroundSize: '50px 50px',
+                          }}
+                        ></div>
                       </div>
+
+                      {/* Performance Monitoring */}
+                      {process.env.NODE_ENV === 'development' && (
+                        <div className="fixed bottom-4 left-4 z-50">
+                          <div className="bg-black/80 text-white text-xs px-2 py-1 rounded-lg backdrop-blur-sm">
+                            <div className="flex items-center gap-2">
+                              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                              <span>Admin Panel</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              </AdminProvider>
-            </AnalyticsProvider>
-          </SessionProvider>
+                  </AdminProvider>
+                </AnalyticsProvider>
+              </SessionProvider>
+            )}
         </ThemeProvider>
       </MotionConfig>
     </ClientOnly>
