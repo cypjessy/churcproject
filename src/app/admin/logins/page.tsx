@@ -59,7 +59,7 @@ const departments = [
 const LoginCard = ({ login }: { login: any }) => (
     <Card className="bg-card border transition-shadow hover:shadow-md">
         <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
                     <div className="bg-accent p-3 rounded-full">
                         <User className="h-5 w-5 text-muted-foreground" />
@@ -74,7 +74,7 @@ const LoginCard = ({ login }: { login: any }) => (
                 </div>
                  <AlertDialog>
                     <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive flex-shrink-0 -mt-1">
                             <Trash2 className="h-4 w-4" />
                         </Button>
                     </AlertDialogTrigger>
@@ -96,7 +96,7 @@ const LoginCard = ({ login }: { login: any }) => (
                     </AlertDialogContent>
                 </AlertDialog>
             </div>
-             <div className="flex items-center gap-4 pt-3 border-t border-border">
+             <div className="flex items-center gap-2 flex-wrap pt-3 border-t border-border">
                 <Badge variant={login.role === 'superadmin' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5 capitalize">
                     <ShieldCheck className="h-3 w-3" />
                     {login.role}
@@ -206,7 +206,7 @@ export default function LoginsPage() {
                             </FormItem>
                         )}
                     />
-                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField
                             control={form.control}
                             name="email"
@@ -240,7 +240,7 @@ export default function LoginsPage() {
                             )}
                         />
                     </div>
-                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField
                             control={form.control}
                             name="role"
