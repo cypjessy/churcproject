@@ -29,10 +29,18 @@ const sendSmsFlow = ai.defineFlow(
   async ({ recipients, message }) => {
     let firestore: Firestore;
     try {
-      const firebase = initializeFirebase();
-      firestore = firebase.firestore;
+      // Step 1: Initialize Firebase and get the Firestore instance.
+      // This is the most critical part. If this fails, the flow stops.
+      firestore = initializeFirebase().firestore;
     } catch (e: any) {
       const errorMessage = `Firebase initialization failed: ${e.message}. Please ensure your FIREBASE_SERVICE_ACCOUNT_KEY is set correctly.`;
+      console.error(errorMessage);
+      return { success: false, error: errorMessage };
+    }
+
+    // Step 2: Check for Africa's Talking credentials.
+    if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
+      const errorMessage = "Africa's Talking API Key or Username is not configured in .env.local.";
       console.error(errorMessage);
       return { success: false, error: errorMessage };
     }
@@ -40,10 +48,7 @@ const sendSmsFlow = ai.defineFlow(
     const phoneNumbers = new Set<string>();
 
     try {
-      if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
-        throw new Error("Africa's Talking API Key or Username is not configured.");
-      }
-
+      // Step 3: Gather all phone numbers from the different recipient types.
       for (const recipient of recipients) {
         if (recipient.startsWith('+')) {
             phoneNumbers.add(recipient);
@@ -55,7 +60,8 @@ const sendSmsFlow = ai.defineFlow(
           });
         } else if (recipient.startsWith('department:')) {
           const departmentId = recipient.split(':')[1];
-          const membersSnapshot = await getDocs(query(collection(firestore, 'members'), where('department', '==', departmentId)));
+          const q = query(collection(firestore, 'members'), where('department', '==', departmentId));
+          const membersSnapshot = await getDocs(q);
           membersSnapshot.forEach(doc => {
               const phone = doc.data().phone;
               if(phone) phoneNumbers.add(phone);
@@ -82,16 +88,16 @@ const sendSmsFlow = ai.defineFlow(
       const uniquePhoneNumbers = Array.from(phoneNumbers);
       
       if (uniquePhoneNumbers.length === 0) {
-        throw new Error("No valid recipients found for the selected options.");
+        throw new Error("No valid phone numbers found for the selected recipients.");
       }
       
+      // Step 4: Send the SMS via Africa's Talking.
       const africastalking = require('africastalking')({
         apiKey: process.env.AFRICASTALKING_API_KEY,
         username: process.env.AFRICASTALKING_USERNAME,
       });
 
       const sms = africastalking.SMS;
-      
       const options = {
           to: uniquePhoneNumbers,
           message: message,
@@ -99,6 +105,7 @@ const sendSmsFlow = ai.defineFlow(
 
       const response = await sms.send(options);
       
+      // Step 5: Log the successful message.
       await addDoc(collection(firestore, 'messages'), {
         recipients,
         message,
@@ -111,6 +118,7 @@ const sendSmsFlow = ai.defineFlow(
       return { success: true };
 
     } catch (error: any) {
+      // Step 6: Catch any errors from steps 3-5 and log them.
       console.error('Error in sendSmsFlow:', error);
       const errorMessage = error.message || 'An unknown error occurred while sending SMS.';
       
