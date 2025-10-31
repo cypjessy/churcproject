@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -32,6 +33,7 @@ import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const allNavigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, role: ['superadmin'] },
@@ -143,40 +145,42 @@ export function AdminSidebar() {
           </h1>
       </div>
       
-      <nav className="flex flex-1 flex-col px-4 py-4">
-        <ul className="flex-1 space-y-1">
-            {navigation.map((item) => (
-                item && <li key={item.name}>
-                    {item.children && currentUserRole?.role === 'superadmin' ? (
-                        <Collapsible open={openCollapsibles[item.name]} onOpenChange={() => toggleCollapsible(item.name)}>
-                            <CollapsibleTrigger className="w-full">
-                                <div
-                                    className={cn(
-                                        'group flex items-center gap-x-3 rounded-lg p-3 text-sm font-medium transition-all duration-200 w-full',
-                                        openCollapsibles[item.name] ? 'text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                                    )}
-                                >
-                                    <item.icon className="h-5 w-5 shrink-0" />
-                                    <span className="flex-1 text-left">{item.name}</span>
-                                    <ChevronDown className={cn("h-4 w-4 transition-transform", openCollapsibles[item.name] && "rotate-180")} />
-                                </div>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent className="pl-6 space-y-1 data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden">
-                                {item.children.map(child => {
-                                    const isChildActive = pathname.startsWith(child.href);
-                                    return (
-                                        <NavLink key={child.name} item={child} isActive={isChildActive} onClick={handleLinkClick} />
-                                    );
-                                })}
-                            </CollapsibleContent>
-                        </Collapsible>
-                    ) : (
-                       (item.role?.includes(currentUserRole?.role || '') || !item.role) && <NavLink item={item} isActive={pathname === item.href} onClick={handleLinkClick} />
-                    )}
-                </li>
-            ))}
-        </ul>
-        <div className="mt-auto px-2 pb-2">
+      <nav className="flex flex-1 flex-col px-4 py-4 overflow-hidden">
+        <ScrollArea className="flex-1">
+          <ul className="space-y-1">
+              {navigation.map((item) => (
+                  item && <li key={item.name}>
+                      {item.children && currentUserRole?.role === 'superadmin' ? (
+                          <Collapsible open={openCollapsibles[item.name]} onOpenChange={() => toggleCollapsible(item.name)}>
+                              <CollapsibleTrigger className="w-full">
+                                  <div
+                                      className={cn(
+                                          'group flex items-center gap-x-3 rounded-lg p-3 text-sm font-medium transition-all duration-200 w-full',
+                                          openCollapsibles[item.name] ? 'text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                                      )}
+                                  >
+                                      <item.icon className="h-5 w-5 shrink-0" />
+                                      <span className="flex-1 text-left">{item.name}</span>
+                                      <ChevronDown className={cn("h-4 w-4 transition-transform", openCollapsibles[item.name] && "rotate-180")} />
+                                  </div>
+                              </CollapsibleTrigger>
+                              <CollapsibleContent className="pl-6 space-y-1 data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden">
+                                  {item.children.map(child => {
+                                      const isChildActive = pathname.startsWith(child.href);
+                                      return (
+                                          <NavLink key={child.name} item={child} isActive={isChildActive} onClick={handleLinkClick} />
+                                      );
+                                  })}
+                              </CollapsibleContent>
+                          </Collapsible>
+                      ) : (
+                        (item.role?.includes(currentUserRole?.role || '') || !item.role) && <NavLink item={item} isActive={pathname === item.href} onClick={handleLinkClick} />
+                      )}
+                  </li>
+              ))}
+          </ul>
+        </ScrollArea>
+        <div className="mt-auto shrink-0 px-2 pt-4">
             <Button 
             variant="ghost" 
             className="w-full justify-start text-red-400 hover:bg-red-500/10 hover:text-red-300"
