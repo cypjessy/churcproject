@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -168,7 +167,7 @@ export default function LoginsPage() {
 
       toast({ title: 'Admin User Created', description: `Successfully created admin user: ${user.email}` });
       form.reset();
-      refetch();
+      // refetch is not needed due to live listener
     } catch (error: any) {
        let errorMessage = error.message;
         if (error.code === 'auth/email-already-in-use') {
@@ -304,9 +303,6 @@ export default function LoginsPage() {
             <CardTitle>Specialized Logins</CardTitle>
             <CardDescription>List of department leaders and other specialized role accounts.</CardDescription>
           </div>
-          <Button variant="ghost" size="icon" onClick={refetch} disabled={isLoading}>
-            <RefreshCw className={cn("h-5 w-5", isLoading && "animate-spin")} />
-          </Button>
         </CardHeader>
         <CardContent>
            {isLoading ? (

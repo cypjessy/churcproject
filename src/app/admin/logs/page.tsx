@@ -1,9 +1,7 @@
-
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { useCollection, useFirestore } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -54,15 +52,8 @@ const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, valu
 );
 
 export default function LogsPage() {
-    const firestore = useFirestore();
+    const { logs, isDataLoading } = useAdmin();
     const [activeTab, setActiveTab] = useState('all');
-
-    const logsQuery = useMemo(() => {
-        if (!firestore) return null;
-        return query(collection(firestore, 'logs'), orderBy('timestamp', 'desc'));
-    }, [firestore]);
-
-    const { data: logs, isLoading } = useCollection<Log>(logsQuery);
 
     const logStats = useMemo(() => {
         if (!logs) return { total: 0, auth: 0, member: 0, appointment: 0, visit: 0 };
@@ -76,8 +67,9 @@ export default function LogsPage() {
     }, [logs]);
 
     const filteredLogs = useMemo(() => {
+        if (!logs) return [];
         if (activeTab === 'all') return logs;
-        return logs?.filter(log => log.type === activeTab);
+        return logs.filter(log => log.type === activeTab);
     }, [logs, activeTab]);
     
     const filterTabs = ['all', 'auth', 'member', 'appointment', 'visit', 'department', 'giving', 'event', 'sermon', 'homechurch'];
@@ -92,11 +84,11 @@ export default function LogsPage() {
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <StatCard title="Total Logs" value={logStats.total} icon={FileText} isLoading={isLoading} />
-                <StatCard title="Auth Events" value={logStats.auth} icon={Shield} isLoading={isLoading} />
-                <StatCard title="Member Activity" value={logStats.member} icon={User} isLoading={isLoading} />
-                <StatCard title="Appointments" value={logStats.appointment} icon={Calendar} isLoading={isLoading} />
-                <StatCard title="Visits" value={logStats.visit} icon={UserCheck} isLoading={isLoading} />
+                <StatCard title="Total Logs" value={logStats.total} icon={FileText} isLoading={isDataLoading} />
+                <StatCard title="Auth Events" value={logStats.auth} icon={Shield} isLoading={isDataLoading} />
+                <StatCard title="Member Activity" value={logStats.member} icon={User} isLoading={isDataLoading} />
+                <StatCard title="Appointments" value={logStats.appointment} icon={Calendar} isLoading={isDataLoading} />
+                <StatCard title="Visits" value={logStats.visit} icon={UserCheck} isLoading={isDataLoading} />
             </div>
 
             <Card>
@@ -110,7 +102,7 @@ export default function LogsPage() {
                     </Tabs>
                 </CardHeader>
                 <CardContent>
-                    {isLoading ? (
+                    {isDataLoading ? (
                         <div className="space-y-4">
                             {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
                         </div>

@@ -12,8 +12,8 @@ import { logActivity } from '@/lib/logging';
 export interface Log extends DocumentData {
     id: string;
     timestamp: Timestamp;
-    type: 'auth' | 'member' | 'appointment' | 'visit' | 'department';
-    action: 'login' | 'create' | 'update' | 'delete' | 'sms_sent';
+    type: 'auth' | 'member' | 'appointment' | 'visit' | 'department' | 'giving' | 'event' | 'sermon' | 'homechurch';
+    action: 'login' | 'failed-login' | 'create' | 'update' | 'delete' | 'sms_sent';
     description: string;
     userId?: string;
     details?: Record<string, any>;
@@ -223,6 +223,7 @@ interface AdminContextType {
   isDataLoading: boolean;
   error: FirestoreError | null;
   stats: AdminStats;
+  logs: Log[];
   members: DocumentData[];
   departments: Department[];
   homeChurches: HomeChurch[];
@@ -338,6 +339,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [isDataLoading, setIsDataLoading] = useState(true);
   const [error, setError] = useState<FirestoreError | null>(null);
 
+  const [logs, setLogs] = useState<Log[]>([]);
   const [members, setMembers] = useState<DocumentData[]>([]);
   const [departmentLeaders, setDepartmentLeaders] = useState<Login[]>([]);
   const [homeChurches, setHomeChurches] = useState<HomeChurch[]>([]);
@@ -467,6 +469,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     const collections = [
+      { name: 'logs', setState: setLogs, queryBuilder: (ref: any) => query(ref, orderBy('timestamp', 'desc')), calculateStats: () => {} },
       { name: 'members', setState: setMembers, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({
             ...prev,
@@ -569,6 +572,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     isDataLoading,
     error,
     stats,
+    logs,
     members,
     departments: departmentsList,
     homeChurches,

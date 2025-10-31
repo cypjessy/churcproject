@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -7,17 +6,30 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { FileText, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useAdmin } from '@/contexts/admin-context';
+import { useMemo } from 'react';
 
-interface SecurityLogsCardProps {
-  data: {
-    logins: any[];
-    failedLogins: number;
-    risks: number;
-  };
-}
+export function SecurityLogsCard() {
+  const { logs, isDataLoading } = useAdmin();
 
-export function SecurityLogsCard({ data }: SecurityLogsCardProps) {
-  if (!data) {
+  const securityData = useMemo(() => {
+    if (isDataLoading) {
+      return null;
+    }
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const recentLogs = logs.filter(log => log.timestamp && log.timestamp.toDate() >= twentyFourHoursAgo);
+    
+    const successfulLogins = recentLogs.filter(log => log.type === 'auth' && log.action === 'login');
+    const failedLogins = recentLogs.filter(log => log.type === 'auth' && log.action === 'failed-login');
+
+    return {
+      logins: successfulLogins,
+      failedLogins: failedLogins.length,
+      risks: 0, // Placeholder for future risk detection
+    };
+  }, [logs, isDataLoading]);
+
+  if (isDataLoading || !securityData) {
     return (
       <Card className="bg-card border-border">
         <CardHeader>
@@ -33,7 +45,7 @@ export function SecurityLogsCard({ data }: SecurityLogsCardProps) {
     );
   }
 
-  const { logins, failedLogins, risks } = data;
+  const { logins, failedLogins, risks } = securityData;
 
   return (
     <Card className="bg-card border-border h-full flex flex-col">

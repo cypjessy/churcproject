@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -19,9 +18,12 @@ import { Button } from '@/components/ui/button';
 import { ArrowUpDown, User, ChevronLeft, ChevronRight, Phone, Calendar, MessageSquare, Clock, Repeat } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
+import { useAdmin } from '@/contexts/admin-context';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface AppointmentsTableProps {
-  data: DocumentData[];
+  filteredAppointments: DocumentData[];
+  isLoading: boolean;
 }
 
 type SortKey = 'createdAt' | 'status';
@@ -80,7 +82,7 @@ const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
 };
 
 
-export function AppointmentsTable({ data }: AppointmentsTableProps) {
+export function AppointmentsTable({ filteredAppointments, isLoading }: AppointmentsTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [currentPage, setCurrentPage] = useState(1);
@@ -97,7 +99,7 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
   };
 
   const sortedData = useMemo(() => {
-    return [...data].sort((a, b) => {
+    return [...filteredAppointments].sort((a, b) => {
       const aValue = a[sortKey];
       const bValue = b[sortKey];
 
@@ -111,7 +113,7 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
       if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
       return 0;
     });
-  }, [data, sortKey, sortDirection]);
+  }, [filteredAppointments, sortKey, sortDirection]);
 
   const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
@@ -120,6 +122,15 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
   }, [sortedData, currentPage]);
   
   const totalPages = Math.ceil(sortedData.length / ROWS_PER_PAGE);
+  
+  if (isLoading) {
+    return (
+       <div className="space-y-4">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    )
+  }
 
   const renderPagination = () => (
     <CardFooter className="flex items-center justify-between border-t border-border pt-4 bg-transparent px-0 sm:px-6">
@@ -149,13 +160,13 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
     </CardFooter>
   );
 
-  const renderMobileView = () => (
+  const renderCardsView = () => (
      <Card className="bg-transparent border-0 shadow-none">
-        <CardContent className="p-0">
+        <CardContent className="p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {paginatedData.length > 0 ? paginatedData.map((appointment) => (
                 <AppointmentCard key={appointment.id} appointment={appointment} />
             )) : (
-                 <div className="text-center py-10 text-muted-foreground">
+                 <div className="text-center py-10 text-muted-foreground col-span-full">
                     No appointments found for this filter.
                 </div>
             )}
@@ -164,85 +175,5 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
     </Card>
   )
 
-  const renderDesktopView = () => (
-    <Card>
-      <CardContent className="p-0">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead className="hidden sm:table-cell">Phone</TableHead>
-                <TableHead className="hidden md:table-cell">Reason</TableHead>
-                <TableHead className="hidden lg:table-cell">Requested Date</TableHead>
-                <TableHead>
-                  <Button variant="ghost" onClick={() => handleSort('createdAt')}>
-                    Submitted
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                  </Button>
-                </TableHead>
-                <TableHead>
-                  <Button variant="ghost" onClick={() => handleSort('status')}>
-                    Status
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                  </Button>
-                </TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginatedData.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center">
-                    No appointment requests found for this filter.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                paginatedData.map((appointment) => (
-                  <TableRow key={appointment.id}>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-accent rounded-full">
-                            <User className="h-4 w-4 text-muted-foreground" />
-                        </div>
-                        <div>
-                          <div className="font-bold">{appointment.name}</div>
-                          <div className="text-xs text-muted-foreground sm:hidden">{appointment.phone}</div>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell">{appointment.phone}</TableCell>
-                    <TableCell className="hidden md:table-cell max-w-[200px] truncate">
-                        {appointment.status === 'rescheduled' ? (
-                            <span className="text-blue-400">Rescheduled: {appointment.rescheduledDate}</span>
-                        ) : (
-                            appointment.reason
-                        )}
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">{appointment.requestedDate}</TableCell>
-                    <TableCell>{formatDetailedDate(appointment.createdAt)}</TableCell>
-                    <TableCell>
-                      <Badge variant={getStatusVariant(appointment.status)} className="capitalize">
-                        {appointment.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <AppointmentActions appointmentId={appointment.id} currentStatus={appointment.status} />
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-      {totalPages > 1 && renderPagination()}
-    </Card>
-  )
-
-  return (
-    <>
-      {isMobile ? renderMobileView() : renderDesktopView()}
-    </>
-  );
+  return renderCardsView();
 }

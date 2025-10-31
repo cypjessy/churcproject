@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo, useState } from 'react';
@@ -90,7 +89,7 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
 
 
 export default function AppointmentsPage() {
-  const { appointments, isLoading, stats } = useAdmin();
+  const { appointments, isLoading: isDataLoading, stats } = useAdmin();
   const [activeTab, setActiveTab] = useState('all');
   const isMobile = useMediaQuery("(max-width: 768px)");
 
@@ -181,7 +180,7 @@ export default function AppointmentsPage() {
                     value={value}
                     icon={config.icon}
                     gradient={config.gradient}
-                    isLoading={isLoading}
+                    isLoading={isDataLoading}
                 />
             )
         })}
@@ -191,14 +190,7 @@ export default function AppointmentsPage() {
           {renderCategoryFilters()}
       </div>
       
-      {isLoading && !appointments.length ? (
-        <div className="space-y-4">
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-64 w-full" />
-        </div>
-      ) : (
-        <AppointmentsTable data={filteredAppointments} />
-      )}
+      <AppointmentsTable filteredAppointments={filteredAppointments} isLoading={isDataLoading} />
     </div>
   );
 }

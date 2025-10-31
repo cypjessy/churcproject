@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo } from 'react';
@@ -15,7 +14,7 @@ import type { Event } from '@/contexts/admin-context';
 export default function EventsPage() {
   const { 
     events, 
-    isLoading, 
+    isDataLoading, 
     setCreateEventSheetOpen,
     setSelectedEvent,
     setEditEventSheetOpen,
@@ -38,12 +37,6 @@ export default function EventsPage() {
       toast({ title: "Error deleting event", description: e.message, variant: "destructive" });
     }
   };
-  
-    const eventsQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
-        return query(collection(firestore, 'events'), orderBy('date', 'asc'));
-    }, [firestore]);
-
 
   const sortedEvents = useMemo(() => {
     if (!events) return [];
@@ -93,7 +86,7 @@ export default function EventsPage() {
         </Button>
       </div>
       
-      {isLoading ? (
+      {isDataLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(3)].map((_, i) => (
              <div key={i} className="rounded-2xl shadow-lg bg-slate-900/50 border-white/10 p-6 space-y-4">

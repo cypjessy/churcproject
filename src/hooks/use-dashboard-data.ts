@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -19,6 +18,7 @@ export function useDashboardData() {
     homeChurches,
     appointments,
     visits,
+    logs,
     isLoading: isAdminLoading,
     error: adminError,
   } = useAdmin();
@@ -29,40 +29,16 @@ export function useDashboardData() {
   const firestore = useFirestore();
 
   const combinedActivity = useMemo(() => {
-    if (isAdminLoading) return [];
-
-    const memberActivities = (members || []).map((item: any) => ({
-      id: item.id,
-      type: 'member' as const,
-      description: `${item.name} registered as a new member.`,
-      time: item.createdAt ? formatDistanceToNow(item.createdAt.toDate(), { addSuffix: true }) : 'unknown',
-      timestamp: item.createdAt as Timestamp,
-      icon: UserPlus,
-    }));
-
-    const eventActivities = (events || []).map((item: any) => ({
-        id: item.id,
-        type: 'event' as const,
-        description: `New event created: "${item.title}".`,
-        time: item.createdAt ? formatDistanceToNow(item.createdAt.toDate(), { addSuffix: true }) : 'unknown',
-        timestamp: item.createdAt as Timestamp,
-        icon: CalendarPlus,
-    }));
-
-    const homeChurchActivities = (homeChurches || []).map((item: any) => ({
-        id: item.id,
-        type: 'homeChurch' as const,
-        description: `New group registered: "${item.groupName}".`,
-        time: item.createdAt ? formatDistanceToNow(item.createdAt.toDate(), { addSuffix: true }) : 'unknown',
-        timestamp: item.createdAt as Timestamp,
-        icon: Home,
-    }));
-
-    return [...memberActivities, ...eventActivities, ...homeChurchActivities]
-      .filter(item => item.timestamp)
-      .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())
-      .slice(0, 20);
-  }, [members, events, homeChurches, isAdminLoading]);
+    if (isAdminLoading || !logs) return [];
+    
+    return logs
+      .slice(0, 20)
+      .map((item: any) => ({
+        ...item,
+        time: item.timestamp ? formatDistanceToNow(item.timestamp.toDate(), { addSuffix: true }) : 'unknown',
+        icon: item.type === 'member' ? UserPlus : item.type === 'event' ? CalendarPlus : Home,
+      }));
+  }, [logs, isAdminLoading]);
 
   const fetchData = useCallback(async () => {
     setError(null);
@@ -107,25 +83,6 @@ export function useDashboardData() {
        try {
         const youtubeData = await getYoutubeStats();
         
-        let securityLogsData: any = { logins: [], failedLogins: 0, risks: 0 };
-        if (firestore) {
-          const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-          const logsRef = collection(firestore, 'logs');
-          
-          const successfulLoginsQuery = query(logsRef, where('timestamp', '>=', twentyFourHoursAgo), where('type', '==', 'auth'), where('action', '==', 'login'), orderBy('timestamp', 'desc'));
-          const failedLoginsQuery = query(logsRef, where('timestamp', '>=', twentyFourHoursAgo), where('type', '==', 'auth'), where('action', '==', 'failed-login'));
-
-          const [successfulSnapshot, failedSnapshot] = await Promise.all([
-            getDocs(successfulLoginsQuery),
-            getDocs(failedLoginsQuery)
-          ]);
-          
-          const recentLogins = successfulSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-          
-          securityLogsData.logins = recentLogins;
-          securityLogsData.failedLogins = failedSnapshot.size;
-        }
-
         setData({
             stats: stats,
             liveMetrics: { 
@@ -134,7 +91,6 @@ export function useDashboardData() {
                 upcomingEvents: stats.upcomingEvents 
             },
             youtube: youtubeData,
-            securityLogs: securityLogsData,
             insights: predictiveInsights,
             activity: combinedActivity,
             resources: { 
