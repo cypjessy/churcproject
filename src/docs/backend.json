@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "Login": {
@@ -365,9 +364,22 @@
           "type": "string",
           "format": "date-time",
           "description": "Timestamp indicating when the message was sent."
+        },
+        "status": {
+            "type": "string",
+            "enum": ["Sent", "Failed"],
+            "description": "The delivery status of the message batch."
+        },
+        "error": {
+            "type": "string",
+            "description": "The error message if the sending failed."
+        },
+        "recipientCount": {
+          "type": "number",
+          "description": "The total number of unique phone numbers the message was sent to."
         }
       },
-      "required": ["recipients", "message", "sentAt"]
+      "required": ["recipients", "message", "sentAt", "status", "recipientCount"]
     },
     "Family": {
       "title": "Family",
@@ -916,7 +928,7 @@
       "schema": {
         "$ref": "#/entities/Message"
       },
-      "description": "Stores a history of all sent bulk SMS messages."
+      "description": "Stores a history of all sent bulk SMS messages, serving as an activity log."
     },
     "/families/{familyId}": {
       "schema": {

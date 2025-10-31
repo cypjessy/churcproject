@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -26,7 +25,8 @@ import {
   HeartHandshake,
   MessageSquare,
   HandCoins,
-  Code, // Added Code icon
+  Code,
+  FileText, // Added FileText icon
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -60,7 +60,8 @@ const allNavigation = [
   { name: 'Events', href: '/admin/events', icon: Calendar, badge: null, role: ['superadmin'] },
   { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null, role: ['superadmin'] },
   { name: 'Logins', href: '/admin/logins', icon: Shield, badge: null, role: ['superadmin'] },
-  { name: 'Developer', href: '/admin/developer', icon: Code, badge: null, role: ['superadmin'] }, // Added Developer link
+  { name: 'Logs', href: '/admin/logs', icon: FileText, badge: null, role: ['superadmin'] },
+  { name: 'Developer', href: '/admin/developer', icon: Code, badge: null, role: ['superadmin'] },
 ];
 
 const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => {
