@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -50,7 +51,7 @@ export default function DeveloperPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button onClick={handleTestFirebase} disabled={isFirebaseLoading}>
+                    <Button onClick={handleTestFirebase} disabled={isFirebaseLoading} className="w-full sm:w-auto">
                         {isFirebaseLoading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -90,7 +91,7 @@ export default function DeveloperPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button onClick={handleTestAfricasTalking} disabled={isAtLoading}>
+                    <Button onClick={handleTestAfricasTalking} disabled={isAtLoading} className="w-full sm:w-auto">
                         {isAtLoading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

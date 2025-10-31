@@ -91,7 +91,7 @@ export default function LogsPage() {
                 </p>
             </div>
             
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <StatCard title="Total Logs" value={logStats.total} icon={FileText} isLoading={isLoading} />
                 <StatCard title="Auth Events" value={logStats.auth} icon={Shield} isLoading={isLoading} />
                 <StatCard title="Member Activity" value={logStats.member} icon={User} isLoading={isLoading} />
@@ -102,7 +102,7 @@ export default function LogsPage() {
             <Card>
                 <CardHeader>
                     <Tabs value={activeTab} onValueChange={setActiveTab}>
-                        <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 lg:grid-cols-10">
+                        <TabsList className="h-auto flex-wrap justify-start">
                              {filterTabs.map(tab => (
                                 <TabsTrigger key={tab} value={tab} className="capitalize">{tab}</TabsTrigger>
                             ))}
@@ -126,20 +126,20 @@ export default function LogsPage() {
                                             </div>
                                             <div>
                                                 <p className="text-foreground font-medium">{log.description}</p>
-                                                <div className="text-xs text-muted-foreground flex items-center gap-2 mt-1">
+                                                <div className="text-xs text-muted-foreground flex items-center gap-2 mt-1 flex-wrap">
                                                     <Calendar className="h-3 w-3" />
                                                     <span>{formatDetailedDate(log.timestamp)}</span>
                                                     {log.userId && (
                                                         <>
                                                             <span className="mx-1">|</span>
                                                             <User className="h-3 w-3" />
-                                                            <span className="truncate max-w-[100px]">{log.userId}</span>
+                                                            <span className="truncate max-w-[100px] sm:max-w-[150px]">{log.userId}</span>
                                                         </>
                                                     )}
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="flex justify-end sm:justify-normal gap-2">
+                                        <div className="flex justify-end sm:justify-normal gap-2 shrink-0">
                                             <Badge variant="outline" className="capitalize">{(logTypeConfig[log.type as keyof typeof logTypeConfig] || logTypeConfig.default).label}</Badge>
                                             <Badge variant={getLogActionVariant(log.action)} className="capitalize">{log.action.replace('_', ' ')}</Badge>
                                         </div>
