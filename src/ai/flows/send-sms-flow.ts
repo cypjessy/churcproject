@@ -1,5 +1,6 @@
 
 'use server';
+import 'dotenv/config';
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { collection, getDocs, getDoc, query, where, addDoc, serverTimestamp, doc } from 'firebase/firestore';
@@ -123,14 +124,21 @@ const sendSmsFlow = ai.defineFlow(
     } catch (error: any) {
       console.error('Error in sendSmsFlow:', error);
       
-      await addDoc(collection(firestore, 'messages'), {
-        recipients,
-        message,
-        sentAt: serverTimestamp(),
-        recipientCount: Array.from(phoneNumbers).length,
-        status: 'Failed',
-        error: error.message || 'Failed to process SMS request.'
-      });
+      // Check if firestore is valid before attempting to write error log
+      if (firestore) {
+        try {
+          await addDoc(collection(firestore, 'messages'), {
+            recipients,
+            message,
+            sentAt: serverTimestamp(),
+            recipientCount: Array.from(phoneNumbers).length,
+            status: 'Failed',
+            error: error.message || 'Failed to process SMS request.'
+          });
+        } catch (loggingError: any) {
+          console.error("Failed to log error to Firestore:", loggingError);
+        }
+      }
 
       return { success: false, error: error.message || 'Failed to process SMS request.' };
     }
