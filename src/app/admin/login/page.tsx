@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,7 @@ import { Loader2, Church, LogIn, Mail, Lock } from 'lucide-react';
 import Image from 'next/image';
 import { getImage } from '@/lib/placeholder-images';
 import Link from 'next/link';
+import { logActivity } from '@/lib/logging';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -27,6 +28,7 @@ export default function AdminLoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const galleryBgImage = getImage('gallery-bg');
 
@@ -39,7 +41,7 @@ export default function AdminLoginPage() {
   });
 
   const onSubmit = async (values: LoginFormValues) => {
-    if (!auth) {
+    if (!auth || !firestore) {
       toast({
         variant: 'destructive',
         title: 'Authentication Error',
@@ -60,19 +62,33 @@ export default function AdminLoginPage() {
       router.push('/admin/dashboard');
     } catch (error: any) {
       let errorMessage = 'An unknown error occurred. Please try again.';
+      let isAuthError = false;
+
       switch (error.code) {
         case 'auth/user-not-found':
         case 'auth/wrong-password':
         case 'auth/invalid-credential':
           errorMessage = 'Invalid email or password. Please check your credentials.';
+          isAuthError = true;
           break;
         case 'auth/invalid-email':
           errorMessage = 'The email address is not valid.';
           break;
         case 'auth/too-many-requests':
           errorMessage = 'Access to this account has been temporarily disabled due to many failed login attempts. You can try again later.';
+          isAuthError = true;
           break;
       }
+
+      if (isAuthError) {
+        await logActivity(firestore, {
+            type: 'auth',
+            action: 'failed-login',
+            description: `Failed login attempt for email: ${values.email}`,
+            details: { email: values.email, error: error.code }
+        });
+      }
+
       toast({
         variant: 'destructive',
         title: 'Login Failed',

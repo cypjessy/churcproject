@@ -4,7 +4,7 @@
 import { collection, addDoc, serverTimestamp, Firestore } from 'firebase/firestore';
 
 export type LogType = 'auth' | 'member' | 'appointment' | 'visit' | 'department' | 'giving' | 'event' | 'sermon' | 'homechurch';
-export type LogAction = 'login' | 'create' | 'update' | 'delete' | 'sms_sent';
+export type LogAction = 'login' | 'failed-login' | 'create' | 'update' | 'delete' | 'sms_sent';
 
 interface LogPayload {
     type: LogType;

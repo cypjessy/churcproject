@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -110,10 +111,19 @@ export function useDashboardData() {
         if (firestore) {
           const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
           const logsRef = collection(firestore, 'logs');
-          const q = query(logsRef, where('timestamp', '>=', twentyFourHoursAgo), where('type', '==', 'auth'), orderBy('timestamp', 'desc'), limit(10));
-          const querySnapshot = await getDocs(q);
-          const recentLogins = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          
+          const successfulLoginsQuery = query(logsRef, where('timestamp', '>=', twentyFourHoursAgo), where('type', '==', 'auth'), where('action', '==', 'login'), orderBy('timestamp', 'desc'));
+          const failedLoginsQuery = query(logsRef, where('timestamp', '>=', twentyFourHoursAgo), where('type', '==', 'auth'), where('action', '==', 'failed-login'));
+
+          const [successfulSnapshot, failedSnapshot] = await Promise.all([
+            getDocs(successfulLoginsQuery),
+            getDocs(failedLoginsQuery)
+          ]);
+          
+          const recentLogins = successfulSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          
           securityLogsData.logins = recentLogins;
+          securityLogsData.failedLogins = failedSnapshot.size;
         }
 
         setData({

@@ -8,7 +8,7 @@
         "properties": {
             "timestamp": { "type": "string", "format": "date-time" },
             "type": { "type": "string", "enum": ["auth", "member", "appointment", "visit", "department", "giving", "event", "sermon", "homechurch"] },
-            "action": { "type": "string", "enum": ["login", "create", "update", "delete", "sms_sent"] },
+            "action": { "type": "string", "enum": ["login", "failed-login", "create", "update", "delete", "sms_sent"] },
             "description": { "type": "string" },
             "userId": { "type": "string" },
             "details": { "type": "object" }
