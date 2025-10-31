@@ -1,4 +1,3 @@
-
 'use server';
 import 'dotenv/config';
 import { ai } from '@/ai/genkit';
@@ -31,8 +30,9 @@ const sendSmsFlow = ai.defineFlow(
     try {
       firestore = initializeFirebase().firestore;
     } catch (e: any) {
-        console.error('Firebase initialization error in sendSmsFlow:', e);
-        return { success: false, error: e.message };
+        const errorMessage = `Firebase initialization failed: ${e.message}. Please ensure your FIREBASE_SERVICE_ACCOUNT_KEY is set correctly in .env.local.`;
+        console.error(errorMessage);
+        return { success: false, error: errorMessage };
     }
 
     const phoneNumbers = new Set<string>();
@@ -123,24 +123,23 @@ const sendSmsFlow = ai.defineFlow(
 
     } catch (error: any) {
       console.error('Error in sendSmsFlow:', error);
+      const errorMessage = error.message || 'An unknown error occurred while sending SMS.';
       
-      // Check if firestore is valid before attempting to write error log
-      if (firestore) {
-        try {
-          await addDoc(collection(firestore, 'messages'), {
-            recipients,
-            message,
-            sentAt: serverTimestamp(),
-            recipientCount: Array.from(phoneNumbers).length,
-            status: 'Failed',
-            error: error.message || 'Failed to process SMS request.'
-          });
-        } catch (loggingError: any) {
-          console.error("Failed to log error to Firestore:", loggingError);
-        }
+      // Log failure to Firestore
+      try {
+        await addDoc(collection(firestore, 'messages'), {
+          recipients,
+          message,
+          sentAt: serverTimestamp(),
+          recipientCount: Array.from(phoneNumbers).length,
+          status: 'Failed',
+          error: errorMessage,
+        });
+      } catch (loggingError: any) {
+        console.error("Failed to log error to Firestore:", loggingError);
       }
 
-      return { success: false, error: error.message || 'Failed to process SMS request.' };
+      return { success: false, error: errorMessage };
     }
   }
 );
