@@ -136,7 +136,7 @@ export default function GivingsPage() {
                 </Button>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                  {givingStats.map(stat => (
                     <StatCard 
                         key={stat.name}
@@ -286,3 +286,4 @@ export default function GivingsPage() {
         </div>
     );
 }
+

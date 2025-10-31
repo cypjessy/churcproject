@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -26,7 +27,7 @@ const GivingHistoryCard = ({ memberName, summary, givings, isOpen }: { memberNam
     return (
         <Card className="mb-4 bg-card border-border overflow-hidden transition-all duration-300 hover:scale-[1.01] hover:shadow-xl">
              <CollapsibleTrigger asChild>
-                <div className="flex justify-between items-center p-4 cursor-pointer">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 cursor-pointer gap-4">
                     <div className="flex items-center gap-4">
                         <div className="p-3 bg-accent rounded-full">
                             <User className="h-5 w-5 text-muted-foreground" />
@@ -36,8 +37,8 @@ const GivingHistoryCard = ({ memberName, summary, givings, isOpen }: { memberNam
                             <p className="text-sm text-muted-foreground">{summary.count} contributions</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <div className="text-right">
+                    <div className="flex items-center gap-4 w-full sm:w-auto justify-between">
+                        <div className="text-left sm:text-right">
                            <p className="text-sm text-muted-foreground">Total Given</p>
                            <p className="font-bold text-lg text-primary">{formatCurrency(summary.total)}</p>
                         </div>
@@ -52,14 +53,14 @@ const GivingHistoryCard = ({ memberName, summary, givings, isOpen }: { memberNam
                     <h4 className="font-medium text-foreground mb-3 text-md">Contribution History</h4>
                      <div className="space-y-2">
                         {givings.map((giving) => (
-                             <div key={giving.id} className="grid grid-cols-3 gap-4 items-center p-3 rounded-lg hover:bg-accent">
+                             <div key={giving.id} className="grid grid-cols-2 sm:grid-cols-3 gap-4 items-center p-3 rounded-lg hover:bg-accent">
                                 <div>
                                     <p className="font-semibold text-foreground">{formatCurrency(giving.amount)}</p>
                                 </div>
                                 <div>
                                     <Badge variant="secondary">{giving.givingType}</Badge>
                                 </div>
-                                <div className="text-right">
+                                <div className="text-right col-span-2 sm:col-span-1">
                                     <p className="text-sm text-muted-foreground">{format(giving.date.toDate(), 'PPP')}</p>
                                 </div>
                              </div>
@@ -141,3 +142,4 @@ export function GivingsTable({ data, isLoading }: GivingsTableProps) {
     </Card>
   );
 }
+
