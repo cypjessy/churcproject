@@ -11,7 +11,7 @@ import { signInWithEmailAndPassword, setPersistence, browserSessionPersistence }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Church, LogIn, Mail, Lock } from 'lucide-react';
+import { Loader2, Church, LogIn, Mail, Lock, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 import { getImage } from '@/lib/placeholder-images';
 import Link from 'next/link';
@@ -101,7 +101,13 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
-      <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="relative flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <Link href="/" passHref>
+          <Button variant="ghost" className="absolute top-4 left-4 text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Home
+          </Button>
+        </Link>
         <div className="w-full max-w-md space-y-8">
           <div>
             <Link href="/" className="inline-block">
