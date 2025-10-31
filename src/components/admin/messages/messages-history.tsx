@@ -1,20 +1,21 @@
-
 'use client';
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { MessageSquare, Calendar, Users, Briefcase, Home } from 'lucide-react';
+import { MessageSquare, Calendar, Users, Briefcase, Home, TowerControl } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function MessagesHistory() {
   const { messages, isLoading, departments, homeChurches, members } = useAdmin();
+  const [activeTab, setActiveTab] = useState('all');
 
   const getRecipientLabel = (recipient: string) => {
     if (recipient === 'all') {
-      return { label: 'All Members', icon: Users };
+      return { label: 'All Members', icon: TowerControl };
     }
     if (recipient.startsWith('department:')) {
       const deptId = recipient.split(':')[1];
@@ -29,62 +30,101 @@ export function MessagesHistory() {
     if (recipient.startsWith('member:')) {
       const memberId = recipient.split(':')[1];
       const member = members.find(m => m.id === memberId);
-      return { label: member ? member.name : 'Individual Member', icon: Users };
+      return { label: member ? member.name : 'Individual', icon: Users };
+    }
+     if (recipient.startsWith('+')) {
+      return { label: recipient, icon: Users };
     }
     return { label: recipient, icon: Users };
   };
+
+  const filteredMessages = useMemo(() => {
+    if (!messages) return [];
+    switch (activeTab) {
+      case 'broadcast':
+        return messages.filter(msg => msg.recipients.includes('all'));
+      case 'departments':
+        return messages.filter(msg => msg.recipients.some(r => r.startsWith('department:')));
+      case 'homechurches':
+        return messages.filter(msg => msg.recipients.some(r => r.startsWith('homechurch:')));
+      case 'individuals':
+        return messages.filter(msg => msg.recipients.some(r => r.startsWith('member:') || r.startsWith('+')));
+      case 'all':
+      default:
+        return messages;
+    }
+  }, [messages, activeTab]);
+
+  const renderMessageList = (messageList: any[]) => {
+    if (isLoading) {
+      return (
+        <div className="space-y-4">
+          {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+        </div>
+      );
+    }
+    if (messageList && messageList.length > 0) {
+      return (
+        <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+          {messageList.map((msg) => {
+            return (
+              <Card key={msg.id} className="bg-background">
+                <CardContent className="p-4">
+                  <div className="flex justify-between items-start mb-3">
+                    <p className="text-muted-foreground italic text-sm max-w-[80%]">"{msg.message}"</p>
+                    <Badge variant={msg.status === 'Sent' ? 'default' : 'destructive'} className="capitalize">{msg.status}</Badge>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap border-t border-border pt-3">
+                    <span className="text-xs font-semibold text-muted-foreground">To:</span>
+                    {msg.recipients.map((r: string, i: number) => {
+                      const { label, icon: RecipientIcon } = getRecipientLabel(r);
+                      return (
+                        <Badge key={i} variant="secondary" className="gap-1.5 pl-1.5">
+                          <RecipientIcon className="h-3 w-3" />
+                          {label}
+                        </Badge>
+                      )
+                    })}
+                  </div>
+                </CardContent>
+                <CardFooter className="p-4 pt-0 text-xs text-muted-foreground flex justify-end items-center gap-2">
+                  <Calendar className="h-3 w-3" />
+                  <span>{formatDetailedDate(msg.sentAt)}</span>
+                </CardFooter>
+              </Card>
+            )
+          })}
+        </div>
+      )
+    }
+    return (
+      <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
+        <MessageSquare className="h-12 w-12" />
+        <p>No messages found for this category.</p>
+      </div>
+    )
+  }
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Message History</CardTitle>
-        <CardDescription>A log of all bulk messages sent from this panel.</CardDescription>
+        <CardDescription>A log of all bulk messages sent from this panel, organized by recipient type.</CardDescription>
       </CardHeader>
       <CardContent>
-        {isLoading ? (
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
-          </div>
-        ) : messages && messages.length > 0 ? (
-          <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-            {messages.map((msg) => {
-              const Icon = getRecipientLabel(msg.recipients[0] || '').icon;
-              return(
-                <Card key={msg.id} className="bg-background">
-                  <CardContent className="p-4">
-                      <div className="flex justify-between items-start mb-3">
-                        <p className="text-muted-foreground italic text-sm max-w-[80%]">"{msg.message}"</p>
-                        <Badge variant={msg.status === 'Sent' ? 'default' : 'destructive'} className="capitalize">{msg.status}</Badge>
-                      </div>
-                       <div className="flex items-center gap-2 flex-wrap border-t border-border pt-3">
-                          <span className="text-xs font-semibold text-muted-foreground">To:</span>
-                          {msg.recipients.map((r, i) => {
-                              const { label, icon: RecipientIcon } = getRecipientLabel(r);
-                              return (
-                                  <Badge key={i} variant="secondary" className="gap-1.5 pl-1.5">
-                                      <RecipientIcon className="h-3 w-3" />
-                                      {label}
-                                  </Badge>
-                              )
-                          })}
-                      </div>
-                  </CardContent>
-                   <CardFooter className="p-4 pt-0 text-xs text-muted-foreground flex justify-end items-center gap-2">
-                      <Calendar className="h-3 w-3" />
-                      <span>{formatDetailedDate(msg.sentAt)}</span>
-                  </CardFooter>
-                </Card>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
-            <MessageSquare className="h-12 w-12" />
-            <p>No messages have been sent yet.</p>
-          </div>
-        )}
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 mb-4">
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="broadcast">Broadcast</TabsTrigger>
+            <TabsTrigger value="departments">Departments</TabsTrigger>
+            <TabsTrigger value="homechurches">Home Churches</TabsTrigger>
+            <TabsTrigger value="individuals">Individuals</TabsTrigger>
+          </TabsList>
+          <TabsContent value={activeTab}>
+            {renderMessageList(filteredMessages)}
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );
 }
-
