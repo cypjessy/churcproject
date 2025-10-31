@@ -9,7 +9,7 @@ import { LeaderHighlight } from '@/components/admin/departments/leader-highlight
 export default function TeensPage() {
     return (
         <div className="space-y-6">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <Users className="h-8 w-8 text-primary" />
                 <div>
                     <h1 className="text-3xl font-bold text-foreground">Teens Department</h1>

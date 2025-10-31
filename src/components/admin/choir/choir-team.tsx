@@ -19,7 +19,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useFirestore } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { doc, updateDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import type { ChoirMember } from '@/contexts/admin-context';
@@ -28,22 +28,22 @@ const MemberCard = ({ member, onDelete }: { member: ChoirMember, onDelete: (id: 
     return (
         <Card className="bg-card border transition-shadow hover:shadow-md">
             <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-accent p-3 rounded-full">
+                <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-center gap-3 overflow-hidden">
+                        <div className="bg-accent p-3 rounded-full shrink-0">
                             <User className="h-5 w-5 text-muted-foreground" />
                         </div>
-                        <div>
-                            <p className="font-bold text-lg text-foreground">{member.name}</p>
+                        <div className="overflow-hidden">
+                            <p className="font-bold text-lg text-foreground truncate">{member.name}</p>
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <Phone className="h-3 w-3" />
-                                <span>{member.phone}</span>
+                                <Phone className="h-3 w-3 shrink-0" />
+                                <span className="truncate">{member.phone}</span>
                             </div>
                         </div>
                     </div>
                      <AlertDialog>
                         <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive shrink-0">
                                 <Trash2 className="h-4 w-4" />
                             </Button>
                         </AlertDialogTrigger>
@@ -51,7 +51,7 @@ const MemberCard = ({ member, onDelete }: { member: ChoirMember, onDelete: (id: 
                             <AlertDialogHeader>
                                 <AlertDialogTitle>Remove {member.name}?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    Are you sure you want to remove {member.name} from the choir?
+                                    Are you sure you want to remove {member.name} from the choir? This will mark them as unassigned, not delete their member record.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
@@ -66,7 +66,7 @@ const MemberCard = ({ member, onDelete }: { member: ChoirMember, onDelete: (id: 
                         </AlertDialogContent>
                     </AlertDialog>
                 </div>
-                 <div className="flex items-center gap-4 pt-3 border-t border-border">
+                 <div className="flex items-center gap-2 flex-wrap pt-3 border-t border-border">
                     <Badge variant={member.status === 'married' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5 capitalize">
                         <Heart className="h-3 w-3" />
                         {member.status}
@@ -82,14 +82,19 @@ const MemberCard = ({ member, onDelete }: { member: ChoirMember, onDelete: (id: 
 }
 
 export function ChoirTeam() {
-  const { choirMembers, isLoading, setAddChoirMemberDialogOpen } = useAdmin();
+  const { members, isLoading, setAddChoirMemberDialogOpen } = useAdmin();
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  const handleDelete = async (memberId: string, memberName: string) => {
+  const choirMembers = members.filter(m => m.department === 'choir');
+
+  const handleRemove = async (memberId: string, memberName: string) => {
     if (!firestore) return;
     try {
-        await deleteDoc(doc(firestore, 'choirMembers', memberId));
+        const memberRef = doc(firestore, 'members', memberId);
+        await updateDoc(memberRef, {
+            department: null
+        });
         toast({ title: "Member Removed", description: `${memberName} has been removed from the choir.` });
     } catch (error: any) {
         toast({ title: 'Error', description: error.message, variant: 'destructive' });
@@ -98,25 +103,25 @@ export function ChoirTeam() {
 
   return (
     <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-            <div>
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex-grow">
                 <CardTitle>Choir Team</CardTitle>
                 <CardDescription>Manage all members of the choir department.</CardDescription>
             </div>
-            <Button onClick={() => setAddChoirMemberDialogOpen(true)}>
+            <Button onClick={() => setAddChoirMemberDialogOpen(true)} className="w-full sm:w-auto">
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Member
             </Button>
         </CardHeader>
       <CardContent>
         {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-28 w-full" />)}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-36 w-full" />)}
             </div>
         ) : choirMembers && choirMembers.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {choirMembers.map(member => (
-                    <MemberCard key={member.id} member={member} onDelete={handleDelete} />
+                    <MemberCard key={member.id} member={member as ChoirMember} onDelete={handleRemove} />
                 ))}
             </div>
         ) : (
