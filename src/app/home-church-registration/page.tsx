@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -36,6 +36,11 @@ export default function HomeChurchJoinPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [selectedChurch, setSelectedChurch] = useState<HomeChurch | null>(null);
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const homeChurchesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -98,7 +103,7 @@ export default function HomeChurchJoinPage() {
   };
 
   const renderChurchList = () => {
-    if (isLoadingChurches) {
+    if (!hasMounted || isLoadingChurches) {
         return (
             <div className="space-y-4">
                 <Skeleton className="h-20 w-full" />
