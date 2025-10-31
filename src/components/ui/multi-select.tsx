@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -39,13 +38,28 @@ export function MultiSelect({
   selected,
   onChange,
   className,
-  placeholder = 'Select...',
+  placeholder = 'Select or type...',
   disabled = false,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
+  const [inputValue, setInputValue] = React.useState('');
 
   const handleUnselect = (item: string) => {
     onChange(selected.filter((i) => i !== item));
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' && inputValue) {
+      if (!selected.includes(inputValue) && !options.some(option => option.value === inputValue)) {
+        onChange([...selected, inputValue]);
+        setInputValue('');
+      }
+    }
+  };
+  
+  const getLabel = (value: string) => {
+    const option = options.find(o => o.value === value);
+    return option ? option.label : value;
   };
 
   return (
@@ -62,7 +76,6 @@ export function MultiSelect({
           <div className="flex gap-1 flex-wrap">
             {selected.length > 0 ? (
               selected.map((item) => {
-                const option = options.find((o) => o.value === item);
                 return (
                   <Badge
                     variant="secondary"
@@ -74,7 +87,7 @@ export function MultiSelect({
                         handleUnselect(item);
                     }}
                   >
-                    {option?.label || item}
+                    {getLabel(item)}
                     <X className="ml-1 h-3 w-3" />
                   </Badge>
                 );
@@ -87,9 +100,15 @@ export function MultiSelect({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
-        <Command className={className}>
-          <CommandInput placeholder="Search..." />
-          <CommandEmpty>No results found.</CommandEmpty>
+        <Command className={className} onKeyDown={handleKeyDown}>
+          <CommandInput 
+            placeholder="Search or enter a number..."
+            value={inputValue}
+            onValueChange={setInputValue}
+          />
+          <CommandEmpty>
+            {inputValue ? `Press Enter to add "${inputValue}"` : "No results found."}
+          </CommandEmpty>
           <CommandList>
             <CommandGroup>
               {options.map((option) => (
@@ -98,7 +117,7 @@ export function MultiSelect({
                   onSelect={() => {
                     onChange(
                       selected.includes(option.value)
-                        ? selected.filter((item) => item.value !== option.value)
+                        ? selected.filter((item) => item !== option.value)
                         : [...selected, option.value]
                     );
                     setOpen(true);

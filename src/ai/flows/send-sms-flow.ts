@@ -7,7 +7,7 @@ import { collection, getDocs, getDoc, query, where, addDoc, serverTimestamp, doc
 import { initializeFirebase } from '@/firebase/server-init';
 
 const SendSmsInputSchema = z.object({
-  recipients: z.array(z.string()).describe('Array of recipient identifiers.'),
+  recipients: z.array(z.string()).describe('Array of recipient identifiers or raw phone numbers.'),
   message: z.string().describe('The SMS message content.'),
 });
 
@@ -45,7 +45,9 @@ const sendSmsFlow = ai.defineFlow(
       }
 
       for (const recipient of recipients) {
-        if (recipient === 'all') {
+        if (recipient.startsWith('+')) {
+            phoneNumbers.add(recipient);
+        } else if (recipient === 'all') {
           const membersSnapshot = await getDocs(collection(firestore, 'members'));
           membersSnapshot.forEach(doc => {
             const phone = doc.data().phone;
