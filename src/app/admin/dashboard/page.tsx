@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { DashboardStats } from '@/components/admin/dashboard/dashboard-stats';
 import { GrowthChart } from '@/components/admin/dashboard/growth-chart';
 import { RecentActivity } from '@/components/admin/dashboard/recent-activity';
-import { QuickActions } from '@/components/admin/dashboard/quick-actions';
 import { DashboardHeader } from '@/components/admin/dashboard/dashboard-header';
 import { PredictiveInsights } from '@/components/admin/dashboard/predictive-insights';
 import { MinistrySnapshot } from '@/components/admin/dashboard/resource-allocation';
@@ -165,9 +164,6 @@ export default function DashboardPage() {
                   <MinistrySnapshot data={data.resources} />
                 </motion.div>
               </div>
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
-                <QuickActions />
-              </motion.div>
             </motion.div>
           )}
 

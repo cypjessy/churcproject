@@ -1,10 +1,9 @@
-
 'use server';
 import 'dotenv/config';
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { collection, getDocs, getDoc, query, where, addDoc, serverTimestamp, doc } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase/server-init';
+import { Timestamp, FieldValue } from 'firebase-admin/firestore';
 
 const SendSmsInputSchema = z.object({
   recipients: z.array(z.string()).describe('Array of recipient identifiers or raw phone numbers.'),
@@ -27,48 +26,46 @@ const sendSmsFlow = ai.defineFlow(
     outputSchema: SendSmsOutputSchema,
   },
   async ({ recipients, message }) => {
-    // Correctly initialize Firebase Admin SDK at the start.
-    // This will throw a clear error if the service key is not configured, stopping the flow.
-    const { firestore } = initializeFirebase();
+    const { firestore } = initializeFirebase(); // Admin SDK instance
 
-    // Now, we can safely proceed, knowing 'firestore' is a valid instance.
     try {
       if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
         throw new Error("Africa's Talking API Key or Username is not configured in environment variables.");
       }
-      
+
       const phoneNumbers = new Set<string>();
 
       for (const recipient of recipients) {
         if (recipient.startsWith('+')) {
           phoneNumbers.add(recipient);
         } else if (recipient === 'all') {
-          const membersSnapshot = await getDocs(collection(firestore, 'members'));
+          const membersSnapshot = await firestore.collection('members').get();
           membersSnapshot.forEach(doc => {
             const phone = doc.data().phone;
             if (phone) phoneNumbers.add(phone);
           });
         } else if (recipient.startsWith('department:')) {
           const departmentId = recipient.split(':')[1];
-          const q = query(collection(firestore, 'members'), where('department', '==', departmentId));
-          const membersSnapshot = await getDocs(q);
+          const membersSnapshot = await firestore.collection('members')
+            .where('department', '==', departmentId)
+            .get();
           membersSnapshot.forEach(doc => {
             const phone = doc.data().phone;
             if (phone) phoneNumbers.add(phone);
           });
         } else if (recipient.startsWith('homechurch:')) {
           const homeChurchId = recipient.split(':')[1];
-          const hcDoc = await getDoc(doc(firestore, 'homeChurches', homeChurchId));
-          if (hcDoc.exists()) {
+          const hcDoc = await firestore.collection('homeChurches').doc(homeChurchId).get();
+          if (hcDoc.exists) {
             const members = hcDoc.data().members || [];
-            members.forEach((member: { phone: string; }) => {
+            members.forEach((member: { phone: string }) => {
               if (member.phone) phoneNumbers.add(member.phone);
             });
           }
         } else if (recipient.startsWith('member:')) {
           const memberId = recipient.split(':')[1];
-          const memberDoc = await getDoc(doc(firestore, 'members', memberId));
-          if (memberDoc.exists()) {
+          const memberDoc = await firestore.collection('members').doc(memberId).get();
+          if (memberDoc.exists) {
             const phone = memberDoc.data().phone;
             if (phone) phoneNumbers.add(phone);
           }
@@ -87,17 +84,15 @@ const sendSmsFlow = ai.defineFlow(
       });
 
       const sms = africastalking.SMS;
-      const options = {
+      const response = await sms.send({
         to: uniquePhoneNumbers,
         message: message,
-      };
+      });
 
-      const response = await sms.send(options);
-
-      await addDoc(collection(firestore, 'messages'), {
+      await firestore.collection('messages').add({
         recipients,
         message,
-        sentAt: serverTimestamp(),
+        sentAt: FieldValue.serverTimestamp(),
         recipientCount: uniquePhoneNumbers.length,
         status: 'Sent',
         apiResponse: response,
@@ -108,13 +103,12 @@ const sendSmsFlow = ai.defineFlow(
     } catch (error: any) {
       console.error('Error in sendSmsFlow:', error);
       const errorMessage = error.message || 'An unknown error occurred while sending SMS.';
-      
+
       try {
-        // Pass the valid firestore instance here as well for error logging
-        await addDoc(collection(firestore, 'messages'), {
+        await firestore.collection('messages').add({
           recipients,
           message,
-          sentAt: serverTimestamp(),
+          sentAt: FieldValue.serverTimestamp(),
           recipientCount: Array.from(phoneNumbers).length,
           status: 'Failed',
           error: errorMessage,
