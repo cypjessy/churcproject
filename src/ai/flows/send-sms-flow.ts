@@ -110,6 +110,7 @@ const sendSmsFlow = ai.defineFlow(
       const errorMessage = error.message || 'An unknown error occurred while sending SMS.';
       
       try {
+        // Pass the valid firestore instance here as well for error logging
         await addDoc(collection(firestore, 'messages'), {
           recipients,
           message,
