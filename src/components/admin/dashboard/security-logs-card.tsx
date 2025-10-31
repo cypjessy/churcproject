@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -19,15 +18,16 @@ export function SecurityLogsCard() {
       return null;
     }
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const recentLogs = logs.filter(log => log.timestamp && log.timestamp.toDate() >= twentyFourHoursAgo);
+    const recentLogs = logs.filter(log => log.type === 'auth' && (log.action === 'login' || log.action === 'failed-login'));
     
-    const successfulLogins = recentLogs.filter(log => log.type === 'auth' && log.action === 'login');
-    const failedLogins = recentLogs.filter(log => log.type === 'auth' && log.action === 'failed-login');
+    const successfulLogins = recentLogs.filter(log => log.action === 'login' && log.timestamp && log.timestamp.toDate() >= twentyFourHoursAgo);
+    const failedLogins = recentLogs.filter(log => log.action === 'failed-login' && log.timestamp && log.timestamp.toDate() >= twentyFourHoursAgo);
 
     return {
       logins: successfulLogins,
       failedLogins: failedLogins,
-      risks: 0, // Placeholder for future risk detection
+      risks: 0, 
+      allSecurityEvents: recentLogs
     };
   }, [logs, isDataLoading]);
 
@@ -47,11 +47,7 @@ export function SecurityLogsCard() {
     );
   }
 
-  const { logins, failedLogins, risks } = securityData;
-
-  const allSecurityEvents = [...logins, ...failedLogins].sort(
-    (a, b) => b.timestamp.toMillis() - a.timestamp.toMillis()
-  );
+  const { logins, failedLogins, risks, allSecurityEvents } = securityData;
 
   return (
     <Card className="bg-card border-border h-full flex flex-col">
@@ -59,7 +55,7 @@ export function SecurityLogsCard() {
         <CardTitle>Security Overview</CardTitle>
         <CardDescription>Recent login activity and security events.</CardDescription>
       </CardHeader>
-      <CardContent className="flex-grow flex flex-col">
+      <CardContent className="flex-grow flex flex-col overflow-hidden">
         <div className="grid grid-cols-2 gap-4 mb-4">
             <div className="bg-accent p-4 rounded-lg">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -78,7 +74,7 @@ export function SecurityLogsCard() {
         </div>
 
         <h4 className="text-sm font-medium text-muted-foreground mb-2">Recent Security Events</h4>
-        <ScrollArea className="flex-grow pr-4 -mr-4">
+        <ScrollArea className="flex-grow pr-4 -mr-4 h-48">
           <div className="space-y-4">
             {allSecurityEvents && allSecurityEvents.length > 0 ? (
               allSecurityEvents.slice(0, 10).map((log) => {
@@ -93,7 +89,7 @@ export function SecurityLogsCard() {
                     <div className="flex-grow overflow-hidden">
                       <p className={cn("text-sm font-medium truncate", isFailed ? "text-destructive" : "text-foreground")}>{log.description}</p>
                       <p className="text-xs text-muted-foreground">
-                        {formatDistanceToNow(log.timestamp.toDate(), { addSuffix: true })}
+                        {log.timestamp ? formatDistanceToNow(log.timestamp.toDate(), { addSuffix: true }) : 'a while ago'}
                       </p>
                     </div>
                   </div>
