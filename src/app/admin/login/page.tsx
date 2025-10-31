@@ -53,7 +53,14 @@ export default function AdminLoginPage() {
     setIsSubmitting(true);
     try {
       await setPersistence(auth, browserSessionPersistence);
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+
+      await logActivity(firestore, {
+        type: 'auth',
+        action: 'login',
+        description: `Admin user ${values.email} logged in successfully.`,
+        userId: userCredential.user.uid
+      });
       
       toast({
         title: 'Login Successful',
@@ -101,7 +108,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
-      <div className="relative flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative">
         <Link href="/" passHref>
           <Button variant="ghost" className="absolute top-4 left-4 text-muted-foreground hover:text-foreground">
             <ArrowLeft className="mr-2 h-4 w-4" />
