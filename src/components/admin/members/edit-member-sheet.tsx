@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -20,7 +21,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Edit, User, Mail, Phone } from 'lucide-react';
+import { Loader2, Edit, User, Mail, Phone, Briefcase } from 'lucide-react';
 import type { DocumentData } from 'firebase/firestore';
 import { useAdmin } from '@/contexts/admin-context';
 
@@ -28,6 +29,7 @@ const memberEditSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('Please enter a valid email.'),
   phone: z.string().min(1, 'Phone number is required.'),
+  occupation: z.string().optional(),
   gender: z.enum(['male', 'female', 'other']),
   category: z.enum(['kid', 'youth', 'parent']),
   attendanceType: z.enum(['online', 'physical']),
@@ -57,6 +59,7 @@ export function EditMemberSheet({ isOpen, onOpenChange, member }: EditMemberShee
         name: member.name || '',
         email: member.email || '',
         phone: member.phone || '',
+        occupation: member.occupation || '',
         gender: member.gender || 'male',
         category: member.category || 'parent',
         attendanceType: member.attendanceType || 'physical',
@@ -159,6 +162,22 @@ export function EditMemberSheet({ isOpen, onOpenChange, member }: EditMemberShee
                   </FormControl>
                   <FormMessage />
                 </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="occupation"
+              render={({ field }) => (
+                  <FormItem>
+                      <FormLabel>Occupation (Optional)</FormLabel>
+                      <FormControl>
+                          <div className="relative">
+                          <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Input placeholder="e.g., Teacher, Engineer" {...field} className="pl-9" />
+                          </div>
+                      </FormControl>
+                      <FormMessage />
+                  </FormItem>
               )}
             />
              <FormField

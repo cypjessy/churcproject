@@ -241,6 +241,10 @@
           "format": "email",
           "description": "The member's email address."
         },
+        "occupation": {
+            "type": "string",
+            "description": "The member's occupation or what they do for a living."
+        },
         "gender": {
           "type": "string",
           "enum": [

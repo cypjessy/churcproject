@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users, ChevronLeft, ChevronRight, Trash2, Eye } from 'lucide-react';
+import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users, ChevronLeft, ChevronRight, Trash2, Eye, Briefcase } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,6 +55,7 @@ const MemberCard = ({ member, onEditClick, onDeleteClick, onViewProfileClick }: 
   const memberDetails = [
       { icon: Mail, label: "Email", value: member.email },
       { icon: Phone, label: "Phone", value: member.phone },
+      { icon: Briefcase, label: "Occupation", value: member.occupation },
       { icon: User, label: "Gender", value: member.gender, isCapitalized: true },
       { icon: Users, label: "Category", value: member.category, isBadge: true },
       { icon: Users, label: "Attendance", value: member.attendanceType, isCapitalized: true },
@@ -117,7 +118,7 @@ const MemberCard = ({ member, onEditClick, onDeleteClick, onViewProfileClick }: 
         </div>
         <div className="space-y-3 relative z-10">
           {memberDetails.map(detail => (
-            <div key={detail.label} className="flex items-center text-sm">
+            detail.value && <div key={detail.label} className="flex items-center text-sm">
                 <detail.icon className="h-4 w-4 mr-3 text-muted-foreground" />
                 <span className="w-24 text-muted-foreground">{detail.label}</span>
                 {detail.isBadge ? (

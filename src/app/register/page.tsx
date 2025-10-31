@@ -14,7 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2, CheckCircle, ArrowLeft, Users } from 'lucide-react';
+import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2, CheckCircle, ArrowLeft, Users, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 
 // Enhanced validation schemas
@@ -36,6 +36,7 @@ const memberSchema = z.object({
   name: nameSchema,
   phone: phoneSchema,
   email: z.string().email('Please enter a valid email address').max(100, 'Email is too long'),
+  occupation: z.string().optional(),
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
   category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required' }),
   attendanceType: z.enum(['online', 'physical'], { required_error: 'Please select attendance type' }),
@@ -72,6 +73,7 @@ export default function RegisterPage() {
       name: '',
       phone: '+254',
       email: '',
+      occupation: '',
       gender: undefined,
       category: undefined,
       attendanceType: 'physical',
@@ -120,6 +122,7 @@ export default function RegisterPage() {
         name: values.name.trim(),
         phone: values.phone.trim(),
         email: values.email.trim().toLowerCase(),
+        occupation: values.occupation,
         gender: values.gender,
         category: values.category,
         attendanceType: values.attendanceType,
@@ -136,6 +139,7 @@ export default function RegisterPage() {
             name: member.name.trim(),
             phone: values.phone.trim(), 
             email: values.email.trim().toLowerCase(), 
+            occupation: null, // Family members don't have separate occupation
             gender: member.gender,
             category: member.category,
             attendanceType: values.attendanceType,
@@ -270,6 +274,18 @@ export default function RegisterPage() {
                       </FormItem>
                     )} />
                   </div>
+                   <FormField control={form.control} name="occupation" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Occupation (Optional)</FormLabel>
+                            <FormControl>
+                                <div className="relative">
+                                <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input placeholder="e.g., Teacher, Engineer" {...field} className="pl-9" />
+                                </div>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )} />
                 </div>
 
                 <div className="space-y-6">

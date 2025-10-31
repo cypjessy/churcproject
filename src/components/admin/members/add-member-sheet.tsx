@@ -21,7 +21,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Mail, Phone, User } from 'lucide-react';
+import { Loader2, UserPlus, Mail, Phone, User, Briefcase } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { logActivity } from '@/lib/logging';
 
@@ -29,6 +29,7 @@ const memberSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('Please enter a valid email.'),
   phone: z.string().min(1, 'Phone number is required.'),
+  occupation: z.string().optional(),
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required.'}),
   category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required.'}),
   attendanceType: z.enum(['online', 'physical'], { required_error: 'Attendance type is required.'}),
@@ -54,6 +55,7 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
       name: '',
       email: '',
       phone: '',
+      occupation: '',
     }
   });
 
@@ -166,6 +168,22 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
                         <FormMessage />
                         </FormItem>
                     )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="occupation"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Occupation (Optional)</FormLabel>
+                                <FormControl>
+                                    <div className="relative">
+                                    <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input placeholder="e.g., Teacher, Engineer" {...field} className="pl-9" />
+                                    </div>
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
                     />
                     <FormField
                         control={form.control}
