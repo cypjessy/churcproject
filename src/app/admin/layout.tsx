@@ -1,3 +1,4 @@
+
 // app/admin/layout.tsx - Premium Admin Layout
 'use client';
 
@@ -59,21 +60,25 @@ function ClientOnly({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (hasMounted && !isUserLoading && !user && pathname !== '/admin/login') {
-      router.replace('/admin/login');
+    if (hasMounted && !isUserLoading) {
+        if (!user && pathname !== '/admin/login') {
+            router.replace('/admin/login');
+        } else if (user && pathname === '/admin/login') {
+            router.replace('/admin/dashboard');
+        }
     }
   }, [hasMounted, isUserLoading, user, pathname, router]);
 
-  if (!hasMounted || (isUserLoading && pathname !== '/admin/login')) {
+  // While loading authentication state or before redirecting, show the loading screen.
+  if (!hasMounted || isUserLoading) {
     return <AdminLayoutLoading />;
   }
 
+  // If redirecting, continue showing loader to prevent content flash.
   if (!user && pathname !== '/admin/login') {
     return <AdminLayoutLoading />;
   }
-
   if (user && pathname === '/admin/login') {
-    router.replace('/admin/dashboard');
     return <AdminLayoutLoading />;
   }
 
