@@ -1,9 +1,10 @@
+
 'use client';
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Log, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { FileText, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -64,7 +65,7 @@ export function SecurityLogsCard({ data }: SecurityLogsCardProps) {
             {logins && logins.length > 0 ? (
               logins.slice(0, 5).map((log) => (
                 <div key={log.id} className="flex items-center gap-3">
-                  <Log className="h-4 w-4 text-muted-foreground" />
+                  <FileText className="h-4 w-4 text-muted-foreground" />
                   <div className="flex-grow">
                     <p className="text-sm font-medium truncate">{log.description}</p>
                     <p className="text-xs text-muted-foreground">
