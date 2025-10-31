@@ -3,23 +3,34 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Timestamp } from 'firebase/firestore';
 import { formatDistanceToNow } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { UserPlus, CalendarPlus, Home } from 'lucide-react';
+import { UserPlus, CalendarPlus, Home, FileText } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { motion } from 'framer-motion';
+import { useAdmin } from '@/contexts/admin-context';
+import { useMemo } from 'react';
 
-interface ActivityItem {
-  id: string;
-  type: 'member' | 'event' | 'homeChurch';
-  description: string;
-  time: string;
-  timestamp: Timestamp;
-  icon: React.ElementType;
-}
+const iconMapping: { [key: string]: React.ElementType } = {
+  member: UserPlus,
+  event: CalendarPlus,
+  homechurch: Home,
+  default: FileText,
+};
 
-export function RecentActivity({ data }: { data: ActivityItem[] }) {
+export function RecentActivity() {
+  const { logs, isDataLoading } = useAdmin();
+
+  const recentLogs = useMemo(() => {
+    if (!logs) return [];
+    return logs
+      .slice(0, 20)
+      .map((item: any) => ({
+        ...item,
+        time: item.timestamp ? formatDistanceToNow(item.timestamp.toDate(), { addSuffix: true }) : 'unknown',
+        icon: iconMapping[item.type] || iconMapping.default,
+      }));
+  }, [logs]);
 
   return (
     <Card className="h-[450px] flex flex-col bg-card border-border">
@@ -30,7 +41,7 @@ export function RecentActivity({ data }: { data: ActivityItem[] }) {
       <CardContent className="flex-grow overflow-hidden">
         <ScrollArea className="h-full pr-4 -mr-4">
           <div className="space-y-6">
-            {!data ? (
+            {isDataLoading ? (
               [...Array(5)].map((_, i) => (
                 <div key={i} className="flex items-center space-x-4">
                   <Skeleton className="h-10 w-10 rounded-full" />
@@ -40,8 +51,8 @@ export function RecentActivity({ data }: { data: ActivityItem[] }) {
                   </div>
                 </div>
               ))
-            ) : data.length > 0 ? (
-                data.map((item, index) => (
+            ) : recentLogs.length > 0 ? (
+                recentLogs.map((item, index) => (
                     <motion.div
                         key={`${item.type}-${item.id}`}
                         initial={{ opacity: 0, x: -10 }}

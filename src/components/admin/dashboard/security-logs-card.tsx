@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -8,6 +9,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAdmin } from '@/contexts/admin-context';
 import { useMemo } from 'react';
+import { cn } from '@/lib/utils';
 
 export function SecurityLogsCard() {
   const { logs, isDataLoading } = useAdmin();
@@ -24,7 +26,7 @@ export function SecurityLogsCard() {
 
     return {
       logins: successfulLogins,
-      failedLogins: failedLogins.length,
+      failedLogins: failedLogins,
       risks: 0, // Placeholder for future risk detection
     };
   }, [logs, isDataLoading]);
@@ -47,6 +49,10 @@ export function SecurityLogsCard() {
 
   const { logins, failedLogins, risks } = securityData;
 
+  const allSecurityEvents = [...logins, ...failedLogins].sort(
+    (a, b) => b.timestamp.toMillis() - a.timestamp.toMillis()
+  );
+
   return (
     <Card className="bg-card border-border h-full flex flex-col">
       <CardHeader>
@@ -65,30 +71,37 @@ export function SecurityLogsCard() {
             <div className="bg-destructive/10 border border-destructive/20 p-4 rounded-lg">
                 <div className="flex items-center gap-2 text-sm text-destructive">
                     <AlertTriangle className="h-4 w-4" />
-                    <span>Risks / Failed Logins</span>
+                    <span>Failed Logins (24h)</span>
                 </div>
-                 <p className="text-2xl font-bold mt-1 text-destructive">{failedLogins + risks}</p>
+                 <p className="text-2xl font-bold mt-1 text-destructive">{failedLogins.length + risks}</p>
             </div>
         </div>
 
-        <h4 className="text-sm font-medium text-muted-foreground mb-2">Recent Logins</h4>
+        <h4 className="text-sm font-medium text-muted-foreground mb-2">Recent Security Events</h4>
         <ScrollArea className="flex-grow pr-4 -mr-4">
           <div className="space-y-4">
-            {logins && logins.length > 0 ? (
-              logins.slice(0, 5).map((log) => (
-                <div key={log.id} className="flex items-center gap-3">
-                  <FileText className="h-4 w-4 text-muted-foreground" />
-                  <div className="flex-grow">
-                    <p className="text-sm font-medium truncate">{log.description}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatDistanceToNow(log.timestamp.toDate(), { addSuffix: true })}
-                    </p>
+            {allSecurityEvents && allSecurityEvents.length > 0 ? (
+              allSecurityEvents.slice(0, 10).map((log) => {
+                const isFailed = log.action === 'failed-login';
+                return (
+                  <div key={log.id} className={cn("flex items-center gap-3 p-2 rounded-md", isFailed && "bg-destructive/10")}>
+                    {isFailed ? (
+                        <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0" />
+                    ) : (
+                        <ShieldCheck className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    )}
+                    <div className="flex-grow overflow-hidden">
+                      <p className={cn("text-sm font-medium truncate", isFailed ? "text-destructive" : "text-foreground")}>{log.description}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatDistanceToNow(log.timestamp.toDate(), { addSuffix: true })}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))
+                )
+              })
             ) : (
               <div className="text-center text-sm text-muted-foreground py-8">
-                No recent login activity.
+                No recent security events.
               </div>
             )}
           </div>

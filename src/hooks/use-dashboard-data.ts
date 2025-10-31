@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -18,7 +19,6 @@ export function useDashboardData() {
     homeChurches,
     appointments,
     visits,
-    logs,
     isLoading: isAdminLoading,
     error: adminError,
   } = useAdmin();
@@ -27,18 +27,6 @@ export function useDashboardData() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<any>(null);
   const firestore = useFirestore();
-
-  const combinedActivity = useMemo(() => {
-    if (isAdminLoading || !logs) return [];
-    
-    return logs
-      .slice(0, 20)
-      .map((item: any) => ({
-        ...item,
-        time: item.timestamp ? formatDistanceToNow(item.timestamp.toDate(), { addSuffix: true }) : 'unknown',
-        icon: item.type === 'member' ? UserPlus : item.type === 'event' ? CalendarPlus : Home,
-      }));
-  }, [logs, isAdminLoading]);
 
   const fetchData = useCallback(async () => {
     setError(null);
@@ -92,7 +80,6 @@ export function useDashboardData() {
             },
             youtube: youtubeData,
             insights: predictiveInsights,
-            activity: combinedActivity,
             resources: { 
                 volunteers: Math.min(50, Math.floor(stats.totalMembers * 0.1)),
                 budgetUtilization: budgetUtilization
@@ -135,7 +122,7 @@ export function useDashboardData() {
         setIsLoading(false);
       }
     }
-  }, [isAdminLoading, adminError, stats, members, combinedActivity, appointments, visits, events, homeChurches, firestore]);
+  }, [isAdminLoading, adminError, stats, members, appointments, visits, events, homeChurches, firestore]);
 
   useEffect(() => {
     setIsLoading(true);

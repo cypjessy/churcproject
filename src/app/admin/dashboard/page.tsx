@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -157,7 +158,7 @@ export default function DashboardPage() {
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="lg:col-span-3">
-                  <RecentActivity data={data.activity} />
+                  <RecentActivity />
                 </motion.div>
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="lg:col-span-2">
                    <MinistrySnapshot data={data.resources} />
