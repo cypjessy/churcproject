@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -14,7 +15,6 @@ import { Loader2, Church, LogIn, Mail, Lock } from 'lucide-react';
 import Image from 'next/image';
 import { getImage } from '@/lib/placeholder-images';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -119,7 +119,7 @@ export default function AdminLoginPage() {
                     )}
                 </div>
                 <div>
-                    <label htmlFor="password">Password</label>
+                    <label htmlFor="password" className="sr-only">Password</label>
                     <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
@@ -160,9 +160,8 @@ export default function AdminLoginPage() {
         <Image
           src={galleryBgImage.imageUrl}
           alt={galleryBgImage.description}
-          layout="fill"
-          objectFit="cover"
-          className="absolute inset-0"
+          fill
+          className="object-cover"
           data-ai-hint={galleryBgImage.imageHint}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
