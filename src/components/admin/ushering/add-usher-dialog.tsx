@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -6,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { useAdmin } from '@/contexts/admin-context';
-import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +17,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, UserPlus } from 'lucide-react';
 import { MemberSelect } from '@/components/admin/departments/member-select';
@@ -35,18 +36,12 @@ interface AddUsherDialogProps {
 export function AddUsherDialog({ isOpen, onOpenChange }: AddUsherDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const { members, ushers } = useAdmin();
+  const { members } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<AddUsherFormValues>({
     resolver: zodResolver(addUsherSchema),
   });
-
-  const availableMembers = React.useMemo(() => {
-    if (!ushers || !members) return [];
-    const assignedMemberIds = new Set(ushers.map(u => u.memberId));
-    return members.filter(m => !assignedMemberIds.has(m.id));
-  }, [members, ushers]);
 
   const handleClose = () => {
     form.reset();
@@ -62,21 +57,14 @@ export function AddUsherDialog({ isOpen, onOpenChange }: AddUsherDialogProps) {
       if (!memberSnap.exists()) {
         throw new Error("Selected member does not exist.");
       }
-      const memberData = memberSnap.data();
-
-      await addDoc(collection(firestore, 'ushers'), {
-        memberId: values.memberId,
-        name: memberData.name,
-        phone: memberData.phone,
-        status: memberData.maritalStatus || 'single',
-        category: memberData.category || 'adult',
-        isActive: true,
-        joinedAt: serverTimestamp(),
-      });
       
+      await updateDoc(memberDocRef, {
+        department: 'ushering'
+      });
+
       toast({
           title: 'Usher Added!',
-          description: `${memberData.name} has been added to the ushering team.`,
+          description: `${memberSnap.data().name} has been added to the ushering team.`,
       });
       handleClose();
     } catch (error: any) {
@@ -108,10 +96,10 @@ export function AddUsherDialog({ isOpen, onOpenChange }: AddUsherDialogProps) {
                 <FormItem>
                   <FormLabel>Select Member</FormLabel>
                   <MemberSelect
-                        availableMembers={availableMembers}
+                        availableMembers={members.filter(m => !m.department)}
                         selectedMemberId={field.value}
                         onMemberSelect={field.onChange}
-                        placeholder="Search for a member..."
+                        placeholder="Search for an unassigned member..."
                     />
                   <FormMessage />
                 </FormItem>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -6,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { useAdmin } from '@/contexts/admin-context';
-import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import {
   Dialog,
   DialogContent,
@@ -35,18 +36,12 @@ interface AddSecurityMemberDialogProps {
 export function AddSecurityMemberDialog({ isOpen, onOpenChange }: AddSecurityMemberDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const { members, securityMembers } = useAdmin();
+  const { members } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<AddSecurityMemberFormValues>({
     resolver: zodResolver(addSecurityMemberSchema),
   });
-
-  const availableMembers = React.useMemo(() => {
-    if (!securityMembers || !members) return [];
-    const assignedMemberIds = new Set(securityMembers.map(sm => sm.memberId));
-    return members.filter(m => !assignedMemberIds.has(m.id));
-  }, [members, securityMembers]);
 
   const handleClose = () => {
     form.reset();
@@ -62,21 +57,14 @@ export function AddSecurityMemberDialog({ isOpen, onOpenChange }: AddSecurityMem
       if (!memberSnap.exists()) {
         throw new Error("Selected member does not exist.");
       }
-      const memberData = memberSnap.data();
-
-      await addDoc(collection(firestore, 'securityMembers'), {
-        memberId: values.memberId,
-        name: memberData.name,
-        phone: memberData.phone,
-        status: memberData.maritalStatus || 'single',
-        category: memberData.category || 'adult',
-        isActive: true,
-        joinedAt: serverTimestamp(),
+      
+      await updateDoc(memberDocRef, {
+          department: 'security'
       });
       
       toast({
         title: 'Member Added!',
-        description: `${memberData.name} has been added to the security team.`,
+        description: `${memberSnap.data().name} has been added to the security team.`,
       });
       handleClose();
     } catch (error: any) {
@@ -108,10 +96,10 @@ export function AddSecurityMemberDialog({ isOpen, onOpenChange }: AddSecurityMem
                 <FormItem>
                   <FormLabel>Select Member</FormLabel>
                    <MemberSelect
-                        availableMembers={availableMembers}
+                        availableMembers={members.filter(m => !m.department)}
                         selectedMemberId={field.value}
                         onMemberSelect={field.onChange}
-                        placeholder="Search for a member..."
+                        placeholder="Search for an unassigned member..."
                     />
                   <FormMessage />
                 </FormItem>

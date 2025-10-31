@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -6,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { useAdmin } from '@/contexts/admin-context';
-import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, getDoc, updateDoc } from 'firebase/firestore';
 import {
   Dialog,
   DialogContent,
@@ -35,18 +36,12 @@ interface AddSanctuaryKeeperDialogProps {
 export function AddSanctuaryKeeperDialog({ isOpen, onOpenChange }: AddSanctuaryKeeperDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const { members, sanctuaryKeepers } = useAdmin();
+  const { members } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<AddSanctuaryKeeperFormValues>({
     resolver: zodResolver(addSanctuaryKeeperSchema),
   });
-
-  const availableMembers = React.useMemo(() => {
-    if (!sanctuaryKeepers || !members) return [];
-    const assignedMemberIds = new Set(sanctuaryKeepers.map(sk => sk.memberId));
-    return members.filter(m => !assignedMemberIds.has(m.id));
-  }, [members, sanctuaryKeepers]);
 
   const handleClose = () => {
     form.reset();
@@ -62,21 +57,14 @@ export function AddSanctuaryKeeperDialog({ isOpen, onOpenChange }: AddSanctuaryK
       if (!memberSnap.exists()) {
         throw new Error("Selected member does not exist.");
       }
-      const memberData = memberSnap.data();
-
-      await addDoc(collection(firestore, 'sanctuaryKeepers'), {
-        memberId: values.memberId,
-        name: memberData.name,
-        phone: memberData.phone,
-        status: memberData.maritalStatus || 'single',
-        category: memberData.category || 'adult',
-        isActive: true,
-        joinedAt: serverTimestamp(),
-      });
       
+      await updateDoc(memberDocRef, {
+        department: 'sanctuary-keepers'
+      });
+
       toast({
           title: 'Member Added!',
-          description: `${memberData.name} has been added to Sanctuary Keepers.`,
+          description: `${memberSnap.data().name} has been added to Sanctuary Keepers.`,
       });
       handleClose();
     } catch (error: any) {
@@ -108,10 +96,10 @@ export function AddSanctuaryKeeperDialog({ isOpen, onOpenChange }: AddSanctuaryK
                 <FormItem>
                   <FormLabel>Select Member</FormLabel>
                    <MemberSelect
-                        availableMembers={availableMembers}
+                        availableMembers={members.filter(m => !m.department)}
                         selectedMemberId={field.value}
                         onMemberSelect={field.onChange}
-                        placeholder="Search for a member..."
+                        placeholder="Search for an unassigned member..."
                     />
                   <FormMessage />
                 </FormItem>

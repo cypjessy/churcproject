@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -6,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { useAdmin } from '@/contexts/admin-context';
-import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, getDoc, updateDoc } from 'firebase/firestore';
 import {
   Dialog,
   DialogContent,
@@ -35,18 +36,12 @@ interface AddProtocolMemberDialogProps {
 export function AddProtocolMemberDialog({ isOpen, onOpenChange }: AddProtocolMemberDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const { members, protocolMembers } = useAdmin();
+  const { members } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<AddProtocolMemberFormValues>({
     resolver: zodResolver(addProtocolMemberSchema),
   });
-  
-  const availableMembers = React.useMemo(() => {
-    if (!protocolMembers || !members) return [];
-    const assignedMemberIds = new Set(protocolMembers.map(pm => pm.memberId));
-    return members.filter(m => !assignedMemberIds.has(m.id));
-  }, [members, protocolMembers]);
 
   const handleClose = () => {
     form.reset();
@@ -62,21 +57,14 @@ export function AddProtocolMemberDialog({ isOpen, onOpenChange }: AddProtocolMem
       if (!memberSnap.exists()) {
         throw new Error("Selected member does not exist.");
       }
-      const memberData = memberSnap.data();
-
-      await addDoc(collection(firestore, 'protocolMembers'), {
-        memberId: values.memberId,
-        name: memberData.name,
-        phone: memberData.phone,
-        status: memberData.maritalStatus || 'single',
-        category: memberData.category || 'adult',
-        isActive: true,
-        joinedAt: serverTimestamp(),
+      
+      await updateDoc(memberDocRef, {
+          department: 'protocols'
       });
       
       toast({
           title: 'Member Added!',
-          description: `${memberData.name} has been added to the Protocols department.`,
+          description: `${memberSnap.data().name} has been added to the Protocols department.`,
       });
       handleClose();
     } catch (error: any) {
@@ -108,10 +96,10 @@ export function AddProtocolMemberDialog({ isOpen, onOpenChange }: AddProtocolMem
                 <FormItem>
                   <FormLabel>Select Member</FormLabel>
                    <MemberSelect
-                        availableMembers={availableMembers}
+                        availableMembers={members.filter(m => !m.department)}
                         selectedMemberId={field.value}
                         onMemberSelect={field.onChange}
-                        placeholder="Search for a member..."
+                        placeholder="Search for an unassigned member..."
                     />
                   <FormMessage />
                 </FormItem>

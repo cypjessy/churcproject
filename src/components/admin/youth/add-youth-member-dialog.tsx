@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -6,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { useAdmin } from '@/contexts/admin-context';
-import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import {
   Dialog,
   DialogContent,
@@ -35,19 +36,13 @@ interface AddYouthMemberDialogProps {
 export function AddYouthMemberDialog({ isOpen, onOpenChange }: AddYouthMemberDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const { members, youthMembers } = useAdmin();
+  const { members } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<AddYouthMemberFormValues>({
     resolver: zodResolver(addYouthMemberSchema),
   });
   
-  const availableMembers = React.useMemo(() => {
-    if (!youthMembers || !members) return [];
-    const assignedMemberIds = new Set(youthMembers.map(ym => ym.memberId));
-    return members.filter(m => !assignedMemberIds.has(m.id));
-  }, [members, youthMembers]);
-
   const handleClose = () => {
     form.reset();
     onOpenChange(false);
@@ -62,21 +57,14 @@ export function AddYouthMemberDialog({ isOpen, onOpenChange }: AddYouthMemberDia
       if (!memberSnap.exists()) {
         throw new Error("Selected member does not exist.");
       }
-      const memberData = memberSnap.data();
-
-      await addDoc(collection(firestore, 'youthMembers'), {
-        memberId: values.memberId,
-        name: memberData.name,
-        phone: memberData.phone,
-        status: memberData.maritalStatus || 'single',
-        category: memberData.category || 'youth',
-        isActive: true,
-        joinedAt: serverTimestamp(),
+      
+      await updateDoc(memberDocRef, {
+        department: 'youth'
       });
       
       toast({
           title: 'Member Added!',
-          description: `${memberData.name} has been added to the youth department.`,
+          description: `${memberSnap.data().name} has been added to the youth department.`,
       });
       handleClose();
     } catch (error: any) {
@@ -108,10 +96,10 @@ export function AddYouthMemberDialog({ isOpen, onOpenChange }: AddYouthMemberDia
                 <FormItem>
                   <FormLabel>Select Member</FormLabel>
                   <MemberSelect
-                        availableMembers={availableMembers}
+                        availableMembers={members.filter(m => !m.department)}
                         selectedMemberId={field.value}
                         onMemberSelect={field.onChange}
-                        placeholder="Search for a member..."
+                        placeholder="Search for an unassigned member..."
                     />
                   <FormMessage />
                 </FormItem>

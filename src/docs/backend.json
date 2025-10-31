@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Login": {
@@ -265,6 +266,10 @@
             "physical"
           ],
           "description": "The member's primary mode of attendance."
+        },
+        "department": {
+          "type": "string",
+          "description": "The ID of the department the member belongs to (e.g., 'ushering', 'choir')."
         },
         "createdAt": {
           "type": "string",

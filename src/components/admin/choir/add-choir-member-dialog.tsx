@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -6,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
 import { useAdmin } from '@/contexts/admin-context';
-import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, getDoc, updateDoc } from 'firebase/firestore';
 import {
   Dialog,
   DialogContent,
@@ -35,18 +36,12 @@ interface AddChoirMemberDialogProps {
 export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const { members, choirMembers } = useAdmin();
+  const { members } = useAdmin();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<AddChoirMemberFormValues>({
     resolver: zodResolver(addChoirMemberSchema),
   });
-
-  const availableMembers = React.useMemo(() => {
-    if (!choirMembers || !members) return [];
-    const assignedMemberIds = new Set(choirMembers.map(cm => cm.memberId));
-    return members.filter(m => !assignedMemberIds.has(m.id));
-  }, [members, choirMembers]);
 
   const handleClose = () => {
     form.reset();
@@ -63,21 +58,15 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
       if (!memberSnap.exists()) {
         throw new Error("Selected member does not exist.");
       }
-      const memberData = memberSnap.data();
-
-      await addDoc(collection(firestore, 'choirMembers'), {
-        memberId: values.memberId,
-        name: memberData.name,
-        phone: memberData.phone,
-        status: memberData.maritalStatus || 'single',
-        category: memberData.category || 'adult',
-        isActive: true,
-        joinedAt: serverTimestamp(),
+      
+      // Update the member document with the department
+      await updateDoc(memberDocRef, {
+        department: 'choir'
       });
       
       toast({
           title: 'Member Added!',
-          description: `${memberData.name} has been added to the choir.`,
+          description: `${memberSnap.data().name} has been added to the choir.`,
       });
       
       handleClose();
@@ -111,10 +100,10 @@ export function AddChoirMemberDialog({ isOpen, onOpenChange }: AddChoirMemberDia
                 <FormItem>
                   <FormLabel>Select Member</FormLabel>
                     <MemberSelect
-                        availableMembers={availableMembers}
+                        availableMembers={members.filter(m => !m.department)}
                         selectedMemberId={field.value}
                         onMemberSelect={field.onChange}
-                        placeholder="Search for a member..."
+                        placeholder="Search for an unassigned member..."
                     />
                   <FormMessage />
                 </FormItem>

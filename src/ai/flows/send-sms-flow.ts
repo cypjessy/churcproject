@@ -1,3 +1,4 @@
+
 'use server';
 import 'dotenv/config';
 import { ai } from '@/ai/genkit';
@@ -28,11 +29,10 @@ const sendSmsFlow = ai.defineFlow(
   async ({ recipients, message }) => {
     let firestore: Firestore;
     try {
-      // Attempt to initialize Firebase Admin SDK. This will throw if it fails.
       const firebase = initializeFirebase();
       firestore = firebase.firestore;
     } catch (e: any) {
-      const errorMessage = `Firebase initialization failed: ${e.message}. Please ensure your FIREBASE_SERVICE_ACCOUNT_KEY is set correctly in your environment variables.`;
+      const errorMessage = `Firebase initialization failed: ${e.message}. Please ensure your FIREBASE_SERVICE_ACCOUNT_KEY is set correctly.`;
       console.error(errorMessage);
       return { success: false, error: errorMessage };
     }
@@ -40,9 +40,8 @@ const sendSmsFlow = ai.defineFlow(
     const phoneNumbers = new Set<string>();
 
     try {
-      // Check for Africa's Talking credentials
       if (!process.env.AFRICASTALKING_API_KEY || !process.env.AFRICASTALKING_USERNAME) {
-        throw new Error("Africa's Talking API Key or Username is not configured in your environment variables.");
+        throw new Error("Africa's Talking API Key or Username is not configured.");
       }
 
       for (const recipient of recipients) {
@@ -54,24 +53,11 @@ const sendSmsFlow = ai.defineFlow(
           });
         } else if (recipient.startsWith('department:')) {
           const departmentId = recipient.split(':')[1];
-          const collections: Record<string, string> = {
-              'ushering': 'ushers',
-              'security': 'securityMembers',
-              'choir': 'choirMembers',
-              'sanctuary-keepers': 'sanctuaryKeepers',
-              'teens': 'teenMembers',
-              'youth': 'youthMembers',
-              'sunday-school': 'sundaySchoolMembers',
-              'protocols': 'protocolMembers'
-          }
-          const collectionName = collections[departmentId];
-          if(collectionName) {
-            const deptSnapshot = await getDocs(collection(firestore, collectionName));
-            deptSnapshot.forEach(doc => {
-                const phone = doc.data().phone;
-                if(phone) phoneNumbers.add(phone);
-            });
-          }
+          const membersSnapshot = await getDocs(query(collection(firestore, 'members'), where('department', '==', departmentId)));
+          membersSnapshot.forEach(doc => {
+              const phone = doc.data().phone;
+              if(phone) phoneNumbers.add(phone);
+          });
         } else if (recipient.startsWith('homechurch:')) {
             const homeChurchId = recipient.split(':')[1];
             const hcDoc = await getDoc(doc(firestore, 'homeChurches', homeChurchId));
@@ -126,7 +112,6 @@ const sendSmsFlow = ai.defineFlow(
       console.error('Error in sendSmsFlow:', error);
       const errorMessage = error.message || 'An unknown error occurred while sending SMS.';
       
-      // Log failure to Firestore
       try {
         await addDoc(collection(firestore, 'messages'), {
           recipients,
