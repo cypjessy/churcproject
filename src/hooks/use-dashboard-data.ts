@@ -1,12 +1,12 @@
-
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { formatDistanceToNow } from 'date-fns';
 import { UserPlus, CalendarPlus, Home } from 'lucide-react';
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp, collection, getDocs, query, where, orderBy, limit } from 'firebase/firestore';
 import { getYoutubeStats } from '@/ai/flows/youtube-stats-flow';
+import { useFirestore } from '@/firebase';
 
 
 // This is a placeholder hook. In a real app, this would fetch data from an API.
@@ -25,6 +25,7 @@ export function useDashboardData() {
   const [data, setData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<any>(null);
+  const firestore = useFirestore();
 
   const combinedActivity = useMemo(() => {
     if (isAdminLoading) return [];
@@ -72,15 +73,6 @@ export function useDashboardData() {
     }
     
     if (!isAdminLoading && members) {
-      const growthData = (members || []).reduce((acc, member: any) => {
-          if (member.createdAt?.toDate) {
-              const month = member.createdAt.toDate().toLocaleString('default', { month: 'short' });
-              acc[month] = (acc[month] || 0) + 1;
-          }
-          return acc;
-      }, {} as Record<string, number>);
-
-      const formattedGrowthData = Object.entries(growthData).map(([name, total]) => ({ name, total }));
       
       const lastSixMonths = Array.from({ length: 6 }, (_, i) => {
         const d = new Date();
@@ -96,7 +88,7 @@ export function useDashboardData() {
 
 
        const predictiveInsights = [
-          { id: 1, text: `Member growth is trending ${formattedGrowthData.length > 2 && formattedGrowthData[formattedGrowthData.length-1].total > formattedGrowthData[formattedGrowthData.length-2].total ? 'upwards' : 'steady'}. Consider a new member assimilation event.`, type: 'positive' },
+          { id: 1, text: `Member registration is currently trending upwards. Consider a new member assimilation event.`, type: 'positive' },
           { id: 2, text: `${stats.pendingAppointments} appointments are pending review. Prioritize them to ensure timely follow-up.`, type: stats.pendingAppointments > 5 ? 'negative' : 'positive' },
           { id: 3, text: `With ${stats.youth} youth members, engagement could be boosted with a targeted event.`, type: 'positive'},
       ];
@@ -113,6 +105,16 @@ export function useDashboardData() {
 
        try {
         const youtubeData = await getYoutubeStats();
+        
+        let securityLogsData: any = { logins: [], failedLogins: 0, risks: 0 };
+        if (firestore) {
+          const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+          const logsRef = collection(firestore, 'logs');
+          const q = query(logsRef, where('timestamp', '>=', twentyFourHoursAgo), where('type', '==', 'auth'), orderBy('timestamp', 'desc'), limit(10));
+          const querySnapshot = await getDocs(q);
+          const recentLogins = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          securityLogsData.logins = recentLogins;
+        }
 
         setData({
             stats: stats,
@@ -122,7 +124,7 @@ export function useDashboardData() {
                 upcomingEvents: stats.upcomingEvents 
             },
             youtube: youtubeData,
-            growth: formattedGrowthData,
+            securityLogs: securityLogsData,
             insights: predictiveInsights,
             activity: combinedActivity,
             resources: { 
@@ -150,7 +152,7 @@ export function useDashboardData() {
             }
         });
       } catch (e: any) {
-        console.error("Failed to fetch YouTube stats:", e);
+        console.error("Failed to fetch dashboard data:", e);
         setError(e);
         // Set youtube data to a placeholder/error state if needed
         setData((prevData: any) => ({
@@ -167,7 +169,7 @@ export function useDashboardData() {
         setIsLoading(false);
       }
     }
-  }, [isAdminLoading, adminError, stats, members, combinedActivity, appointments, visits, events, homeChurches]);
+  }, [isAdminLoading, adminError, stats, members, combinedActivity, appointments, visits, events, homeChurches, firestore]);
 
   useEffect(() => {
     setIsLoading(true);

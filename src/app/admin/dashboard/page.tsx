@@ -1,10 +1,8 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DashboardStats } from '@/components/admin/dashboard/dashboard-stats';
-import { GrowthChart } from '@/components/admin/dashboard/growth-chart';
 import { RecentActivity } from '@/components/admin/dashboard/recent-activity';
 import { DashboardHeader } from '@/components/admin/dashboard/dashboard-header';
 import { PredictiveInsights } from '@/components/admin/dashboard/predictive-insights';
@@ -22,6 +20,7 @@ import { useAdmin } from '@/contexts/admin-context';
 import { Plus } from 'lucide-react';
 import { WelcomeCard } from '@/components/admin/dashboard/welcome-card';
 import { YouTubeStats } from '@/components/admin/dashboard/youtube-stats';
+import { SecurityLogsCard } from '@/components/admin/dashboard/security-logs-card';
 
 // Error fallback component
 function DashboardErrorFallback({ error, resetErrorBoundary }: any) {
@@ -150,7 +149,7 @@ export default function DashboardPage() {
               </motion.section>
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
                 <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="xl:col-span-2">
-                  <GrowthChart data={data.growth} />
+                  <SecurityLogsCard data={data.securityLogs} />
                 </motion.div>
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
                   <YouTubeStats data={data.youtube} isLoading={isLoading} />
