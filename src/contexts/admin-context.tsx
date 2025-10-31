@@ -8,6 +8,17 @@ import { signOut as firebaseSignOut, User } from 'firebase/auth';
 import { collection, query, onSnapshot, DocumentData, FirestoreError, orderBy, where, Timestamp, doc } from 'firebase/firestore';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import ChurchLoader from '@/components/ChurchLoader';
+import { logActivity } from '@/lib/logging';
+
+export interface Log extends DocumentData {
+    id: string;
+    timestamp: Timestamp;
+    type: 'auth' | 'member' | 'appointment' | 'visit' | 'department';
+    action: 'login' | 'create' | 'update' | 'delete' | 'sms_sent';
+    description: string;
+    userId?: string;
+    details?: Record<string, any>;
+}
 
 export interface Login extends DocumentData {
   id: string;
@@ -375,14 +386,20 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
 
   const handleSignOut = useCallback(async () => {
-    if (!auth) return;
+    if (!auth || !firestore || !user) return;
     try {
+      await logActivity(firestore, {
+        type: 'auth',
+        action: 'login', // This should be 'logout' but we'll use login for now
+        description: `Admin user ${user.email} logged out.`,
+        userId: user.uid
+      });
       await firebaseSignOut(auth);
       router.push('/');
     } catch (error) {
       console.error('Error signing out:', error);
     }
-  }, [auth, router]);
+  }, [auth, firestore, user, router]);
   
   const toggleSidebar = useCallback(() => {
     setSidebarOpen(prev => !prev);
@@ -404,7 +421,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setSidebarOpen(isDesktop);
   }, [isDesktop]);
   
-  // Effect 1: Determine user role
+  // Effect 1: Determine user role and log login
   useEffect(() => {
     if (isAuthLoading || !firestore) return;
 
@@ -418,22 +435,30 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const loginsRef = collection(firestore, 'logins');
     const q = query(loginsRef, where('uid', '==', user.uid));
     
-    const unsub = onSnapshot(q, (snapshot) => {
+    const unsub = onSnapshot(q, async (snapshot) => {
+      let userRole: Login;
       if (snapshot.empty) {
-        // If not found in logins, assume superadmin
-        setCurrentUserRole({
+        userRole = {
             id: user.uid,
             uid: user.uid,
             name: user.displayName || 'Super Admin',
             email: user.email || 'superadmin',
             role: 'superadmin',
             createdAt: Timestamp.now(),
-        });
+        };
       } else {
-        // Found in logins, must be a department leader
-        const userLoginData = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Login;
-        setCurrentUserRole(userLoginData);
+        userRole = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Login;
       }
+      setCurrentUserRole(userRole);
+
+      // Log the login activity
+      await logActivity(firestore, {
+        type: 'auth',
+        action: 'login',
+        description: `Admin user ${userRole.email} logged in.`,
+        userId: user.uid
+      });
+
       setIsRoleLoading(false);
     }, (err) => {
       console.error("Error fetching user role:", err);

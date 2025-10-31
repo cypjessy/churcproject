@@ -1,100 +1,108 @@
+
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
+import { useCollection, useFirestore } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { MessageSquare, Calendar, CheckCircle, XCircle } from 'lucide-react';
+import { FileText, Calendar, User, GitBranch } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
+import type { Log } from '@/contexts/admin-context';
+
+const getLogIcon = (type: string) => {
+    switch (type) {
+        case 'auth': return User;
+        case 'member': return User;
+        case 'appointment': return Calendar;
+        case 'department': return GitBranch;
+        default: return FileText;
+    }
+};
+
+const getLogActionVariant = (action: string) => {
+    switch(action) {
+        case 'create': return 'default';
+        case 'update': return 'secondary';
+        case 'delete': return 'destructive';
+        case 'login': return 'outline';
+        case 'sms_sent': return 'secondary';
+        default: return 'outline';
+    }
+}
 
 export default function LogsPage() {
-  const { messages, isLoading, departments, homeChurches, members } = useAdmin();
+    const firestore = useFirestore();
+    const logsQuery = useMemo(() => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'logs'), orderBy('timestamp', 'desc'));
+    }, [firestore]);
 
-  const getRecipientLabel = (recipient: string) => {
-    if (recipient === 'all') return 'All Members';
-    if (recipient.startsWith('department:')) {
-      const deptId = recipient.split(':')[1];
-      const department = departments.find(d => d.id === deptId);
-      return department ? `${department.name} Dept.` : 'Unknown Dept.';
-    }
-    if (recipient.startsWith('homechurch:')) {
-      const hcId = recipient.split(':')[1];
-      const homeChurch = homeChurches.find(hc => hc.id === hcId);
-      return homeChurch ? homeChurch.groupName : 'Unknown Group';
-    }
-    if (recipient.startsWith('member:')) {
-      const memberId = recipient.split(':')[1];
-      const member = members.find(m => m.id === memberId);
-      return member ? member.name : 'Individual Member';
-    }
-    // Handle raw phone numbers
-    if (recipient.startsWith('+')) {
-      return recipient;
-    }
-    return recipient;
-  };
+    const { data: logs, isLoading } = useCollection<Log>(logsQuery);
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Activity Logs</h1>
-        <p className="text-muted-foreground mt-2">
-          A history of important system events, such as sent messages.
-        </p>
-      </div>
+    return (
+        <div className="space-y-6">
+        <div>
+            <h1 className="text-3xl font-bold text-foreground">Activity Logs</h1>
+            <p className="text-muted-foreground mt-2">
+            A chronological history of important system events and admin actions.
+            </p>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Message Logs</CardTitle>
-          <CardDescription>History of all bulk SMS messages sent from the panel.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-4">
-              {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-28 w-full" />)}
-            </div>
-          ) : messages && messages.length > 0 ? (
-            <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
-              {messages.map((msg) => (
-                <div key={msg.id} className="border p-4 rounded-lg bg-background space-y-3">
-                   <div className="flex justify-between items-start">
-                     <div className="flex items-start gap-3">
-                         {msg.status === 'Sent' ? (
-                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5" />
-                         ) : (
-                            <XCircle className="h-5 w-5 text-red-500 mt-0.5" />
-                         )}
-                        <p className="text-muted-foreground italic text-sm">"{msg.message}"</p>
-                    </div>
-                     <div className="text-xs text-muted-foreground flex items-center gap-2 whitespace-nowrap pl-4">
-                        <Calendar className="h-3 w-3" />
-                        {formatDetailedDate(msg.sentAt)}
-                    </div>
-                  </div>
-                  <div className="border-t pt-3 space-y-2">
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-semibold text-muted-foreground">To:</span>
-                        {msg.recipients.map((r, i) => (
-                            <Badge key={i} variant="secondary">{getRecipientLabel(r)}</Badge>
-                        ))}
-                    </div>
-                    {msg.status === 'Failed' && msg.error && (
-                         <p className="text-xs text-red-400"><strong>Error:</strong> {msg.error}</p>
-                    )}
-                     <p className="text-xs text-muted-foreground">Recipients: {msg.recipientCount}</p>
-                  </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>All Activities</CardTitle>
+                <CardDescription>All recorded events are shown here, with the most recent at the top.</CardDescription>
+            </CardHeader>
+            <CardContent>
+            {isLoading ? (
+                <div className="space-y-4">
+                {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
-              <MessageSquare className="h-12 w-12" />
-              <p>No message logs found.</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
+            ) : logs && logs.length > 0 ? (
+                <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-2">
+                {logs.map((log) => {
+                    const LogIcon = getLogIcon(log.type);
+                    return (
+                        <div key={log.id} className="border p-4 rounded-lg bg-background flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div className="flex items-center gap-4">
+                                <div className="bg-accent p-3 rounded-full">
+                                    <LogIcon className="h-5 w-5 text-muted-foreground" />
+                                </div>
+                                <div>
+                                    <p className="text-foreground font-medium">{log.description}</p>
+                                    <div className="text-xs text-muted-foreground flex items-center gap-2 mt-1">
+                                        <Calendar className="h-3 w-3" />
+                                        <span>{formatDetailedDate(log.timestamp)}</span>
+                                        {log.userId && (
+                                            <>
+                                                <span className="mx-1">|</span>
+                                                <User className="h-3 w-3" />
+                                                <span>{log.userId}</span>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex justify-end sm:justify-normal gap-2">
+                                <Badge variant="outline" className="capitalize">{log.type}</Badge>
+                                <Badge variant={getLogActionVariant(log.action)} className="capitalize">{log.action}</Badge>
+                            </div>
+                        </div>
+                    );
+                })}
+                </div>
+            ) : (
+                <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
+                <FileText className="h-12 w-12" />
+                <p>No activity logs found yet.</p>
+                </div>
+            )}
+            </CardContent>
+        </Card>
+        </div>
+    );
 }
+

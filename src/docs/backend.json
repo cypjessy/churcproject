@@ -1,5 +1,20 @@
+
 {
   "entities": {
+    "Log": {
+        "title": "Activity Log",
+        "type": "object",
+        "description": "Represents a single logged event in the admin panel.",
+        "properties": {
+            "timestamp": { "type": "string", "format": "date-time" },
+            "type": { "type": "string", "enum": ["auth", "member", "appointment", "visit", "department", "giving", "event", "sermon", "homechurch"] },
+            "action": { "type": "string", "enum": ["login", "create", "update", "delete", "sms_sent"] },
+            "description": { "type": "string" },
+            "userId": { "type": "string" },
+            "details": { "type": "object" }
+        },
+        "required": ["timestamp", "type", "action", "description"]
+    },
     "Login": {
       "title": "Login",
       "type": "object",
@@ -876,6 +891,10 @@
     ]
   },
   "firestore": {
+    "/logs/{logId}": {
+        "schema": { "$ref": "#/entities/Log" },
+        "description": "Stores a chronological record of all important admin activities."
+    },
     "/logins/{loginId}": {
       "schema": {
         "$ref": "#/entities/Login"

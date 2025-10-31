@@ -1,10 +1,11 @@
+
 'use client';
 
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useUser } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import {
   Dialog,
@@ -22,6 +23,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, UserPlus, Mail, Phone, User } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { logActivity } from '@/lib/logging';
 
 const memberSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
@@ -43,6 +45,7 @@ interface AddMemberSheetProps {
 export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMemberSheetProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const { user: adminUser } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<MemberFormValues>({
@@ -60,7 +63,7 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
   };
 
   const onSubmit = async (values: MemberFormValues) => {
-    if (!firestore) {
+    if (!firestore || !adminUser) {
       toast({ variant: 'destructive', title: 'Error', description: 'Could not add member.' });
       return;
     }
@@ -69,7 +72,7 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
     const membersColRef = collection(firestore, 'members');
 
     try {
-      await addDoc(membersColRef, {
+      const docRef = await addDoc(membersColRef, {
         ...values,
         familyId: null,
         familyRole: null,
@@ -77,6 +80,14 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
         updatedAt: serverTimestamp(),
       });
       
+      await logActivity(firestore, {
+        type: 'member',
+        action: 'create',
+        description: `New member ${values.name} was registered.`,
+        userId: adminUser.uid,
+        details: { memberId: docRef.id, name: values.name }
+      });
+
       toast({
         title: 'Member Added!',
         description: `${values.name} has been successfully added to the member list.`,

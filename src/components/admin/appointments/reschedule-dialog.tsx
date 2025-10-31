@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useUser } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import {
   Dialog,
@@ -21,6 +21,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, CalendarClock } from 'lucide-react';
+import { logActivity } from '@/lib/logging';
 
 const rescheduleSchema = z.object({
   rescheduledDate: z.string().min(1, 'Please suggest a new date and time.'),
@@ -38,6 +39,7 @@ interface RescheduleDialogProps {
 export function RescheduleDialog({ isOpen, onOpenChange, appointmentId }: RescheduleDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<RescheduleFormValues>({
@@ -49,7 +51,7 @@ export function RescheduleDialog({ isOpen, onOpenChange, appointmentId }: Resche
   });
 
   const onSubmit = async (values: RescheduleFormValues) => {
-    if (!firestore || !appointmentId) return;
+    if (!firestore || !appointmentId || !user) return;
 
     setIsSubmitting(true);
     const appointmentRef = doc(firestore, 'appointments', appointmentId);
@@ -59,6 +61,14 @@ export function RescheduleDialog({ isOpen, onOpenChange, appointmentId }: Resche
         status: 'rescheduled',
         rescheduledDate: values.rescheduledDate,
         rescheduleMessage: values.message,
+      });
+
+      await logActivity(firestore, {
+        type: 'appointment',
+        action: 'update',
+        description: `Appointment ${appointmentId} was rescheduled.`,
+        userId: user.uid,
+        details: { appointmentId, newDate: values.rescheduledDate }
       });
       
       toast({
@@ -137,5 +147,3 @@ export function RescheduleDialog({ isOpen, onOpenChange, appointmentId }: Resche
     </Dialog>
   );
 }
-
-    

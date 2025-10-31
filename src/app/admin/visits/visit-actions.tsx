@@ -11,9 +11,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, CheckCircle, XCircle } from 'lucide-react';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useUser } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { logActivity } from '@/lib/logging';
 
 interface VisitActionsProps {
   visitId: string;
@@ -23,25 +24,38 @@ interface VisitActionsProps {
 
 export function VisitActions({ visitId, isRead, currentStatus }: VisitActionsProps) {
   const firestore = useFirestore();
+  const { user } = useUser();
   const { toast } = useToast();
 
   const handleUpdateStatus = async (newStatus: 'completed' | 'cancelled' | 'read') => {
-    if (!firestore) return;
+    if (!firestore || !user) return;
 
     const visitRef = doc(firestore, 'visits', visitId);
     try {
       let updateData: { status?: string; read?: boolean } = {};
       let successMessage = '';
+      let logDescription = '';
 
       if (newStatus === 'read') {
         updateData.read = true;
         successMessage = 'Visit has been marked as read.';
+        logDescription = `Visit ${visitId} was marked as read.`;
       } else {
         updateData.status = newStatus;
         successMessage = `Visit has been marked as ${newStatus}.`;
+        logDescription = `Visit ${visitId} status updated to ${newStatus}.`;
       }
       
       await updateDoc(visitRef, updateData);
+      
+      await logActivity(firestore, {
+        type: 'visit',
+        action: 'update',
+        description: logDescription,
+        userId: user.uid,
+        details: { visitId, updateData }
+      });
+
       toast({
         title: 'Visit Updated',
         description: successMessage,

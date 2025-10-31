@@ -5,9 +5,9 @@ import React, { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useAuth, useFirestore, useCollection } from '@/firebase';
+import { useAuth, useFirestore, useCollection, useUser } from '@/firebase';
 import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth';
-import { initializeApp, getApps, getApp } from 'firebase/app';
+import { initializeApp } from 'firebase/app';
 import { firebaseConfig } from '@/firebase/config';
 import { addDoc, collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { logActivity } from '@/lib/logging';
 
 const createUserSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
@@ -114,7 +115,7 @@ const LoginCard = ({ login }: { login: any }) => (
 export default function LoginsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const auth = useAuth();
+  const { user: adminUser } = useUser();
   const firestore = useFirestore();
 
   const loginsQuery = useMemo(() => {
@@ -132,15 +133,13 @@ export default function LoginsPage() {
   const role = form.watch('role');
 
   const onSubmit = async (values: CreateUserFormValues) => {
-    if (!firestore) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Database service is not available.' });
+    if (!firestore || !adminUser) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Database service is not available or you are not authenticated.' });
       return;
     }
 
     setIsSubmitting(true);
     
-    // Create a temporary, secondary Firebase app instance to create the user.
-    // This prevents the current admin from being logged out.
     const tempAppName = `temp-user-creation-${Date.now()}`;
     const tempApp = initializeApp(firebaseConfig, tempAppName);
     const tempAuth = getAuth(tempApp);
@@ -159,6 +158,13 @@ export default function LoginsPage() {
         createdAt: serverTimestamp(),
       });
       
+      await logActivity(firestore, {
+          type: 'auth',
+          action: 'create',
+          description: `Admin user ${values.name} (${values.email}) was created.`,
+          userId: adminUser.uid,
+          details: { role: values.role, department: values.department }
+      });
 
       toast({ title: 'Admin User Created', description: `Successfully created admin user: ${user.email}` });
       form.reset();
@@ -171,8 +177,6 @@ export default function LoginsPage() {
       toast({ variant: 'destructive', title: 'Creation Failed', description: errorMessage });
     } finally {
       setIsSubmitting(false);
-      // It's good practice to delete the temporary app instance, though Firebase handles this well.
-      // Not strictly necessary as it's memory-only and names are unique.
     }
   };
 
