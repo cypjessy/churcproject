@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -43,7 +42,7 @@ export function MemberSelect({
   );
 
   const handleSelect = (value: string) => {
-    // value is the member.id as passed to CommandItem
+    // `value` is the member.id from CommandItem's `value` prop
     onMemberSelect(value);
     setOpen(false);
   };
