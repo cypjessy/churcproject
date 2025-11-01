@@ -41,9 +41,9 @@ export function MemberSelect({
   }, [selectedMemberId, availableMembers]);
 
   const handleSelect = (currentValue: string) => {
-    const memberId = availableMembers.find(member => member.id.toLowerCase() === currentValue.toLowerCase())?.id;
-    if (memberId) {
-      onMemberSelect(memberId);
+    const member = availableMembers.find(member => member.id.toLowerCase() === currentValue.toLowerCase());
+    if (member) {
+      onMemberSelect(member.id);
     }
     setOpen(false);
   };
