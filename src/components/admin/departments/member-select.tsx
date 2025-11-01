@@ -1,23 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import Select from 'react-select';
+import { useTheme } from 'next-themes';
 import type { Member } from '@/contexts/admin-context';
+import { cn } from '@/lib/utils';
 
 interface MemberSelectProps {
   availableMembers: Member[];
@@ -32,63 +19,72 @@ export function MemberSelect({
   selectedMemberId,
   onMemberSelect,
   placeholder = "Select a member...",
-  disabled = false
+  disabled = false,
 }: MemberSelectProps) {
-  const [open, setOpen] = React.useState(false);
-
-  const selectedMember = React.useMemo(
-    () => availableMembers.find(m => String(m.id) === String(selectedMemberId)),
-    [selectedMemberId, availableMembers]
+  const { theme } = useTheme();
+  
+  const options = React.useMemo(
+    () => availableMembers.map(m => ({ value: m.id, label: m.name })),
+    [availableMembers]
   );
-
-  const handleSelect = (value: string) => {
-    // value is the member.id as passed to CommandItem
-    onMemberSelect(value);
-    setOpen(false);
+  
+  const selectedOption = React.useMemo(
+    () => options.find(o => o.value === selectedMemberId) || null,
+    [options, selectedMemberId]
+  );
+  
+  const customStyles = {
+    control: (provided: any, state: any) => ({
+      ...provided,
+      backgroundColor: 'hsl(var(--input))',
+      borderColor: state.isFocused ? 'hsl(var(--ring))' : 'hsl(var(--border))',
+      boxShadow: state.isFocused ? '0 0 0 1px hsl(var(--ring))' : 'none',
+      '&:hover': {
+        borderColor: 'hsl(var(--ring))',
+      },
+      minHeight: '40px',
+    }),
+    menu: (provided: any) => ({
+      ...provided,
+      backgroundColor: 'hsl(var(--popover))',
+      border: '1px solid hsl(var(--border))',
+    }),
+    option: (provided: any, state: any) => ({
+      ...provided,
+      backgroundColor: state.isSelected
+        ? 'hsl(var(--primary))'
+        : state.isFocused
+        ? 'hsl(var(--accent))'
+        : 'transparent',
+      color: state.isSelected ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))',
+      '&:active': {
+        backgroundColor: 'hsl(var(--primary))',
+      },
+    }),
+    singleValue: (provided: any) => ({
+      ...provided,
+      color: 'hsl(var(--foreground))',
+    }),
+    input: (provided: any) => ({
+      ...provided,
+      color: 'hsl(var(--foreground))',
+    }),
+    placeholder: (provided: any) => ({
+        ...provided,
+        color: 'hsl(var(--muted-foreground))',
+    }),
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className={cn("w-full justify-between", !selectedMemberId && "text-muted-foreground")}
-          disabled={disabled}
-        >
-          {selectedMember ? selectedMember.name : placeholder}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-        <Command>
-          <CommandInput placeholder="Search member..." />
-          <CommandList>
-            <CommandEmpty>No available members found.</CommandEmpty>
-            <CommandGroup>
-              {availableMembers.map((member) => (
-                <CommandItem
-                  key={member.id}
-                  value={member.id}
-                  onSelect={handleSelect}
-                  onMouseDown={(e) => e.preventDefault()}     // fixes desktop click
-                  onTouchStart={(e) => e.preventDefault()}   // fixes mobile tap
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      selectedMemberId === member.id ? "opacity-100" : "opacity-0"
-                    )}
-                  />
-                  {member.name}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
+    <Select
+        instanceId="member-select"
+        options={options}
+        value={selectedOption}
+        onChange={(option) => onMemberSelect(option ? option.value : '')}
+        placeholder={placeholder}
+        isDisabled={disabled}
+        styles={customStyles}
+        isClearable
+    />
   );
 }
