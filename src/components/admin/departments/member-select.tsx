@@ -70,15 +70,16 @@ export function MemberSelect({
             <CommandGroup>
               {availableMembers.map((member) => (
                 <CommandItem
-                  key={String(member.id)}
-                  value={String(member.id)}
+                  key={member.id}
+                  value={member.id}
                   onSelect={handleSelect}
-                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseDown={(e) => e.preventDefault()}     // fixes desktop click
+                  onTouchStart={(e) => e.preventDefault()}   // fixes mobile tap
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      String(selectedMemberId) === String(member.id) ? "opacity-100" : "opacity-0"
+                      selectedMemberId === member.id ? "opacity-100" : "opacity-0"
                     )}
                   />
                   {member.name}
