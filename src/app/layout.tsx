@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -53,6 +54,7 @@ export default function RootLayout({
        <head>
         <title>Dr. Mark Keitany - A Place of Hope & Community</title>
         <meta name="description" content="Experience God's love, find your purpose, and connect with a vibrant community of believers at Mountain of Deliverance Church Nakuru." />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#7c3aed" />
