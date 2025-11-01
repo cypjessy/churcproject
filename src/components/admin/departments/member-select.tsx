@@ -42,7 +42,7 @@ export function MemberSelect({
   );
 
   const handleSelect = (value: string) => {
-    // `value` is the member.id from CommandItem's `value` prop
+    // value is the member.id as passed to CommandItem
     onMemberSelect(value);
     setOpen(false);
   };
@@ -73,6 +73,7 @@ export function MemberSelect({
                   key={String(member.id)}
                   value={String(member.id)}
                   onSelect={handleSelect}
+                  onMouseDown={(e) => e.preventDefault()}
                 >
                   <Check
                     className={cn(
