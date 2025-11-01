@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo, useState } from 'react';
@@ -190,7 +191,7 @@ export default function AppointmentsPage() {
           {renderCategoryFilters()}
       </div>
       
-      <AppointmentsTable filteredAppointments={filteredAppointments} isLoading={isDataLoading} />
+      <AppointmentsTable data={filteredAppointments} isLoading={isDataLoading} />
     </div>
   );
 }

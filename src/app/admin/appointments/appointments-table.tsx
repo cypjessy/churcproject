@@ -19,9 +19,12 @@ import { Button } from '@/components/ui/button';
 import { ArrowUpDown, User, ChevronLeft, ChevronRight, Phone, Calendar, MessageSquare, Clock, Repeat } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
+import { useAdmin } from '@/contexts/admin-context';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface AppointmentsTableProps {
   data: DocumentData[];
+  isLoading: boolean;
 }
 
 type SortKey = 'createdAt' | 'status';
@@ -47,7 +50,7 @@ const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
   ];
 
   return (
-    <Card className="mb-4 bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20">
+    <Card className="mb-4 bg-card border-border transition-shadow hover:shadow-lg">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
           <div className="font-bold text-lg text-card-foreground flex items-center gap-3">
@@ -80,7 +83,7 @@ const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
 };
 
 
-export function AppointmentsTable({ data }: AppointmentsTableProps) {
+export function AppointmentsTable({ data, isLoading }: AppointmentsTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [currentPage, setCurrentPage] = useState(1);
@@ -97,7 +100,7 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
   };
 
   const sortedData = useMemo(() => {
-    return [...data].sort((a, b) => {
+    return [...(data || [])].sort((a, b) => {
       const aValue = a[sortKey];
       const bValue = b[sortKey];
 
@@ -120,6 +123,15 @@ export function AppointmentsTable({ data }: AppointmentsTableProps) {
   }, [sortedData, currentPage]);
   
   const totalPages = Math.ceil(sortedData.length / ROWS_PER_PAGE);
+  
+  if (isLoading) {
+    return (
+       <div className="space-y-4">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    )
+  }
 
   const renderPagination = () => (
     <CardFooter className="flex items-center justify-between border-t border-border pt-4 bg-transparent px-0 sm:px-6">
