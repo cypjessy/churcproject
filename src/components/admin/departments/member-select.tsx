@@ -40,8 +40,11 @@ export function MemberSelect({
     return availableMembers.find(member => member.id === selectedMemberId);
   }, [selectedMemberId, availableMembers]);
 
-  const handleSelect = (memberId: string) => {
-    onMemberSelect(memberId);
+  const handleSelect = (currentValue: string) => {
+    const memberId = availableMembers.find(member => member.id.toLowerCase() === currentValue.toLowerCase())?.id;
+    if (memberId) {
+      onMemberSelect(memberId);
+    }
     setOpen(false);
   };
 
@@ -68,8 +71,8 @@ export function MemberSelect({
               {availableMembers.map((member) => (
                 <CommandItem
                   key={member.id}
-                  value={member.name} // Search will use this value
-                  onSelect={() => handleSelect(member.id)} // Manual selection handling
+                  value={member.id}
+                  onSelect={handleSelect}
                 >
                   <Check
                     className={cn(
