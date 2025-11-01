@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -21,7 +22,7 @@ import type { Member } from '@/contexts/admin-context';
 
 interface MemberSelectProps {
   availableMembers: Member[];
-  selectedMemberId: string | undefined;
+  selectedMemberId?: string;
   onMemberSelect: (memberId: string) => void;
   placeholder?: string;
   disabled?: boolean;
@@ -36,15 +37,14 @@ export function MemberSelect({
 }: MemberSelectProps) {
   const [open, setOpen] = React.useState(false);
 
-  const selectedMember = React.useMemo(() => {
-    return availableMembers.find(member => member.id === selectedMemberId);
-  }, [selectedMemberId, availableMembers]);
+  const selectedMember = React.useMemo(
+    () => availableMembers.find(m => String(m.id) === String(selectedMemberId)),
+    [selectedMemberId, availableMembers]
+  );
 
-  const handleSelect = (currentValue: string) => {
-    const member = availableMembers.find(member => member.id.toLowerCase() === currentValue.toLowerCase());
-    if (member) {
-      onMemberSelect(member.id);
-    }
+  const handleSelect = (value: string) => {
+    // value is the member.id as passed to CommandItem
+    onMemberSelect(value);
     setOpen(false);
   };
 
@@ -62,6 +62,7 @@ export function MemberSelect({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
+
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
         <Command>
           <CommandInput placeholder="Search member..." />
@@ -70,14 +71,14 @@ export function MemberSelect({
             <CommandGroup>
               {availableMembers.map((member) => (
                 <CommandItem
-                  key={member.id}
-                  value={member.id}
+                  key={String(member.id)}
+                  value={String(member.id)}
                   onSelect={handleSelect}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      selectedMemberId === member.id ? "opacity-100" : "opacity-0"
+                      String(selectedMemberId) === String(member.id) ? "opacity-100" : "opacity-0"
                     )}
                   />
                   {member.name}
