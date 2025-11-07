@@ -1,27 +1,15 @@
+
 'use client';
 
 import * as React from 'react';
-import { cn } from '@/lib/utils';
-import { Check, X, ChevronsUpDown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { Badge } from '@/components/ui/badge';
+import Select from 'react-select';
+import { useTheme } from 'next-themes';
+import type { GroupBase, StylesConfig } from 'react-select';
 
 export type OptionType = {
   label: string;
   value: string;
+  group?: string;
 };
 
 interface MultiSelectProps {
@@ -38,104 +26,88 @@ export function MultiSelect({
   selected,
   onChange,
   className,
-  placeholder = 'Select or type...',
+  placeholder = 'Select...',
   disabled = false,
 }: MultiSelectProps) {
-  const [open, setOpen] = React.useState(false);
-  const [inputValue, setInputValue] = React.useState('');
+  const { theme } = useTheme();
 
-  const handleUnselect = (item: string) => {
-    onChange(selected.filter((i) => i !== item));
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Enter' && inputValue) {
-      if (!selected.includes(inputValue) && !options.some(option => option.value === inputValue)) {
-        onChange([...selected, inputValue]);
-        setInputValue('');
-      }
-    }
-  };
+  const selectedOptions = React.useMemo(
+    () => options.filter(option => selected.includes(option.value)),
+    [options, selected]
+  );
   
-  const getLabel = (value: string) => {
-    const option = options.find(o => o.value === value);
-    return option ? option.label : value;
+  const customStyles: StylesConfig<OptionType, true, GroupBase<OptionType>> = {
+    control: (provided, state) => ({
+      ...provided,
+      backgroundColor: 'hsl(var(--input))',
+      borderColor: state.isFocused ? 'hsl(var(--ring))' : 'hsl(var(--border))',
+      boxShadow: state.isFocused ? '0 0 0 1px hsl(var(--ring))' : 'none',
+      '&:hover': {
+        borderColor: 'hsl(var(--ring))',
+      },
+      minHeight: '40px',
+    }),
+    menu: (provided) => ({
+      ...provided,
+      backgroundColor: 'hsl(var(--popover))',
+      border: '1px solid hsl(var(--border))',
+      zIndex: 50,
+    }),
+    option: (provided, state) => ({
+      ...provided,
+      backgroundColor: state.isSelected
+        ? 'hsl(var(--primary))'
+        : state.isFocused
+        ? 'hsl(var(--accent))'
+        : 'transparent',
+      color: state.isSelected ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))',
+      '&:active': {
+        backgroundColor: 'hsl(var(--primary))',
+      },
+    }),
+    multiValue: (provided) => ({
+      ...provided,
+      backgroundColor: 'hsl(var(--secondary))',
+    }),
+    multiValueLabel: (provided) => ({
+      ...provided,
+      color: 'hsl(var(--secondary-foreground))',
+    }),
+    multiValueRemove: (provided) => ({
+      ...provided,
+      color: 'hsl(var(--secondary-foreground))',
+      ':hover': {
+        backgroundColor: 'hsl(var(--destructive))',
+        color: 'hsl(var(--destructive-foreground))',
+      },
+    }),
+    input: (provided) => ({
+      ...provided,
+      color: 'hsl(var(--foreground))',
+    }),
+    placeholder: (provided) => ({
+      ...provided,
+      color: 'hsl(var(--muted-foreground))',
+    }),
+    groupHeading: (provided) => ({
+      ...provided,
+      color: 'hsl(var(--muted-foreground))',
+      fontSize: '0.75rem',
+      textTransform: 'uppercase',
+    }),
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className={cn('w-full justify-between', selected.length > 0 && 'h-full')}
-          onClick={() => setOpen(!open)}
-          disabled={disabled}
-        >
-          <div className="flex gap-1 flex-wrap">
-            {selected.length > 0 ? (
-              selected.map((item) => {
-                return (
-                  <Badge
-                    variant="secondary"
-                    key={item}
-                    className="mr-1"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleUnselect(item);
-                    }}
-                  >
-                    {getLabel(item)}
-                    <X className="ml-1 h-3 w-3" />
-                  </Badge>
-                );
-              })
-            ) : (
-              <span className="text-muted-foreground">{placeholder}</span>
-            )}
-          </div>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
-        <Command className={className} onKeyDown={handleKeyDown}>
-          <CommandInput 
-            placeholder="Search or enter a number..."
-            value={inputValue}
-            onValueChange={setInputValue}
-          />
-          <CommandEmpty>
-            {inputValue ? `Press Enter to add "${inputValue}"` : "No results found."}
-          </CommandEmpty>
-          <CommandList>
-            <CommandGroup>
-              {options.map((option) => (
-                <CommandItem
-                  key={option.value}
-                  onSelect={() => {
-                    onChange(
-                      selected.includes(option.value)
-                        ? selected.filter((item) => item !== option.value)
-                        : [...selected, option.value]
-                    );
-                    setOpen(true);
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      'mr-2 h-4 w-4',
-                      selected.includes(option.value) ? 'opacity-100' : 'opacity-0'
-                    )}
-                  />
-                  {option.label}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
+    <Select
+      isMulti
+      instanceId="multi-select-v2"
+      options={options}
+      value={selectedOptions}
+      onChange={(selectedOpts) => onChange(selectedOpts.map(opt => opt.value))}
+      placeholder={placeholder}
+      isDisabled={disabled}
+      styles={customStyles}
+      className={className}
+    />
   );
 }

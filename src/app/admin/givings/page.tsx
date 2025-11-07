@@ -24,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { GivingsTable } from '@/components/admin/givings/givings-table';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { ManageGivingTypesDialog } from '@/components/admin/givings/manage-giving-types-dialog';
+import { MemberSelect } from '@/components/admin/departments/member-select';
 
 const givingSchema = z.object({
   memberId: z.string().min(1, 'Please select a member.'),
@@ -198,38 +199,13 @@ export default function GivingsPage() {
                                     control={form.control}
                                     name="memberId"
                                     render={({ field }) => (
-                                        <FormItem className="flex flex-col">
+                                        <FormItem>
                                             <FormLabel>Member</FormLabel>
-                                            <Popover>
-                                                <PopoverTrigger asChild>
-                                                    <FormControl>
-                                                        <Button variant="outline" role="combobox" className={cn("w-full justify-between", !field.value && "text-muted-foreground")}>
-                                                            {field.value ? members.find((m) => m.id === field.value)?.name : "Select member"}
-                                                            <User className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                                        </Button>
-                                                    </FormControl>
-                                                </PopoverTrigger>
-                                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                                    <Command>
-                                                        <CommandInput placeholder="Search member..." />
-                                                        <CommandList>
-                                                            <CommandEmpty>No member found.</CommandEmpty>
-                                                            <CommandGroup>
-                                                                {members.map((member) => (
-                                                                    <CommandItem
-                                                                        value={member.name}
-                                                                        key={member.id}
-                                                                        onSelect={() => form.setValue("memberId", member.id)}
-                                                                    >
-                                                                        <Check className={cn("mr-2 h-4 w-4", member.id === field.value ? "opacity-100" : "opacity-0")} />
-                                                                        {member.name}
-                                                                    </CommandItem>
-                                                                ))}
-                                                            </CommandGroup>
-                                                        </CommandList>
-                                                    </Command>
-                                                </PopoverContent>
-                                            </Popover>
+                                             <MemberSelect
+                                                availableMembers={members}
+                                                selectedMemberId={field.value}
+                                                onMemberSelect={field.onChange}
+                                            />
                                             <FormMessage />
                                         </FormItem>
                                     )}

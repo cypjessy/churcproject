@@ -12,7 +12,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Send, MessageSquare, Users, Briefcase, Home } from 'lucide-react';
-import { MultiSelect } from '@/components/ui/multi-select';
+import { MultiSelect } from '@/components/ui/multi-select-v2';
 import { sendSms } from '@/ai/flows/send-sms-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MessagesHistory } from '@/components/admin/messages/messages-history';
@@ -68,20 +68,23 @@ export default function MessagesPage() {
     const departmentOptions = departments.map(dep => ({
         value: `department:${dep.id}`,
         label: `${dep.name} Department`,
+        group: 'Departments',
     }));
     
     const homeChurchOptions = homeChurches.map(hc => ({
         value: `homechurch:${hc.id}`,
         label: hc.groupName,
+        group: 'Home Churches',
     }));
 
     const memberOptions = members.map(mem => ({
         value: `member:${mem.id}`,
         label: mem.name,
+        group: 'Individuals',
     }));
 
     return [
-        { value: 'all', label: 'All Members' },
+        { value: 'all', label: 'All Members', group: 'Broadcast' },
         ...departmentOptions,
         ...homeChurchOptions,
         ...memberOptions,
