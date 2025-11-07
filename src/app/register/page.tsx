@@ -18,7 +18,11 @@ import { Loader2, UserPlus, Mail, Phone, PlusCircle, Trash2, CheckCircle, ArrowL
 import Link from 'next/link';
 
 // Enhanced validation schemas
-const phoneSchema = z.string().length(13, 'Invalid number. Should be 13 characters including +254.');
+const phoneSchema = z.string()
+  .transform(val => val.replace(/\s/g, ''))
+  .refine(val => /^\+254\d{9}$/.test(val), {
+    message: 'Please enter a valid 10-digit number starting with 7 or 1 (e.g., +254 712 345678).',
+  });
 
 const nameSchema = z.string()
   .min(1, 'Name is required')
@@ -106,6 +110,8 @@ export default function RegisterPage() {
       const primaryMemberRef = doc(membersColRef);
       
       let familyId = null;
+      const sanitizedPhone = values.phone.replace(/\s/g, '');
+
 
       if (values.registrationType === 'family') {
         const familyRef = doc(collection(firestore, 'families'));
@@ -113,14 +119,14 @@ export default function RegisterPage() {
         batch.set(familyRef, {
             familyName: `${values.name.split(' ').pop()} Household`,
             headOfHouseholdId: primaryMemberRef.id,
-            primaryPhoneNumber: values.phone.trim(),
+            primaryPhoneNumber: sanitizedPhone,
             createdAt: now,
         });
       }
 
       batch.set(primaryMemberRef, {
         name: values.name.trim(),
-        phone: values.phone.trim(),
+        phone: sanitizedPhone,
         email: values.email.trim().toLowerCase(),
         occupation: values.occupation,
         gender: values.gender,
@@ -137,7 +143,7 @@ export default function RegisterPage() {
           const familyMemberRef = doc(membersColRef);
           batch.set(familyMemberRef, {
             name: member.name.trim(),
-            phone: values.phone.trim(), 
+            phone: sanitizedPhone, 
             email: values.email.trim().toLowerCase(), 
             occupation: null, // Family members don't have separate occupation
             gender: member.gender,
@@ -228,7 +234,7 @@ export default function RegisterPage() {
                           <FormLabel>Phone Number</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="e.g., +254712345678"
+                              placeholder="e.g., +254 712 345 678"
                               {...field}
                               onChange={(e) => {
                                 if (!e.target.value.startsWith('+254')) {
@@ -382,3 +388,5 @@ export default function RegisterPage() {
     </div>
   );
 }
+
+    

@@ -17,9 +17,15 @@ import { Loader2, User, Phone, Calendar, MessageSquare, CheckCircle, ArrowLeft }
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Link from 'next/link';
 
+const phoneSchema = z.string()
+  .transform(val => val.replace(/\s/g, ''))
+  .refine(val => /^\+254\d{9}$/.test(val), {
+    message: 'Please enter a valid 10-digit number starting with 7 or 1 (e.g., +254 712 345 678).',
+  });
+
 const appointmentSchema = z.object({
   name: z.string().min(1, 'Please enter your name.'),
-  phone: z.string().length(13, 'Invalid number. Should be 13 characters including +254.'),
+  phone: phoneSchema,
   reason: z.string().min(10, 'Please provide a brief reason for your appointment.'),
   requestedDate: z.string().min(1, 'Please suggest a preferred date and time.'),
 });
@@ -59,6 +65,7 @@ export default function BookAppointmentPage() {
       const appointmentsColRef = collection(firestore, 'appointments');
       await addDocumentNonBlocking(appointmentsColRef, {
         ...values,
+        phone: values.phone.replace(/\s/g, ''), // Sanitize phone number
         status: 'pending',
         isImportant: false,
         createdAt: serverTimestamp(),
@@ -134,7 +141,7 @@ export default function BookAppointmentPage() {
                                 <div className="relative">
                                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                   <Input
-                                    placeholder="e.g., +254712345678"
+                                    placeholder="e.g., +254 712 345 678"
                                     {...field}
                                     className="pl-9"
                                     onChange={(e) => {
@@ -228,3 +235,5 @@ export default function BookAppointmentPage() {
     </div>
   );
 }
+
+    
