@@ -1,21 +1,19 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { UploadCloud, Clapperboard } from 'lucide-react';
 import { SermonCard } from '@/components/admin/sermons/sermon-card';
 import { useFirestore } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { doc, deleteDoc, getDocs, collection, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { Sermon } from '@/contexts/admin-context';
 
 export default function SermonsPage() {
   const { 
-    sermons, 
-    isLoading, 
     setUploadSermonSheetOpen,
     setSelectedSermon,
     setEditSermonSheetOpen,
@@ -23,6 +21,27 @@ export default function SermonsPage() {
 
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [sermons, setSermons] = useState<Sermon[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchSermons = useCallback(async () => {
+    if (!firestore) return;
+    setIsLoading(true);
+    try {
+      const sermonsQuery = query(collection(firestore, 'sermons'), orderBy('date', 'desc'));
+      const querySnapshot = await getDocs(sermonsQuery);
+      const sermonsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Sermon[];
+      setSermons(sermonsData);
+    } catch (e: any) {
+      toast({ title: "Error fetching sermons", description: e.message, variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [firestore, toast]);
+
+  useEffect(() => {
+    fetchSermons();
+  }, [fetchSermons]);
 
   const handleEditSermon = (sermon: Sermon) => {
     setSelectedSermon(sermon);
@@ -34,6 +53,7 @@ export default function SermonsPage() {
     try {
       await deleteDoc(doc(firestore, 'sermons', sermonId));
       toast({ title: "Sermon Deleted", description: "The sermon has been successfully removed." });
+      fetchSermons(); // Refetch after delete
     } catch (e: any) {
       toast({ title: "Error deleting sermon", description: e.message, variant: "destructive" });
     }

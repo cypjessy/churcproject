@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
@@ -230,8 +231,6 @@ interface AdminContextType {
   newConverts: NewConvert[];
   appointments: DocumentData[];
   visits: DocumentData[];
-  events: Event[];
-  sermons: Sermon[];
   givings: Giving[];
   givingTypes: GivingType[];
   messages: Message[];
@@ -346,8 +345,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [newConverts, setNewConverts] = useState<NewConvert[]>([]);
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
   const [visits, setVisits] = useState<DocumentData[]>([]);
-  const [events, setEvents] = useState<Event[]>([]);
-  const [sermons, setSermons] = useState<Sermon[]>([]);
   const [givings, setGivings] = useState<Giving[]>([]);
   const [givingTypes, setGivingTypes] = useState<GivingType[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -501,16 +498,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               totalVisitors: totalVisitors,
           }));
       }},
-      { name: 'events', setState: setEvents, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
-          const today = new Date();
-          today.setHours(0,0,0,0);
-          const upcoming = docs.filter(d => {
-            if (!d.date) return false;
-            const eventDate = d.date.toDate ? d.date.toDate() : new Date(d.date);
-            return eventDate >= today;
-          }).length;
-          setStats(prev => ({...prev, upcomingEvents: upcoming }));
-      }},
       { name: 'homeChurches', setState: setHomeChurches, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           const totalMembers = docs.reduce((sum, group) => sum + (group.members?.length || 0), 0);
           setStats(prev => ({
@@ -522,7 +509,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'newConverts', setState: setNewConverts, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({...prev, unreadNewConverts: docs.filter(d => !d.isContacted).length}));
       }},
-      { name: 'sermons', setState: setSermons, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'givings', setState: setGivings, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'givingTypes', setState: setGivingTypes, queryBuilder: (ref: any) => query(ref, orderBy('name', 'asc')), calculateStats: () => {} },
       { name: 'messages', setState: setMessages, queryBuilder: (ref: any) => query(ref, orderBy('sentAt', 'desc')), calculateStats: () => {} },
@@ -579,8 +565,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     newConverts,
     appointments,
     visits,
-    events,
-    sermons,
     givings,
     givingTypes,
     messages,
