@@ -39,7 +39,7 @@ const familyMemberSchema = z.object({
 const memberSchema = z.object({
   name: nameSchema,
   phone: phoneSchema,
-  email: z.string().email('Please enter a valid email address').max(100, 'Email is too long'),
+  email: z.string().email('Please enter a valid email address').max(100, 'Email is too long').optional().or(z.literal('')),
   occupation: z.string().optional(),
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
   category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required' }),
@@ -94,6 +94,15 @@ export default function RegisterPage() {
 
   const registrationType = form.watch('registrationType');
 
+  const onInvalid = (errors: any) => {
+    const firstError = Object.keys(errors)[0];
+    if (firstError) {
+      const el = document.getElementsByName(firstError)[0];
+      el?.focus();
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const onSubmit = async (values: MemberFormValues) => {
     if (!firestore) {
       toast({ variant: 'destructive', title: 'Initialization Error' });
@@ -127,7 +136,7 @@ export default function RegisterPage() {
       batch.set(primaryMemberRef, {
         name: values.name.trim(),
         phone: sanitizedPhone,
-        email: values.email.trim().toLowerCase(),
+        email: values.email?.trim().toLowerCase() || null,
         occupation: values.occupation,
         gender: values.gender,
         category: values.category,
@@ -144,7 +153,7 @@ export default function RegisterPage() {
           batch.set(familyMemberRef, {
             name: member.name.trim(),
             phone: sanitizedPhone, 
-            email: values.email.trim().toLowerCase(), 
+            email: values.email?.trim().toLowerCase() || null, 
             occupation: null, // Family members don't have separate occupation
             gender: member.gender,
             category: member.category,
@@ -206,7 +215,7 @@ export default function RegisterPage() {
             </div>
           ) : (
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-8">
                 <div className="space-y-6">
                   <h3 className="text-lg font-medium border-b border-white/10 pb-2">Your Details (Primary Contact)</h3>
                   <FormField control={form.control} name="name" render={({ field }) => (
@@ -221,7 +230,7 @@ export default function RegisterPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="email" render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email Address</FormLabel>
+                        <FormLabel>Email Address (Optional)</FormLabel>
                         <FormControl><Input type="email" placeholder="e.g., john.doe@example.com" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
@@ -363,7 +372,7 @@ export default function RegisterPage() {
                   </div>
                 )}
                 
-                <Button type="submit" disabled={isSubmitting || !form.formState.isValid} className="w-full" size="lg">
+                <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
                   {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Registering...</> : <><UserPlus className="mr-2 h-4 w-4" /> Complete Registration</>}
                 </Button>
               </form>
@@ -388,5 +397,3 @@ export default function RegisterPage() {
     </div>
   );
 }
-
-    
