@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -5,45 +6,33 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useAuth, useFirestore, useCollection, useUser } from '@/firebase';
-import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth';
+import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { initializeApp } from 'firebase/app';
 import { firebaseConfig } from '@/firebase/config';
-import { addDoc, collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, query, orderBy, serverTimestamp, getDocs, where } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Lock, UserPlus, RefreshCw, Trash2, ShieldCheck, Calendar, Briefcase, User } from 'lucide-react';
-import { formatDetailedDate } from '@/lib/date-utils';
+import { Loader2, UserPlus, ShieldCheck, Briefcase, User, Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { logActivity } from '@/lib/logging';
+import { MemberSelect } from '@/components/admin/departments/member-select';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertTriangle } from 'lucide-react';
 
-const createUserSchema = z.object({
-  name: z.string().min(1, 'Name is required.'),
-  email: z.string().email({ message: 'Please enter a valid email address.' }),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters long.' }),
-  role: z.enum(['superadmin', 'leader'], { required_error: 'Role is required.'}),
+const createLoginSchema = z.object({
+  memberId: z.string().min(1, 'Please select a member.'),
+  role: z.enum(['superadmin', 'leader'], { required_error: 'Role is required.' }),
   department: z.string().optional(),
 }).refine(data => data.role !== 'leader' || !!data.department, {
     message: "Department is required for leaders.",
     path: ["department"],
 });
 
-type CreateUserFormValues = z.infer<typeof createUserSchema>;
+type CreateLoginFormValues = z.infer<typeof createLoginSchema>;
 
 const departments = [
     { id: 'ushering', name: 'Ushering' },
@@ -53,7 +42,8 @@ const departments = [
     { id: 'teens', name: 'Teens' },
     { id: 'sunday-school', name: 'Sunday School' },
     { id: 'protocols', name: 'Protocols' },
-]
+    { id: 'youth', name: 'Youth' },
+];
 
 const LoginCard = ({ login }: { login: any }) => (
     <Card className="bg-card border transition-shadow hover:shadow-md">
@@ -71,29 +61,6 @@ const LoginCard = ({ login }: { login: any }) => (
                         </div>
                     </div>
                 </div>
-                 <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive flex-shrink-0 -mt-1">
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Heads Up: Manual Deletion Required</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                For security reasons, deleting admin users must be done from the official Firebase Console. This action cannot be performed from the app.
-                                <br/><br/>
-                                You will be redirected to Firebase to complete this action.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => window.open('https://console.firebase.google.com/', '_blank')}>
-                                Continue to Firebase
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
             </div>
              <div className="flex items-center gap-2 flex-wrap pt-3 border-t border-border">
                 <Badge variant={login.role === 'superadmin' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5 capitalize">
@@ -114,7 +81,7 @@ const LoginCard = ({ login }: { login: any }) => (
 export default function LoginsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const { user: adminUser } = useUser();
+  const { user: adminUser, members } = useUser();
   const firestore = useFirestore();
 
   const loginsQuery = useMemo(() => {
@@ -122,35 +89,62 @@ export default function LoginsPage() {
     return query(collection(firestore, 'logins'), orderBy('createdAt', 'desc'));
   }, [firestore]);
 
-  const { data: logins, isLoading, refetch } = useCollection(loginsQuery);
+  const { data: logins, isLoading } = useCollection(loginsQuery);
+
+  const availableMembers = useMemo(() => {
+    if (!members || !logins) return [];
+    const loginUids = new Set(logins.map(l => l.uid));
+    return members.filter(m => m.email && !loginUids.has(m.id)); // Assuming member ID will be UID for login
+  }, [members, logins]);
   
-  const form = useForm<CreateUserFormValues>({
-    resolver: zodResolver(createUserSchema),
-    defaultValues: { email: '', password: '', role: 'leader', name: '' },
+  const form = useForm<CreateLoginFormValues>({
+    resolver: zodResolver(createLoginSchema),
+    defaultValues: { role: 'leader' },
   });
 
   const role = form.watch('role');
 
-  const onSubmit = async (values: CreateUserFormValues) => {
-    if (!firestore || !adminUser) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Database service is not available or you are not authenticated.' });
+  const onSubmit = async (values: CreateLoginFormValues) => {
+    if (!firestore || !adminUser || !members) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Required services are not available.' });
+      return;
+    }
+
+    const selectedMember = members.find(m => m.id === values.memberId);
+    if (!selectedMember || !selectedMember.email) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Selected member is invalid or has no email address.' });
       return;
     }
 
     setIsSubmitting(true);
     
+    // Use a temporary password. The user should reset it.
+    const tempPassword = Math.random().toString(36).slice(-8);
+    
+    // Use a separate Firebase app instance to create the user to avoid logging out the current admin
     const tempAppName = `temp-user-creation-${Date.now()}`;
     const tempApp = initializeApp(firebaseConfig, tempAppName);
     const tempAuth = getAuth(tempApp);
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(tempAuth, values.email, values.password);
+      // Check if a user with this email already exists in Firebase Auth
+      const loginsRef = collection(firestore, 'logins');
+      const q = query(loginsRef, where('email', '==', selectedMember.email));
+      const existingLoginSnap = await getDocs(q);
+
+      if (!existingLoginSnap.empty) {
+        throw new Error("A login account for this email already exists.");
+      }
+
+      const userCredential = await createUserWithEmailAndPassword(tempAuth, selectedMember.email, tempPassword);
       const user = userCredential.user;
+
+      await updateProfile(user, { displayName: selectedMember.name });
 
       const loginsColRef = collection(firestore, 'logins');
       await addDoc(loginsColRef, {
         uid: user.uid,
-        name: values.name,
+        name: selectedMember.name,
         email: user.email,
         role: values.role,
         department: values.role === 'leader' ? values.department : null,
@@ -160,20 +154,24 @@ export default function LoginsPage() {
       await logActivity(firestore, {
           type: 'auth',
           action: 'create',
-          description: `Admin user ${values.name} (${values.email}) was created.`,
+          description: `Admin login for ${selectedMember.name} (${selectedMember.email}) was created.`,
           userId: adminUser.uid,
           details: { role: values.role, department: values.department }
       });
 
-      toast({ title: 'Admin User Created', description: `Successfully created admin user: ${user.email}` });
+      toast({ 
+        title: 'Admin Login Created', 
+        description: `Login created for ${user.email}. A temporary password has been set.`,
+        duration: 10000,
+      });
+
       form.reset();
-      // refetch is not needed due to live listener
     } catch (error: any) {
        let errorMessage = error.message;
         if (error.code === 'auth/email-already-in-use') {
-            errorMessage = 'This email address is already in use by another account.';
+            errorMessage = 'This email address is already in use by another account in Firebase Authentication.';
         }
-      toast({ variant: 'destructive', title: 'Creation Failed', description: errorMessage });
+      toast({ variant: 'destructive', title: 'Creation Failed', description: errorMessage, duration: 10000 });
     } finally {
       setIsSubmitting(false);
     }
@@ -184,61 +182,36 @@ export default function LoginsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Create New Admin Login</CardTitle>
-          <CardDescription>Create a new user with email and password who can access this admin panel.</CardDescription>
+          <CardDescription>Assign an admin role to an existing church member.</CardDescription>
         </CardHeader>
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
                 <CardContent className="space-y-6">
+                   <Alert variant="destructive">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertTitle>Important Note</AlertTitle>
+                      <AlertDescription>
+                        This will create a new login in Firebase Authentication using the member's email and a temporary password. The user will need to reset their password upon first login.
+                      </AlertDescription>
+                   </Alert>
                     <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Full Name</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input placeholder="e.g. Jane Doe" {...field} className="pl-9" />
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
+                      control={form.control}
+                      name="memberId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Select Member</FormLabel>
+                          <FormControl>
+                            <MemberSelect
+                                availableMembers={availableMembers}
+                                selectedMemberId={field.value}
+                                onMemberSelect={field.onChange}
+                                placeholder="Search for a member without a login..."
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
-                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormField
-                            control={form.control}
-                            name="email"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Email</FormLabel>
-                                <FormControl>
-                                    <div className="relative">
-                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input placeholder="admin@example.com" {...field} className="pl-9" />
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="password"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Password</FormLabel>
-                                <FormControl>
-                                    <div className="relative">
-                                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input type="password" placeholder="••••••••" {...field} className="pl-9" />
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </div>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField
                             control={form.control}
@@ -290,7 +263,7 @@ export default function LoginsPage() {
                 <CardFooter>
                     <Button type="submit" disabled={isSubmitting}>
                         {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UserPlus className="mr-2 h-4 w-4" />}
-                        Create Admin
+                        Create Admin Login
                     </Button>
                 </CardFooter>
             </form>
