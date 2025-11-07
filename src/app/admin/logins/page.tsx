@@ -81,7 +81,7 @@ const LoginCard = ({ login }: { login: any }) => (
 export default function LoginsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const { user: adminUser, members } = useUser();
+  const { user: adminUser, members } = useAdmin(); // Changed from useUser() to useAdmin()
   const firestore = useFirestore();
 
   const loginsQuery = useMemo(() => {
@@ -93,8 +93,8 @@ export default function LoginsPage() {
 
   const availableMembers = useMemo(() => {
     if (!members || !logins) return [];
-    const loginUids = new Set(logins.map(l => l.uid));
-    return members.filter(m => m.email && !loginUids.has(m.id)); // Assuming member ID will be UID for login
+    const loginEmails = new Set(logins.map(l => l.email));
+    return members.filter(m => m.email && !loginEmails.has(m.email));
   }, [members, logins]);
   
   const form = useForm<CreateLoginFormValues>({
