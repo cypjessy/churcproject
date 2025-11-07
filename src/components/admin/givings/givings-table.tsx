@@ -142,4 +142,3 @@ export function GivingsTable({ data, isLoading }: GivingsTableProps) {
     </Card>
   );
 }
-

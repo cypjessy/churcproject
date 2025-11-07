@@ -14,7 +14,7 @@ interface VisitsTableProps {
   data: DocumentData[];
 }
 
-const ROWS_PER_PAGE = 10;
+const ROWS_PER_PAGE = 12;
 
 const VisitCard = ({ visit }: { visit: DocumentData }) => {
     const getVisitStatusVariant = (status: string) => {
@@ -120,7 +120,7 @@ export function VisitsTable({ data }: VisitsTableProps) {
   return (
      <Card className="bg-transparent border-0 shadow-none">
         <CardContent className="p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {paginatedData.length > 0 ? paginatedData.map((visit) => (
+            {data.length > 0 ? data.map((visit) => (
                 <VisitCard key={visit.id} visit={visit} />
             )) : (
                  <div className="text-center py-10 text-muted-foreground col-span-full">
@@ -128,7 +128,6 @@ export function VisitsTable({ data }: VisitsTableProps) {
                 </div>
             )}
         </CardContent>
-        {totalPages > 1 && renderPagination()}
     </Card>
   )
 }

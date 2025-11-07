@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { HomeChurchesTable } from '@/components/admin/home-churches/home-churches-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Home, Users, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useFirestore } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { doc, deleteDoc, collection, query, orderBy, limit, startAfter, getDocs, DocumentData } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { HomeChurch } from '@/contexts/admin-context';
 
@@ -45,11 +45,12 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     );
 };
 
+const PAGE_SIZE = 20;
+
 export default function HomeChurchesPage() {
   const { 
-    homeChurches, 
     stats, 
-    isLoading,
+    isLoading: isStatsLoading,
     setAddHomeChurchSheetOpen,
     setEditHomeChurchSheetOpen,
     setSelectedHomeChurch,
@@ -57,6 +58,37 @@ export default function HomeChurchesPage() {
   
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [homeChurches, setHomeChurches] = useState<DocumentData[]>([]);
+  const [lastDoc, setLastDoc] = useState<DocumentData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(true);
+
+  const fetchHomeChurches = useCallback(async (isInitial = false) => {
+    if (!firestore) return;
+    setIsLoading(true);
+    try {
+      let q = query(collection(firestore, 'homeChurches'), orderBy('groupName'));
+      const queryWithPagination = lastDoc && !isInitial
+        ? query(q, startAfter(lastDoc), limit(PAGE_SIZE))
+        : query(q, limit(PAGE_SIZE));
+
+      const snapshot = await getDocs(queryWithPagination);
+      const newChurches = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+      setHomeChurches(prev => isInitial ? newChurches : [...prev, ...newChurches]);
+      setLastDoc(snapshot.docs[snapshot.docs.length - 1]);
+      setHasMore(newChurches.length === PAGE_SIZE);
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [firestore, lastDoc, toast]);
+
+  useEffect(() => {
+    fetchHomeChurches(true);
+  }, [firestore]);
+
 
   const handleEdit = (church: HomeChurch) => {
     setSelectedHomeChurch(church);
@@ -68,6 +100,7 @@ export default function HomeChurchesPage() {
     try {
       await deleteDoc(doc(firestore, "homeChurches", churchId));
       toast({ title: "Home Church Deleted", description: "The group has been removed." });
+      fetchHomeChurches(true); // Refetch from start
     } catch (e: any) {
       toast({ title: "Error", description: e.message, variant: "destructive" });
     }
@@ -113,18 +146,25 @@ export default function HomeChurchesPage() {
                 value={stats[item.key as keyof typeof stats]}
                 icon={item.icon}
                 gradient={item.gradient}
-                isLoading={isLoading}
+                isLoading={isStatsLoading}
             />
         ))}
       </section>
 
-      {isLoading && !homeChurches.length ? (
+      {isLoading && homeChurches.length === 0 ? (
         <div className="space-y-4">
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-48 w-full" />
         </div>
       ) : (
-        <HomeChurchesTable data={homeChurches} onEdit={handleEdit} onDelete={handleDelete} />
+        <HomeChurchesTable data={homeChurches as HomeChurch[]} onEdit={handleEdit} onDelete={handleDelete} />
+      )}
+       {hasMore && !isLoading && (
+        <div className="text-center mt-6">
+          <Button onClick={() => fetchHomeChurches()} variant="outline">
+            Load More
+          </Button>
+        </div>
       )}
     </div>
   );

@@ -479,37 +479,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             onlineAttendance: docs.filter(m => m.attendanceType === 'online').length,
           }));
       }},
-      { name: 'appointments', setState: setAppointments, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
-          setStats(prev => ({
-              ...prev, 
-              totalAppointments: docs.length,
-              pendingAppointments: docs.filter(d => d.status === 'pending').length,
-              confirmedAppointments: docs.filter(d => d.status === 'confirmed').length,
-              cancelledAppointments: docs.filter(d => d.status === 'cancelled').length,
-              rescheduledAppointments: docs.filter(d => d.status === 'rescheduled').length,
-          }));
-      }},
-      { name: 'visits', setState: setVisits, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
-          const totalVisitors = docs.reduce((sum, visit) => sum + (visit.visitorCount || 0), 0);
-          setStats(prev => ({
-              ...prev,
-              totalVisits: docs.length,
-              unreadVisits: docs.filter(d => !d.read).length,
-              totalVisitors: totalVisitors,
-          }));
-      }},
-      { name: 'homeChurches', setState: setHomeChurches, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
-          const totalMembers = docs.reduce((sum, group) => sum + (group.members?.length || 0), 0);
-          setStats(prev => ({
-            ...prev, 
-            homeChurches: docs.length,
-            totalHomeChurchMembers: totalMembers,
-          }));
-      }},
       { name: 'newConverts', setState: setNewConverts, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({...prev, unreadNewConverts: docs.filter(d => !d.isContacted).length}));
       }},
-      { name: 'givings', setState: setGivings, queryBuilder: (ref: any) => query(ref, orderBy('date', 'desc')), calculateStats: () => {} },
       { name: 'givingTypes', setState: setGivingTypes, queryBuilder: (ref: any) => query(ref, orderBy('name', 'asc')), calculateStats: () => {} },
       { name: 'messages', setState: setMessages, queryBuilder: (ref: any) => query(ref, orderBy('sentAt', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },

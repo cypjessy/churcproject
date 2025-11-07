@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -10,7 +10,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, Timestamp, query, orderBy, limit, startAfter, getDocs, DocumentData } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { HandCoins, Loader2, Calendar as CalendarIcon, Wallet, User, PlusCircle, Check, Settings } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -58,12 +58,48 @@ const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string; valu
     );
 };
 
+const PAGE_SIZE = 20;
+
 export default function GivingsPage() {
-    const { members, givings, givingTypes, stats, isLoading, user } = useAdmin();
+    const { members, givingTypes, user } = useAdmin();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isManageTypesOpen, setManageTypesOpen] = useState(false);
     const { toast } = useToast();
     const firestore = useFirestore();
+
+    const [givings, setGivings] = useState<DocumentData[]>([]);
+    const [lastDoc, setLastDoc] = useState<DocumentData | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [hasMore, setHasMore] = useState(true);
+
+    const fetchGivings = useCallback(async (isInitial = false) => {
+        if (!firestore) return;
+
+        setIsLoading(true);
+        try {
+            let q = query(collection(firestore, 'givings'), orderBy('date', 'desc'));
+            const queryWithPagination = lastDoc && !isInitial
+                ? query(q, startAfter(lastDoc), limit(PAGE_SIZE))
+                : query(q, limit(PAGE_SIZE));
+            
+            const snapshot = await getDocs(queryWithPagination);
+            const newGivings = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+            setGivings(prev => isInitial ? newGivings : [...prev, ...newGivings]);
+            setLastDoc(snapshot.docs[snapshot.docs.length - 1]);
+            setHasMore(newGivings.length === PAGE_SIZE);
+
+        } catch (error) {
+            console.error("Error fetching givings: ", error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [firestore, lastDoc]);
+
+    useEffect(() => {
+        fetchGivings(true);
+    }, [firestore]);
+
 
     const form = useForm<GivingFormValues>({
         resolver: zodResolver(givingSchema),
@@ -95,6 +131,7 @@ export default function GivingsPage() {
             });
             toast({ title: 'Success', description: 'Giving recorded successfully.' });
             form.reset({ date: new Date(), amount: 0, notes: '' });
+            fetchGivings(true); // Refetch
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Error', description: error.message });
         } finally {
@@ -282,8 +319,12 @@ export default function GivingsPage() {
                 </CardContent>
             </Card>
 
-            <GivingsTable data={givings} isLoading={isLoading} />
+            <GivingsTable data={givings as Giving[]} isLoading={isLoading && givings.length === 0} />
+             {hasMore && !isLoading && (
+                <div className="text-center mt-6">
+                    <Button onClick={() => fetchGivings()} variant="outline">Load More</Button>
+                </div>
+            )}
         </div>
     );
 }
-

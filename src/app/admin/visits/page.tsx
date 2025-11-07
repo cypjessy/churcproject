@@ -1,12 +1,15 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { VisitsTable } from '@/app/admin/visits/visits-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Eye, Users, MailOpen } from 'lucide-react';
+import { useFirestore } from '@/firebase';
+import { collection, query, orderBy, limit, startAfter, getDocs, DocumentData } from 'firebase/firestore';
+import { Button } from '@/components/ui/button';
 
 const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
     if (isLoading) {
@@ -40,8 +43,45 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     );
 };
 
+const PAGE_SIZE = 20;
+
 export default function VisitsPage() {
-  const { visits, stats, isLoading } = useAdmin();
+  const { stats, isDataLoading: isStatsLoading } = useAdmin();
+  const firestore = useFirestore();
+
+  const [visits, setVisits] = useState<DocumentData[]>([]);
+  const [lastDoc, setLastDoc] = useState<DocumentData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(true);
+  
+  const fetchVisits = useCallback(async (isInitial = false) => {
+    if (!firestore) return;
+
+    setIsLoading(true);
+    try {
+      let q = query(collection(firestore, 'visits'), orderBy('createdAt', 'desc'));
+      
+      const queryWithPagination = lastDoc && !isInitial
+        ? query(q, startAfter(lastDoc), limit(PAGE_SIZE))
+        : query(q, limit(PAGE_SIZE));
+
+      const snapshot = await getDocs(queryWithPagination);
+      const newVisits = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+      setVisits(prev => isInitial ? newVisits : [...prev, ...newVisits]);
+      setLastDoc(snapshot.docs[snapshot.docs.length - 1]);
+      setHasMore(newVisits.length === PAGE_SIZE);
+    } catch (error) {
+      console.error("Error fetching visits: ", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [firestore, lastDoc]);
+
+  useEffect(() => {
+    fetchVisits(true);
+  }, [firestore]);
+
 
   const statItems = [
     {
@@ -94,12 +134,19 @@ export default function VisitsPage() {
                 value={stats[item.key as keyof typeof stats]}
                 icon={item.icon}
                 gradient={item.gradient}
-                isLoading={isLoading}
+                isLoading={isStatsLoading}
             />
         ))}
       </section>
 
-      {isLoading && !visits.length ? renderSkeleton() : <VisitsTable data={visits} />}
+      {isLoading && visits.length === 0 ? renderSkeleton() : <VisitsTable data={visits} />}
+       {hasMore && !isLoading && (
+        <div className="text-center mt-6">
+          <Button onClick={() => fetchVisits()} variant="outline">
+            Load More
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

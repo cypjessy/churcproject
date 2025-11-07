@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import { AppointmentsTable } from '@/app/admin/appointments/appointments-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,12 +13,14 @@ import {
   XCircle,
   ChevronDown,
   Repeat,
+  Inbox,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Inbox } from 'lucide-react';
+import { useFirestore, useCollection } from '@/firebase';
+import { collection, query, orderBy, limit, startAfter, getDocs, DocumentData } from 'firebase/firestore';
 
 const statConfigs = {
   totalAppointments: { 
@@ -49,11 +51,11 @@ const statConfigs = {
 };
 
 const filterCategories = [
-    { value: 'all', label: 'All Requests', icon: CalendarClock, color: 'bg-slate-700' },
-    { value: 'pending', label: 'Pending', icon: Clock, color: 'bg-amber-600' },
-    { value: 'confirmed', label: 'Confirmed', icon: CheckCircle, color: 'bg-green-600' },
-    { value: 'rescheduled', label: 'Rescheduled', icon: Repeat, color: 'bg-blue-600' },
-    { value: 'cancelled', label: 'Cancelled', icon: XCircle, color: 'bg-red-600' },
+    { value: 'all', label: 'All Requests', icon: Inbox },
+    { value: 'pending', label: 'Pending', icon: Clock },
+    { value: 'confirmed', label: 'Confirmed', icon: CheckCircle },
+    { value: 'rescheduled', label: 'Rescheduled', icon: Repeat },
+    { value: 'cancelled', label: 'Cancelled', icon: XCircle },
 ];
 
 const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
@@ -88,11 +90,52 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     );
 };
 
+const PAGE_SIZE = 20;
 
 export default function AppointmentsPage() {
-  const { appointments, isLoading: isDataLoading, stats } = useAdmin();
+  const { stats, isDataLoading: isStatsLoading } = useAdmin();
   const [activeTab, setActiveTab] = useState('all');
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const firestore = useFirestore();
+
+  const [appointments, setAppointments] = useState<DocumentData[]>([]);
+  const [lastDoc, setLastDoc] = useState<DocumentData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(true);
+
+  const buildQuery = useCallback(() => {
+    if (!firestore) return null;
+    let q = query(collection(firestore, 'appointments'), orderBy('createdAt', 'desc'));
+    return q;
+  }, [firestore]);
+
+  const fetchAppointments = useCallback(async (isInitial = false) => {
+    const q = buildQuery();
+    if (!q) return;
+
+    setIsLoading(true);
+    try {
+      const queryWithPagination = lastDoc && !isInitial
+        ? query(q, startAfter(lastDoc), limit(PAGE_SIZE))
+        : query(q, limit(PAGE_SIZE));
+
+      const snapshot = await getDocs(queryWithPagination);
+      const newAppointments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+      setAppointments(prev => isInitial ? newAppointments : [...prev, ...newAppointments]);
+      setLastDoc(snapshot.docs[snapshot.docs.length - 1]);
+      setHasMore(newAppointments.length === PAGE_SIZE);
+    } catch (error) {
+      console.error("Error fetching appointments: ", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [buildQuery, lastDoc]);
+
+  useEffect(() => {
+    fetchAppointments(true);
+  }, [buildQuery]);
+
 
   const filteredAppointments = useMemo(() => {
     if (activeTab === 'all') {
@@ -132,26 +175,12 @@ export default function AppointmentsPage() {
     return (
          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList>
-                <TabsTrigger value="all">
-                    <Inbox className="mr-2 h-4 w-4" />
-                    All Requests
-                </TabsTrigger>
-                 <TabsTrigger value="pending">
-                    <Clock className="mr-2 h-4 w-4" />
-                    Pending
-                </TabsTrigger>
-                 <TabsTrigger value="confirmed">
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                    Confirmed
-                </TabsTrigger>
-                <TabsTrigger value="rescheduled">
-                    <Repeat className="mr-2 h-4 w-4" />
-                    Rescheduled
-                </TabsTrigger>
-                <TabsTrigger value="cancelled">
-                    <XCircle className="mr-2 h-4 w-4" />
-                    Cancelled
-                </TabsTrigger>
+                {filterCategories.map(({ value, label, icon: Icon }) => (
+                    <TabsTrigger key={value} value={value}>
+                        <Icon className="mr-2 h-4 w-4" />
+                        {label}
+                    </TabsTrigger>
+                ))}
             </TabsList>
         </Tabs>
     )
@@ -181,7 +210,7 @@ export default function AppointmentsPage() {
                     value={value}
                     icon={config.icon}
                     gradient={config.gradient}
-                    isLoading={isDataLoading}
+                    isLoading={isStatsLoading}
                 />
             )
         })}
@@ -191,7 +220,14 @@ export default function AppointmentsPage() {
           {renderCategoryFilters()}
       </div>
       
-      <AppointmentsTable data={filteredAppointments} isLoading={isDataLoading} />
+      <AppointmentsTable data={filteredAppointments} isLoading={isLoading && appointments.length === 0} />
+       {hasMore && !isLoading && (
+        <div className="text-center mt-6">
+          <Button onClick={() => fetchAppointments()} variant="outline">
+            Load More
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
