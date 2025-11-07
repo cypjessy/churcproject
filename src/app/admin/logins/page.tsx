@@ -5,7 +5,8 @@ import React, { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useAuth, useFirestore, useCollection, useUser } from '@/firebase';
+import { useFirestore, useCollection } from '@/firebase';
+import { useAdmin } from '@/contexts/admin-context';
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { initializeApp } from 'firebase/app';
 import { firebaseConfig } from '@/firebase/config';
@@ -61,7 +62,7 @@ const LoginCard = ({ login }: { login: any }) => (
                         </div>
                     </div>
                 </div>
-            </div>
+             </div>
              <div className="flex items-center gap-2 flex-wrap pt-3 border-t border-border">
                 <Badge variant={login.role === 'superadmin' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5 capitalize">
                     <ShieldCheck className="h-3 w-3" />
@@ -81,7 +82,7 @@ const LoginCard = ({ login }: { login: any }) => (
 export default function LoginsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const { user: adminUser, members } = useAdmin(); // Changed from useUser() to useAdmin()
+  const { user: adminUser, members } = useAdmin();
   const firestore = useFirestore();
 
   const loginsQuery = useMemo(() => {
