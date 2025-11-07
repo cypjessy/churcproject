@@ -226,6 +226,18 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
       ), nextState: 'idle' };
     }
 
+    if (appointmentKeywords.some(keyword => lowercasedInput.includes(keyword))) {
+        return {
+            response: (
+                <>
+                    <p>Absolutely. To book an appointment with the pastor, please use our secure booking form by clicking the button below.</p>
+                    <AppointmentButton />
+                </>
+            ),
+            nextState: 'idle',
+        }
+    }
+
     if (registerKeywords.some(keyword => lowercasedInput.includes(keyword))) {
         return {
             response: (
@@ -306,18 +318,6 @@ export function MinistryChatBubble({ onPlanVisitClick }: MinistryChatBubbleProps
                 </div>
             ),
             nextState: 'idle'
-        }
-    }
-
-    if (appointmentKeywords.some(keyword => lowercasedInput.includes(keyword))) {
-        return {
-            response: (
-                <>
-                    <p>Absolutely. To book an appointment with the pastor, please use our secure booking form by clicking the button below.</p>
-                    <AppointmentButton />
-                </>
-            ),
-            nextState: 'idle',
         }
     }
 
