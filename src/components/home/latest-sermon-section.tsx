@@ -21,6 +21,11 @@ interface Sermon {
 
 export function LatestSermonSection() {
     const firestore = useFirestore();
+    const [hasMounted, setHasMounted] = useState(false);
+
+    useEffect(() => {
+        setHasMounted(true);
+    }, []);
     
     const sermonsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -40,7 +45,7 @@ export function LatestSermonSection() {
     };
 
     const renderContent = () => {
-        if (isLoading && !latestSermons) {
+        if (!hasMounted || (isLoading && !latestSermons)) {
             return (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                      {[...Array(3)].map((_, i) => (
