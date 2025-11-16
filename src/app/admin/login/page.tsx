@@ -55,13 +55,6 @@ export default function AdminLoginPage() {
       await setPersistence(auth, browserSessionPersistence);
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
 
-      await logActivity(firestore, {
-        type: 'auth',
-        action: 'login',
-        description: `Admin user ${values.email} logged in successfully.`,
-        userId: userCredential.user.uid
-      });
-      
       toast({
         title: 'Login Successful',
         description: 'Welcome back! Redirecting to your dashboard...',
@@ -87,7 +80,7 @@ export default function AdminLoginPage() {
           break;
       }
 
-      if (isAuthError) {
+      if (isAuthError && firestore) {
         await logActivity(firestore, {
             type: 'auth',
             action: 'failed-login',
