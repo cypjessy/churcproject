@@ -62,7 +62,13 @@ export function CreateLoginDialog({ isOpen, onOpenChange }: CreateLoginDialogPro
 
   const form = useForm<CreateLoginFormValues>({
     resolver: zodResolver(createLoginSchema),
-    defaultValues: { role: 'leader' },
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+      role: 'leader',
+      department: undefined,
+    },
   });
 
   const role = form.watch('role');
@@ -80,14 +86,25 @@ export function CreateLoginDialog({ isOpen, onOpenChange }: CreateLoginDialogPro
   }, [members, allLogins]);
 
   const handleMemberSelect = (option: any) => {
-    form.setValue('name', option.value);
-    if (option.email) {
-      form.setValue('email', option.email);
+    if (option) {
+        form.setValue('name', option.value);
+        if (option.email) {
+            form.setValue('email', option.email);
+        }
+    } else {
+        form.setValue('name', '');
+        form.setValue('email', '');
     }
   };
 
   const handleClose = () => {
-    form.reset({ role: 'leader', password: '', email: '', name: '' });
+    form.reset({
+      name: '',
+      email: '',
+      password: '',
+      role: 'leader',
+      department: undefined,
+    });
     onOpenChange(false);
   };
 
@@ -176,7 +193,7 @@ export function CreateLoginDialog({ isOpen, onOpenChange }: CreateLoginDialogPro
                                         options={memberOptions}
                                         onChange={(option) => handleMemberSelect(option)}
                                         onCreateOption={(inputValue) => form.setValue('name', inputValue)}
-                                        value={memberOptions.find(o => o.value === field.value)}
+                                        value={field.value ? { value: field.value, label: field.value } : null}
                                         styles={reactSelectStyles}
                                         placeholder="Type name or select existing member..."
                                     />
@@ -233,7 +250,7 @@ export function CreateLoginDialog({ isOpen, onOpenChange }: CreateLoginDialogPro
                                             form.setValue('department', undefined);
                                         }
                                     }} 
-                                    defaultValue={field.value}
+                                    value={field.value}
                                 >
                                     <FormControl>
                                         <SelectTrigger>
@@ -289,3 +306,5 @@ export function CreateLoginDialog({ isOpen, onOpenChange }: CreateLoginDialogPro
     </Dialog>
   );
 }
+
+    
