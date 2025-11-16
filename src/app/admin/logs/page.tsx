@@ -4,13 +4,16 @@
 import React, { useMemo, useState } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { FileText, Calendar, User, GitBranch, ArrowRight, Shield, HandCoins, Home, MessageSquare, UserCheck, Eye } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { FileText, Calendar, User, GitBranch, ArrowRight, Shield, HandCoins, Home, MessageSquare, UserCheck, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatDetailedDate } from '@/lib/date-utils';
 import type { Log } from '@/contexts/admin-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from '@/lib/utils';
+
+const LOGS_PER_PAGE = 10;
 
 const logTypeConfig = {
     auth: { icon: Shield, label: 'Auth' },
@@ -57,6 +60,7 @@ const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, valu
 export default function LogsPage() {
     const { logs, isDataLoading } = useAdmin();
     const [activeTab, setActiveTab] = useState('all');
+    const [currentPage, setCurrentPage] = useState(1);
 
     const logStats = useMemo(() => {
         if (!logs) return { total: 0, auth: 0, member: 0, appointment: 0, visit: 0 };
@@ -74,8 +78,49 @@ export default function LogsPage() {
         if (activeTab === 'all') return logs;
         return logs.filter(log => log.type === activeTab);
     }, [logs, activeTab]);
+
+    const paginatedLogs = useMemo(() => {
+        const startIndex = (currentPage - 1) * LOGS_PER_PAGE;
+        const endIndex = startIndex + LOGS_PER_PAGE;
+        return filteredLogs.slice(startIndex, endIndex);
+    }, [filteredLogs, currentPage]);
+
+    const totalPages = Math.ceil(filteredLogs.length / LOGS_PER_PAGE);
+
+    const handleTabChange = (tab: string) => {
+        setActiveTab(tab);
+        setCurrentPage(1);
+    };
     
     const filterTabs = ['all', 'auth', 'member', 'appointment', 'visit', 'department', 'giving', 'event', 'sermon', 'homechurch'];
+
+    const renderPagination = () => (
+        <CardFooter className="flex items-center justify-between border-t border-border pt-4">
+            <span className="text-sm text-muted-foreground">
+                Page {currentPage} of {totalPages}
+            </span>
+            <div className="flex items-center gap-2">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                >
+                    <ChevronLeft className="h-4 w-4" />
+                    Previous
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                >
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                </Button>
+            </div>
+        </CardFooter>
+    );
 
     return (
         <div className="space-y-6">
@@ -96,7 +141,7 @@ export default function LogsPage() {
 
             <Card>
                 <CardHeader>
-                    <Tabs value={activeTab} onValueChange={setActiveTab}>
+                    <Tabs value={activeTab} onValueChange={handleTabChange}>
                         <TabsList className="h-auto flex-wrap justify-start">
                              {filterTabs.map(tab => (
                                 <TabsTrigger key={tab} value={tab} className="capitalize">{tab}</TabsTrigger>
@@ -109,9 +154,9 @@ export default function LogsPage() {
                         <div className="space-y-4">
                             {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
                         </div>
-                    ) : filteredLogs && filteredLogs.length > 0 ? (
-                        <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
-                            {filteredLogs.map((log) => {
+                    ) : paginatedLogs && paginatedLogs.length > 0 ? (
+                        <div className="space-y-3">
+                            {paginatedLogs.map((log) => {
                                 const LogIcon = getLogIcon(log.type);
                                 const isFailedLogin = log.action === 'failed-login';
                                 return (
@@ -156,6 +201,7 @@ export default function LogsPage() {
                         </div>
                     )}
                 </CardContent>
+                 {totalPages > 1 && renderPagination()}
             </Card>
         </div>
     );
