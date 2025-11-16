@@ -1,15 +1,16 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore, useCollection } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { useAdmin } from '@/contexts/admin-context';
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { initializeApp } from 'firebase/app';
 import { firebaseConfig } from '@/firebase/config';
-import { addDoc, collection, query, orderBy, serverTimestamp, getDocs, where } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp, getDocs, where } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -19,18 +20,21 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { logActivity } from '@/lib/logging';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertTriangle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import CreatableSelect from 'react-select/creatable';
+
 
 const createLoginSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('Please enter a valid email address.'),
   password: z.string().min(6, 'Password must be at least 6 characters.'),
-  role: z.enum(['superadmin', 'leader'], { required_error: 'Role is required.' }),
+  role: z.enum(['superadmin', 'leader', 'gallery'], { required_error: 'Role is required.' }),
   department: z.string().optional(),
 }).refine(data => data.role !== 'leader' || !!data.department, {
     message: "Department is required for leaders.",
+    path: ["department"],
+}).refine(data => data.role !== 'gallery' || data.department === 'gallery', {
+    message: "Department must be 'Gallery' for the Gallery role.",
     path: ["department"],
 });
 
@@ -42,9 +46,10 @@ const departments = [
     { id: 'choir', name: 'Choir' },
     { id: 'sanctuary-keepers', name: 'Sanctuary Keepers' },
     { id: 'teens', name: 'Teens' },
+    { id: 'youth', name: 'Youth' },
     { id: 'sunday-school', name: 'Sunday School' },
     { id: 'protocols', name: 'Protocols' },
-    { id: 'youth', name: 'Youth' },
+    { id: 'gallery', name: 'Gallery' },
 ];
 
 const LoginCard = ({ login }: { login: any }) => (
@@ -83,15 +88,10 @@ const LoginCard = ({ login }: { login: any }) => (
 export default function LoginsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const { user: adminUser } = useAdmin();
+  const { user: adminUser, members } = useAdmin();
   const firestore = useFirestore();
-
-  const loginsQuery = useMemo(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'logins'), orderBy('createdAt', 'desc'));
-  }, [firestore]);
-
-  const { data: logins, isLoading } = useCollection(loginsQuery);
+  
+  const { data: logins, isLoading } = useAdmin().logins;
   
   const form = useForm<CreateLoginFormValues>({
     resolver: zodResolver(createLoginSchema),
@@ -99,6 +99,26 @@ export default function LoginsPage() {
   });
 
   const role = form.watch('role');
+
+  const memberOptions = useMemo(() => {
+    if (!members || !logins) return [];
+    const loginEmails = new Set(logins.map(l => l.email));
+    return members
+        .filter(member => !loginEmails.has(member.email))
+        .map(member => ({
+            value: member.name,
+            label: member.name,
+            email: member.email,
+        }));
+  }, [members, logins]);
+
+  const handleMemberSelect = (option: any) => {
+    form.setValue('name', option.value);
+    if (option.email) {
+      form.setValue('email', option.email);
+    }
+  };
+
 
   const onSubmit = async (values: CreateLoginFormValues) => {
     if (!firestore || !adminUser) {
@@ -125,7 +145,7 @@ export default function LoginsPage() {
         name: values.name,
         email: user.email,
         role: values.role,
-        department: values.role === 'leader' ? values.department : null,
+        department: values.role === 'leader' || values.role === 'gallery' ? values.department : null,
         createdAt: serverTimestamp(),
       });
       
@@ -142,7 +162,7 @@ export default function LoginsPage() {
         description: `Login created for ${user.email}.`,
       });
 
-      form.reset();
+      form.reset({ role: 'leader', password: '', email: '', name: '' });
     } catch (error: any) {
        let errorMessage = error.message;
         if (error.code === 'auth/email-already-in-use') {
@@ -152,6 +172,18 @@ export default function LoginsPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+  
+  const reactSelectStyles = {
+    control: (provided: any) => ({ ...provided, background: 'hsl(var(--input))', borderColor: 'hsl(var(--border))' }),
+    menu: (provided: any) => ({...provided, background: 'hsl(var(--popover))', borderColor: 'hsl(var(--border))'}),
+    option: (provided: any, state: any) => ({
+      ...provided,
+      background: state.isFocused ? 'hsl(var(--accent))' : 'hsl(var(--popover))',
+      color: 'hsl(var(--popover-foreground))',
+    }),
+    singleValue: (provided: any) => ({...provided, color: 'hsl(var(--foreground))'}),
+    input: (provided: any) => ({ ...provided, color: 'hsl(var(--foreground))' }),
   };
 
   return (
@@ -164,40 +196,43 @@ export default function LoginsPage() {
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
                 <CardContent className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormField
-                            control={form.control}
-                            name="name"
-                            render={({ field }) => (
-                                <FormItem>
+                     <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                            <FormItem>
                                 <FormLabel>Full Name</FormLabel>
                                 <FormControl>
-                                    <div className="relative">
-                                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input placeholder="e.g., John Doe" {...field} className="pl-9" />
-                                    </div>
+                                    <CreatableSelect
+                                        isClearable
+                                        options={memberOptions}
+                                        onChange={(option) => handleMemberSelect(option)}
+                                        onCreateOption={(inputValue) => form.setValue('name', inputValue)}
+                                        value={memberOptions.find(o => o.value === field.value)}
+                                        styles={reactSelectStyles}
+                                        placeholder="Type name or select existing member..."
+                                    />
                                 </FormControl>
                                 <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="email"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Email Address</FormLabel>
-                                <FormControl>
-                                    <div className="relative">
-                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input type="email" placeholder="user@example.com" {...field} className="pl-9" />
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </div>
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Email Address</FormLabel>
+                            <FormControl>
+                                <div className="relative">
+                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input type="email" placeholder="user@example.com" {...field} className="pl-9" />
+                                </div>
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                      <FormField
                         control={form.control}
                         name="password"
@@ -221,7 +256,17 @@ export default function LoginsPage() {
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Role</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select 
+                                    onValueChange={(value) => {
+                                        field.onChange(value);
+                                        if (value === 'gallery') {
+                                            form.setValue('department', 'gallery');
+                                        } else if (form.getValues('department') === 'gallery') {
+                                            form.setValue('department', undefined);
+                                        }
+                                    }} 
+                                    defaultValue={field.value}
+                                >
                                     <FormControl>
                                         <SelectTrigger>
                                             <SelectValue placeholder="Select a role" />
@@ -230,20 +275,21 @@ export default function LoginsPage() {
                                     <SelectContent>
                                         <SelectItem value="superadmin">Super Admin</SelectItem>
                                         <SelectItem value="leader">Department Leader</SelectItem>
+                                        <SelectItem value="gallery">Gallery Manager</SelectItem>
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
                                 </FormItem>
                             )}
                         />
-                        {role === 'leader' && (
+                        {(role === 'leader' || role === 'gallery') && (
                              <FormField
                                 control={form.control}
                                 name="department"
                                 render={({ field }) => (
                                     <FormItem>
                                     <FormLabel>Department</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <Select onValueChange={field.onChange} value={field.value} disabled={role === 'gallery'}>
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Select a department" />
@@ -286,7 +332,7 @@ export default function LoginsPage() {
                 </div>
             ) : logins && logins.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {logins.map((login) => (
+                    {logins.map((login: any) => (
                         <LoginCard key={login.id} login={login} />
                     ))}
                 </div>
