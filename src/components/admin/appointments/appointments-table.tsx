@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { AppointmentActions } from './appointment-actions';
+import { AppointmentActions } from '@/components/admin/appointments/appointment-actions';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';

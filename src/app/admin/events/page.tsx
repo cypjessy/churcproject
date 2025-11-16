@@ -1,19 +1,21 @@
 
 'use client';
 
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, CalendarOff } from 'lucide-react';
 import { EventCard } from '@/components/admin/events/event-card';
 import { useFirestore } from '@/firebase';
-import { doc, deleteDoc, getDocs, collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import { doc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { Event } from '@/contexts/admin-context';
 
 export default function EventsPage() {
   const { 
+    events,
+    isDataLoading,
     setCreateEventSheetOpen,
     setSelectedEvent,
     setEditEventSheetOpen,
@@ -21,27 +23,6 @@ export default function EventsPage() {
 
   const firestore = useFirestore();
   const { toast } = useToast();
-  const [events, setEvents] = useState<Event[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const fetchEvents = useCallback(async () => {
-    if (!firestore) return;
-    setIsLoading(true);
-    try {
-      const eventsQuery = query(collection(firestore, 'events'), orderBy('date', 'desc'));
-      const querySnapshot = await getDocs(eventsQuery);
-      const eventsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Event[];
-      setEvents(eventsData);
-    } catch (e: any) {
-      toast({ title: "Error fetching events", description: e.message, variant: "destructive" });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [firestore]);
-
-  useEffect(() => {
-    fetchEvents();
-  }, [fetchEvents]);
 
   const handleEditEvent = (event: Event) => {
     setSelectedEvent(event);
@@ -53,7 +34,7 @@ export default function EventsPage() {
     try {
       await deleteDoc(doc(firestore, 'events', eventId));
       toast({ title: "Event Deleted", description: "The event has been successfully removed." });
-      fetchEvents(); // Refetch data after deletion
+      // The context will automatically update the UI
     } catch (e: any) {
       toast({ title: "Error deleting event", description: e.message, variant: "destructive" });
     }
@@ -106,7 +87,7 @@ export default function EventsPage() {
         </Button>
       </div>
       
-      {isLoading ? (
+      {isDataLoading && sortedEvents.length === 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(3)].map((_, i) => (
              <div key={i} className="rounded-2xl shadow-lg bg-slate-900/50 border-white/10 p-6 space-y-4">

@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AppointmentsTable } from '@/app/admin/appointments/appointments-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,8 +19,6 @@ import { Button } from '@/components/ui/button';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useFirestore, useCollection } from '@/firebase';
-import { collection, query, orderBy, limit, startAfter, getDocs, DocumentData } from 'firebase/firestore';
 
 const statConfigs = {
   totalAppointments: { 
@@ -90,52 +88,10 @@ const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: st
     );
 };
 
-const PAGE_SIZE = 20;
-
 export default function AppointmentsPage() {
-  const { stats, isDataLoading: isStatsLoading } = useAdmin();
+  const { appointments, stats, isDataLoading } = useAdmin();
   const [activeTab, setActiveTab] = useState('all');
   const isMobile = useMediaQuery("(max-width: 768px)");
-  const firestore = useFirestore();
-
-  const [appointments, setAppointments] = useState<DocumentData[]>([]);
-  const [lastDoc, setLastDoc] = useState<DocumentData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasMore, setHasMore] = useState(true);
-
-  const buildQuery = useCallback(() => {
-    if (!firestore) return null;
-    let q = query(collection(firestore, 'appointments'), orderBy('createdAt', 'desc'));
-    return q;
-  }, [firestore]);
-
-  const fetchAppointments = useCallback(async (isInitial = false) => {
-    const q = buildQuery();
-    if (!q) return;
-
-    setIsLoading(true);
-    try {
-      const queryWithPagination = lastDoc && !isInitial
-        ? query(q, startAfter(lastDoc), limit(PAGE_SIZE))
-        : query(q, limit(PAGE_SIZE));
-
-      const snapshot = await getDocs(queryWithPagination);
-      const newAppointments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-      setAppointments(prev => isInitial ? newAppointments : [...prev, ...newAppointments]);
-      setLastDoc(snapshot.docs[snapshot.docs.length - 1]);
-      setHasMore(newAppointments.length === PAGE_SIZE);
-    } catch (error) {
-      console.error("Error fetching appointments: ", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [buildQuery, lastDoc]);
-
-  useEffect(() => {
-    fetchAppointments(true);
-  }, [buildQuery]);
-
 
   const filteredAppointments = useMemo(() => {
     if (activeTab === 'all') {
@@ -210,7 +166,7 @@ export default function AppointmentsPage() {
                     value={value}
                     icon={config.icon}
                     gradient={config.gradient}
-                    isLoading={isStatsLoading}
+                    isLoading={isDataLoading}
                 />
             )
         })}
@@ -220,14 +176,7 @@ export default function AppointmentsPage() {
           {renderCategoryFilters()}
       </div>
       
-      <AppointmentsTable data={filteredAppointments} isLoading={isLoading && appointments.length === 0} />
-       {hasMore && !isLoading && (
-        <div className="text-center mt-6">
-          <Button onClick={() => fetchAppointments()} variant="outline">
-            Load More
-          </Button>
-        </div>
-      )}
+      <AppointmentsTable filteredAppointments={filteredAppointments} isLoading={isDataLoading && appointments.length === 0} />
     </div>
   );
 }

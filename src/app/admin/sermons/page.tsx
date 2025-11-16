@@ -1,20 +1,22 @@
 
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useMemo } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { UploadCloud, Clapperboard, Wifi } from 'lucide-react';
 import { SermonCard } from '@/components/admin/sermons/sermon-card';
 import { useFirestore } from '@/firebase';
-import { doc, deleteDoc, getDocs, collection, query, orderBy } from 'firebase/firestore';
+import { doc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { Sermon } from '@/contexts/admin-context';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function SermonsPage() {
   const { 
+    sermons,
+    isDataLoading,
     setUploadSermonSheetOpen,
     setSelectedSermon,
     setEditSermonSheetOpen,
@@ -22,27 +24,6 @@ export default function SermonsPage() {
 
   const firestore = useFirestore();
   const { toast } = useToast();
-  const [sermons, setSermons] = useState<Sermon[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const fetchSermons = useCallback(async () => {
-    if (!firestore) return;
-    setIsLoading(true);
-    try {
-      const sermonsQuery = query(collection(firestore, 'sermons'), orderBy('date', 'desc'));
-      const querySnapshot = await getDocs(sermonsQuery);
-      const sermonsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Sermon[];
-      setSermons(sermonsData);
-    } catch (e: any) {
-      toast({ title: "Error fetching sermons", description: e.message, variant: "destructive" });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [firestore, toast]);
-
-  useEffect(() => {
-    fetchSermons();
-  }, [fetchSermons]);
 
   const handleEditSermon = (sermon: Sermon) => {
     setSelectedSermon(sermon);
@@ -54,12 +35,19 @@ export default function SermonsPage() {
     try {
       await deleteDoc(doc(firestore, 'sermons', sermonId));
       toast({ title: "Sermon Deleted", description: "The sermon has been successfully removed." });
-      fetchSermons(); // Refetch after delete
     } catch (e: any) {
       toast({ title: "Error deleting sermon", description: e.message, variant: "destructive" });
     }
   };
 
+  // Sort sermons from context
+  const sortedSermons = useMemo(() => {
+    return [...sermons].sort((a, b) => {
+      const dateA = a.date?.toDate ? a.date.toDate() : new Date(0);
+      const dateB = b.date?.toDate ? b.date.toDate() : new Date(0);
+      return dateB.getTime() - dateA.getTime();
+    });
+  }, [sermons]);
 
   return (
     <div className="space-y-6">
@@ -86,7 +74,7 @@ export default function SermonsPage() {
           </AlertDescription>
         </Alert>
       
-      {isLoading ? (
+      {isDataLoading && sortedSermons.length === 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10">
@@ -99,9 +87,9 @@ export default function SermonsPage() {
             </div>
           ))}
         </div>
-      ) : sermons.length > 0 ? (
+      ) : sortedSermons.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {sermons.map((sermon) => (
+          {sortedSermons.map((sermon) => (
               <SermonCard 
                 key={sermon.id} 
                 sermon={sermon} 
