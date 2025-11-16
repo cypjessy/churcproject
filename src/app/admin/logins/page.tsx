@@ -10,11 +10,11 @@ import { useAdmin } from '@/contexts/admin-context';
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { initializeApp } from 'firebase/app';
 import { firebaseConfig } from '@/firebase/config';
-import { addDoc, collection, serverTimestamp, getDocs, where } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp, getDocs, where, deleteDoc, doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, ShieldCheck, Briefcase, User, Mail, Lock } from 'lucide-react';
+import { Loader2, UserPlus, ShieldCheck, Briefcase, User, Mail, Lock, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -22,6 +22,17 @@ import { Badge } from '@/components/ui/badge';
 import { logActivity } from '@/lib/logging';
 import { Input } from '@/components/ui/input';
 import CreatableSelect from 'react-select/creatable';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 
 const createLoginSchema = z.object({
@@ -52,22 +63,46 @@ const departments = [
     { id: 'gallery', name: 'Gallery' },
 ];
 
-const LoginCard = ({ login }: { login: any }) => (
+const LoginCard = ({ login, onDelete }: { login: any, onDelete: (loginId: string, name: string) => void }) => (
     <Card className="bg-card border transition-shadow hover:shadow-md">
         <CardContent className="p-4">
             <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center gap-3">
-                    <div className="bg-accent p-3 rounded-full">
+                <div className="flex items-center gap-3 overflow-hidden">
+                    <div className="bg-accent p-3 rounded-full shrink-0">
                         <User className="h-5 w-5 text-muted-foreground" />
                     </div>
-                    <div>
-                        <p className="font-bold text-lg text-foreground">{login.name}</p>
+                    <div className="overflow-hidden">
+                        <p className="font-bold text-lg text-foreground truncate">{login.name}</p>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Mail className="h-3 w-3" />
-                            <span>{login.email}</span>
+                            <span className="truncate">{login.email}</span>
                         </div>
                     </div>
                 </div>
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive shrink-0 absolute top-2 right-2 h-7 w-7">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Delete Login for {login.name}?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This will revoke their admin privileges. It will NOT delete their main member record. This action cannot be undone.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                                onClick={() => onDelete(login.id, login.name)}
+                                className="bg-destructive hover:bg-destructive/90"
+                            >
+                                Delete Login
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
              </div>
              <div className="flex items-center gap-2 flex-wrap pt-3 border-t border-border">
                 <Badge variant={login.role === 'superadmin' ? 'default' : 'secondary'} className="gap-1.5 pl-1.5 capitalize">
@@ -116,6 +151,23 @@ export default function LoginsPage() {
       form.setValue('email', option.email);
     }
   };
+  
+  const handleDeleteLogin = async (loginId: string, name: string) => {
+    if (!firestore || !adminUser) return;
+    try {
+        await deleteDoc(doc(firestore, 'logins', loginId));
+        await logActivity(firestore, {
+            type: 'auth',
+            action: 'delete',
+            description: `Admin login for ${name} was deleted.`,
+            userId: adminUser.uid,
+            details: { deletedLoginId: loginId }
+        });
+        toast({ title: "Login Deleted", description: `The admin login for ${name} has been revoked.`});
+    } catch (e: any) {
+        toast({ variant: "destructive", title: "Deletion Failed", description: e.message });
+    }
+  }
 
 
   const onSubmit = async (values: CreateLoginFormValues) => {
@@ -331,7 +383,7 @@ export default function LoginsPage() {
             ) : logins && logins.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {logins.map((login: any) => (
-                        <LoginCard key={login.id} login={login} />
+                        <LoginCard key={login.id} login={login} onDelete={handleDeleteLogin} />
                     ))}
                 </div>
             ) : (
