@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { SermonPlayer } from '@/components/sermon-player';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { DocumentData } from 'firebase/firestore';
@@ -45,15 +45,7 @@ export function LatestSermonSection() {
     };
 
     const renderContent = () => {
-        if (!hasMounted) {
-             return (
-                <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
-                    <p className="text-gray-400">Loading sermons...</p>
-                </div>
-            );
-        }
-
-        if (isLoading) {
+        if (!hasMounted || isLoading) {
             return (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                      {[...Array(3)].map((_, i) => (
@@ -83,10 +75,10 @@ export function LatestSermonSection() {
                     {latestSermons.map((sermon) => (
                         <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
                             <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
-                            <div className="p-6">
-                            <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
-                            <p className="text-gray-400">{sermon.speaker} | {getFormattedDate(sermon.date)}</p>
-                            </div>
+                            <CardContent className="p-6">
+                                <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
+                                <p className="text-gray-400">{sermon.speaker} | {getFormattedDate(sermon.date)}</p>
+                            </CardContent>
                         </Card>
                     ))}
                  </div>
