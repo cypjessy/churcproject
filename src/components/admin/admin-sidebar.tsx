@@ -27,7 +27,7 @@ import {
   MessageSquare,
   HandCoins,
   Code,
-  FileText, // Added FileText icon
+  FileText,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -52,13 +52,14 @@ const allNavigation = [
         { name: 'Protocols', href: '/admin/protocols', id: 'protocols', icon: ClipboardCheck, badge: null, role: ['superadmin', 'leader'] },
     ]
   },
+  { name: 'Members', href: '/admin/members', icon: Users, badge: null, role: ['superadmin'] },
+  { name: 'Professions', href: '/admin/professions', icon: Briefcase, badge: null, role: ['superadmin'] },
   { name: 'Messages', href: '/admin/messages', icon: MessageSquare, badge: null, role: ['superadmin'] },
   { name: 'New Converts', href: '/admin/new-converts', icon: HeartHandshake, badge: 'unreadNewConverts' as const, role: ['superadmin'] },
   { name: 'Givings', href: '/admin/givings', icon: HandCoins, badge: null, role: ['superadmin'] },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null, role: ['superadmin'] },
   { name: 'Appointments', href: '/admin/appointments', icon: CalendarClock, badge: 'pendingAppointments' as const, role: ['superadmin'] },
   { name: 'Planned Visits', href: '/admin/visits', icon: UserCheck, badge: 'unreadVisits' as const, role: ['superadmin'] },
-  { name: 'Members', href: '/admin/members', icon: Users, badge: null, role: ['superadmin'] },
   { name: 'Events', href: '/admin/events', icon: Calendar, badge: null, role: ['superadmin'] },
   { name: 'Sermons', href: '/admin/sermons', icon: Clapperboard, badge: null, role: ['superadmin'] },
   { name: 'Logins', href: '/admin/logins', icon: Shield, badge: null, role: ['superadmin'] },

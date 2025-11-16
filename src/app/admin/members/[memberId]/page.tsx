@@ -136,6 +136,7 @@ export default function MemberProfilePage() {
                             {memberDetails.map(detail => detail.value && (
                                 <div key={detail.label} className="flex items-center text-muted-foreground">
                                     <detail.icon className="mr-3 h-4 w-4" />
+                                    <span className="text-foreground font-medium mr-2">{detail.label}:</span>
                                     <span className={cn("text-foreground", detail.isCapitalized && 'capitalize')}>{detail.value}</span>
                                 </div>
                             ))}

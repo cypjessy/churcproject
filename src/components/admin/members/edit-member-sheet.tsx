@@ -238,9 +238,7 @@ export function EditMemberSheet({ isOpen, onOpenChange, member }: EditMemberShee
             />
 
             <SheetFooter className="pt-4 gap-2 absolute bottom-0 right-0 p-6 bg-background w-full">
-              <Button variant="outline" type="button" onClick={handleClose}>
-                Cancel
-              </Button>
+              <Button variant="outline" type="button" onClick={handleClose}>Cancel</Button>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
@@ -259,5 +257,3 @@ export function EditMemberSheet({ isOpen, onOpenChange, member }: EditMemberShee
         </Form>
       </SheetContent>
     </Sheet>
-  );
-}
