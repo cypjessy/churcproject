@@ -265,3 +265,5 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
         </Form>
       </DialogContent>
     </Dialog>
+  );
+}
