@@ -45,7 +45,15 @@ export function LatestSermonSection() {
     };
 
     const renderContent = () => {
-        if (!hasMounted || (isLoading && !latestSermons)) {
+        if (!hasMounted) {
+             return (
+                <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
+                    <p className="text-gray-400">Loading sermons...</p>
+                </div>
+            );
+        }
+
+        if (isLoading) {
             return (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                      {[...Array(3)].map((_, i) => (
