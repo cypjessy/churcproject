@@ -490,6 +490,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             rescheduledAppointments: docs.filter(d => d.status === 'rescheduled').length
           }));
       }},
+       { name: 'visits', setState: setVisits, queryBuilder: (ref: any) => query(ref, orderBy('createdAt', 'desc')), calculateStats: (docs: DocumentData[]) => {
+          setStats(prev => ({
+            ...prev,
+            totalVisits: docs.length,
+            unreadVisits: docs.filter(v => !v.read).length,
+            totalVisitors: docs.reduce((sum, v) => sum + (v.visitorCount || 0), 0)
+          }));
+      }},
       { name: 'newConverts', setState: setNewConverts, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({...prev, unreadNewConverts: docs.filter(d => !d.isContacted).length}));
       }},
