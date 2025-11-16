@@ -498,6 +498,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             totalVisitors: docs.reduce((sum, v) => sum + (v.visitorCount || 0), 0)
           }));
       }},
+      { name: 'homeChurches', setState: setHomeChurches, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
+        setStats(prev => ({
+          ...prev,
+          homeChurches: docs.length,
+          totalHomeChurchMembers: docs.reduce((sum, hc) => sum + (hc.members?.length || 0), 0)
+        }));
+      }},
       { name: 'newConverts', setState: setNewConverts, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({...prev, unreadNewConverts: docs.filter(d => !d.isContacted).length}));
       }},
