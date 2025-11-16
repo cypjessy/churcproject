@@ -5,7 +5,7 @@ import React, { useState, useMemo } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useUser } from '@/firebase';
 import { useAdmin } from '@/contexts/admin-context';
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { initializeApp } from 'firebase/app';
@@ -88,10 +88,8 @@ const LoginCard = ({ login }: { login: any }) => (
 export default function LoginsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const { user: adminUser, members } = useAdmin();
+  const { user: adminUser, members, departmentLeaders: logins, isDataLoading: isLoading } = useAdmin();
   const firestore = useFirestore();
-  
-  const { data: logins, isLoading } = useAdmin().logins;
   
   const form = useForm<CreateLoginFormValues>({
     resolver: zodResolver(createLoginSchema),
@@ -104,7 +102,7 @@ export default function LoginsPage() {
     if (!members || !logins) return [];
     const loginEmails = new Set(logins.map(l => l.email));
     return members
-        .filter(member => !loginEmails.has(member.email))
+        .filter(member => member.email && !loginEmails.has(member.email))
         .map(member => ({
             value: member.name,
             label: member.name,
