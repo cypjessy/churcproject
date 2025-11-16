@@ -85,6 +85,10 @@
       "type": "object",
       "description": "Represents a single sermon.",
       "properties": {
+        "id": {
+          "type": "string",
+          "description": "The video ID from YouTube."
+        },
         "title": {
           "type": "string",
           "description": "The title of the sermon."
@@ -95,8 +99,13 @@
         },
         "date": {
           "type": "string",
-          "format": "date",
-          "description": "The date the sermon was preached."
+          "format": "date-time",
+          "description": "The date the sermon was published."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL to the sermon video on YouTube."
         },
         "videoUrl": {
           "type": "string",

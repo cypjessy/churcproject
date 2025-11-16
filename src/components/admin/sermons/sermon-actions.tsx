@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -27,9 +28,10 @@ interface SermonActionsProps {
   sermon: Sermon;
   onEdit: (sermon: Sermon) => void;
   onDelete: (sermonId: string) => void;
+  isEditable: boolean;
 }
 
-export function SermonActions({ sermon, onEdit, onDelete }: SermonActionsProps) {
+export function SermonActions({ sermon, onEdit, onDelete, isEditable }: SermonActionsProps) {
 
   return (
     <AlertDialog>
@@ -43,12 +45,12 @@ export function SermonActions({ sermon, onEdit, onDelete }: SermonActionsProps) 
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => onEdit(sermon)}>
+          <DropdownMenuItem onSelect={() => onEdit(sermon)} disabled={!isEditable}>
             <Edit className="mr-2 h-4 w-4" />
             Edit
           </DropdownMenuItem>
            <AlertDialogTrigger asChild>
-            <DropdownMenuItem className="text-red-600 focus:text-red-600">
+            <DropdownMenuItem className="text-red-600 focus:text-red-600" disabled={!isEditable}>
                 <Trash2 className="mr-2 h-4 w-4" />
                 Delete
             </DropdownMenuItem>

@@ -6,14 +6,18 @@ import { SermonActions } from './sermon-actions';
 import { SermonPlayer } from '@/components/sermon-player';
 import { cn } from '@/lib/utils';
 import type { Sermon } from '@/contexts/admin-context';
+import { Youtube } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+
 
 interface SermonCardProps {
-  sermon: Sermon;
+  sermon: Sermon & { isFromYoutube?: boolean };
   onEdit: (sermon: Sermon) => void;
   onDelete: (sermonId: string) => void;
+  isEditable: boolean;
 }
 
-export function SermonCard({ sermon, onEdit, onDelete }: SermonCardProps) {
+export function SermonCard({ sermon, onEdit, onDelete, isEditable }: SermonCardProps) {
   const sermonDate = sermon.date?.toDate 
     ? sermon.date.toDate() 
     : new Date(sermon.date);
@@ -29,10 +33,16 @@ export function SermonCard({ sermon, onEdit, onDelete }: SermonCardProps) {
       "rounded-2xl shadow-lg overflow-hidden bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 flex flex-col"
     )}>
       <div className="relative">
-        <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
+        <SermonPlayer videoUrl={sermon.videoUrl || sermon.url} title={sermon.title} />
         <div className="absolute top-2 right-2 z-10">
-          <SermonActions sermon={sermon} onEdit={onEdit} onDelete={onDelete} />
+          <SermonActions sermon={sermon} onEdit={onEdit} onDelete={onDelete} isEditable={isEditable} />
         </div>
+         {sermon.isFromYoutube && (
+            <Badge variant="secondary" className="absolute bottom-2 left-2 z-10 bg-black/50 text-white gap-1.5 pl-1.5">
+                <Youtube className="h-3 w-3 text-red-500" />
+                From YouTube
+            </Badge>
+        )}
       </div>
       <CardContent className="p-6 flex-grow flex flex-col">
         <p className="text-sm text-muted-foreground mb-1">{formattedDate}</p>
