@@ -139,7 +139,7 @@ export function CreateLoginDialog({ isOpen, onOpenChange }: CreateLoginDialogPro
           action: 'create',
           description: `Admin login for ${values.name} (${values.email}) was created.`,
           userId: adminUser.uid,
-          details: { role: values.role, department: values.department }
+          details: { role: values.role, department: values.department || null }
       });
 
       toast({ 
@@ -306,5 +306,3 @@ export function CreateLoginDialog({ isOpen, onOpenChange }: CreateLoginDialogPro
     </Dialog>
   );
 }
-
-    
