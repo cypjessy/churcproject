@@ -4,8 +4,8 @@
 import React, { useMemo, useState } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { HeartHandshake, CheckCircle2, MessageSquare, Phone, User, Calendar } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { HeartHandshake, CheckCircle2, MessageSquare, Phone, User, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useFirestore } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -14,6 +14,8 @@ import type { NewConvert } from '@/contexts/admin-context';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { formatDetailedDate } from '@/lib/date-utils';
+
+const CONVERTS_PER_PAGE = 9;
 
 const StatCard = ({ title, value, icon: Icon, gradient, isLoading }: { title: string, value: number, icon: React.ElementType, gradient: string, isLoading: boolean }) => {
     if (isLoading) {
@@ -104,6 +106,7 @@ export default function NewConvertsPage() {
   const { newConverts, isLoading } = useAdmin();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [currentPage, setCurrentPage] = useState(1);
 
   const handleMarkContacted = async (id: string) => {
     if (!firestore) return;
@@ -122,11 +125,47 @@ export default function NewConvertsPage() {
       return b.createdAt.toMillis() - a.createdAt.toMillis();
     });
   }, [newConverts]);
+  
+  const paginatedConverts = useMemo(() => {
+    const startIndex = (currentPage - 1) * CONVERTS_PER_PAGE;
+    return sortedConverts.slice(startIndex, startIndex + CONVERTS_PER_PAGE);
+  }, [sortedConverts, currentPage]);
+
+  const totalPages = Math.ceil(sortedConverts.length / CONVERTS_PER_PAGE);
 
   const stats = useMemo(() => ({
     total: newConverts.length,
     uncontacted: newConverts.filter(c => !c.isContacted).length,
   }), [newConverts]);
+  
+  const renderPagination = () => (
+    <CardFooter className="flex items-center justify-between border-t border-border pt-4">
+        <span className="text-sm text-muted-foreground">
+            Page {currentPage} of {totalPages}
+        </span>
+        <div className="flex items-center gap-2">
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+            >
+                <ChevronLeft className="h-4 w-4" />
+                Previous
+            </Button>
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+            >
+                Next
+                <ChevronRight className="h-4 w-4" />
+            </Button>
+        </div>
+    </CardFooter>
+  );
+
 
   return (
     <div className="space-y-8">
@@ -156,24 +195,27 @@ export default function NewConvertsPage() {
         />
       </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {isLoading && newConverts.length === 0 ? (
-            [...Array(3)].map((_, i) => <Skeleton key={i} className="h-64" />)
-        ) : sortedConverts.length > 0 ? (
-            sortedConverts.map(convert => (
-                <ConvertCard key={convert.id} convert={convert} onMarkContacted={handleMarkContacted} />
-            ))
-        ) : (
-             <Card className="col-span-full">
-                <CardContent className="pt-6">
-                    <div className="text-center py-10 text-muted-foreground flex flex-col items-center gap-4">
-                        <HeartHandshake className="h-12 w-12" />
-                        <p>No new convert submissions yet.</p>
+      <Card>
+        <CardContent className="pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {isLoading && paginatedConverts.length === 0 ? (
+                    [...Array(3)].map((_, i) => <Skeleton key={i} className="h-64" />)
+                ) : paginatedConverts.length > 0 ? (
+                    paginatedConverts.map(convert => (
+                        <ConvertCard key={convert.id} convert={convert} onMarkContacted={handleMarkContacted} />
+                    ))
+                ) : (
+                    <div className="col-span-full">
+                        <div className="text-center py-10 text-muted-foreground flex flex-col items-center gap-4">
+                            <HeartHandshake className="h-12 w-12" />
+                            <p>No new convert submissions yet.</p>
+                        </div>
                     </div>
-                </CardContent>
-            </Card>
-        )}
-      </div>
+                )}
+            </div>
+        </CardContent>
+         {totalPages > 1 && renderPagination()}
+      </Card>
     </div>
   );
 }
