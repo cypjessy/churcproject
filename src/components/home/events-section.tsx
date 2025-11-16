@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -21,6 +22,11 @@ interface Event {
 
 export function EventsSection() {
     const firestore = useFirestore();
+    const [hasMounted, setHasMounted] = useState(false);
+
+    useEffect(() => {
+        setHasMounted(true);
+    }, []);
 
     const eventsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -50,8 +56,8 @@ export function EventsSection() {
     }
     
     const renderContent = () => {
-        // Wait for firestore to be available and not loading
-        if (isLoadingEvents && !upcomingEvents) {
+        // Only show skeletons on the client-side after mounting
+        if (!hasMounted || (isLoadingEvents && !upcomingEvents)) {
             return (
                 <div className="space-y-6">
                     <Skeleton className="h-32 w-full bg-slate-800" />
