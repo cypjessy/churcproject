@@ -44,12 +44,11 @@ export function LatestSermonSection() {
         const d = timestamp.toDate();
         return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
     };
-
+    
     const renderContent = () => {
-        // On the server, and on the initial client render, `hasMounted` is false.
-        // `isLoading` is also false initially on the server.
-        // This makes sure the server and initial client render match.
-        if (!hasMounted || (isLoading && !latestSermons)) {
+        // While loading on the client, or on the server (where data is not yet available),
+        // render the skeletons. This ensures consistency between server and initial client render.
+        if (!hasMounted || isLoading || !latestSermons) {
             return (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                      {[...Array(3)].map((_, i) => (
