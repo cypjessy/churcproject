@@ -33,7 +33,7 @@ export function SermonCard({ sermon, onEdit, onDelete, isEditable }: SermonCardP
       "rounded-2xl shadow-lg overflow-hidden bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 flex flex-col"
     )}>
       <div className="relative">
-        <SermonPlayer videoUrl={sermon.videoUrl || sermon.url} title={sermon.title} />
+        <SermonPlayer videoUrl={sermon.videoUrl || (sermon as any).url} title={sermon.title} />
         <div className="absolute top-2 right-2 z-10">
           <SermonActions sermon={sermon} onEdit={onEdit} onDelete={onDelete} isEditable={isEditable} />
         </div>
