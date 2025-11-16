@@ -74,6 +74,7 @@ export function VisitsTable({ data }: VisitsTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
 
   const sortedData = useMemo(() => {
+    if (!data) return [];
     return [...data].sort((a, b) => {
         const aDate = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(0);
         const bDate = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(0);
@@ -120,7 +121,7 @@ export function VisitsTable({ data }: VisitsTableProps) {
   return (
      <Card className="bg-transparent border-0 shadow-none">
         <CardContent className="p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {data.length > 0 ? data.map((visit) => (
+            {paginatedData.length > 0 ? paginatedData.map((visit) => (
                 <VisitCard key={visit.id} visit={visit} />
             )) : (
                  <div className="text-center py-10 text-muted-foreground col-span-full">
@@ -128,6 +129,7 @@ export function VisitsTable({ data }: VisitsTableProps) {
                 </div>
             )}
         </CardContent>
+        {totalPages > 1 && renderPagination()}
     </Card>
   )
 }
