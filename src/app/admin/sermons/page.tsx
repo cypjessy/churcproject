@@ -42,6 +42,7 @@ export default function SermonsPage() {
 
   // Sort sermons from context
   const sortedSermons = useMemo(() => {
+    if (!sermons || !Array.isArray(sermons)) return [];
     return [...sermons].sort((a, b) => {
       const dateA = a.date?.toDate ? a.date.toDate() : new Date(0);
       const dateB = b.date?.toDate ? b.date.toDate() : new Date(0);
