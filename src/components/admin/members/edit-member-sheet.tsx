@@ -257,3 +257,5 @@ export function EditMemberSheet({ isOpen, onOpenChange, member }: EditMemberShee
         </Form>
       </SheetContent>
     </Sheet>
+  );
+}
