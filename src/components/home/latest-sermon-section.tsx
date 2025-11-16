@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -9,46 +8,39 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { DocumentData } from 'firebase/firestore';
 import { useState, useEffect } from 'react';
-import { getYoutubeStats } from '@/ai/flows/youtube-stats-flow';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit, Timestamp } from 'firebase/firestore';
 
 interface Sermon {
     id: string;
     title: string;
     speaker: string;
-    date: any; // Can be a string or a Timestamp
-    url: string;
+    date: Timestamp;
+    videoUrl: string;
 }
 
 export function LatestSermonSection() {
-    const [latestSermons, setLatestSermons] = useState<Sermon[] | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const firestore = useFirestore();
+    
+    const sermonsQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(
+            collection(firestore, 'sermons'),
+            orderBy('date', 'desc'),
+            limit(3)
+        );
+    }, [firestore]);
 
-    useEffect(() => {
-        const fetchSermons = async () => {
-            try {
-                const stats = await getYoutubeStats();
-                if (stats.latestVideos) {
-                    setLatestSermons(stats.latestVideos as Sermon[]);
-                }
-            } catch (e: any) {
-                setError(e.message || "Failed to fetch latest sermons.");
-            } finally {
-                setIsLoading(false);
-            }
-        };
+    const { data: latestSermons, isLoading, error } = useCollection<Sermon>(sermonsQuery);
 
-        fetchSermons();
-    }, []);
-
-    const getFormattedDate = (date: any) => {
-        if (!date) return 'Date not available';
-        const d = new Date(date);
+    const getFormattedDate = (timestamp: Timestamp) => {
+        if (!timestamp) return 'Date not available';
+        const d = timestamp.toDate();
         return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
     };
 
     const renderContent = () => {
-        if (isLoading) {
+        if (isLoading && !latestSermons) {
             return (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                      {[...Array(3)].map((_, i) => (
@@ -67,7 +59,7 @@ export function LatestSermonSection() {
         if (error) {
             return (
                 <Alert variant="destructive">
-                    <AlertDescription>{error}</AlertDescription>
+                    <AlertDescription>{error.message}</AlertDescription>
                 </Alert>
             );
         }
@@ -77,7 +69,7 @@ export function LatestSermonSection() {
                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {latestSermons.map((sermon) => (
                         <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
-                            <SermonPlayer videoUrl={sermon.url} title={sermon.title} />
+                            <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
                             <div className="p-6">
                             <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
                             <p className="text-gray-400">{sermon.speaker} | {getFormattedDate(sermon.date)}</p>
@@ -90,7 +82,7 @@ export function LatestSermonSection() {
 
         return (
             <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
-                <p className="text-gray-400">No recent sermons found on our YouTube channel.</p>
+                <p className="text-gray-400">No recent sermons found in the archive.</p>
             </div>
         );
     };
@@ -110,7 +102,7 @@ export function LatestSermonSection() {
                 {renderContent()}
                 <div className="text-center mt-12">
                     <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105">
-                        <Link href="https://www.youtube.com/channel/UClJC1T28ehRu4iEOfspIIvQ" target="_blank">View All Sermons on YouTube</Link>
+                        <Link href="/admin/sermons">View Full Archive</Link>
                     </Button>
                 </div>
             </div>
