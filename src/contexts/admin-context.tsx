@@ -480,6 +480,16 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             onlineAttendance: docs.filter(m => m.attendanceType === 'online').length,
           }));
       }},
+      { name: 'appointments', setState: setAppointments, queryBuilder: (ref: any) => query(ref, orderBy('createdAt', 'desc')), calculateStats: (docs: DocumentData[]) => {
+          setStats(prev => ({
+            ...prev,
+            totalAppointments: docs.length,
+            pendingAppointments: docs.filter(d => d.status === 'pending').length,
+            confirmedAppointments: docs.filter(d => d.status === 'confirmed').length,
+            cancelledAppointments: docs.filter(d => d.status === 'cancelled').length,
+            rescheduledAppointments: docs.filter(d => d.status === 'rescheduled').length
+          }));
+      }},
       { name: 'newConverts', setState: setNewConverts, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => {
           setStats(prev => ({...prev, unreadNewConverts: docs.filter(d => !d.isContacted).length}));
       }},

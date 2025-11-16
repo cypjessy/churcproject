@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { AppointmentsTable } from '@/app/admin/appointments/appointments-table';
+import { AppointmentsTable } from '@/components/admin/appointments/appointments-table';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
@@ -94,8 +94,8 @@ export default function AppointmentsPage() {
   const isMobile = useMediaQuery("(max-width: 768px)");
 
   const filteredAppointments = useMemo(() => {
-    if (activeTab === 'all') {
-      return appointments;
+    if (activeTab === 'all' || !appointments) {
+      return appointments || [];
     }
     return appointments.filter(appt => appt.status === activeTab);
   }, [appointments, activeTab]);

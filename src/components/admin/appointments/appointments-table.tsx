@@ -63,7 +63,7 @@ const AppointmentCard = ({ appointment }: { appointment: DocumentData }) => {
         </div>
         <div className="space-y-3 border-t border-border pt-3">
           {appointmentDetails.map(detail => (
-            <div key={detail.label} className="flex items-center text-sm">
+            detail.value && <div key={detail.label} className="flex items-center text-sm">
                 <detail.icon className="h-4 w-4 mr-3 text-muted-foreground" />
                 <span className="w-24 text-muted-foreground">{detail.label}</span>
                 <span className={cn("text-foreground", detail.truncate && "truncate")}>{detail.value}</span>
@@ -100,7 +100,7 @@ export function AppointmentsTable({ filteredAppointments, isLoading }: Appointme
   };
 
   const sortedData = useMemo(() => {
-    return [...filteredAppointments].sort((a, b) => {
+    return [...(filteredAppointments || [])].sort((a, b) => {
       const aValue = a[sortKey];
       const bValue = b[sortKey];
 
