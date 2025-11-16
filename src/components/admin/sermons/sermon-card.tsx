@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,13 +7,20 @@ import { cn } from '@/lib/utils';
 import type { Sermon } from '@/contexts/admin-context';
 import { Youtube } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-
+import Image from 'next/image';
 
 interface SermonCardProps {
   sermon: Sermon & { isFromYoutube?: boolean };
   onEdit: (sermon: Sermon) => void;
   onDelete: (sermonId: string) => void;
   isEditable: boolean;
+}
+
+function getYouTubeVideoId(url: string) {
+  if (!url) return null;
+  const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/live\/)([^"&?\/\s]{11})/;
+  const match = url.match(regExp);
+  return match ? match[1] : null;
 }
 
 export function SermonCard({ sermon, onEdit, onDelete, isEditable }: SermonCardProps) {
@@ -28,12 +34,22 @@ export function SermonCard({ sermon, onEdit, onDelete, isEditable }: SermonCardP
     day: 'numeric',
   });
 
+  const videoId = getYouTubeVideoId(sermon.videoUrl || (sermon as any).url);
+  const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : 'https://placehold.co/1280x720/020817/FFFFFF/png?text=No+Preview';
+
+
   return (
     <Card className={cn(
       "rounded-2xl shadow-lg overflow-hidden bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 flex flex-col"
     )}>
-      <div className="relative">
-        <SermonPlayer videoUrl={sermon.videoUrl || (sermon as any).url} title={sermon.title} />
+      <div className="relative aspect-video">
+        <Image
+            src={thumbnailUrl}
+            alt={`Thumbnail for ${sermon.title}`}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        />
         <div className="absolute top-2 right-2 z-10">
           <SermonActions sermon={sermon} onEdit={onEdit} onDelete={onDelete} isEditable={isEditable} />
         </div>
