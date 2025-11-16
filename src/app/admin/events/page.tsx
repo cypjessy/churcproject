@@ -37,7 +37,7 @@ export default function EventsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [firestore, toast]);
+  }, [firestore]);
 
   useEffect(() => {
     fetchEvents();

@@ -37,7 +37,7 @@ export default function SermonsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [firestore, toast]);
+  }, [firestore]);
 
   useEffect(() => {
     fetchSermons();
