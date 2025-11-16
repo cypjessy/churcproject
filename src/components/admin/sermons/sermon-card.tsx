@@ -2,12 +2,12 @@
 
 import { Card, CardContent } from '@/components/ui/card';
 import { SermonActions } from './sermon-actions';
-import { SermonPlayer } from '@/components/sermon-player';
 import { cn } from '@/lib/utils';
 import type { Sermon } from '@/contexts/admin-context';
 import { Youtube } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
+import { SermonPlayer } from '@/components/sermon-player';
 
 interface SermonCardProps {
   sermon: Sermon & { isFromYoutube?: boolean };
@@ -42,17 +42,13 @@ export function SermonCard({ sermon, onEdit, onDelete, isEditable }: SermonCardP
     <Card className={cn(
       "rounded-2xl shadow-lg overflow-hidden bg-card border-border transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 flex flex-col"
     )}>
-      <div className="relative aspect-video">
-        <Image
-            src={thumbnailUrl}
-            alt={`Thumbnail for ${sermon.title}`}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-        />
-        <div className="absolute top-2 right-2 z-10">
-          <SermonActions sermon={sermon} onEdit={onEdit} onDelete={onDelete} isEditable={isEditable} />
-        </div>
+       <div className="relative aspect-video">
+        <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
+        {isEditable && (
+            <div className="absolute top-2 right-2 z-10">
+                <SermonActions sermon={sermon} onEdit={onEdit} onDelete={onDelete} isEditable={isEditable} />
+            </div>
+        )}
          {sermon.isFromYoutube && (
             <Badge variant="secondary" className="absolute bottom-2 left-2 z-10 bg-black/50 text-white gap-1.5 pl-1.5">
                 <Youtube className="h-3 w-3 text-red-500" />

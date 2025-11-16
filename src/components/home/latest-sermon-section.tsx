@@ -1,13 +1,10 @@
-
 'use client';
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { SermonPlayer } from '@/components/sermon-player';
-import { Card, CardContent } from '@/components/ui/card';
+import { SermonCard } from '@/components/admin/sermons/sermon-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import type { DocumentData } from 'firebase/firestore';
 import { useState, useEffect } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit, Timestamp } from 'firebase/firestore';
@@ -38,27 +35,19 @@ export function LatestSermonSection() {
     }, [firestore]);
 
     const { data: latestSermons, isLoading, error } = useCollection<Sermon>(sermonsQuery);
-
-    const getFormattedDate = (timestamp: Timestamp) => {
-        if (!timestamp) return 'Date not available';
-        const d = timestamp.toDate();
-        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-    };
     
     const renderContent = () => {
-        // While loading on the client, or on the server (where data is not yet available),
-        // render the skeletons. This ensures consistency between server and initial client render.
-        if (!hasMounted || isLoading || !latestSermons) {
-            return (
+        if (!hasMounted || (isLoading && !latestSermons)) {
+             return (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                      {[...Array(3)].map((_, i) => (
-                        <Card key={i} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10">
+                        <div key={i} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10">
                             <Skeleton className="aspect-video w-full" />
                             <div className="p-6">
                                 <Skeleton className="h-6 w-3/4 mb-2" />
                                 <Skeleton className="h-4 w-1/2" />
                             </div>
-                        </Card>
+                        </div>
                     ))}
                 </div>
             );
@@ -76,13 +65,13 @@ export function LatestSermonSection() {
             return (
                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {latestSermons.map((sermon) => (
-                        <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
-                            <SermonPlayer videoUrl={sermon.videoUrl} title={sermon.title} />
-                            <CardContent className="p-6">
-                                <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
-                                <p className="text-gray-400">{sermon.speaker} | {getFormattedDate(sermon.date)}</p>
-                            </CardContent>
-                        </Card>
+                        <SermonCard
+                            key={sermon.id}
+                            sermon={sermon}
+                            onEdit={() => {}}
+                            onDelete={() => {}}
+                            isEditable={false}
+                        />
                     ))}
                  </div>
             );
