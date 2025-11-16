@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp, where, limit } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -29,24 +29,19 @@ export function EventsSection() {
 
     const eventsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        // Query all events, ordered by date. We will filter upcoming ones on the client.
-        return query(collection(firestore, 'events'), orderBy('date', 'asc'));
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // Set to the beginning of today
+        // Query for upcoming events, ordered by date, limited to 3
+        return query(
+            collection(firestore, 'events'), 
+            where('date', '>=', today),
+            orderBy('date', 'asc'),
+            limit(3)
+        );
     }, [firestore]);
 
-    const { data: allEvents, isLoading: isLoadingEvents, error: eventsError } = useCollection<Event>(eventsQuery);
-
-    const upcomingEvents = useMemo(() => {
-        if (!allEvents) return [];
-        const today = new Date();
-        today.setHours(0, 0, 0, 0); // Set to start of today
-        return allEvents.filter(event => {
-            if (!event.date) return false;
-            // Handle both Timestamp and JS Date objects
-            const eventDate = event.date.toDate ? event.date.toDate() : new Date(event.date);
-            return eventDate >= today;
-        });
-    }, [allEvents]);
-
+    const { data: upcomingEvents, isLoading: isLoadingEvents, error: eventsError } = useCollection<Event>(eventsQuery);
+    
     const getMonthAbbreviation = (timestamp: Timestamp) => {
         if (!timestamp) return 'N/A';
         const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
@@ -77,7 +72,7 @@ export function EventsSection() {
              );
         }
 
-        if (upcomingEvents.length > 0) {
+        if (upcomingEvents && upcomingEvents.length > 0) {
             return upcomingEvents.map((event) => (
                 <div key={event.id}>
                     <Card className="mb-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 bg-slate-900/50 border-white/10 shadow-lg rounded-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
@@ -96,11 +91,6 @@ export function EventsSection() {
                             <FaMapMarkerAlt className="mr-2" />
                             {event.location}
                         </p>
-                        </div>
-                        <div>
-                        <Button asChild className="rounded-full font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105">
-                            <Link href="/admin/events">Details</Link>
-                        </Button>
                         </div>
                     </CardContent>
                     </Card>
