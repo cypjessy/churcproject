@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore, useUser } from '@/firebase';
@@ -32,7 +32,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
 const createLoginSchema = z.object({
@@ -81,7 +82,7 @@ const LoginCard = ({ login, onDelete }: { login: any, onDelete: (loginId: string
                 </div>
                  <AlertDialog>
                     <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive shrink-0 absolute top-2 right-2 h-7 w-7">
+                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive shrink-0">
                             <Trash2 className="h-4 w-4" />
                         </Button>
                     </AlertDialogTrigger>
@@ -120,10 +121,29 @@ const LoginCard = ({ login, onDelete }: { login: any, onDelete: (loginId: string
     </Card>
 );
 
+const LoginsGrid = ({ logins, onDelete }: { logins: any[], onDelete: (id: string, name: string) => void }) => {
+    if (logins.length === 0) {
+        return (
+            <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
+                <ShieldCheck className="h-12 w-12" />
+                <p>No logins found for this role.</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {logins.map((login: any) => (
+                <LoginCard key={login.id} login={login} onDelete={onDelete} />
+            ))}
+        </div>
+    );
+}
+
 export default function LoginsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const { user: adminUser, members, departmentLeaders: logins, isDataLoading: isLoading } = useAdmin();
+  const { user: adminUser, members, logins: allLogins, isDataLoading: isLoading } = useAdmin();
   const firestore = useFirestore();
   
   const form = useForm<CreateLoginFormValues>({
@@ -134,8 +154,8 @@ export default function LoginsPage() {
   const role = form.watch('role');
 
   const memberOptions = useMemo(() => {
-    if (!members || !logins) return [];
-    const loginEmails = new Set(logins.map(l => l.email));
+    if (!members || !allLogins) return [];
+    const loginEmails = new Set(allLogins.map(l => l.email));
     return members
         .filter(member => member.email && !loginEmails.has(member.email))
         .map(member => ({
@@ -143,7 +163,7 @@ export default function LoginsPage() {
             label: member.name,
             email: member.email,
         }));
-  }, [members, logins]);
+  }, [members, allLogins]);
 
   const handleMemberSelect = (option: any) => {
     form.setValue('name', option.value);
@@ -224,6 +244,15 @@ export default function LoginsPage() {
     }
   };
   
+  const { leaders, gallery, superAdmins } = useMemo(() => {
+    if (!allLogins) return { leaders: [], gallery: [], superAdmins: [] };
+    return {
+        leaders: allLogins.filter(l => l.role === 'leader'),
+        gallery: allLogins.filter(l => l.role === 'gallery'),
+        superAdmins: allLogins.filter(l => l.role === 'superadmin'),
+    };
+  }, [allLogins]);
+
   const reactSelectStyles = {
     control: (provided: any) => ({ ...provided, background: 'hsl(var(--input))', borderColor: 'hsl(var(--border))' }),
     menu: (provided: any) => ({...provided, background: 'hsl(var(--popover))', borderColor: 'hsl(var(--border))'}),
@@ -372,25 +401,31 @@ export default function LoginsPage() {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>Specialized Logins</CardTitle>
-            <CardDescription>List of department leaders and other specialized role accounts.</CardDescription>
+            <CardDescription>List of accounts with special administrative roles.</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
-           {isLoading ? (
+            {isLoading ? (
                 <div className="text-center py-10">
                     <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
                 </div>
-            ) : logins && logins.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {logins.map((login: any) => (
-                        <LoginCard key={login.id} login={login} onDelete={handleDeleteLogin} />
-                    ))}
-                </div>
             ) : (
-                 <div className="text-muted-foreground text-center py-10 flex flex-col items-center gap-4">
-                    <ShieldCheck className="h-12 w-12" />
-                    <p>No specialized logins found. Create one above to get started.</p>
-                </div>
+                <Tabs defaultValue="leaders">
+                    <TabsList className="grid w-full grid-cols-3">
+                        <TabsTrigger value="leaders">Department Leaders ({leaders.length})</TabsTrigger>
+                        <TabsTrigger value="gallery">Gallery Managers ({gallery.length})</TabsTrigger>
+                        <TabsTrigger value="superadmins">Super Admins ({superAdmins.length})</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="leaders" className="pt-4">
+                        <LoginsGrid logins={leaders} onDelete={handleDeleteLogin} />
+                    </TabsContent>
+                    <TabsContent value="gallery" className="pt-4">
+                        <LoginsGrid logins={gallery} onDelete={handleDeleteLogin} />
+                    </TabsContent>
+                    <TabsContent value="superadmins" className="pt-4">
+                        <LoginsGrid logins={superAdmins} onDelete={handleDeleteLogin} />
+                    </TabsContent>
+                </Tabs>
             )}
         </CardContent>
       </Card>

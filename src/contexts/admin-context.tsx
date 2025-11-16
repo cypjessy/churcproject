@@ -25,7 +25,7 @@ export interface Login extends DocumentData {
   uid: string;
   name: string;
   email: string;
-  role: 'superadmin' | 'leader';
+  role: 'superadmin' | 'leader' | 'gallery';
   department?: string;
   createdAt: Timestamp;
 }
@@ -235,6 +235,7 @@ interface AdminContextType {
   givingTypes: GivingType[];
   messages: Message[];
   families: DocumentData[];
+  logins: Login[];
   departmentLeaders: Login[];
   ushers: Usher[];
   usherSchedules: UsherSchedule[];
@@ -340,7 +341,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const [logs, setLogs] = useState<Log[]>([]);
   const [members, setMembers] = useState<DocumentData[]>([]);
-  const [departmentLeaders, setDepartmentLeaders] = useState<Login[]>([]);
+  const [logins, setLogins] = useState<Login[]>([]);
   const [homeChurches, setHomeChurches] = useState<HomeChurch[]>([]);
   const [newConverts, setNewConverts] = useState<NewConvert[]>([]);
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
@@ -485,7 +486,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       { name: 'givingTypes', setState: setGivingTypes, queryBuilder: (ref: any) => query(ref, orderBy('name', 'asc')), calculateStats: () => {} },
       { name: 'messages', setState: setMessages, queryBuilder: (ref: any) => query(ref, orderBy('sentAt', 'desc')), calculateStats: () => {} },
       { name: 'families', setState: setFamilies, queryBuilder: (ref: any) => query(ref), calculateStats: (docs: DocumentData[]) => setStats(prev => ({...prev, totalFamilies: docs.length})) },
-      { name: 'logins', setState: setDepartmentLeaders, queryBuilder: (ref: any) => query(ref, where('role', '==', 'leader')), calculateStats: () => {} },
+      { name: 'logins', setState: setLogins, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'ushers', setState: setUshers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'usherSchedules', setState: setUsherSchedules, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
       { name: 'securityMembers', setState: setSecurityMembers, queryBuilder: (ref: any) => query(ref), calculateStats: () => {} },
@@ -521,6 +522,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }, [isRoleLoading, currentUserRole, firestore, refetchNonce]);
 
   const isLoading = isAuthLoading || isRoleLoading;
+  
+  const departmentLeaders = logins.filter(l => l.role === 'leader');
 
   const value: AdminContextType = {
     user,
@@ -541,6 +544,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     givingTypes,
     messages,
     families,
+    logins,
     departmentLeaders,
     ushers,
     usherSchedules,
