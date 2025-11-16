@@ -14,13 +14,13 @@ const YoutubeStatsOutputSchema = z.object({
   subscribers: z.string().optional(),
   likes: z.string().optional(),
   totalVideos: z.string().optional(),
-  latestVideo: z.object({
+  latestVideos: z.array(z.object({
     id: z.string(),
     title: z.string(),
     speaker: z.string(),
     date: z.string(),
     url: z.string(),
-  }).optional(),
+  })).optional(),
 });
 
 type YoutubeStatsOutput = z.infer<typeof YoutubeStatsOutputSchema>;
@@ -82,31 +82,33 @@ const youtubeStatsFlow = ai.defineFlow(
           totalVideos: totalVideos,
         };
       } else {
-        // No live stream, fetch the latest uploaded video
+        // No live stream, fetch the latest 3 uploaded videos
         const latestVideoResponse = await youtube.search.list({
           part: ['snippet'],
           channelId: YOUTUBE_CHANNEL_ID,
           order: 'date',
           type: ['video'],
-          maxResults: 1,
+          maxResults: 3,
         });
 
-        const latestVideo = latestVideoResponse.data.items?.[0];
+        const latestVideos = latestVideoResponse.data.items;
 
-        if (latestVideo?.id?.videoId && latestVideo.snippet) {
+        if (latestVideos && latestVideos.length > 0) {
+            const videoData = latestVideos.map(video => ({
+                id: video.id!.videoId!,
+                title: video.snippet!.title || 'Untitled Sermon',
+                speaker: 'Dr. Mark Keitany',
+                date: video.snippet!.publishedAt ? new Date(video.snippet!.publishedAt).toISOString() : new Date().toISOString(),
+                url: `https://www.youtube.com/watch?v=${video.id!.videoId}`,
+            }));
+
           return {
             liveViewers: 0,
             totalViews: totalChannelViews,
             subscribers: subscribers,
             likes: totalChannelLikes,
             totalVideos: totalVideos,
-            latestVideo: {
-              id: latestVideo.id.videoId,
-              title: latestVideo.snippet.title || 'Untitled Sermon',
-              speaker: 'Dr. Mark Keitany', // Assuming default speaker
-              date: latestVideo.snippet.publishedAt ? new Date(latestVideo.snippet.publishedAt).toISOString() : new Date().toISOString(),
-              url: `https://www.youtube.com/watch?v=${latestVideo.id.videoId}`,
-            }
+            latestVideos: videoData,
           };
         }
 
@@ -118,6 +120,7 @@ const youtubeStatsFlow = ai.defineFlow(
           subscribers: subscribers,
           likes: totalChannelLikes,
           totalVideos: totalVideos,
+          latestVideos: [],
         };
       }
     } catch (error: any) {
@@ -130,6 +133,7 @@ const youtubeStatsFlow = ai.defineFlow(
         subscribers: 'N/A',
         likes: 'N/A',
         totalVideos: 'N/A',
+        latestVideos: [],
       };
     }
   }

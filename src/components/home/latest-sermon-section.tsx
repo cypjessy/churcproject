@@ -20,25 +20,25 @@ interface Sermon {
 }
 
 export function LatestSermonSection() {
-    const [latestSermon, setLatestSermon] = useState<Sermon | null>(null);
+    const [latestSermons, setLatestSermons] = useState<Sermon[] | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        const fetchSermon = async () => {
+        const fetchSermons = async () => {
             try {
                 const stats = await getYoutubeStats();
-                if (stats.latestVideo) {
-                    setLatestSermon(stats.latestVideo as Sermon);
+                if (stats.latestVideos) {
+                    setLatestSermons(stats.latestVideos as Sermon[]);
                 }
             } catch (e: any) {
-                setError(e.message || "Failed to fetch latest sermon.");
+                setError(e.message || "Failed to fetch latest sermons.");
             } finally {
                 setIsLoading(false);
             }
         };
 
-        fetchSermon();
+        fetchSermons();
     }, []);
 
     const getFormattedDate = (date: any) => {
@@ -50,7 +50,7 @@ export function LatestSermonSection() {
     const renderContent = () => {
         if (isLoading) {
             return (
-                <div className="lg:col-span-3 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                      {[...Array(3)].map((_, i) => (
                         <Card key={i} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10">
                             <Skeleton className="aspect-video w-full" />
@@ -66,30 +66,30 @@ export function LatestSermonSection() {
 
         if (error) {
             return (
-                <div className="lg:col-span-3">
-                    <Alert variant="destructive">
-                        <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                </div>
+                <Alert variant="destructive">
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
             );
         }
 
-        if (latestSermon) {
+        if (latestSermons && latestSermons.length > 0) {
             return (
-                 <div className="lg:col-span-3 grid md:grid-cols-1 lg:grid-cols-1 gap-8">
-                    <Card key={latestSermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
-                        <SermonPlayer videoUrl={latestSermon.url} title={latestSermon.title} />
-                        <div className="p-6">
-                        <h3 className="text-xl font-bold mb-1 text-white">{latestSermon.title}</h3>
-                        <p className="text-gray-400">{latestSermon.speaker} | {getFormattedDate(latestSermon.date)}</p>
-                        </div>
-                    </Card>
+                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {latestSermons.map((sermon) => (
+                        <Card key={sermon.id} className="rounded-2xl shadow-lg overflow-hidden bg-slate-900/50 border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl">
+                            <SermonPlayer videoUrl={sermon.url} title={sermon.title} />
+                            <div className="p-6">
+                            <h3 className="text-xl font-bold mb-1 text-white">{sermon.title}</h3>
+                            <p className="text-gray-400">{sermon.speaker} | {getFormattedDate(sermon.date)}</p>
+                            </div>
+                        </Card>
+                    ))}
                  </div>
             );
         }
 
         return (
-            <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg lg:col-span-3">
+            <div className="text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
                 <p className="text-gray-400">No recent sermons found on our YouTube channel.</p>
             </div>
         );
@@ -102,16 +102,12 @@ export function LatestSermonSection() {
         >
             <div className="container mx-auto px-6 relative z-10">
                 <div className="text-center mb-12">
-                    <h2 className="text-4xl font-extrabold text-white">Latest Message</h2>
+                    <h2 className="text-4xl font-extrabold text-white">Latest Messages</h2>
                     <p className="text-lg text-gray-300 max-w-3xl mx-auto">
-                    Catch up on our most recent sermon. Be encouraged and challenged by God's word anytime, anywhere.
+                    Catch up on our most recent sermons. Be encouraged and challenged by God's word anytime, anywhere.
                     </p>
                 </div>
-                <div className="grid lg:grid-cols-3 gap-8 justify-center">
-                    <div className="lg:col-start-2">
-                        {renderContent()}
-                    </div>
-                </div>
+                {renderContent()}
                 <div className="text-center mt-12">
                     <Button asChild size="lg" className="px-10 py-4 h-auto text-lg rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 hover:scale-105">
                         <Link href="https://www.youtube.com/channel/UClJC1T28ehRu4iEOfspIIvQ" target="_blank">View All Sermons on YouTube</Link>
