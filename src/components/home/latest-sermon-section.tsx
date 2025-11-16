@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -45,7 +46,10 @@ export function LatestSermonSection() {
     };
 
     const renderContent = () => {
-        if (!hasMounted || isLoading) {
+        // On the server, and on the initial client render, `hasMounted` is false.
+        // `isLoading` is also false initially on the server.
+        // This makes sure the server and initial client render match.
+        if (!hasMounted || (isLoading && !latestSermons)) {
             return (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                      {[...Array(3)].map((_, i) => (
@@ -60,13 +64,13 @@ export function LatestSermonSection() {
                 </div>
             );
         }
-
+        
         if (error) {
-            return (
+             return (
                 <Alert variant="destructive">
                     <AlertDescription>{error.message}</AlertDescription>
                 </Alert>
-            );
+             );
         }
 
         if (latestSermons && latestSermons.length > 0) {
