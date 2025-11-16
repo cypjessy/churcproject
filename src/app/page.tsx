@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useCallback } from 'react';
@@ -8,7 +9,7 @@ import { ServicesSection } from '@/components/home/services-section';
 import { AppointmentStatusSection } from '@/components/home/appointment-status-section';
 import { MinistriesSection } from '@/components/home/ministries-section';
 import { EventsSection } from '@/components/home/events-section';
-import { SermonsSection } from '@/components/home/sermons-section';
+import { LatestSermonSection } from '@/components/home/latest-sermon-section';
 import { TopicsSection } from '@/components/home/topics-section';
 import { OracleTvSection } from '@/components/home/oracle-tv-section';
 import { GivingSection } from '@/components/home/giving-section';
@@ -88,7 +89,7 @@ export default function Home() {
           <EventsSection />
         </MotionSection>
         <MotionSection>
-          <SermonsSection />
+          <LatestSermonSection />
         </MotionSection>
         <MotionSection>
           <TopicsSection />

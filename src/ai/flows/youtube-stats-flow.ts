@@ -14,6 +14,13 @@ const YoutubeStatsOutputSchema = z.object({
   subscribers: z.string().optional(),
   likes: z.string().optional(),
   totalVideos: z.string().optional(),
+  latestVideo: z.object({
+    id: z.string(),
+    title: z.string(),
+    speaker: z.string(),
+    date: z.string(),
+    url: z.string(),
+  }).optional(),
 });
 
 type YoutubeStatsOutput = z.infer<typeof YoutubeStatsOutputSchema>;
@@ -43,7 +50,6 @@ const youtubeStatsFlow = ai.defineFlow(
       const subscribers = formatNumber(channelStats?.subscriberCount);
       const totalChannelViews = formatNumber(channelStats?.viewCount);
       const totalVideos = formatNumber(channelStats?.videoCount);
-      // YouTube API doesn't provide total channel likes. We use videoCount as a proxy or another meaningful metric.
       const totalChannelLikes = totalVideos;
 
       // 2. Find Live Stream
@@ -76,13 +82,41 @@ const youtubeStatsFlow = ai.defineFlow(
           totalVideos: totalVideos,
         };
       } else {
-        // No live stream, return channel stats
+        // No live stream, fetch the latest uploaded video
+        const latestVideoResponse = await youtube.search.list({
+          part: ['snippet'],
+          channelId: YOUTUBE_CHANNEL_ID,
+          order: 'date',
+          type: ['video'],
+          maxResults: 1,
+        });
+
+        const latestVideo = latestVideoResponse.data.items?.[0];
+
+        if (latestVideo?.id?.videoId && latestVideo.snippet) {
+          return {
+            liveViewers: 0,
+            totalViews: totalChannelViews,
+            subscribers: subscribers,
+            likes: totalChannelLikes,
+            totalVideos: totalVideos,
+            latestVideo: {
+              id: latestVideo.id.videoId,
+              title: latestVideo.snippet.title || 'Untitled Sermon',
+              speaker: 'Dr. Mark Keitany', // Assuming default speaker
+              date: latestVideo.snippet.publishedAt ? new Date(latestVideo.snippet.publishedAt).toISOString() : new Date().toISOString(),
+              url: `https://www.youtube.com/watch?v=${latestVideo.id.videoId}`,
+            }
+          };
+        }
+
+        // Fallback if no videos are found
         return {
           liveViewers: 0,
           streamDuration: '00:00',
-          totalViews: totalChannelViews, // Fallback to total channel views
+          totalViews: totalChannelViews,
           subscribers: subscribers,
-          likes: totalChannelLikes, // Fallback to total channel video count as a proxy for engagement
+          likes: totalChannelLikes,
           totalVideos: totalVideos,
         };
       }

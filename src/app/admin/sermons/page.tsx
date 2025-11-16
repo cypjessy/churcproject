@@ -5,12 +5,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { UploadCloud, Clapperboard } from 'lucide-react';
+import { UploadCloud, Clapperboard, Wifi } from 'lucide-react';
 import { SermonCard } from '@/components/admin/sermons/sermon-card';
 import { useFirestore } from '@/firebase';
 import { doc, deleteDoc, getDocs, collection, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { Sermon } from '@/contexts/admin-context';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function SermonsPage() {
   const { 
@@ -37,7 +38,7 @@ export default function SermonsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [firestore]);
+  }, [firestore, toast]);
 
   useEffect(() => {
     fetchSermons();
@@ -68,7 +69,7 @@ export default function SermonsPage() {
             Sermon Archive
           </h1>
           <p className="text-slate-600 dark:text-slate-400 mt-2">
-            View, upload, and manage all sermon recordings.
+            View and manage manually uploaded sermon recordings.
           </p>
         </div>
         <Button onClick={() => setUploadSermonSheetOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-primary to-primary/80 shadow-lg hover:shadow-primary/40">
@@ -76,6 +77,14 @@ export default function SermonsPage() {
           Upload Sermon
         </Button>
       </div>
+
+       <Alert className="border-cyan-500/50 text-cyan-400">
+          <Wifi className="h-4 w-4" />
+          <AlertTitle>Automation Notice</AlertTitle>
+          <AlertDescription>
+            The main website's "Latest Message" section now updates automatically from your YouTube channel. This archive is for manual uploads and special cases.
+          </AlertDescription>
+        </Alert>
       
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -104,9 +113,9 @@ export default function SermonsPage() {
       ) : (
         <div className="flex flex-col items-center justify-center text-center py-20 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
           <Clapperboard className="h-16 w-16 text-slate-400 dark:text-slate-500 mb-4" />
-          <h3 className="text-xl font-semibold text-slate-900 dark:text-white">No Sermons Yet</h3>
+          <h3 className="text-xl font-semibold text-slate-900 dark:text-white">No Manual Sermons Yet</h3>
           <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-2 mb-6">
-              Your sermon archive is empty. Upload your first sermon to get started.
+              Your manual sermon archive is empty. Use the button above to add one.
           </p>
           <Button onClick={() => setUploadSermonSheetOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-primary to-primary/80 shadow-lg hover:shadow-primary/40">
               <UploadCloud className="mr-2 h-4 w-4" />
