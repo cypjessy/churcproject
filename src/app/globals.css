@@ -55,55 +55,51 @@
   }
 
   /* 
-    The "Midnight Slate" theme.
-    This applies ONLY to the admin body when the theme is 'light'.
+    The "Midnight Slate" theme for the admin panel.
+    This applies when the theme is 'light' or 'dark'.
   */
   .admin-body {
-    --background: 222 47% 11%; /* #101521 - Dark Slate Blue */
-    --foreground: 210 40% 98%; /* #fafafa - Almost White */
-    --card: 222 47% 14%; /* #151a2a - Slightly lighter slate */
+    --background: 222 47% 11%; /* #111827 */
+    --foreground: 210 40% 98%; 
+    --card: 222 47% 14%;
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 11%;
     --popover-foreground: 210 40% 98%;
-    --primary: 170 60% 45%; /* #2aa198 - Cyan */
+    --primary: 170 60% 45%; /* A teal/cyan color */
     --primary-foreground: 210 40% 98%;
-    --secondary: 195 85% 41%; /* #008080 - Teal */
+    --secondary: 195 85% 41%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 222 47% 18%; /* #202638 */
+    --muted: 222 47% 18%;
     --muted-foreground: 215 20% 65.1%;
     --accent: 222 47% 18%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 72.2% 50.6%; /* #e11d48 */
+    --destructive: 0 62.8% 50.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 22.5%; /* #2a3546 */
+    --border: 217.2 32.6% 22.5%;
     --input: 217.2 32.6% 22.5%;
     --ring: 170 60% 45%;
   }
 
-  /* 
-    The original purple theme for the admin body.
-    This applies ONLY to the admin body when the theme is 'dark'.
-  */
   .admin-body.dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
-    --card: 220 26% 14%;
-    --card-foreground: 210 20% 98%;
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 262.1 83.3% 57.8%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 215 28% 17%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 215 28% 17%;
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 14%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 170 60% 45%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 195 85% 41%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 47% 18%;
     --muted-foreground: 215 20% 65.1%;
-    --accent: 215 28% 17%;
-    --accent-foreground: 210 20% 98%;
-    --destructive: 0 72.2% 50.6%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 262.1 83.3% 57.8%;
+    --accent: 222 47% 18%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 22.5%;
+    --input: 217.2 32.6% 22.5%;
+    --ring: 170 60% 45%;
   }
 }
 
