@@ -40,22 +40,32 @@ const youtubeStatsFlow = ai.defineFlow(
       auth: process.env.YOUTUBE_API_KEY,
     });
 
+    let baseStats: Partial<YoutubeStatsOutput> = {
+        liveViewers: 0,
+        streamDuration: '00:00',
+        totalViews: '0',
+        subscribers: '0',
+        likes: '0',
+        totalVideos: '0',
+        latestVideos: [],
+    };
+
     try {
-      // 1. Get Channel Stats first
+      // 1. Get Channel Stats (subscribers, total views, total videos)
       const channelResponse = await youtube.channels.list({
         part: ['statistics'],
         id: [YOUTUBE_CHANNEL_ID],
       });
       const channelStats = channelResponse.data.items?.[0]?.statistics;
       
-      const baseStats = {
-        subscribers: formatNumber(channelStats?.subscriberCount),
-        totalViews: formatNumber(channelStats?.viewCount),
-        totalVideos: formatNumber(channelStats?.videoCount),
-      };
+      if (channelStats) {
+        baseStats.subscribers = formatNumber(channelStats.subscriberCount);
+        baseStats.totalViews = formatNumber(channelStats.viewCount);
+        baseStats.totalVideos = formatNumber(channelStats.videoCount);
+      }
 
-      // 2. Fetch the most recent video to get its like count
-      const latestVideoResponse = await youtube.search.list({
+      // 2. Fetch the most recent videos
+      const searchResponse = await youtube.search.list({
         part: ['snippet'],
         channelId: YOUTUBE_CHANNEL_ID,
         order: 'date',
@@ -63,61 +73,61 @@ const youtubeStatsFlow = ai.defineFlow(
         maxResults: 3,
       });
 
-      const latestVideos = latestVideoResponse.data.items || [];
-      let latestVideoStats = null;
-      if (latestVideos.length > 0 && latestVideos[0].id?.videoId) {
-        const videoResponse = await youtube.videos.list({
-            part: ['statistics'],
-            id: [latestVideos[0].id.videoId],
-        });
-        latestVideoStats = videoResponse.data.items?.[0]?.statistics;
-      }
-
-      // 3. Find Live Stream
-      const searchResponse = await youtube.search.list({
-        part: ['snippet'],
-        channelId: YOUTUBE_CHANNEL_ID,
-        eventType: 'live',
-        type: ['video'],
-      });
-
-      const liveStream = searchResponse.data.items?.[0];
-
-      if (liveStream?.id?.videoId) {
-        // 4. If live, get live stream details and merge with base stats
-        const videoResponse = await youtube.videos.list({
-          part: ['statistics', 'liveStreamingDetails', 'contentDetails'],
-          id: [liveStream.id.videoId],
-        });
-        const videoDetails = videoResponse.data.items?.[0];
-        const liveDetails = videoDetails?.liveStreamingDetails;
-        const videoStats = videoDetails?.statistics;
-
-        return {
-          ...baseStats,
-          liveViewers: Number(liveDetails?.concurrentViewers) || 0,
-          streamDuration: formatDuration(videoDetails?.contentDetails?.duration),
-          likes: formatNumber(videoStats?.likeCount), // Show live video likes
-        };
-      } else {
-        // 5. If not live, return base stats and latest video info
-        return {
-          ...baseStats,
-          liveViewers: 0,
-          streamDuration: '00:00',
-          likes: formatNumber(latestVideoStats?.likeCount),
-          latestVideos: latestVideos.map(video => ({
+      const latestVideos = searchResponse.data.items || [];
+      if (latestVideos.length > 0) {
+        baseStats.latestVideos = latestVideos.map(video => ({
             id: video.id!.videoId!,
             title: video.snippet!.title || 'Untitled Sermon',
             speaker: 'Dr. Mark Keitany',
             date: video.snippet!.publishedAt ? new Date(video.snippet!.publishedAt).toISOString() : new Date().toISOString(),
             url: `https://www.youtube.com/watch?v=${video.id!.videoId}`,
-        })),
-        };
+        }));
+
+        // 3. Get likes for the single most recent video
+        const videoResponse = await youtube.videos.list({
+            part: ['statistics'],
+            id: [latestVideos[0].id!.videoId!],
+        });
+        const latestVideoStats = videoResponse.data.items?.[0]?.statistics;
+        if (latestVideoStats) {
+            baseStats.likes = formatNumber(latestVideoStats.likeCount);
+        }
       }
+
+      // 4. Check for a live stream
+      const liveSearchResponse = await youtube.search.list({
+        part: ['snippet'],
+        channelId: YOUTUBE_CHANNEL_ID,
+        eventType: 'live',
+        type: ['video'],
+        maxResults: 1,
+      });
+
+      const liveStream = liveSearchResponse.data.items?.[0];
+
+      if (liveStream?.id?.videoId) {
+        // If live, get specific live details
+        const liveVideoResponse = await youtube.videos.list({
+          part: ['liveStreamingDetails', 'contentDetails'],
+          id: [liveStream.id.videoId],
+        });
+        const videoDetails = liveVideoResponse.data.items?.[0];
+        if (videoDetails?.liveStreamingDetails) {
+            baseStats.liveViewers = Number(videoDetails.liveStreamingDetails.concurrentViewers) || 0;
+            // The like count for the live video might be more relevant if live
+            const liveStatsResponse = await youtube.videos.list({ part: ['statistics'], id: [liveStream.id.videoId] });
+            const liveStats = liveStatsResponse.data.items?.[0]?.statistics;
+            if (liveStats) {
+                baseStats.likes = formatNumber(liveStats.likeCount);
+            }
+        }
+      }
+
+      return baseStats as YoutubeStatsOutput;
+
     } catch (error: any) {
       console.error('Error fetching YouTube data:', error.message);
-      // In case of error, return empty/default stats to avoid crashing the dashboard
+      // Return whatever we have, or the default object if the first call failed.
       return {
         liveViewers: 0,
         streamDuration: '00:00',
@@ -130,7 +140,6 @@ const youtubeStatsFlow = ai.defineFlow(
     }
   }
 );
-
 
 // Helper functions
 function formatNumber(numStr?: string | null): string {
