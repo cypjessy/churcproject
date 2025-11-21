@@ -41,16 +41,19 @@ const youtubeStatsFlow = ai.defineFlow(
     });
 
     try {
-      // 1. Get Channel Stats
+      // 1. Get Channel Stats first
       const channelResponse = await youtube.channels.list({
         part: ['statistics'],
         id: [YOUTUBE_CHANNEL_ID],
       });
       const channelStats = channelResponse.data.items?.[0]?.statistics;
-      const subscribers = formatNumber(channelStats?.subscriberCount);
-      const totalChannelViews = formatNumber(channelStats?.viewCount);
-      const totalVideos = formatNumber(channelStats?.videoCount);
-      const totalChannelLikes = totalVideos;
+      
+      const baseStats = {
+        subscribers: formatNumber(channelStats?.subscriberCount),
+        totalViews: formatNumber(channelStats?.viewCount),
+        totalVideos: formatNumber(channelStats?.videoCount),
+        likes: 'N/A', // Default likes
+      };
 
       // 2. Find Live Stream
       const searchResponse = await youtube.search.list({
@@ -63,7 +66,7 @@ const youtubeStatsFlow = ai.defineFlow(
       const liveStream = searchResponse.data.items?.[0];
 
       if (liveStream?.id?.videoId) {
-        // 3. Get Live Stream Details
+        // 3. If live, get live stream details and merge with base stats
         const videoResponse = await youtube.videos.list({
           part: ['statistics', 'liveStreamingDetails', 'contentDetails'],
           id: [liveStream.id.videoId],
@@ -71,18 +74,16 @@ const youtubeStatsFlow = ai.defineFlow(
         const videoDetails = videoResponse.data.items?.[0];
         const liveDetails = videoDetails?.liveStreamingDetails;
         const videoStats = videoDetails?.statistics;
-        const duration = formatDuration(videoDetails?.contentDetails?.duration);
 
         return {
+          ...baseStats,
           liveViewers: Number(liveDetails?.concurrentViewers) || 0,
-          streamDuration: duration,
+          streamDuration: formatDuration(videoDetails?.contentDetails?.duration),
           totalViews: formatNumber(videoStats?.viewCount), // Show live video views
-          subscribers: subscribers,
           likes: formatNumber(videoStats?.likeCount), // Show live video likes
-          totalVideos: totalVideos,
         };
       } else {
-        // No live stream, fetch the latest 3 uploaded videos
+        // 4. If not live, fetch latest videos and return with base stats
         const latestVideoResponse = await youtube.search.list({
           part: ['snippet'],
           channelId: YOUTUBE_CHANNEL_ID,
@@ -91,36 +92,19 @@ const youtubeStatsFlow = ai.defineFlow(
           maxResults: 3,
         });
 
-        const latestVideos = latestVideoResponse.data.items;
+        const latestVideos = latestVideoResponse.data.items?.map(video => ({
+            id: video.id!.videoId!,
+            title: video.snippet!.title || 'Untitled Sermon',
+            speaker: 'Dr. Mark Keitany',
+            date: video.snippet!.publishedAt ? new Date(video.snippet!.publishedAt).toISOString() : new Date().toISOString(),
+            url: `https://www.youtube.com/watch?v=${video.id!.videoId}`,
+        })) || [];
 
-        if (latestVideos && latestVideos.length > 0) {
-            const videoData = latestVideos.map(video => ({
-                id: video.id!.videoId!,
-                title: video.snippet!.title || 'Untitled Sermon',
-                speaker: 'Dr. Mark Keitany',
-                date: video.snippet!.publishedAt ? new Date(video.snippet!.publishedAt).toISOString() : new Date().toISOString(),
-                url: `https://www.youtube.com/watch?v=${video.id!.videoId}`,
-            }));
-
-          return {
-            liveViewers: 0,
-            totalViews: totalChannelViews,
-            subscribers: subscribers,
-            likes: totalChannelLikes,
-            totalVideos: totalVideos,
-            latestVideos: videoData,
-          };
-        }
-
-        // Fallback if no videos are found
         return {
+          ...baseStats,
           liveViewers: 0,
           streamDuration: '00:00',
-          totalViews: totalChannelViews,
-          subscribers: subscribers,
-          likes: totalChannelLikes,
-          totalVideos: totalVideos,
-          latestVideos: [],
+          latestVideos: latestVideos,
         };
       }
     } catch (error: any) {
