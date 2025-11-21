@@ -8,19 +8,10 @@ import { z } from 'zod';
 const YOUTUBE_CHANNEL_ID = 'UClJC1T28ehRu4iEOfspIIvQ';
 
 const YoutubeStatsOutputSchema = z.object({
-  liveViewers: z.number().optional(),
-  streamDuration: z.string().optional(),
   totalViews: z.string().optional(),
   subscribers: z.string().optional(),
   likes: z.string().optional(),
   totalVideos: z.string().optional(),
-  latestVideos: z.array(z.object({
-    id: z.string(),
-    title: z.string(),
-    speaker: z.string(),
-    date: z.string(),
-    url: z.string(),
-  })).optional(),
 });
 
 type YoutubeStatsOutput = z.infer<typeof YoutubeStatsOutputSchema>;
@@ -51,13 +42,10 @@ const youtubeStatsFlow = ai.defineFlow(
     });
 
     const stats: Partial<YoutubeStatsOutput> = {
-      liveViewers: 0,
-      streamDuration: '00:00',
       totalViews: '0',
       subscribers: '0',
       likes: '0',
       totalVideos: '0',
-      latestVideos: [],
     };
 
     try {
@@ -74,64 +62,35 @@ const youtubeStatsFlow = ai.defineFlow(
         stats.totalVideos = formatNumber(channelStats.videoCount);
       }
 
-      // 2. Search for the most recent videos to get the latest video for likes
+      // 2. Search for the most recent video to get its "like" count
       const searchResponse = await youtube.search.list({
-        part: ['snippet'],
+        part: ['id'],
         channelId: YOUTUBE_CHANNEL_ID,
         order: 'date',
         type: ['video'],
-        maxResults: 3,
+        maxResults: 1,
       });
       
-      const latestVideos = searchResponse.data.items || [];
-      if (latestVideos.length > 0 && latestVideos[0].id?.videoId) {
+      const latestVideoId = searchResponse.data.items?.[0]?.id?.videoId;
+      if (latestVideoId) {
         const videoResponse = await youtube.videos.list({
           part: ['statistics'],
-          id: [latestVideos[0].id.videoId],
+          id: [latestVideoId],
         });
         const latestVideoStats = videoResponse.data.items?.[0]?.statistics;
         if (latestVideoStats) {
           stats.likes = formatNumber(latestVideoStats.likeCount);
         }
       }
-
-      // 3. Check for a live stream separately
-      try {
-        const liveSearchResponse = await youtube.search.list({
-          part: ['id'],
-          channelId: YOUTUBE_CHANNEL_ID,
-          eventType: 'live',
-          type: ['video'],
-          maxResults: 1,
-        });
-        
-        const liveStream = liveSearchResponse.data.items?.[0];
-        if (liveStream?.id?.videoId) {
-          const liveVideoResponse = await youtube.videos.list({
-            part: ['liveStreamingDetails'],
-            id: [liveStream.id.videoId],
-          });
-          const liveDetails = liveVideoResponse.data.items?.[0]?.liveStreamingDetails;
-          if (liveDetails) {
-            stats.liveViewers = Number(liveDetails.concurrentViewers) || 0;
-          }
-        }
-      } catch (liveError) {
-        console.warn('Could not fetch live stream data:', liveError);
-        // Don't throw, just proceed with the stats we have
-      }
-
     } catch (error: any) {
       console.error('An error occurred fetching YouTube data:', error.message);
-      // Return the default stats object so the UI doesn't break
+      // Return the default stats object with 'N/A' so the UI doesn't break
+      // but indicates an error.
       return {
-        liveViewers: 0,
-        streamDuration: '00:00',
         totalViews: 'N/A',
         subscribers: 'N/A',
         likes: 'N/A',
         totalVideos: 'N/A',
-        latestVideos: [],
       };
     }
 
