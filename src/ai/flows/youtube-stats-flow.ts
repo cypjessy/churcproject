@@ -52,10 +52,28 @@ const youtubeStatsFlow = ai.defineFlow(
         subscribers: formatNumber(channelStats?.subscriberCount),
         totalViews: formatNumber(channelStats?.viewCount),
         totalVideos: formatNumber(channelStats?.videoCount),
-        likes: 'N/A', // Default likes
       };
 
-      // 2. Find Live Stream
+      // 2. Fetch the most recent video to get its like count
+      const latestVideoResponse = await youtube.search.list({
+        part: ['snippet'],
+        channelId: YOUTUBE_CHANNEL_ID,
+        order: 'date',
+        type: ['video'],
+        maxResults: 3,
+      });
+
+      const latestVideos = latestVideoResponse.data.items || [];
+      let latestVideoStats = null;
+      if (latestVideos.length > 0 && latestVideos[0].id?.videoId) {
+        const videoResponse = await youtube.videos.list({
+            part: ['statistics'],
+            id: [latestVideos[0].id.videoId],
+        });
+        latestVideoStats = videoResponse.data.items?.[0]?.statistics;
+      }
+
+      // 3. Find Live Stream
       const searchResponse = await youtube.search.list({
         part: ['snippet'],
         channelId: YOUTUBE_CHANNEL_ID,
@@ -66,7 +84,7 @@ const youtubeStatsFlow = ai.defineFlow(
       const liveStream = searchResponse.data.items?.[0];
 
       if (liveStream?.id?.videoId) {
-        // 3. If live, get live stream details and merge with base stats
+        // 4. If live, get live stream details and merge with base stats
         const videoResponse = await youtube.videos.list({
           part: ['statistics', 'liveStreamingDetails', 'contentDetails'],
           id: [liveStream.id.videoId],
@@ -79,32 +97,22 @@ const youtubeStatsFlow = ai.defineFlow(
           ...baseStats,
           liveViewers: Number(liveDetails?.concurrentViewers) || 0,
           streamDuration: formatDuration(videoDetails?.contentDetails?.duration),
-          totalViews: formatNumber(videoStats?.viewCount), // Show live video views
           likes: formatNumber(videoStats?.likeCount), // Show live video likes
         };
       } else {
-        // 4. If not live, fetch latest videos and return with base stats
-        const latestVideoResponse = await youtube.search.list({
-          part: ['snippet'],
-          channelId: YOUTUBE_CHANNEL_ID,
-          order: 'date',
-          type: ['video'],
-          maxResults: 3,
-        });
-
-        const latestVideos = latestVideoResponse.data.items?.map(video => ({
+        // 5. If not live, return base stats and latest video info
+        return {
+          ...baseStats,
+          liveViewers: 0,
+          streamDuration: '00:00',
+          likes: formatNumber(latestVideoStats?.likeCount),
+          latestVideos: latestVideos.map(video => ({
             id: video.id!.videoId!,
             title: video.snippet!.title || 'Untitled Sermon',
             speaker: 'Dr. Mark Keitany',
             date: video.snippet!.publishedAt ? new Date(video.snippet!.publishedAt).toISOString() : new Date().toISOString(),
             url: `https://www.youtube.com/watch?v=${video.id!.videoId}`,
-        })) || [];
-
-        return {
-          ...baseStats,
-          liveViewers: 0,
-          streamDuration: '00:00',
-          latestVideos: latestVideos,
+        })),
         };
       }
     } catch (error: any) {
