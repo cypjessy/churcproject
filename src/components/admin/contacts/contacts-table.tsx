@@ -15,7 +15,7 @@ import { ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import type { DocumentData } from 'firebase/firestore';
 
-const ROWS_PER_PAGE = 15;
+const ROWS_PER_PAGE = 5;
 
 export function ContactsTable({ data }: { data: DocumentData[] }) {
   const [currentPage, setCurrentPage] = useState(1);
