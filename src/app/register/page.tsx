@@ -35,7 +35,7 @@ const familyMemberSchema = z.object({
   email: z.string().email('Please enter a valid email address').max(100, 'Email is too long').optional().or(z.literal('')),
   occupation: z.string().optional(),
   relationship: z.string().min(1, 'Relationship is required').max(50, 'Relationship is too long'),
-  gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
+  gender: z.enum(['male', 'female'], { required_error: 'Gender is required' }),
   category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required' }),
 });
 
@@ -44,7 +44,7 @@ const memberSchema = z.object({
   phone: phoneSchema,
   email: z.string().email('Please enter a valid email address').max(100, 'Email is too long').optional().or(z.literal('')),
   occupation: z.string().optional(),
-  gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
+  gender: z.enum(['male', 'female'], { required_error: 'Gender is required' }),
   category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required' }),
   attendanceType: z.enum(['online', 'physical'], { required_error: 'Please select attendance type' }),
   registrationType: z.enum(['individual', 'family'], { required_error: 'Please select registration type' }),
@@ -296,7 +296,6 @@ export default function RegisterPage() {
                           <SelectContent>
                             <SelectItem value="male">Male</SelectItem>
                             <SelectItem value="female">Female</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -392,7 +391,7 @@ export default function RegisterPage() {
                             <FormItem><FormLabel>Relationship</FormLabel><FormControl><Input placeholder="e.g., Spouse, Child" {...field} /></FormControl><FormMessage /></FormItem>
                           )} />
                            <FormField control={control} name={`familyMembers.${index}.gender`} render={({ field }) => (
-                            <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem>
+                            <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem></SelectContent></Select><FormMessage /></FormItem>
                           )} />
                         </div>
                         
@@ -456,5 +455,3 @@ export default function RegisterPage() {
     </div>
   );
 }
-
-    

@@ -23,7 +23,7 @@ const memberSchema = z.object({
   name: z.string().min(1, 'Your name is required.'),
   phone: z.string().min(10, 'A valid phone number is required.'),
   email: z.string().email('Please provide a valid email.'),
-  gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
+  gender: z.enum(['male', 'female'], { required_error: 'Gender is required' }),
   category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required' }),
 });
 
@@ -199,7 +199,7 @@ export default function HomeChurchJoinPage() {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <FormField control={form.control} name="gender" render={({ field }) => (
-                                <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem>
+                                <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem></SelectContent></Select><FormMessage /></FormItem>
                             )} />
                             <FormField control={form.control} name="category" render={({ field }) => (
                                 <FormItem><FormLabel>Category</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger></FormControl><SelectContent><SelectItem value="parent">Parent/Adult</SelectItem><SelectItem value="youth">Youth</SelectItem><SelectItem value="kid">Kid</SelectItem></SelectContent></Select><FormMessage /></FormItem>

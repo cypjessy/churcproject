@@ -1,6 +1,18 @@
 
 {
   "entities": {
+    "Counter": {
+      "title": "Counter",
+      "type": "object",
+      "description": "A document to track a sequential counter for other collections.",
+      "properties": {
+        "lastNumber": {
+          "type": "number",
+          "description": "The last number that was assigned."
+        }
+      },
+      "required": ["lastNumber"]
+    },
     "Log": {
         "title": "Activity Log",
         "type": "object",
@@ -237,6 +249,10 @@
       "type": "object",
       "description": "Represents a registered church member for data collection.",
       "properties": {
+        "memberNumber": {
+          "type": "number",
+          "description": "A unique, sequential number assigned upon registration."
+        },
         "name": {
           "type": "string",
           "description": "The full name of the member."
@@ -258,8 +274,7 @@
           "type": "string",
           "enum": [
             "male",
-            "female",
-            "other"
+            "female"
           ],
           "description": "The gender of the member."
         },
@@ -310,6 +325,7 @@
         }
       },
       "required": [
+        "memberNumber",
         "name",
         "phone",
         "email",
@@ -866,6 +882,10 @@
     ]
   },
   "firestore": {
+    "/counters/memberCounter": {
+        "schema": { "$ref": "#/entities/Counter" },
+        "description": "Stores the last assigned member number."
+    },
     "/logs/{logId}": {
         "schema": { "$ref": "#/entities/Log" },
         "description": "Stores a chronological record of all important admin activities."
