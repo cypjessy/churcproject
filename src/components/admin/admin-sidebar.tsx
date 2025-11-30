@@ -28,6 +28,7 @@ import {
   HandCoins,
   Code,
   FileText,
+  Contact,
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -54,7 +55,7 @@ const allNavigation = [
   },
   { name: 'Members', href: '/admin/members', icon: Users, badge: null, role: ['superadmin'] },
   { name: 'Professions', href: '/admin/professions', icon: Briefcase, badge: null, role: ['superadmin'] },
-  { name: 'Messages', href: '/admin/messages', icon: MessageSquare, badge: null, role: ['superadmin'] },
+  { name: 'Contacts', href: '/admin/messages', icon: Contact, badge: null, role: ['superadmin'] },
   { name: 'New Converts', href: '/admin/new-converts', icon: HeartHandshake, badge: 'unreadNewConverts' as const, role: ['superadmin'] },
   { name: 'Givings', href: '/admin/givings', icon: HandCoins, badge: null, role: ['superadmin'] },
   { name: 'Home Churches', href: '/admin/home-churches', icon: Home, badge: null, role: ['superadmin'] },
