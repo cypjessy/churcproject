@@ -45,7 +45,7 @@ export function ContactsTable({ data }: { data: DocumentData[] }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {paginatedData.map(member => (
+            {paginatedData.length > 0 ? paginatedData.map(member => (
               <TableRow key={member.id}>
                 <TableCell className="font-medium">{member.name}</TableCell>
                 <TableCell>{member.phone}</TableCell>
@@ -55,7 +55,13 @@ export function ContactsTable({ data }: { data: DocumentData[] }) {
                   </Button>
                 </TableCell>
               </TableRow>
-            ))}
+            )) : (
+              <TableRow>
+                <TableCell colSpan={3} className="h-24 text-center">
+                  No contacts found.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>
