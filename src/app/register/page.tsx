@@ -6,7 +6,7 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { collection, serverTimestamp, writeBatch, doc } from 'firebase/firestore';
+import { collection, serverTimestamp, writeBatch, doc, runTransaction } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -65,6 +65,7 @@ export default function RegisterPage() {
   const firestore = useFirestore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [assignedMemberNumber, setAssignedMemberNumber] = useState<number | null>(null);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -112,66 +113,87 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     
     try {
-      const batch = writeBatch(firestore);
-      const membersColRef = collection(firestore, 'members');
-      const now = serverTimestamp();
-      
-      const primaryMemberRef = doc(membersColRef);
-      
-      let familyId = null;
-      const sanitizedPhone = values.phone.replace(/\s/g, '');
+        const newMemberNumber = await runTransaction(firestore, async (transaction) => {
+            const counterRef = doc(firestore, 'counters', 'memberCounter');
+            const counterDoc = await transaction.get(counterRef);
 
+            let nextNumber = 1;
+            if (counterDoc.exists()) {
+                nextNumber = (counterDoc.data().lastNumber || 0) + 1;
+            } else {
+                // If the counter doesn't exist, we'll create it.
+                // The transaction will ensure this is atomic.
+                transaction.set(counterRef, { lastNumber: 0 }); // Initial set
+            }
 
-      if (values.registrationType === 'family') {
-        const familyRef = doc(collection(firestore, 'families'));
-        familyId = familyRef.id;
-        batch.set(familyRef, {
-            familyName: `${values.name.split(' ').pop()} Household`,
-            headOfHouseholdId: primaryMemberRef.id,
-            primaryPhoneNumber: sanitizedPhone,
-            createdAt: now,
+            const batch = writeBatch(firestore);
+            const membersColRef = collection(firestore, 'members');
+            const now = serverTimestamp();
+            
+            const primaryMemberRef = doc(membersColRef);
+            
+            let familyId = null;
+            const sanitizedPhone = values.phone.replace(/\s/g, '');
+
+            if (values.registrationType === 'family') {
+                const familyRef = doc(collection(firestore, 'families'));
+                familyId = familyRef.id;
+                batch.set(familyRef, {
+                    familyName: `${values.name.split(' ').pop()} Household`,
+                    headOfHouseholdId: primaryMemberRef.id,
+                    primaryPhoneNumber: sanitizedPhone,
+                    createdAt: now,
+                });
+            }
+
+            batch.set(primaryMemberRef, {
+                memberNumber: nextNumber,
+                name: values.name.trim(),
+                phone: sanitizedPhone,
+                email: values.email?.trim().toLowerCase() || null,
+                occupation: values.occupation,
+                gender: values.gender,
+                category: values.category,
+                attendanceType: values.attendanceType,
+                familyId: familyId,
+                familyRole: values.registrationType === 'family' ? 'head' : null,
+                createdAt: now,
+                updatedAt: now,
+            });
+            
+            if (values.registrationType === 'family' && values.familyMembers) {
+                values.familyMembers.forEach((member, index) => {
+                    const familyMemberRef = doc(membersColRef);
+                    batch.set(familyMemberRef, {
+                        memberNumber: nextNumber + index + 1,
+                        name: member.name.trim(),
+                        phone: sanitizedPhone, 
+                        email: values.email?.trim().toLowerCase() || null, 
+                        occupation: null, // Family members don't have separate occupation
+                        gender: member.gender,
+                        category: member.category,
+                        attendanceType: values.attendanceType,
+                        familyId: familyId,
+                        familyRole: member.relationship.trim().toLowerCase() === 'spouse' ? 'spouse' : 'child',
+                        createdAt: now,
+                        updatedAt: now,
+                    });
+                });
+            }
+            
+            await batch.commit();
+
+            const finalMemberCount = (values.familyMembers || []).length;
+            transaction.set(counterRef, { lastNumber: nextNumber + finalMemberCount }, { merge: true });
+
+            return nextNumber;
         });
-      }
 
-      batch.set(primaryMemberRef, {
-        name: values.name.trim(),
-        phone: sanitizedPhone,
-        email: values.email?.trim().toLowerCase() || null,
-        occupation: values.occupation,
-        gender: values.gender,
-        category: values.category,
-        attendanceType: values.attendanceType,
-        familyId: familyId,
-        familyRole: values.registrationType === 'family' ? 'head' : null,
-        createdAt: now,
-        updatedAt: now,
-      });
-      
-      if (values.registrationType === 'family' && values.familyMembers) {
-        values.familyMembers.forEach(member => {
-          const familyMemberRef = doc(membersColRef);
-          batch.set(familyMemberRef, {
-            name: member.name.trim(),
-            phone: sanitizedPhone, 
-            email: values.email?.trim().toLowerCase() || null, 
-            occupation: null, // Family members don't have separate occupation
-            gender: member.gender,
-            category: member.category,
-            attendanceType: values.attendanceType,
-            familyId: familyId,
-            familyRole: member.relationship.trim().toLowerCase() === 'spouse' ? 'spouse' : 'child',
-            createdAt: now,
-            updatedAt: now,
-          });
-        });
-      }
-
-      await batch.commit();
-      
+      setAssignedMemberNumber(newMemberNumber);
       setIsSubmitted(true);
       toast({
         title: 'Registration Successful!',
-        description: 'Welcome to our community!',
+        description: `Welcome! Your member number is ${newMemberNumber}.`,
       });
     } catch (error: any) {
       toast({
@@ -204,11 +226,14 @@ export default function RegisterPage() {
             <div className="text-center p-8 space-y-6">
               <CheckCircle className="w-16 h-16 text-green-400 mx-auto" />
               <h3 className="text-2xl font-bold text-green-400">Registration Successful!</h3>
+              {assignedMemberNumber && (
+                <p className="text-lg text-white">Your Membership Number is: <strong className="text-xl text-yellow-400">#{assignedMemberNumber}</strong></p>
+              )}
               <div className="space-x-4 pt-4">
                 <Button asChild>
                   <Link href="/">Return to Home</Link>
                 </Button>
-                <Button variant="outline" onClick={() => { setIsSubmitted(false); form.reset(); }}>
+                <Button variant="outline" onClick={() => { setIsSubmitted(false); setAssignedMemberNumber(null); form.reset(); }}>
                   Register Another
                 </Button>
               </div>

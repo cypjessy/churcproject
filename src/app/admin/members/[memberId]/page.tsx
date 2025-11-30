@@ -8,7 +8,7 @@ import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, User, Mail, Phone, Wallet, HandCoins, Users, Briefcase, Heart, Home, Wifi, VenetianMask } from 'lucide-react';
+import { ArrowLeft, User, Mail, Phone, Wallet, HandCoins, Users, Briefcase, Heart, Home, Wifi, VenetianMask, Hash } from 'lucide-react';
 import { GivingsTable } from '@/components/admin/givings/givings-table';
 import type { Member, Giving } from '@/contexts/admin-context';
 import { Badge } from '@/components/ui/badge';
@@ -79,6 +79,7 @@ export default function MemberProfilePage() {
     }
 
     const memberDetails = [
+      { icon: Hash, label: "Member #", value: member?.memberNumber },
       { icon: Mail, label: "Email", value: member?.email },
       { icon: Phone, label: "Phone", value: member?.phone },
       { icon: Briefcase, label: "Occupation", value: member?.occupation },

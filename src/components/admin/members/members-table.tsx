@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import type { DocumentData } from 'firebase/firestore';
 import { formatDetailedDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users, ChevronLeft, ChevronRight, Trash2, Eye, Briefcase } from 'lucide-react';
+import { ArrowUpDown, Edit, MoreVertical, Mail, Phone, Calendar, User, Users, ChevronLeft, ChevronRight, Trash2, Eye, Briefcase, Hash } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,7 +38,7 @@ interface MembersTableProps {
   data: DocumentData[];
 }
 
-type SortKey = 'name' | 'category' | 'attendanceType' | 'createdAt';
+type SortKey = 'name' | 'category' | 'attendanceType' | 'createdAt' | 'memberNumber';
 
 const ROWS_PER_PAGE = 12;
 
@@ -70,7 +70,10 @@ const MemberCard = ({ member, onEditClick, onDeleteClick, onViewProfileClick }: 
           className="absolute inset-0 z-0 cursor-pointer"
         />
         <div className="flex justify-between items-start mb-4 relative z-10">
-          <div className="font-bold text-lg text-card-foreground">{member.name}</div>
+          <div className="font-bold text-lg text-card-foreground flex items-center gap-2">
+            <span>{member.name}</span>
+            {member.memberNumber && <Badge variant="secondary">#{member.memberNumber}</Badge>}
+          </div>
           <AlertDialog>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -138,8 +141,8 @@ const MemberCard = ({ member, onEditClick, onDeleteClick, onViewProfileClick }: 
 
 
 export function MembersTable({ data }: MembersTableProps) {
-  const [sortKey, setSortKey] = useState<SortKey>('createdAt');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [sortKey, setSortKey] = useState<SortKey>('memberNumber');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<DocumentData | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -178,6 +181,12 @@ export function MembersTable({ data }: MembersTableProps) {
         const aDate = aValue?.toDate ? aValue.toDate() : new Date(0);
         const bDate = bValue?.toDate ? bValue.toDate() : new Date(0);
         return sortDirection === 'asc' ? aDate.getTime() - bDate.getTime() : bDate.getTime() - aDate.getTime();
+      }
+
+      if(sortKey === 'memberNumber') {
+          const aNum = aValue || 0;
+          const bNum = bValue || 0;
+          return sortDirection === 'asc' ? aNum - bNum : bNum - aNum;
       }
       
       const aVal = aValue || '';

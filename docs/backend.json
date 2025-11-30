@@ -1,6 +1,32 @@
 
 {
   "entities": {
+    "Counter": {
+      "title": "Counter",
+      "type": "object",
+      "description": "A document to track a sequential counter for other collections.",
+      "properties": {
+        "lastNumber": {
+          "type": "number",
+          "description": "The last number that was assigned."
+        }
+      },
+      "required": ["lastNumber"]
+    },
+    "Log": {
+        "title": "Activity Log",
+        "type": "object",
+        "description": "Represents a single logged event in the admin panel.",
+        "properties": {
+            "timestamp": { "type": "string", "format": "date-time" },
+            "type": { "type": "string", "enum": ["auth", "member", "appointment", "visit", "department", "giving", "event", "sermon", "homechurch"] },
+            "action": { "type": "string", "enum": ["login", "failed-login", "create", "update", "delete", "sms_sent"] },
+            "description": { "type": "string" },
+            "userId": { "type": "string" },
+            "details": { "type": "object" }
+        },
+        "required": ["timestamp", "type", "action", "description"]
+    },
     "Login": {
       "title": "Login",
       "type": "object",
@@ -9,6 +35,10 @@
         "uid": {
           "type": "string",
           "description": "The Firebase Authentication user ID."
+        },
+        "name": {
+            "type": "string",
+            "description": "The full name of the admin user."
         },
         "email": {
           "type": "string",
@@ -30,7 +60,7 @@
           "description": "Timestamp indicating when the login was created in Firestore."
         }
       },
-      "required": ["uid", "email", "role", "createdAt"]
+      "required": ["uid", "name", "email", "role", "createdAt"]
     },
     "Event": {
       "title": "Event",
@@ -67,6 +97,10 @@
       "type": "object",
       "description": "Represents a single sermon.",
       "properties": {
+        "id": {
+          "type": "string",
+          "description": "The video ID from YouTube."
+        },
         "title": {
           "type": "string",
           "description": "The title of the sermon."
@@ -77,8 +111,13 @@
         },
         "date": {
           "type": "string",
-          "format": "date",
-          "description": "The date the sermon was preached."
+          "format": "date-time",
+          "description": "The date the sermon was published."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL to the sermon video on YouTube."
         },
         "videoUrl": {
           "type": "string",
@@ -210,6 +249,10 @@
       "type": "object",
       "description": "Represents a registered church member for data collection.",
       "properties": {
+        "memberNumber": {
+          "type": "number",
+          "description": "A unique, sequential number assigned upon registration."
+        },
         "name": {
           "type": "string",
           "description": "The full name of the member."
@@ -222,6 +265,10 @@
           "type": "string",
           "format": "email",
           "description": "The member's email address."
+        },
+        "occupation": {
+            "type": "string",
+            "description": "The member's occupation or what they do for a living."
         },
         "gender": {
           "type": "string",
@@ -263,6 +310,10 @@
           ],
           "description": "The member's primary mode of attendance."
         },
+        "department": {
+          "type": "string",
+          "description": "The ID of the department or home church the member belongs to."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -275,6 +326,7 @@
         }
       },
       "required": [
+        "memberNumber",
         "name",
         "phone",
         "email",
@@ -284,6 +336,95 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+     "Giving": {
+      "title": "Giving",
+      "type": "object",
+      "description": "Represents a single financial contribution from a member.",
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "description": "The ID of the member from the 'members' collection who gave."
+        },
+        "memberName": {
+          "type": "string",
+          "description": "The name of the member for easy display."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of the contribution."
+        },
+        "givingType": {
+          "type": "string",
+          "description": "The category of the giving (e.g., Tithe, Offering)."
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date the contribution was made."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes about the transaction."
+        },
+        "recordedBy": {
+          "type": "string",
+          "description": "The UID of the admin user who recorded the transaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of when the record was created."
+        }
+      },
+      "required": ["memberId", "memberName", "amount", "givingType", "date", "recordedBy", "createdAt"]
+    },
+    "GivingType": {
+        "title": "Giving Type",
+        "type": "object",
+        "description": "Represents a category for financial contributions.",
+        "properties": {
+            "name": {
+                "type": "string",
+                "description": "The name of the giving category (e.g., 'Tithe', 'Building Project')."
+            }
+        },
+        "required": ["name"]
+    },
+    "Message": {
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a bulk SMS message sent to a group of recipients.",
+      "properties": {
+        "recipients": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "An array of recipient identifiers (e.g., 'all', 'department:ushering', 'member:memberId')."
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the SMS message."
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the message was sent."
+        },
+        "status": {
+            "type": "string",
+            "enum": ["Sent", "Failed"],
+            "description": "The delivery status of the message batch."
+        },
+        "error": {
+            "type": "string",
+            "description": "The error message if the sending failed."
+        },
+        "recipientCount": {
+          "type": "number",
+          "description": "The total number of unique phone numbers the message was sent to."
+        }
+      },
+      "required": ["recipients", "message", "sentAt", "status", "recipientCount"]
     },
     "Family": {
       "title": "Family",
@@ -331,43 +472,6 @@
           "type": "string",
           "description": "The physical location or area of the home church."
         },
-        "members": {
-          "type": "array",
-          "description": "A list of members in the home church.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "phone": {
-                "type": "string"
-              },
-              "gender": {
-                "type": "string",
-                "enum": [
-                  "male",
-                  "female",
-                  "other"
-                ]
-              },
-              "category": {
-                "type": "string",
-                "enum": [
-                  "kid",
-                  "youth",
-                  "parent"
-                ]
-              }
-            },
-            "required": [
-              "name",
-              "phone",
-              "gender",
-              "category"
-            ]
-          }
-        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -378,7 +482,6 @@
         "groupName",
         "leaderName",
         "location",
-        "members",
         "createdAt"
       ]
     },
@@ -387,13 +490,17 @@
       "type": "object",
       "description": "An ushering team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the usher."
+          "description": "The full name of the usher (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -416,7 +523,7 @@
           "description": "Timestamp when the member joined the ushering team."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "UsherSchedule": {
       "title": "Usher Schedule",
@@ -493,13 +600,17 @@
       "type": "object",
       "description": "A security team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the security member."
+          "description": "The full name of the security member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -522,20 +633,24 @@
           "description": "Timestamp when the member joined the security team."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "ChoirMember": {
       "title": "Choir Member",
       "type": "object",
       "description": "A choir team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the choir member."
+          "description": "The full name of the choir member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -558,20 +673,24 @@
           "description": "Timestamp when the member joined the choir."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "SanctuaryKeeper": {
       "title": "Sanctuary Keeper",
       "type": "object",
       "description": "A sanctuary keeping team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the sanctuary keeper."
+          "description": "The full name of the sanctuary keeper (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -594,20 +713,24 @@
           "description": "Timestamp when the member joined the team."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "TeenMember": {
       "title": "Teen Member",
       "type": "object",
       "description": "A teens department member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the teen member."
+          "description": "The full name of the teen member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -630,20 +753,24 @@
           "description": "Timestamp when the member joined the teens department."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "YouthMember": {
       "title": "Youth Member",
       "type": "object",
       "description": "A youth department member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the youth member."
+          "description": "The full name of the youth member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -666,20 +793,24 @@
           "description": "Timestamp when the member joined the youth department."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "SundaySchoolMember": {
       "title": "Sunday School Member",
       "type": "object",
       "description": "A Sunday School team member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the member."
+          "description": "The full name of the member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -702,20 +833,24 @@
           "description": "Timestamp when the member joined the Sunday School."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     },
     "ProtocolMember": {
       "title": "Protocol Member",
       "type": "object",
       "description": "A protocol department member.",
       "properties": {
+        "memberId": {
+            "type": "string",
+            "description": "The ID of the member from the 'members' collection."
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the protocol member."
+          "description": "The full name of the protocol member (denormalized)."
         },
         "phone": {
           "type": "string",
-          "description": "Contact phone number."
+          "description": "Contact phone number (denormalized)."
         },
         "status": {
           "type": "string",
@@ -738,7 +873,7 @@
           "description": "Timestamp when the member joined the protocol department."
         }
       },
-      "required": ["name", "phone", "status", "category", "isActive", "joinedAt"]
+      "required": ["memberId", "name", "phone", "status", "category", "isActive", "joinedAt"]
     }
   },
   "auth": {
@@ -748,6 +883,14 @@
     ]
   },
   "firestore": {
+    "/counters/memberCounter": {
+        "schema": { "$ref": "#/entities/Counter" },
+        "description": "Stores the last assigned member number."
+    },
+    "/logs/{logId}": {
+        "schema": { "$ref": "#/entities/Log" },
+        "description": "Stores a chronological record of all important admin activities."
+    },
     "/logins/{loginId}": {
       "schema": {
         "$ref": "#/entities/Login"
@@ -783,6 +926,24 @@
         "$ref": "#/entities/Member"
       },
       "description": "Stores registered church member information."
+    },
+     "/givings/{givingId}": {
+      "schema": {
+        "$ref": "#/entities/Giving"
+      },
+      "description": "Stores all recorded financial contributions."
+    },
+    "/givingTypes/{givingTypeId}": {
+        "schema": {
+            "$ref": "#/entities/GivingType"
+        },
+        "description": "Stores the different categories for financial contributions."
+    },
+    "/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/Message"
+      },
+      "description": "Stores a history of all sent bulk SMS messages, serving as an activity log."
     },
     "/families/{familyId}": {
       "schema": {
