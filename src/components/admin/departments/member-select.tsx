@@ -24,7 +24,10 @@ export function MemberSelect({
   const { theme } = useTheme();
   
   const options = React.useMemo(
-    () => availableMembers.map(m => ({ value: m.id, label: m.name })),
+    () => availableMembers.map(m => ({ 
+        value: m.id, 
+        label: m.memberNumber ? `${m.name} No.${m.memberNumber}` : m.name 
+    })),
     [availableMembers]
   );
   
