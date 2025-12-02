@@ -1,26 +1,46 @@
-<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
-<defs>
-    <linearGradient id="mountainGradient" x1="0.5" y1="0" x2="0.5" y2="1">
-        <stop stop-color="#a855f7"/>
-        <stop offset="1" stop-color="#7c3aed"/>
-    </linearGradient>
-    <filter id="softGlow" x="-0.5" y="-0.5" width="2" height="2">
-      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-</defs>
-<g filter="url(#softGlow)">
-    <!-- Sun/Light Rays -->
-    <path d="M128 40 L153.25 93.25 L206.5 103.5 L167.25 142.75 L178.5 196 L128 169.375 L77.5 196 L88.75 142.75 L49.5 103.5 L102.75 93.25 Z" fill="url(#mountainGradient)" fill-opacity="0.2"/>
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 100 100"
+>
+  <defs>
+    <clipPath id="circleClip">
+      <circle cx="50" cy="50" r="48" />
+    </clipPath>
+  </defs>
+  
+  {/* Background Circle */}
+  <circle cx="50" cy="50" r="48" fill="#FFFFFF" />
 
-    <!-- Mountain Path with Cross Cutout -->
-    <path fill-rule="evenodd" clip-rule="evenodd" d="M32 216 C32 216 64 160 96 160 C128 160 128 120 128 120 C128 120 128 160 160 160 C192 160 224 216 224 216 H32 Z M128 128 V 104 H140 V 92 H128 V 68 H116 V 92 H104 V 104 H116 V 128 H128 Z" fill="url(#mountainGradient)"/>
-    
-    <!-- Foreground smaller mountain peaks -->
-    <path d="M64 216 C64 216 84 180 104 180 C124 180 132 192 132 192 L64 216 Z" fill="url(#mountainGradient)" fill-opacity="0.5"/>
-    <path d="M192 216 C192 216 172 180 152 180 C132 180 124 192 124 192 L192 216 Z" fill="url(#mountainGradient)" fill-opacity="0.5"/>
-</g>
+  {/* Blue Mountain and Border */}
+  <path 
+    d="M2 50 A 48 48 0 1 1 98 50 A 48 48 0 1 1 2 50 Z M 25 80 L 30 70 L 35 75 L 40 68 L 45 78 L 50 65 L 55 75 L 60 62 L 65 72 L 70 65 L 75 80 Z"
+    fill="#1E2A78"
+    clipPath="url(#circleClip)"
+  />
+
+  {/* White Snow Caps */}
+  <path 
+    d="M50 25 L35 55 L65 55 Z M 40 55 L 30 70 L45 70 Z M 60 55 L 70 70 L55 70 Z"
+    fill="#FFFFFF"
+  />
+
+  {/* Red Cross */}
+  <path 
+    d="M45 10 H 55 V 35 H 70 V 45 H 55 V 60 H 45 V 45 H 30 V 35 H 45 Z"
+    fill="#D93434"
+  />
+
+  {/* Text Elements */}
+  <text x="50" y="65" fontFamily="Arial, sans-serif" fontSize="8" fontWeight="bold" textAnchor="middle" fill="#1E2A78">
+    MOUNTAIN
+  </text>
+  <text x="50" y="74" fontFamily="Georgia, serif" fontStyle="italic" fontSize="7" textAnchor="middle" fill="#1E2A78">
+    Of
+  </text>
+  <text x="50" y="84" fontFamily="Arial, sans-serif" fontSize="9" fontWeight="bold" textAnchor="middle" fill="#1E2A78">
+    DELIVERANCE
+  </text>
+  <text x="50" y="93" fontFamily="Arial, sans-serif" fontSize="6" fontWeight="bold" textAnchor="middle" fill="#1E2A78">
+    CHURCH
+  </text>
 </svg>
