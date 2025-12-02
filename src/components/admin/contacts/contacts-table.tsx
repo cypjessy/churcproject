@@ -45,8 +45,8 @@ export function ContactsTable({ data }: { data: DocumentData[] }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {paginatedData.length > 0 ? paginatedData.map(member => (
-              <TableRow key={member.id}>
+            {paginatedData.length > 0 ? paginatedData.map((member, index) => (
+              <TableRow key={member.id || index}>
                 <TableCell className="font-medium">{member.name}</TableCell>
                 <TableCell>{member.phone}</TableCell>
                 <TableCell className="text-right">
