@@ -56,7 +56,7 @@ export default function RootLayout({
         <meta name="description" content="Experience God's love, find your purpose, and connect with a vibrant community of believers at Mountain of Deliverance Church Nakuru, led by Dr. Mark Keitany (drmarkk)." />
         <meta name="keywords" content="Dr. Mark Keitany, drmarkk, drmark, Mountain of Deliverance Church, MOD Nakuru, Nakuru Church, Pastor Mark Keitany, deliverance ministry, hope, community" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#7c3aed" />
         <link rel="preconnect" href="https://i.postimg.cc" />
