@@ -1,9 +1,10 @@
+
 'use client';
 
 import * as React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { X, LogOut, CalendarCheck, Shield, BookOpen, Camera } from 'lucide-react';
+import { X, LogOut, CalendarCheck, Shield, BookOpen, Camera, DownloadCloud } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User } from 'firebase/auth';
@@ -32,6 +33,36 @@ export function MainSidebar({
     onSignOut, 
     onBookAppointmentClick 
 }: MainSidebarProps) {
+  const [installPrompt, setInstallPrompt] = React.useState<any>(null);
+
+  React.useEffect(() => {
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!installPrompt) {
+      return;
+    }
+    installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      console.log('User accepted the A2HS prompt');
+    } else {
+      console.log('User dismissed the A2HS prompt');
+    }
+    setInstallPrompt(null); // The prompt can only be used once
+    setIsOpen(false);
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -90,7 +121,13 @@ export function MainSidebar({
                 </nav>
               </ScrollArea>
 
-              <div className="mt-auto flex-shrink-0 pt-6 border-t border-white/10">
+              <div className="mt-auto flex-shrink-0 pt-6 border-t border-white/10 space-y-2">
+                {installPrompt && (
+                   <button onClick={handleInstallClick} className="flex w-full items-center space-x-3 p-3 rounded-lg text-yellow-300 bg-yellow-500/10 hover:bg-yellow-500/20 transition-all">
+                      <DownloadCloud className="h-5 w-5" />
+                      <span className="font-medium">Download App</span>
+                    </button>
+                )}
                 {user && (
                     <button onClick={onSignOut} className="flex w-full items-center space-x-3 p-3 rounded-lg text-red-400 hover:bg-red-500/20 transition-all">
                       <LogOut className="h-5 w-5" />
