@@ -91,7 +91,7 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
       >
         <div className="absolute inset-0 z-0">
           {/* Static Image for large screens */}
-          <div className="hidden md:block w-full h-full">
+          <div className="hidden lg:block w-full h-full">
             <Image
               src={heroBgImage.imageUrl}
               alt={heroBgImage.description}
@@ -102,8 +102,8 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
             />
           </div>
 
-          {/* Video for mobile screens */}
-          <div className="block md:hidden hero">
+          {/* Video for mobile and tablet screens */}
+          <div className="block lg:hidden hero">
             <div className="video-background">
                 <iframe
                 src={`https://www.youtube.com/embed/ZrQ-Blqloac?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ZrQ-Blqloac&controls=0&showinfo=0&autohide=1&modestbranding=1&iv_load_policy=3&rel=0`}
