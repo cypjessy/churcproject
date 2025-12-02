@@ -1,5 +1,3 @@
-'use client';
-
 import { ImageResponse } from 'next/og'
 import { ChurchLogo } from '@/components/ui/church-logo';
 
