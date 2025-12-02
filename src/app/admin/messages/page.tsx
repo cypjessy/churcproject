@@ -6,11 +6,8 @@ import { useAdmin } from '@/contexts/admin-context';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ContactList } from '@/components/admin/contacts/contact-list';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { User, Users, Home, Handshake, CalendarCheck, UserCheck, Briefcase, ChevronDown } from 'lucide-react';
 import type { Member } from '@/contexts/admin-context';
-import { useMediaQuery } from '@/hooks/use-media-query';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +19,6 @@ import { Button } from '@/components/ui/button';
 export default function ContactsPage() {
   const { members, departments, homeChurches, newConverts, appointments, visits, isLoading } = useAdmin();
   const [activeFilter, setActiveFilter] = useState('all');
-  const isMobile = useMediaQuery("(max-width: 1024px)");
 
   const filterOptions = useMemo(() => [
     { value: 'all', label: 'All Members', icon: Users, source: members },
@@ -56,44 +52,27 @@ export default function ContactsPage() {
   }, [activeFilter, filterOptions]);
 
   const renderFilters = () => {
-    if (isMobile) {
-      const activeOption = filterOptions.find(f => f.value === activeFilter);
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="w-full justify-between">
-              <div className="flex items-center gap-2">
-                {activeOption && <activeOption.icon className="h-4 w-4" />}
-                {activeOption ? `${activeOption.label} (${activeOption.source.length})` : 'Select Group'}
-              </div>
-              <ChevronDown className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
-            {filterOptions.map(filter => (
-              <DropdownMenuItem key={filter.value} onSelect={() => setActiveFilter(filter.value)}>
-                <filter.icon className="mr-2 h-4 w-4" />
-                {filter.label} ({filter.source.length})
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
-    }
-
+    const activeOption = filterOptions.find(f => f.value === activeFilter);
     return (
-      <ScrollArea className="w-full whitespace-nowrap">
-           <Tabs value={activeFilter} onValueChange={setActiveFilter} className="w-max">
-              <TabsList>
-                  {filterOptions.map(filter => (
-                      <TabsTrigger key={filter.value} value={filter.value}>
-                          <filter.icon className="mr-2 h-4 w-4" />
-                          {filter.label} ({filter.source.length})
-                      </TabsTrigger>
-                  ))}
-              </TabsList>
-          </Tabs>
-      </ScrollArea>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" className="w-full sm:w-auto justify-between min-w-[250px]">
+            <div className="flex items-center gap-2">
+              {activeOption && <activeOption.icon className="h-4 w-4" />}
+              {activeOption ? `${activeOption.label} (${activeOption.source.length})` : 'Select Group'}
+            </div>
+            <ChevronDown className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
+          {filterOptions.map(filter => (
+            <DropdownMenuItem key={filter.value} onSelect={() => setActiveFilter(filter.value)}>
+              <filter.icon className="mr-2 h-4 w-4" />
+              {filter.label} ({filter.source.length})
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   };
 
@@ -112,7 +91,9 @@ export default function ContactsPage() {
         <CardHeader>
             <CardTitle>Contact Groups</CardTitle>
             <CardDescription>Select a group to view its contacts.</CardDescription>
-            {renderFilters()}
+            <div className="pt-2">
+              {renderFilters()}
+            </div>
         </CardHeader>
         <CardContent>
             {isLoading ? (
@@ -129,3 +110,4 @@ export default function ContactsPage() {
     </div>
   );
 }
+
