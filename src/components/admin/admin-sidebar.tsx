@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -68,7 +67,7 @@ const allNavigation = [
   { name: 'Developer', href: '/admin/developer', icon: Code, badge: null, role: ['superadmin'] },
 ];
 
-const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => {
+const NavLink = ({ item, isActive, onClick, isSidebarOpen }: { item: any, isActive: boolean, onClick: () => void, isSidebarOpen: boolean }) => {
   const badgeCount = item.badge && useAdmin().stats ? useAdmin().stats[item.badge] : 0;
   
   return (
@@ -83,11 +82,11 @@ const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, on
       )}
     >
       <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span className="flex-1 lg:hidden lg:group-hover:inline">{item.name}</span>
+      <span className={cn("flex-1", !isSidebarOpen && "xl:hidden")}>{item.name}</span>
       {badgeCount > 0 && (
         <Badge 
           variant={isActive ? "default" : "secondary"}
-          className="bg-primary/80 text-white lg:hidden lg:group-hover:inline"
+          className={cn("bg-primary/80 text-white", !isSidebarOpen && "xl:hidden")}
         >
           {badgeCount}
         </Badge>
@@ -122,7 +121,7 @@ export function AdminSidebar() {
 
   const handleLinkClick = () => {
     // Close sidebar on navigation in mobile view
-    if (window.innerWidth < 1024) {
+    if (window.innerWidth < 1280) { // xl breakpoint
       setSidebarOpen(false);
     }
   };
@@ -138,12 +137,15 @@ export function AdminSidebar() {
   return (
     <aside className={cn(
         "group fixed inset-y-0 left-0 z-40 flex flex-col bg-background/80 backdrop-blur-lg border-r border-white/10 transition-all duration-300 ease-in-out",
-        "w-64 lg:w-20 lg:hover:w-64", // Default expanded, collapsed on lg, expands on hover
-        isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-    )}>
+        isSidebarOpen ? "w-64" : "w-20",
+        isSidebarOpen ? "translate-x-0" : "-translate-x-full xl:translate-x-0"
+    )}
+    onMouseEnter={() => window.innerWidth >= 1280 && setSidebarOpen(true)}
+    onMouseLeave={() => window.innerWidth >= 1280 && setSidebarOpen(false)}
+    >
       <div className="flex h-20 shrink-0 items-center gap-3 px-6">
-          <Church className="h-7 w-7 text-primary" />
-          <h1 className="text-2xl font-bold text-white lg:hidden lg:group-hover:inline">
+          <Church className="h-7 w-7 text-primary shrink-0" />
+          <h1 className={cn("text-2xl font-bold text-white whitespace-nowrap", !isSidebarOpen && "xl:hidden")}>
             MOD Church
           </h1>
       </div>
@@ -163,21 +165,21 @@ export function AdminSidebar() {
                                       )}
                                   >
                                       <item.icon className="h-5 w-5 shrink-0" />
-                                      <span className="flex-1 text-left lg:hidden lg:group-hover:inline">{item.name}</span>
-                                      <ChevronDown className={cn("h-4 w-4 transition-transform lg:hidden lg:group-hover:inline", openCollapsibles[item.name] && "rotate-180")} />
+                                      <span className={cn("flex-1 text-left whitespace-nowrap", !isSidebarOpen && "xl:hidden")}>{item.name}</span>
+                                      <ChevronDown className={cn("h-4 w-4 transition-transform", openCollapsibles[item.name] && "rotate-180", !isSidebarOpen && "xl:hidden")} />
                                   </div>
                               </CollapsibleTrigger>
-                              <CollapsibleContent className="pl-6 space-y-1 data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden lg:hidden lg:group-hover:block">
+                              <CollapsibleContent className={cn("pl-6 space-y-1 data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden", !isSidebarOpen && "xl:hidden")}>
                                   {item.children.map(child => {
                                       const isChildActive = pathname.startsWith(child.href);
                                       return (
-                                          <NavLink key={child.name} item={child} isActive={isChildActive} onClick={handleLinkClick} />
+                                          <NavLink key={child.name} item={child} isActive={isChildActive} onClick={handleLinkClick} isSidebarOpen={isSidebarOpen} />
                                       );
                                   })}
                               </CollapsibleContent>
                           </Collapsible>
                       ) : (
-                        (item.role?.includes(currentUserRole?.role || '') || !item.role) && <NavLink item={item} isActive={pathname === item.href} onClick={handleLinkClick} />
+                        (item.role?.includes(currentUserRole?.role || '') || !item.role) && <NavLink item={item} isActive={pathname === item.href} onClick={handleLinkClick} isSidebarOpen={isSidebarOpen} />
                       )}
                   </li>
               ))}
@@ -189,8 +191,8 @@ export function AdminSidebar() {
             className="w-full justify-start text-red-400 hover:bg-red-500/10 hover:text-red-300"
             onClick={handleBackToSite}
             >
-            <LogOut className="h-5 w-5 mr-3" />
-            <span className="lg:hidden lg:group-hover:inline">Sign Out</span>
+            <LogOut className="h-5 w-5 mr-3 shrink-0" />
+            <span className={cn(!isSidebarOpen && "xl:hidden")}>Sign Out</span>
             </Button>
         </div>
       </nav>

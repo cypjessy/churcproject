@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect } from 'react';
@@ -107,12 +106,15 @@ export default function AdminLayoutClient({
     <>
       <div>
         <AdminSidebar />
-        <div className="lg:ml-20 transition-all duration-300 ease-in-out group-hover:lg:ml-64">
+        <div className={cn(
+            "transition-all duration-300 ease-in-out",
+            isSidebarOpen ? "lg:ml-64" : "lg:ml-20"
+        )}>
           <header className="sticky top-0 z-20 flex justify-between items-center h-20 px-4 md:px-8 bg-background/50 backdrop-blur-xl border-b border-white/10">
             <Button 
                 variant="ghost" 
                 size="icon" 
-                className="lg:hidden h-10 w-10 rounded-full" 
+                className="xl:hidden h-10 w-10 rounded-full" 
                 onClick={toggleSidebar}
             >
                 <AnimatedHamburgerIcon open={isSidebarOpen} color="currentColor"/>
@@ -132,7 +134,7 @@ export default function AdminLayoutClient({
       <div 
         onClick={() => setSidebarOpen(false)}
         className={cn(
-            'fixed inset-0 z-30 bg-black/50 transition-opacity duration-300 lg:hidden',
+            'fixed inset-0 z-30 bg-black/50 transition-opacity duration-300 xl:hidden',
             isSidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         )}
       />
@@ -150,7 +152,7 @@ export default function AdminLayoutClient({
         </Button>
       </div>
 
-      {/* Global Sheets */}
+      {/* Global Sheets & Dialogs */}
       <AddToFamilyDialog
         isOpen={isAddToFamilyDialogOpen}
         onOpenChange={setAddToFamilyDialogOpen}
