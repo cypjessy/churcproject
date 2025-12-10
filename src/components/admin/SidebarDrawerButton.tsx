@@ -4,7 +4,7 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Menu, X, LogOut, ChevronDown, Church, Briefcase } from 'lucide-react';
-import { Sheet, SheetTrigger, SheetContent } from '@/components/ui/sheet';
+import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -84,12 +84,12 @@ export function SidebarDrawerButton() {
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-72 p-0 border-r bg-background/80 backdrop-blur-lg flex flex-col">
-        <div className="flex h-20 shrink-0 items-center gap-3 px-6 border-b border-border">
+        <SheetHeader className="h-20 shrink-0 flex flex-row items-center gap-3 px-6 border-b border-border">
           <Church className="h-7 w-7 text-primary shrink-0" />
-          <h1 className="text-2xl font-bold text-white whitespace-nowrap">
+          <SheetTitle className="text-2xl font-bold text-white whitespace-nowrap">
             MOD Church
-          </h1>
-        </div>
+          </SheetTitle>
+        </SheetHeader>
         
         <ScrollArea className="flex-1 px-4 py-4">
           <ul className="space-y-1">
