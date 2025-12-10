@@ -24,6 +24,7 @@ import { AddSanctuaryKeeperDialog } from './sanctuary-keepers/add-sanctuary-keep
 import { AddTeenMemberDialog } from './teens/add-teen-member-dialog';
 import { AddSundaySchoolMemberDialog } from './sunday-school/add-sunday-school-member-dialog';
 import { AddProtocolMemberDialog } from './protocols/add-protocol-member-dialog';
+import { AddToFamilyDialog } from '@/components/admin/members/add-to-family-dialog';
 import { useRouter, usePathname } from 'next/navigation';
 import ChurchLoader from '../ChurchLoader';
 
@@ -39,6 +40,8 @@ export default function AdminLayoutClient({
     refetchMembers,
     isAddMemberSheetOpen,
     setAddMemberSheetOpen,
+    isAddToFamilyDialogOpen,
+    setAddToFamilyDialogOpen,
     isCreateEventSheetOpen,
     setCreateEventSheetOpen,
     isUploadSermonSheetOpen,
@@ -157,6 +160,10 @@ export default function AdminLayoutClient({
         onOpenChange={setAddMemberSheetOpen}
         onMemberAdded={refetchMembers}
       />
+      <AddToFamilyDialog
+        isOpen={isAddToFamilyDialogOpen}
+        onOpenChange={setAddToFamilyDialogOpen}
+      />
       <CreateEventSheet 
         isOpen={isCreateEventSheetOpen}
         onOpenChange={setCreateEventSheetOpen}
@@ -215,5 +222,3 @@ export default function AdminLayoutClient({
     </>
   );
 }
-
-    
