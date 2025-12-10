@@ -83,11 +83,11 @@ const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, on
       )}
     >
       <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span className="flex-1">{item.name}</span>
+      <span className="flex-1 hidden group-hover:lg:inline">{item.name}</span>
       {badgeCount > 0 && (
         <Badge 
           variant={isActive ? "default" : "secondary"}
-          className="bg-primary/80 text-white"
+          className="bg-primary/80 text-white hidden group-hover:lg:inline"
         >
           {badgeCount}
         </Badge>
@@ -137,12 +137,13 @@ export function AdminSidebar() {
 
   return (
     <aside className={cn(
-        "fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-background/80 backdrop-blur-lg border-r border-white/10 transition-transform duration-300 ease-in-out lg:translate-x-0",
-        isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        "group fixed inset-y-0 left-0 z-40 flex flex-col bg-background/80 backdrop-blur-lg border-r border-white/10 transition-all duration-300 ease-in-out",
+        "w-64 lg:w-20 lg:hover:w-64", // Default expanded, collapsed on lg, expands on hover
+        isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
     )}>
       <div className="flex h-20 shrink-0 items-center gap-3 px-6">
           <Church className="h-7 w-7 text-primary" />
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className="text-2xl font-bold text-white hidden group-hover:lg:inline">
             MOD Church
           </h1>
       </div>
@@ -162,11 +163,11 @@ export function AdminSidebar() {
                                       )}
                                   >
                                       <item.icon className="h-5 w-5 shrink-0" />
-                                      <span className="flex-1 text-left">{item.name}</span>
-                                      <ChevronDown className={cn("h-4 w-4 transition-transform", openCollapsibles[item.name] && "rotate-180")} />
+                                      <span className="flex-1 text-left hidden group-hover:lg:inline">{item.name}</span>
+                                      <ChevronDown className={cn("h-4 w-4 transition-transform hidden group-hover:lg:inline", openCollapsibles[item.name] && "rotate-180")} />
                                   </div>
                               </CollapsibleTrigger>
-                              <CollapsibleContent className="pl-6 space-y-1 data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden">
+                              <CollapsibleContent className="pl-6 space-y-1 data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden hidden group-hover:lg:block">
                                   {item.children.map(child => {
                                       const isChildActive = pathname.startsWith(child.href);
                                       return (
@@ -189,7 +190,7 @@ export function AdminSidebar() {
             onClick={handleBackToSite}
             >
             <LogOut className="h-5 w-5 mr-3" />
-            Sign Out
+            <span className="hidden group-hover:lg:inline">Sign Out</span>
             </Button>
         </div>
       </nav>
