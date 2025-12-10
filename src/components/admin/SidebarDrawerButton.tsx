@@ -1,9 +1,9 @@
 
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
-import { Menu, X, LogOut, ChevronDown, Church, Briefcase } from 'lucide-react';
+import { LogOut, ChevronDown, Church, Briefcase } from 'lucide-react';
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { useAdmin } from '@/contexts/admin-context';
 import { usePathname } from 'next/navigation';
 import { allNavigation } from '@/lib/admin-navigation';
+import { AnimatedHamburgerIcon } from './AnimatedHamburgerIcon';
 
 const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, onClick: () => void }) => {
   const { stats } = useAdmin();
@@ -43,8 +44,12 @@ const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, on
   );
 };
 
-export function SidebarDrawerButton() {
-  const [isOpen, setIsOpen] = useState(false);
+interface SidebarDrawerButtonProps {
+    isOpen: boolean;
+    onOpenChange: (open: boolean) => void;
+}
+
+export function SidebarDrawerButton({ isOpen, onOpenChange }: SidebarDrawerButtonProps) {
   const pathname = usePathname();
   const { signOut, currentUserRole } = useAdmin();
   
@@ -69,17 +74,17 @@ export function SidebarDrawerButton() {
     return [];
   }, [currentUserRole]);
 
-  const handleLinkClick = () => setIsOpen(false);
+  const handleLinkClick = () => onOpenChange(false);
 
   const toggleCollapsible = (name: string) => {
     setOpenCollapsibles(prev => ({ ...prev, [name]: !prev[name] }));
   };
   
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
+    <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-10 w-10 text-foreground">
-          <Menu className="h-5 w-5" />
+        <Button variant="ghost" size="icon" className="fixed bottom-4 left-4 z-50 h-14 w-14 rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-2xl shadow-primary/40 transition-transform hover:scale-110">
+          <AnimatedHamburgerIcon open={isOpen} color="white" />
           <span className="sr-only">Open Menu</span>
         </Button>
       </SheetTrigger>

@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { CreateEventSheet } from '@/components/admin/events/create-event-sheet';
 import { UploadSermonSheet } from '@/components/admin/sermons/upload-sermon-sheet';
@@ -25,6 +25,7 @@ import { AddProtocolMemberDialog } from './protocols/add-protocol-member-dialog'
 import { AddToFamilyDialog } from '@/components/admin/members/add-to-family-dialog';
 import { useRouter, usePathname } from 'next/navigation';
 import ChurchLoader from '../ChurchLoader';
+import { SidebarDrawerButton } from './SidebarDrawerButton';
 
 export default function AdminLayoutClient({
   children,
@@ -62,6 +63,8 @@ export default function AdminLayoutClient({
     setAddSanctuaryKeeperDialogOpen,
     isAddTeenMemberDialogOpen,
     setAddTeenMemberDialogOpen,
+    isAddYouthMemberDialogOpen,
+    setAddYouthMemberDialogOpen,
     isAddSundaySchoolMemberDialogOpen,
     setAddSundaySchoolMemberDialogOpen,
     isAddProtocolMemberDialogOpen,
@@ -71,6 +74,8 @@ export default function AdminLayoutClient({
   const { theme, setTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
+
 
   useEffect(() => {
     if (!isLoading) {
@@ -102,6 +107,7 @@ export default function AdminLayoutClient({
     <>
       <div>
         <header className="sticky top-0 z-20 flex justify-between items-center h-20 px-4 md:px-8 bg-background/50 backdrop-blur-xl border-b border-white/10">
+            <div />
             <AdminHeader />
         </header>
         <main className="px-4 md:px-8 py-8">
@@ -121,6 +127,8 @@ export default function AdminLayoutClient({
           <span className="sr-only">Toggle theme</span>
         </Button>
       </div>
+
+      <SidebarDrawerButton isOpen={isSidebarOpen} onOpenChange={setSidebarOpen} />
 
       {/* Global Sheets & Dialogs */}
       <AddToFamilyDialog
@@ -173,6 +181,10 @@ export default function AdminLayoutClient({
       <AddTeenMemberDialog
         isOpen={isAddTeenMemberDialogOpen}
         onOpenChange={setAddTeenMemberDialogOpen}
+      />
+       <AddYouthMemberDialog
+        isOpen={isAddYouthMemberDialogOpen}
+        onOpenChange={setAddYouthMemberDialogOpen}
       />
       <AddSundaySchoolMemberDialog
         isOpen={isAddSundaySchoolMemberDialogOpen}

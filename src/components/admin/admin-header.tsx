@@ -18,7 +18,6 @@ import {
 import { useAdmin } from '@/contexts/admin-context';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '../ui/skeleton';
-import { SidebarDrawerButton } from './SidebarDrawerButton';
 
 export function AdminHeader() {
   const { user, stats, signOut, isUserLoading } = useAdmin();
@@ -27,7 +26,6 @@ export function AdminHeader() {
 
   return (
       <div className="flex items-center gap-2 sm:gap-4">
-        <SidebarDrawerButton />
         <div className="relative hidden md:block">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
