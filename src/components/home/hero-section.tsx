@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, Calendar, Volume2, VolumeX, HandHeart } from 'lucide-react';
+import { Play, Calendar, HandHeart } from 'lucide-react';
 import Image from 'next/image';
 import { getImage } from '@/lib/placeholder-images';
 import { motion } from 'framer-motion';
@@ -43,7 +43,6 @@ const baseStructuredData = {
 
 export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectionProps) {
   const [structuredData, setStructuredData] = useState(baseStructuredData);
-  const [isMuted, setIsMuted] = useState(true);
   const heroBgImage = getImage('ministries-bg-desktop');
   const router = useRouter();
   
@@ -90,39 +89,14 @@ export function HeroSection({ onPlanVisitClick, onWatchOnlineClick }: HeroSectio
         aria-label="Church introduction and welcome"
       >
         <div className="absolute inset-0 z-0">
-          {/* Static Image for tablet and larger screens */}
-          <div className="hidden md:block w-full h-full">
-            <Image
-              src={heroBgImage.imageUrl}
-              alt={heroBgImage.description}
-              fill
-              className="object-cover"
-              data-ai-hint={heroBgImage.imageHint}
-              priority
-            />
-          </div>
-
-          {/* Video for mobile screens only */}
-          <div className="block md:hidden hero">
-            <div className="video-background">
-                <iframe
-                src={`https://www.youtube.com/embed/ZrQ-Blqloac?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=ZrQ-Blqloac&controls=0&showinfo=0&autohide=1&modestbranding=1&iv_load_policy=3&rel=0`}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                title="Hero Background Video"
-                ></iframe>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute bottom-4 left-4 z-20 bg-black/30 text-white hover:bg-black/50"
-              onClick={() => setIsMuted(!isMuted)}
-            >
-              {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-              <span className="sr-only">{isMuted ? 'Unmute video' : 'Mute video'}</span>
-            </Button>
-          </div>
+          <Image
+            src={heroBgImage.imageUrl}
+            alt={heroBgImage.description}
+            fill
+            className="object-cover"
+            data-ai-hint={heroBgImage.imageHint}
+            priority
+          />
           
           {/* Gradient Overlays */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
