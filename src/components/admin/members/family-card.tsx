@@ -29,7 +29,7 @@ export function FamilyCard({ family, isExpanded, onToggle }: FamilyCardProps) {
     return familyMembers.find(m => m.id === family.headOfHouseholdId) || familyMembers[0];
   }, [familyMembers, family.headOfHouseholdId]);
   
-  const familyName = family.familyName || (head ? `${head.name.split(' ').pop()} Household` : 'Unknown Family');
+  const familyName = family.familyName || (head ? `${head.name} Household` : 'Unnamed Household');
 
   const getCategoryVariant = (category: string) => {
     switch (category) {

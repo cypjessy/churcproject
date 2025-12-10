@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -81,7 +82,7 @@ export function AddToFamilyDialog({ isOpen, onOpenChange }: AddToFamilyDialogPro
           familyId = familyRef.id;
 
           batch.set(familyRef, {
-            familyName: `${primaryMemberData.name.split(' ').pop()} Household`,
+            familyName: `${primaryMemberData.name} Household`,
             headOfHouseholdId: primaryMemberRef.id,
             primaryPhoneNumber: primaryMemberData.phone,
             createdAt: serverTimestamp(),
