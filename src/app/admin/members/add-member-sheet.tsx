@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -30,7 +29,7 @@ const memberSchema = z.object({
   email: z.string().email('Please enter a valid email.'),
   phone: z.string().min(1, 'Phone number is required.'),
   occupation: z.string().optional(),
-  gender: z.enum(['male', 'female'], { required_error: 'Gender is required.'}),
+  gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required.'}),
   category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required.'}),
   attendanceType: z.enum(['online', 'physical'], { required_error: 'Attendance type is required.'}),
 });
@@ -198,6 +197,7 @@ export function AddMemberSheet({ isOpen, onOpenChange, onMemberAdded }: AddMembe
                                 <SelectContent>
                                     <SelectItem value="male">Male</SelectItem>
                                     <SelectItem value="female">Female</SelectItem>
+                                    <SelectItem value="other">Other</SelectItem>
                                 </SelectContent>
                             </Select>
                             <FormMessage />
