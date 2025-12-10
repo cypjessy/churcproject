@@ -37,6 +37,7 @@ import { writeBatch, collection, serverTimestamp, doc } from 'firebase/firestore
 import Papa from 'papaparse';
 import * as z from 'zod';
 import { FamilyCard } from '@/components/admin/members/family-card';
+import { useRouter } from 'next/navigation';
 
 
 // --- PAGE SPECIFIC COMPONENTS ---
@@ -127,9 +128,10 @@ const importMemberSchema = z.object({
 });
 
 export default function ChurchMembersPage() {
-  const { members, families: allFamilies, isLoading, stats, setAddMemberSheetOpen, setAddToFamilyDialogOpen } = useAdmin();
+  const { members, families: allFamilies, isLoading, stats, setAddToFamilyDialogOpen } = useAdmin();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [familySearchTerm, setFamilySearchTerm] = useState('');
@@ -425,7 +427,7 @@ export default function ChurchMembersPage() {
             Import
           </Button>
 
-          <Button onClick={() => setAddMemberSheetOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-blue-500 to-blue-600 shadow-lg hover:shadow-blue-500/40"><UserPlus className="mr-2 h-4 w-4" /> Add New Member</Button>
+          <Button onClick={() => router.push('/admin/members/add')} className="transition-transform hover:scale-105 bg-gradient-to-r from-blue-500 to-blue-600 shadow-lg hover:shadow-blue-500/40"><UserPlus className="mr-2 h-4 w-4" /> Add New Member</Button>
           <Button onClick={() => setAddToFamilyDialogOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-purple-500 to-purple-600 shadow-lg hover:shadow-purple-500/40"><Users className="mr-2 h-4 w-4" /> Add to Family</Button>
 
         </div>

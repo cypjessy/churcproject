@@ -4,7 +4,6 @@
 import React, { useEffect } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
-import { AddMemberSheet } from '@/components/admin/members/add-member-sheet';
 import { CreateEventSheet } from '@/components/admin/events/create-event-sheet';
 import { UploadSermonSheet } from '@/components/admin/sermons/upload-sermon-sheet';
 import { AddHomeChurchSheet } from './home-churches/add-home-church-sheet';
@@ -37,9 +36,6 @@ export default function AdminLayoutClient({
     currentUserRole,
     isLoading,
     isDataLoading,
-    refetchMembers,
-    isAddMemberSheetOpen,
-    setAddMemberSheetOpen,
     isAddToFamilyDialogOpen,
     setAddToFamilyDialogOpen,
     isCreateEventSheetOpen,
@@ -155,11 +151,6 @@ export default function AdminLayoutClient({
       </div>
 
       {/* Global Sheets */}
-      <AddMemberSheet 
-        isOpen={isAddMemberSheetOpen}
-        onOpenChange={setAddMemberSheetOpen}
-        onMemberAdded={refetchMembers}
-      />
       <AddToFamilyDialog
         isOpen={isAddToFamilyDialogOpen}
         onOpenChange={setAddToFamilyDialogOpen}

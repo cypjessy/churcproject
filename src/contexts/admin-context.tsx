@@ -254,8 +254,6 @@ interface AdminContextType {
   setSidebarOpen: (isOpen: boolean) => void;
   toggleSidebar: () => void;
   // Sheet states
-  isAddMemberSheetOpen: boolean;
-  setAddMemberSheetOpen: (isOpen: boolean) => void;
   isAddToFamilyDialogOpen: boolean;
   setAddToFamilyDialogOpen: (isOpen: boolean) => void;
   isCreateEventSheetOpen: boolean;
@@ -368,7 +366,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [currentUserRole, setCurrentUserRole] = useState<Login | null>(null);
   
   // Sheet states
-  const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
   const [isAddToFamilyDialogOpen, setAddToFamilyDialogOpen] = useState(false);
   const [isCreateEventSheetOpen, setCreateEventSheetOpen] = useState(false);
   const [isUploadSermonSheetOpen, setUploadSermonSheetOpen] = useState(false);
@@ -601,8 +598,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setSidebarOpen,
     toggleSidebar,
     // Sheets
-    isAddMemberSheetOpen,
-    setAddMemberSheetOpen,
     isAddToFamilyDialogOpen,
     setAddToFamilyDialogOpen,
     isCreateEventSheetOpen,
