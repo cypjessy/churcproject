@@ -20,6 +20,7 @@ import { AddSecurityMemberDialog } from './security/add-security-member-dialog';
 import { AddChoirMemberDialog } from './choir/add-choir-member-dialog';
 import { AddSanctuaryKeeperDialog } from './sanctuary-keepers/add-sanctuary-keeper-dialog';
 import { AddTeenMemberDialog } from './teens/add-teen-member-dialog';
+import { AddYouthMemberDialog } from './youth/add-youth-member-dialog';
 import { AddSundaySchoolMemberDialog } from './sunday-school/add-sunday-school-member-dialog';
 import { AddProtocolMemberDialog } from './protocols/add-protocol-member-dialog';
 import { AddToFamilyDialog } from '@/components/admin/members/add-to-family-dialog';
