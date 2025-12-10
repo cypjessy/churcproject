@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -26,7 +27,7 @@ import { logActivity } from '@/lib/logging';
 
 const memberSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
-  email: z.string().email('Please enter a valid email.'),
+  email: z.string().email('Please enter a valid email.').optional().or(z.literal('')),
   phone: z.string().min(1, 'Phone number is required.'),
   occupation: z.string().optional(),
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required.'}),
