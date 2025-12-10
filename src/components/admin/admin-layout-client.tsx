@@ -1,8 +1,8 @@
+
 'use client';
 
 import React, { useEffect } from 'react';
 import { useAdmin } from '@/contexts/admin-context';
-import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { CreateEventSheet } from '@/components/admin/events/create-event-sheet';
 import { UploadSermonSheet } from '@/components/admin/sermons/upload-sermon-sheet';
 import { AddHomeChurchSheet } from './home-churches/add-home-church-sheet';
@@ -52,9 +52,6 @@ export default function AdminLayoutClient({
     isEditEventSheetOpen,
     setEditEventSheetOpen,
     selectedEvent,
-    isSidebarOpen,
-    setSidebarOpen,
-    toggleSidebar,
     isAddUsherDialogOpen,
     setAddUsherDialogOpen,
     isAddSecurityMemberDialogOpen,
@@ -90,7 +87,6 @@ export default function AdminLayoutClient({
     }
   }, [isLoading, currentUserRole, pathname, router]);
 
-  // While context is loading or during redirect, show a loader
   if (isLoading || (currentUserRole?.role === 'leader' && pathname !== `/admin/${currentUserRole.department?.replace(/\s+/g, '-').toLowerCase()}`) || (currentUserRole?.role === 'gallery' && pathname !== '/admin/gallery')) {
     return <ChurchLoader message="Verifying permissions..." />;
   }
@@ -105,39 +101,13 @@ export default function AdminLayoutClient({
   return (
     <>
       <div>
-        <AdminSidebar />
-        <div className={cn(
-            "transition-all duration-300 ease-in-out",
-            isSidebarOpen ? "lg:ml-64" : "lg:ml-20"
-        )}>
-          <header className="sticky top-0 z-20 flex justify-between items-center h-20 px-4 md:px-8 bg-background/50 backdrop-blur-xl border-b border-white/10">
-            <Button 
-                variant="ghost" 
-                size="icon" 
-                className="xl:hidden h-10 w-10 rounded-full" 
-                onClick={toggleSidebar}
-            >
-                <AnimatedHamburgerIcon open={isSidebarOpen} color="currentColor"/>
-                <span className="sr-only">Toggle Sidebar</span>
-              </Button>
-              <div className="ml-auto">
-                  <AdminHeader />
-              </div>
-          </header>
-          <main className="px-4 md:px-8 py-8">
-              {renderContent()}
-          </main>
-        </div>
+        <header className="sticky top-0 z-20 flex justify-between items-center h-20 px-4 md:px-8 bg-background/50 backdrop-blur-xl border-b border-white/10">
+            <AdminHeader />
+        </header>
+        <main className="px-4 md:px-8 py-8">
+            {renderContent()}
+        </main>
       </div>
-
-      {/* Overlay for mobile sidebar */}
-      <div 
-        onClick={() => setSidebarOpen(false)}
-        className={cn(
-            'fixed inset-0 z-30 bg-black/50 transition-opacity duration-300 xl:hidden',
-            isSidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        )}
-      />
 
        <div className="fixed bottom-4 right-4 z-50">
         <Button
