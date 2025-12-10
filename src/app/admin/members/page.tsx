@@ -14,7 +14,8 @@ import {
   PlusCircle,
   Search,
   RefreshCw,
-  Loader2
+  Loader2,
+  UserPlus
 } from 'lucide-react';
 import { useAdmin } from '@/contexts/admin-context';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -126,7 +127,7 @@ const importMemberSchema = z.object({
 });
 
 export default function ChurchMembersPage() {
-  const { members, families: allFamilies, isLoading, stats, setAddMemberSheetOpen } = useAdmin();
+  const { members, families: allFamilies, isLoading, stats, setAddMemberSheetOpen, setAddToFamilyDialogOpen } = useAdmin();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('all');
@@ -424,7 +425,9 @@ export default function ChurchMembersPage() {
             Import
           </Button>
 
-          <Button onClick={() => setAddMemberSheetOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-primary to-primary/80 shadow-lg hover:shadow-primary/40"><PlusCircle className="mr-2 h-4 w-4" /> Add Member</Button>
+          <Button onClick={() => setAddMemberSheetOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-blue-500 to-blue-600 shadow-lg hover:shadow-blue-500/40"><UserPlus className="mr-2 h-4 w-4" /> Add New Member</Button>
+          <Button onClick={() => setAddToFamilyDialogOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-purple-500 to-purple-600 shadow-lg hover:shadow-purple-500/40"><Users className="mr-2 h-4 w-4" /> Add to Family</Button>
+
         </div>
       </header>
 

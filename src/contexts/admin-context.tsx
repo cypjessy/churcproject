@@ -256,6 +256,8 @@ interface AdminContextType {
   // Sheet states
   isAddMemberSheetOpen: boolean;
   setAddMemberSheetOpen: (isOpen: boolean) => void;
+  isAddToFamilyDialogOpen: boolean;
+  setAddToFamilyDialogOpen: (isOpen: boolean) => void;
   isCreateEventSheetOpen: boolean;
   setCreateEventSheetOpen: (isOpen: boolean) => void;
   isUploadSermonSheetOpen: boolean;
@@ -367,6 +369,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   
   // Sheet states
   const [isAddMemberSheetOpen, setAddMemberSheetOpen] = useState(false);
+  const [isAddToFamilyDialogOpen, setAddToFamilyDialogOpen] = useState(false);
   const [isCreateEventSheetOpen, setCreateEventSheetOpen] = useState(false);
   const [isUploadSermonSheetOpen, setUploadSermonSheetOpen] = useState(false);
   const [isAddHomeChurchSheetOpen, setAddHomeChurchSheetOpen] = useState(false);
@@ -600,6 +603,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     // Sheets
     isAddMemberSheetOpen,
     setAddMemberSheetOpen,
+    isAddToFamilyDialogOpen,
+    setAddToFamilyDialogOpen,
     isCreateEventSheetOpen,
     setCreateEventSheetOpen,
     isUploadSermonSheetOpen,
