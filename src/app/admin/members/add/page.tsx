@@ -1,31 +1,52 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore, useUser } from '@/firebase';
-import { collection, addDoc, serverTimestamp, runTransaction, doc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, runTransaction, doc, writeBatch } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Mail, Phone, User, Briefcase, ArrowLeft } from 'lucide-react';
+import { Loader2, UserPlus, Mail, Phone, User, Briefcase, ArrowLeft, PlusCircle, Trash2 } from 'lucide-react';
 import { logActivity } from '@/lib/logging';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
 
+const familyMemberSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  phone: z.string().optional(),
+  email: z.string().email('Invalid email').optional().or(z.literal('')),
+  occupation: z.string().optional(),
+  relationship: z.string().min(1, 'Relationship is required'),
+  gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required' }),
+  category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required' }),
+});
+
 const memberSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
-  email: z.string().email('Please enter a valid email.'),
+  email: z.string().email('Please enter a valid email.').optional().or(z.literal('')),
   phone: z.string().min(1, 'Phone number is required.'),
   occupation: z.string().optional(),
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required.'}),
   category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required.'}),
   attendanceType: z.enum(['online', 'physical'], { required_error: 'Attendance type is required.'}),
+  registrationType: z.enum(['individual', 'family'], { required_error: 'Please select registration type' }),
+  familyMembers: z.array(familyMemberSchema).optional(),
+}).refine((data) => {
+  if (data.registrationType === 'family' && (!data.familyMembers || data.familyMembers.length === 0)) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'Please add at least one family member for family registration',
+  path: ['familyMembers'],
 });
+
 
 type MemberFormValues = z.infer<typeof memberSchema>;
 
@@ -43,8 +64,18 @@ export default function AddMemberPage() {
       email: '',
       phone: '',
       occupation: '',
+      attendanceType: 'physical',
+      registrationType: 'individual',
+      familyMembers: [],
     }
   });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "familyMembers"
+  });
+
+  const registrationType = form.watch('registrationType');
 
   const onSubmit = async (values: MemberFormValues) => {
     if (!firestore || !adminUser) {
@@ -63,16 +94,28 @@ export default function AddMemberPage() {
             if (counterDoc.exists() && counterDoc.data().lastNumber) {
                 nextMemberNumber = counterDoc.data().lastNumber + 1;
             } else {
-                // To be safe, if counter doesn't exist, we can set it up.
                 transaction.set(counterRef, { lastNumber: 0 });
             }
+
+            const primaryMemberRef = doc(collection(firestore, 'members'));
             
-            const newMemberRef = doc(collection(firestore, 'members'));
-            transaction.set(newMemberRef, {
+            let familyId: string | null = null;
+            if(values.registrationType === 'family') {
+                const familyRef = doc(collection(firestore, 'families'));
+                familyId = familyRef.id;
+                transaction.set(familyRef, {
+                    familyName: `${values.name} Household`,
+                    headOfHouseholdId: primaryMemberRef.id,
+                    primaryPhoneNumber: values.phone,
+                    createdAt: serverTimestamp(),
+                });
+            }
+
+            transaction.set(primaryMemberRef, {
                 ...values,
                 memberNumber: nextMemberNumber,
-                familyId: null,
-                familyRole: null,
+                familyId: familyId,
+                familyRole: values.registrationType === 'family' ? 'head' : null,
                 createdAt: serverTimestamp(),
                 updatedAt: serverTimestamp(),
             });
@@ -82,15 +125,32 @@ export default function AddMemberPage() {
                 action: 'create',
                 description: `New member ${values.name} was registered with number ${nextMemberNumber}.`,
                 userId: adminUser.uid,
-                details: { memberId: newMemberRef.id, name: values.name }
+                details: { memberId: primaryMemberRef.id, name: values.name }
             });
 
-            transaction.update(counterRef, { lastNumber: nextMemberNumber });
+            let familyMemberCount = 0;
+            if (values.registrationType === 'family' && values.familyMembers) {
+                for (const member of values.familyMembers) {
+                    familyMemberCount++;
+                    const familyMemberRef = doc(collection(firestore, 'members'));
+                    transaction.set(familyMemberRef, {
+                        ...member,
+                        memberNumber: nextMemberNumber + familyMemberCount,
+                        familyId: familyId,
+                        familyRole: member.relationship.toLowerCase(),
+                        attendanceType: values.attendanceType,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp(),
+                    });
+                }
+            }
+
+            transaction.update(counterRef, { lastNumber: nextMemberNumber + familyMemberCount });
         });
 
       toast({
-        title: 'Member Added!',
-        description: `${values.name} has been successfully added to the member list.`,
+        title: 'Member(s) Added!',
+        description: `The new member(s) have been successfully added to the member list.`,
       });
 
       router.push('/admin/members');
@@ -112,7 +172,7 @@ export default function AddMemberPage() {
             <div className="flex items-center justify-between">
                 <div>
                     <CardTitle>Add New Member</CardTitle>
-                    <CardDescription>Fill in the details for the new church member.</CardDescription>
+                    <CardDescription>Fill in the details for the new church member or family.</CardDescription>
                 </div>
                 <Button variant="outline" onClick={() => router.back()}>
                     <ArrowLeft className="mr-2 h-4 w-4" />
@@ -123,39 +183,107 @@ export default function AddMemberPage() {
         <CardContent>
              <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField control={form.control} name="name" render={({ field }) => (
-                        <FormItem><FormLabel>Full Name</FormLabel><FormControl><div className="relative"><User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input placeholder="Member's full name" {...field} className="pl-9" /></div></FormControl><FormMessage /></FormItem>
-                    )} />
-                    <FormField control={form.control} name="phone" render={({ field }) => (
-                        <FormItem><FormLabel>Phone Number</FormLabel><FormControl><div className="relative"><Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input placeholder="+254 7XX XXX XXX" {...field} className="pl-9" /></div></FormControl><FormMessage /></FormItem>
+                
+                <FormField
+                  control={form.control}
+                  name="registrationType"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel>Registration Type</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex space-x-4"
+                        >
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl><RadioGroupItem value="individual" /></FormControl>
+                            <FormLabel className="font-normal">Individual</FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl><RadioGroupItem value="family" /></FormControl>
+                            <FormLabel className="font-normal">Family</FormLabel>
+                          </FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="space-y-4 p-4 border rounded-lg bg-background/50">
+                    <h3 className="text-lg font-medium border-b pb-2">
+                      {registrationType === 'family' ? 'Primary Contact (Head of Household)' : 'Member Details'}
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormField control={form.control} name="name" render={({ field }) => (
+                            <FormItem><FormLabel>Full Name</FormLabel><FormControl><div className="relative"><User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input placeholder="Member's full name" {...field} className="pl-9" /></div></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="phone" render={({ field }) => (
+                            <FormItem><FormLabel>Phone Number</FormLabel><FormControl><div className="relative"><Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input placeholder="+254 7XX XXX XXX" {...field} className="pl-9" /></div></FormControl><FormMessage /></FormItem>
+                        )} />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormField control={form.control} name="email" render={({ field }) => (
+                            <FormItem><FormLabel>Email Address</FormLabel><FormControl><div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input type="email" placeholder="member@example.com" {...field} className="pl-9" /></div></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="occupation" render={({ field }) => (
+                            <FormItem><FormLabel>Occupation (Optional)</FormLabel><FormControl><div className="relative"><Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input placeholder="e.g., Teacher, Engineer" {...field} className="pl-9" /></div></FormControl><FormMessage /></FormItem>
+                        )} />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormField control={form.control} name="gender" render={({ field }) => (
+                            <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="category" render={({ field }) => (
+                            <FormItem><FormLabel>Category</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger></FormControl><SelectContent><SelectItem value="parent">Parent/Adult</SelectItem><SelectItem value="youth">Youth</SelectItem><SelectItem value="kid">Kid</SelectItem></SelectContent></Select><FormMessage /></FormItem>
+                        )} />
+                    </div>
+                    <FormField control={form.control} name="attendanceType" render={({ field }) => (
+                        <FormItem className="space-y-3"><FormLabel>Primary Attendance</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} value={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="physical" /></FormControl><FormLabel className="font-normal">Physical</FormLabel></FormItem><FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="online" /></FormControl><FormLabel className="font-normal">Online</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
                     )} />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField control={form.control} name="email" render={({ field }) => (
-                        <FormItem><FormLabel>Email Address</FormLabel><FormControl><div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input type="email" placeholder="member@example.com" {...field} className="pl-9" /></div></FormControl><FormMessage /></FormItem>
-                    )} />
-                    <FormField control={form.control} name="occupation" render={({ field }) => (
-                        <FormItem><FormLabel>Occupation (Optional)</FormLabel><FormControl><div className="relative"><Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input placeholder="e.g., Teacher, Engineer" {...field} className="pl-9" /></div></FormControl><FormMessage /></FormItem>
-                    )} />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField control={form.control} name="gender" render={({ field }) => (
-                        <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem>
-                    )} />
-                    <FormField control={form.control} name="category" render={({ field }) => (
-                        <FormItem><FormLabel>Category</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger></FormControl><SelectContent><SelectItem value="parent">Parent/Adult</SelectItem><SelectItem value="youth">Youth</SelectItem><SelectItem value="kid">Kid</SelectItem></SelectContent></Select><FormMessage /></FormItem>
-                    )} />
-                </div>
-                <FormField control={form.control} name="attendanceType" render={({ field }) => (
-                    <FormItem className="space-y-3"><FormLabel>Primary Attendance</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} value={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="physical" /></FormControl><FormLabel className="font-normal">Physical</FormLabel></FormItem><FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="online" /></FormControl><FormLabel className="font-normal">Online</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
-                )} />
+                
+                {registrationType === 'family' && (
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium border-b pb-2">Family Members</h3>
+                    {fields.map((field, index) => (
+                      <div key={field.id} className="space-y-4 p-4 border rounded-lg bg-background/30 relative">
+                        <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)} className="absolute top-2 right-2 h-7 w-7"><Trash2 className="h-4 w-4" /></Button>
+                        <FormField control={form.control} name={`familyMembers.${index}.name`} render={({ field }) => (
+                          <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="Family Member's Name" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <FormField control={form.control} name={`familyMembers.${index}.relationship`} render={({ field }) => (
+                                <FormItem><FormLabel>Relationship</FormLabel><FormControl><Input placeholder="e.g., Spouse, Child" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <FormField control={form.control} name={`familyMembers.${index}.phone`} render={({ field }) => (
+                                <FormItem><FormLabel>Phone (Optional)</FormLabel><FormControl><Input placeholder="Defaults to primary's phone" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                             <FormField control={form.control} name={`familyMembers.${index}.gender`} render={({ field }) => (
+                                <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem>
+                            )} />
+                            <FormField control={form.control} name={`familyMembers.${index}.category`} render={({ field }) => (
+                                <FormItem><FormLabel>Category</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger></FormControl><SelectContent><SelectItem value="parent">Parent/Adult</SelectItem><SelectItem value="youth">Youth</SelectItem><SelectItem value="kid">Kid</SelectItem></SelectContent></Select><FormMessage /></FormItem>
+                            )} />
+                        </div>
+                      </div>
+                    ))}
+                    <Button type="button" variant="outline" onClick={() => append({ name: '', relationship: '', gender: 'male', category: 'parent' })}>
+                      <PlusCircle className="mr-2 h-4 w-4" /> Add Family Member
+                    </Button>
+                    <FormMessage>{form.formState.errors.familyMembers?.message}</FormMessage>
+                  </div>
+                )}
+
                 <div className="flex justify-end pt-4">
                   <Button type="submit" disabled={isSubmitting} size="lg">
                     {isSubmitting ? (
                       <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</>
                     ) : (
-                      <><UserPlus className="mr-2 h-4 w-4" /> Save Member</>
+                      <><UserPlus className="mr-2 h-4 w-4" /> Save {registrationType === 'family' ? 'Family' : 'Member'}</>
                     )}
                   </Button>
                 </div>
