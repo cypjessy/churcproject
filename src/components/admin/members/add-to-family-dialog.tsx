@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -21,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UserPlus, Users } from 'lucide-react';
+import { Loader2, UserPlus, Users, Briefcase } from 'lucide-react';
 import { MemberSelect } from '@/components/admin/departments/member-select';
 import { logActivity } from '@/lib/logging';
 
@@ -30,6 +29,7 @@ const familyMemberSchema = z.object({
   name: z.string().min(1, 'New member\'s name is required.'),
   email: z.string().email('Please enter a valid email.').optional().or(z.literal('')),
   phone: z.string().optional(),
+  occupation: z.string().optional(),
   relationship: z.string().min(1, 'Relationship is required (e.g., Spouse, Child).'),
   gender: z.enum(['male', 'female', 'other'], { required_error: 'Gender is required.' }),
   category: z.enum(['kid', 'youth', 'parent'], { required_error: 'Category is required.' }),
@@ -50,7 +50,7 @@ export function AddToFamilyDialog({ isOpen, onOpenChange }: AddToFamilyDialogPro
 
   const form = useForm<FamilyMemberFormValues>({
     resolver: zodResolver(familyMemberSchema),
-    defaultValues: { name: '', email: '', phone: '', relationship: '' }
+    defaultValues: { name: '', email: '', phone: '', relationship: '', occupation: '' }
   });
 
   const handleClose = () => {
@@ -93,8 +93,9 @@ export function AddToFamilyDialog({ isOpen, onOpenChange }: AddToFamilyDialogPro
         const newMemberRef = doc(collection(firestore, 'members'));
         batch.set(newMemberRef, {
           name: values.name,
-          email: values.email,
+          email: values.email || null,
           phone: values.phone || primaryMemberData.phone,
+          occupation: values.occupation || null,
           gender: values.gender,
           category: values.category,
           familyId: familyId,
@@ -172,6 +173,25 @@ export function AddToFamilyDialog({ isOpen, onOpenChange }: AddToFamilyDialogPro
              <FormField control={form.control} name="phone" render={({ field }) => (
                 <FormItem><FormLabel>Phone (Optional)</FormLabel><FormControl><Input placeholder="Defaults to primary member's phone" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
+             <FormField control={form.control} name="email" render={({ field }) => (
+                <FormItem><FormLabel>Email (Optional)</FormLabel><FormControl><Input type="email" placeholder="member@example.com" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
+             <FormField
+                control={form.control}
+                name="occupation"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Occupation (Optional)</FormLabel>
+                        <FormControl>
+                            <div className="relative">
+                            <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input placeholder="e.g., Student, Teacher" {...field} className="pl-9" />
+                            </div>
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
 
             <DialogFooter className="pt-4">
               <Button variant="outline" type="button" onClick={handleClose}>
@@ -191,4 +211,3 @@ export function AddToFamilyDialog({ isOpen, onOpenChange }: AddToFamilyDialogPro
     </Dialog>
   );
 }
-
