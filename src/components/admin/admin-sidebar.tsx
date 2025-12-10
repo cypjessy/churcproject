@@ -83,11 +83,11 @@ const NavLink = ({ item, isActive, onClick }: { item: any, isActive: boolean, on
       )}
     >
       <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span className="flex-1 hidden group-hover:lg:inline">{item.name}</span>
+      <span className="flex-1 lg:hidden lg:group-hover:inline">{item.name}</span>
       {badgeCount > 0 && (
         <Badge 
           variant={isActive ? "default" : "secondary"}
-          className="bg-primary/80 text-white hidden group-hover:lg:inline"
+          className="bg-primary/80 text-white lg:hidden lg:group-hover:inline"
         >
           {badgeCount}
         </Badge>
@@ -143,7 +143,7 @@ export function AdminSidebar() {
     )}>
       <div className="flex h-20 shrink-0 items-center gap-3 px-6">
           <Church className="h-7 w-7 text-primary" />
-          <h1 className="text-2xl font-bold text-white hidden group-hover:lg:inline">
+          <h1 className="text-2xl font-bold text-white lg:hidden lg:group-hover:inline">
             MOD Church
           </h1>
       </div>
@@ -163,11 +163,11 @@ export function AdminSidebar() {
                                       )}
                                   >
                                       <item.icon className="h-5 w-5 shrink-0" />
-                                      <span className="flex-1 text-left hidden group-hover:lg:inline">{item.name}</span>
-                                      <ChevronDown className={cn("h-4 w-4 transition-transform hidden group-hover:lg:inline", openCollapsibles[item.name] && "rotate-180")} />
+                                      <span className="flex-1 text-left lg:hidden lg:group-hover:inline">{item.name}</span>
+                                      <ChevronDown className={cn("h-4 w-4 transition-transform lg:hidden lg:group-hover:inline", openCollapsibles[item.name] && "rotate-180")} />
                                   </div>
                               </CollapsibleTrigger>
-                              <CollapsibleContent className="pl-6 space-y-1 data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden hidden group-hover:lg:block">
+                              <CollapsibleContent className="pl-6 space-y-1 data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden lg:hidden lg:group-hover:block">
                                   {item.children.map(child => {
                                       const isChildActive = pathname.startsWith(child.href);
                                       return (
@@ -190,7 +190,7 @@ export function AdminSidebar() {
             onClick={handleBackToSite}
             >
             <LogOut className="h-5 w-5 mr-3" />
-            <span className="hidden group-hover:lg:inline">Sign Out</span>
+            <span className="lg:hidden lg:group-hover:inline">Sign Out</span>
             </Button>
         </div>
       </nav>
