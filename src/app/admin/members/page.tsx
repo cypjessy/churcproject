@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useCallback, useRef } from 'react';
@@ -165,7 +164,8 @@ export default function ChurchMembersPage() {
     return categoryFilteredMembers.filter(member =>
       (member.name && member.name.toLowerCase().includes(lowercasedFilter)) ||
       (member.email && member.email.toLowerCase().includes(lowercasedFilter)) ||
-      (member.phone && member.phone.toLowerCase().includes(lowercasedFilter))
+      (member.phone && member.phone.toLowerCase().includes(lowercasedFilter)) ||
+      (member.memberNumber && member.memberNumber.toString().includes(lowercasedFilter))
     );
   }, [categoryFilteredMembers, searchTerm]);
 
@@ -331,7 +331,7 @@ export default function ChurchMembersPage() {
                     <div className="relative w-full sm:w-auto flex-grow">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                            placeholder="Filter by name, email, or phone..."
+                            placeholder="Filter by name, email, phone or member #"
                             className="pl-10 w-full"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -459,3 +459,5 @@ export default function ChurchMembersPage() {
     </div>
   );
 }
+
+    
