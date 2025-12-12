@@ -50,27 +50,22 @@ function AdminLayoutLoading() {
 
 // Client-only wrapper to prevent hydration mismatch from ThemeProvider
 function ClientOnly({ children }: { children: React.ReactNode }) {
-  const [hasMounted, setHasMounted] = useState(false);
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (hasMounted && !isUserLoading) {
+    if (!isUserLoading) {
         if (!user && pathname !== '/admin/login') {
             router.replace('/admin/login');
         } else if (user && pathname === '/admin/login') {
             router.replace('/admin/dashboard');
         }
     }
-  }, [hasMounted, isUserLoading, user, pathname, router]);
+  }, [isUserLoading, user, pathname, router]);
 
   // While loading authentication state or before redirecting, show the loading screen.
-  if (!hasMounted || isUserLoading) {
+  if (isUserLoading) {
     return <AdminLayoutLoading />;
   }
 

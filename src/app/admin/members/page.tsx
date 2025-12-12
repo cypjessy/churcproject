@@ -128,7 +128,7 @@ const importMemberSchema = z.object({
 });
 
 export default function ChurchMembersPage() {
-  const { members, families: allFamilies, isLoading, stats, setAddToFamilyDialogOpen } = useAdmin();
+  const { members, families: allFamilies, isLoading, stats } = useAdmin();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
