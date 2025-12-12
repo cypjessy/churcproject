@@ -23,7 +23,6 @@ import { AddTeenMemberDialog } from './teens/add-teen-member-dialog';
 import { AddYouthMemberDialog } from './youth/add-youth-member-dialog';
 import { AddSundaySchoolMemberDialog } from './sunday-school/add-sunday-school-member-dialog';
 import { AddProtocolMemberDialog } from './protocols/add-protocol-member-dialog';
-import { AddToFamilyDialog } from '@/components/admin/members/add-to-family-dialog';
 import { useRouter, usePathname } from 'next/navigation';
 import ChurchLoader from '../ChurchLoader';
 import { SidebarDrawerButton } from './SidebarDrawerButton';
@@ -37,8 +36,6 @@ export default function AdminLayoutClient({
     currentUserRole,
     isLoading,
     isDataLoading,
-    isAddToFamilyDialogOpen,
-    setAddToFamilyDialogOpen,
     isCreateEventSheetOpen,
     setCreateEventSheetOpen,
     isUploadSermonSheetOpen,
@@ -132,10 +129,6 @@ export default function AdminLayoutClient({
       <SidebarDrawerButton isOpen={isSidebarOpen} onOpenChange={setSidebarOpen} />
 
       {/* Global Sheets & Dialogs */}
-      <AddToFamilyDialog
-        isOpen={isAddToFamilyDialogOpen}
-        onOpenChange={setAddToFamilyDialogOpen}
-      />
       <CreateEventSheet 
         isOpen={isCreateEventSheetOpen}
         onOpenChange={setCreateEventSheetOpen}

@@ -174,7 +174,8 @@ export default function ChurchMembersPage() {
     return categoryFilteredMembers.filter(member =>
       (member.name && member.name.toLowerCase().includes(lowercasedFilter)) ||
       (member.email && member.email.toLowerCase().includes(lowercasedFilter)) ||
-      (member.phone && member.phone.includes(searchTerm))
+      (member.phone && member.phone.includes(searchTerm)) ||
+      (member.memberNumber && member.memberNumber.toString().includes(searchTerm))
     );
   }, [categoryFilteredMembers, searchTerm]);
 
@@ -436,8 +437,7 @@ export default function ChurchMembersPage() {
             Import
           </Button>
 
-          <Button onClick={() => router.push('/admin/members/add')} className="transition-transform hover:scale-105 bg-gradient-to-r from-blue-500 to-blue-600 shadow-lg hover:shadow-blue-500/40"><UserPlus className="mr-2 h-4 w-4" /> Add New Member</Button>
-          <Button onClick={() => setAddToFamilyDialogOpen(true)} className="transition-transform hover:scale-105 bg-gradient-to-r from-purple-500 to-purple-600 shadow-lg hover:shadow-purple-500/40"><Users className="mr-2 h-4 w-4" /> Add to Family</Button>
+          <Button onClick={() => router.push('/admin/members/add')} className="transition-transform hover:scale-105 bg-gradient-to-r from-blue-500 to-blue-600 shadow-lg hover:shadow-blue-500/40"><UserPlus className="mr-2 h-4 w-4" /> Add Member</Button>
 
         </div>
       </header>
@@ -468,7 +468,3 @@ export default function ChurchMembersPage() {
     </div>
   );
 }
-
-    
-
-    

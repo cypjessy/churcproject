@@ -274,7 +274,8 @@
           "type": "string",
           "enum": [
             "male",
-            "female"
+            "female",
+            "other"
           ],
           "description": "The gender of the member."
         },
