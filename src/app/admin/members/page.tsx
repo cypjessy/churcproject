@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useCallback, useRef } from 'react';
@@ -160,12 +161,20 @@ export default function ChurchMembersPage() {
 
   const searchedMembers = useMemo(() => {
     if (!searchTerm) return categoryFilteredMembers;
+    
+    // Check if searching for a specific member number
+    if (searchTerm.startsWith('#')) {
+      const memberNumber = parseInt(searchTerm.substring(1), 10);
+      if (!isNaN(memberNumber)) {
+        return categoryFilteredMembers.filter(member => member.memberNumber === memberNumber);
+      }
+    }
+
     const lowercasedFilter = searchTerm.toLowerCase();
     return categoryFilteredMembers.filter(member =>
       (member.name && member.name.toLowerCase().includes(lowercasedFilter)) ||
       (member.email && member.email.toLowerCase().includes(lowercasedFilter)) ||
-      (member.phone && member.phone.includes(searchTerm)) || // Keep original casing for phone
-      (member.memberNumber && member.memberNumber.toString().includes(searchTerm))
+      (member.phone && member.phone.includes(searchTerm))
     );
   }, [categoryFilteredMembers, searchTerm]);
 
@@ -331,7 +340,7 @@ export default function ChurchMembersPage() {
                     <div className="relative w-full sm:w-auto flex-grow">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                            placeholder="Filter by name, email, phone or member #"
+                            placeholder="Search by name, email, or use # for member no."
                             className="pl-10 w-full"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
