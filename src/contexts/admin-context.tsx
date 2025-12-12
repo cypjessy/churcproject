@@ -288,6 +288,8 @@ interface AdminContextType {
   setAddSundaySchoolMemberDialogOpen: (isOpen: boolean) => void;
   isAddProtocolMemberDialogOpen: boolean;
   setAddProtocolMemberDialogOpen: (isOpen: boolean) => void;
+  selectedMember: DocumentData | null;
+  setSelectedMember: (member: DocumentData | null) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -381,6 +383,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [isAddYouthMemberDialogOpen, setAddYouthMemberDialogOpen] = useState(false);
   const [isAddSundaySchoolMemberDialogOpen, setAddSundaySchoolMemberDialogOpen] = useState(false);
   const [isAddProtocolMemberDialogOpen, setAddProtocolMemberDialogOpen] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<DocumentData | null>(null);
 
   const [refetchNonce, setRefetchNonce] = useState(0);
   const refetchMembers = useCallback(() => setRefetchNonce(n => n + 1), []);
@@ -629,6 +632,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setAddSundaySchoolMemberDialogOpen,
     isAddProtocolMemberDialogOpen,
     setAddProtocolMemberDialogOpen,
+    selectedMember,
+    setSelectedMember,
   };
   
   const isLoginPage = pathname === '/admin/login';
