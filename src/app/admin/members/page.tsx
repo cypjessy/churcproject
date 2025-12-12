@@ -164,8 +164,8 @@ export default function ChurchMembersPage() {
     return categoryFilteredMembers.filter(member =>
       (member.name && member.name.toLowerCase().includes(lowercasedFilter)) ||
       (member.email && member.email.toLowerCase().includes(lowercasedFilter)) ||
-      (member.phone && member.phone.toLowerCase().includes(lowercasedFilter)) ||
-      (member.memberNumber && member.memberNumber.toString().includes(lowercasedFilter))
+      (member.phone && member.phone.includes(searchTerm)) || // Keep original casing for phone
+      (member.memberNumber && member.memberNumber.toString().includes(searchTerm))
     );
   }, [categoryFilteredMembers, searchTerm]);
 
@@ -459,5 +459,7 @@ export default function ChurchMembersPage() {
     </div>
   );
 }
+
+    
 
     
